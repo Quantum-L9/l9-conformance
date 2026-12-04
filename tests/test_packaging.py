@@ -19,8 +19,10 @@ from typing import Any
 
 import pytest
 import yaml
+from test_receipt_golden import BASELINE_PRODUCER_LABELS
 
-from l9_conformance import cli, resources
+import l9_conformance as pkg
+from l9_conformance import runner
 from l9_conformance.receipt import verify_receipt
 
 CHECKOUT = Path(__file__).resolve().parents[1]
@@ -92,11 +94,15 @@ def test_wheel_ships_only_the_package(wheel: Path) -> None:
     assert tops == {"l9_conformance", wheel.name.split("-py3")[0] + ".dist-info"}, tops
     assert "l9_conformance/catalog/INDEX.yaml" in names
     assert "l9_conformance/schemas/conformance-receipt-1.schema.json" in names
+    # The wheel's producer modules are exactly the b9d8153 code_digest set.
+    modules = sorted(n for n in names if n.count("/") == 1 and n.endswith(".py"))
+    assert tuple(modules) == BASELINE_PRODUCER_LABELS[:-1]
 
 
 INSPECT = """
 import json, l9_conformance
-from l9_conformance import receipt, resources, runner
+import l9_conformance as pkg
+from l9_conformance import receipt, runner
 print(json.dumps({
     "package": l9_conformance.__file__,
     "index": str(runner.CATALOG_INDEX),
@@ -105,7 +111,7 @@ print(json.dumps({
     },
     "schema": str(receipt.SCHEMA_PATH),
     "schema_id": receipt.load_schema().get("$id"),
-    "index_resource": str(resources.resource_path(resources.CATALOG_INDEX)),
+    "index_resource": str(pkg.resource_path(pkg.CATALOG_INDEX_RESOURCE)),
 }))
 """
 
@@ -137,7 +143,7 @@ def test_installed_package_reads_catalog_and_schema_from_itself(
 
     schema = Path(got["schema"])
     assert schema == package / "schemas" / "conformance-receipt-1.schema.json"
-    assert schema.read_bytes() == resources.resource_path(resources.RECEIPT_SCHEMA).read_bytes()
+    assert schema.read_bytes() == pkg.resource_path(pkg.RECEIPT_SCHEMA_RESOURCE).read_bytes()
     assert got["schema_id"]
 
 
@@ -170,7 +176,7 @@ def test_console_entry_runs_a_closure_in_the_current_directory(venv: Path, tmp_p
     # The compiled State closure is a non-pass run (see test_closure.py): exit 1, receipt.
     assert proc.returncode == 1, proc.stderr
     receipt = _receipt(work)
-    assert receipt["verification_basis"]["reproduction"] == cli.REPRODUCTION
+    assert receipt["verification_basis"]["reproduction"] == runner.CLI_REPRODUCTION
     assert receipt["exact_subject_ref"]["product_ref"] == "l9.state"
 
 
@@ -219,8 +225,8 @@ def test_checkout_script_runs_by_path_from_an_unrelated_directory(
 @pytest.mark.parametrize(
     ("resource", "importing"),
     [
-        (resources.CATALOG_INDEX, "l9_conformance.runner"),
-        (resources.RECEIPT_SCHEMA, "l9_conformance.receipt"),
+        (pkg.CATALOG_INDEX_RESOURCE, "l9_conformance.runner"),
+        (pkg.RECEIPT_SCHEMA_RESOURCE, "l9_conformance.receipt"),
     ],
 )
 def test_missing_packaged_resource_fails_loudly(
@@ -239,14 +245,14 @@ def test_missing_packaged_resource_fails_loudly(
 
 
 def test_resource_path_names_a_missing_resource() -> None:
-    with pytest.raises(resources.PackagedResourceMissing, match=r"catalog/absent\.yaml"):
-        resources.resource_path("catalog/absent.yaml")
+    with pytest.raises(pkg.PackagedResourceMissing, match=r"catalog/absent\.yaml"):
+        pkg.resource_path("catalog/absent.yaml")
 
 
 def test_resource_path_resolves_inside_the_package() -> None:
     import l9_conformance
 
     package = Path(l9_conformance.__file__).resolve().parent
-    assert resources.resource_path(resources.CATALOG_INDEX).resolve() == (
+    assert pkg.resource_path(pkg.CATALOG_INDEX_RESOURCE).resolve() == (
         package / "catalog" / "INDEX.yaml"
     )

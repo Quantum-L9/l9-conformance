@@ -16,7 +16,7 @@ Any receipt left from an earlier run is removed first, so a refusal leaves none.
 option is ``--timeout`` (seconds per case). Other input forms (synthetic IR, a v1 IR with a
 suite binding) are the Python API (:class:`l9_conformance.runner.RunRequest`) and
 ``scripts/rehearse.py``. The installed console entry ``l9-conformance-run`` is the same run
-with the current working directory as the work directory (:mod:`l9_conformance.cli`).
+with the current working directory as the work directory (:func:`l9_conformance.runner.main`).
 
 Exit codes: 0 receipt emitted with overall verdict pass; 1 receipt emitted with a
 non-pass overall verdict; 2 refused (an input could not be verified; no receipt).
@@ -31,8 +31,7 @@ from typing import Final
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from l9_conformance import cli
-from l9_conformance.runner import run_closure
+from l9_conformance.runner import run_closure, run_work_dir, work_dir_parser
 
 WORK_DIR: Final = Path(__file__).resolve().parents[1] / "work"
 REPRODUCTION: Final = (
@@ -41,8 +40,8 @@ REPRODUCTION: Final = (
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = cli.parser(__doc__).parse_args(argv)
-    return cli.run_work_dir(WORK_DIR, args.timeout, REPRODUCTION, run_closure)
+    args = work_dir_parser(__doc__).parse_args(argv)
+    return run_work_dir(WORK_DIR, args.timeout, REPRODUCTION, run_closure)
 
 
 if __name__ == "__main__":

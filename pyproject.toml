@@ -11,7 +11,7 @@ dependencies = [
 
 [project.scripts]
 # Runs <cwd>/closure/closure.json against <cwd>/product and writes <cwd>/receipt.json.
-l9-conformance-run = "l9_conformance.cli:main"
+l9-conformance-run = "l9_conformance.runner:main"
 
 [build-system]
 requires = ["hatchling>=1.27"]

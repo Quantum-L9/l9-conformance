@@ -177,23 +177,46 @@ def test_golden_inputs_exercise_the_packaged_catalog() -> None:
     assert verdicts == {"ob/pass": "pass", "ob/fail": "fail"}
 
 
+# The producer file set code_digest hashes at b9d8153 (labels, in digest order).
+BASELINE_PRODUCER_LABELS = (
+    "l9_conformance/__init__.py",
+    "l9_conformance/closure.py",
+    "l9_conformance/digests.py",
+    "l9_conformance/harness.py",
+    "l9_conformance/ir.py",
+    "l9_conformance/ir_v1.py",
+    "l9_conformance/node_artifact.py",
+    "l9_conformance/receipt.py",
+    "l9_conformance/runner.py",
+    "schemas/conformance-receipt-1.schema.json",
+)
+# sha256 of schemas/conformance-receipt-1.schema.json at b9d8153.
+BASELINE_SCHEMA_DIGEST = "sha256:dbc12d09b187f5eb89be6c66a84a2ad0ca34d1b2eccdd90d0f2199386b10bf08"
+
+
 def test_producer_digest_labels_are_stable() -> None:
-    """code_digest keeps the b9d8153 algorithm and logical labels, wherever files live."""
+    """code_digest: b9d8153 algorithm and exactly its label and file set.
+
+    CTO ruling (spec item 3): code_digest may differ only through changed bytes of those
+    files, never through a changed label or file set, even though the schema now lives
+    in the package.
+    """
     import l9_conformance
     from l9_conformance import receipt, runner
 
     package = Path(l9_conformance.__file__).resolve().parent
-    expected = [
-        {"path": f"l9_conformance/{p.name}", "sha256": sha256_file(p)}
-        for p in sorted(package.glob("*.py"))
-    ]
-    expected.append(
-        {
-            "path": "schemas/conformance-receipt-1.schema.json",
-            "sha256": sha256_file(receipt.SCHEMA_PATH),
-        }
-    )
+    files = {f"l9_conformance/{p.name}": p for p in sorted(package.glob("*.py"))}
+    files["schemas/conformance-receipt-1.schema.json"] = receipt.SCHEMA_PATH
+    assert tuple(files) == BASELINE_PRODUCER_LABELS
+    expected = [{"path": label, "sha256": sha256_file(path)} for label, path in files.items()]
     assert runner._producer_digest() == file_set_digest(expected)  # pyright: ignore[reportPrivateUsage]
+
+
+def test_schema_bytes_are_the_published_bytes() -> None:
+    """The moved receipt schema is byte-identical to b9d8153's (its digest is in code_digest)."""
+    from l9_conformance import receipt
+
+    assert sha256_file(receipt.SCHEMA_PATH) == BASELINE_SCHEMA_DIGEST
 
 
 def _write() -> None:

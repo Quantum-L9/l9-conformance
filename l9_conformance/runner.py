@@ -19,13 +19,14 @@ exactly one collected test with no failure, error, or skip and a zero exit statu
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,6 +38,8 @@ from defusedxml.ElementTree import ParseError
 from defusedxml.ElementTree import parse as parse_xml
 
 from l9_conformance import (
+    CATALOG_INDEX_RESOURCE,
+    RECEIPT_SCHEMA_RESOURCE,
     RUNNER_ID,
     RUNNER_VERSION,
     closure,
@@ -44,7 +47,7 @@ from l9_conformance import (
     ir,
     ir_v1,
     node_artifact,
-    resources,
+    resource_path,
 )
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
 from l9_conformance.receipt import (
@@ -59,9 +62,9 @@ from l9_conformance.receipt import (
     overall_from_obligations,
 )
 
-CATALOG_INDEX: Final = resources.resource_path(resources.CATALOG_INDEX)
+CATALOG_INDEX: Final = resource_path(CATALOG_INDEX_RESOURCE)
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
-SCHEMA_FILE: Final = resources.resource_path(resources.RECEIPT_SCHEMA)
+SCHEMA_FILE: Final = resource_path(RECEIPT_SCHEMA_RESOURCE)
 # Logical producer-code labels, fixed whatever the install layout (receipt behaviour of
 # b9d8153: code files labelled ``l9_conformance/<name>.py``, the schema ``schemas/...``).
 PRODUCER_CODE_LABEL: Final = "l9_conformance"
@@ -801,3 +804,91 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
         "emitted_at": emitted,
     }
     return finalize(body)
+
+
+# ── Work-directory entry points ──────────────────────────────────────────────
+# Installed console entry ``l9-conformance-run`` (:func:`main`) uses the current working
+# directory; ``scripts/run_conformance.py`` uses ``<checkout>/work``. Neither takes a
+# path from argv. Fixed names inside the work directory:
+#   closure/closure.json  the compiler's <out>/conformance/ (l9.conformance-closure/v1)
+#   product/              the product checkout holding the driver harness (ruling D5)
+#   receipt.json          written: the conformance-receipt@1 receipt
+# A receipt left from an earlier run is removed first, so a refusal leaves none. Exit
+# codes: 0 receipt with overall verdict pass; 1 receipt with a non-pass verdict; 2 refused.
+
+WORK_CLOSURE_FILE: Final = "closure/closure.json"
+WORK_PRODUCT_DIR: Final = "product"
+WORK_RECEIPT_FILE: Final = "receipt.json"
+CLI_REPRODUCTION: Final = "l9-conformance-run  # in the work dir: closure/closure.json, product"
+MAX_TIMEOUT_SECONDS: Final = 86400.0
+DEFAULT_TIMEOUT_SECONDS: Final = 120.0
+
+
+def timeout_seconds(value: str) -> float:
+    """argparse type for ``--timeout``: a number in (0, MAX_TIMEOUT_SECONDS]."""
+    try:
+        seconds = float(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(f"{value!r} is not a number") from exc
+    if not 0 < seconds <= MAX_TIMEOUT_SECONDS:
+        raise argparse.ArgumentTypeError(f"timeout must be in (0, {MAX_TIMEOUT_SECONDS:g}]")
+    return seconds
+
+
+def work_dir_parser(description: str | None) -> argparse.ArgumentParser:
+    """The work-directory entry points' only option is ``--timeout``."""
+    out = argparse.ArgumentParser(
+        description=description, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    out.add_argument(
+        "--timeout", type=timeout_seconds, default=DEFAULT_TIMEOUT_SECONDS, help="seconds per case"
+    )
+    return out
+
+
+def run_work_dir(
+    work: Path,
+    timeout: float,
+    reproduction: str,
+    run_fn: Callable[[ClosureRunRequest], dict[str, Any]] = run_closure,
+) -> int:
+    """Run ``<work>/closure/closure.json`` against ``<work>/product``; write the receipt.
+
+    ``run_fn`` is :func:`run_closure`; ``scripts/run_conformance.py`` passes its own
+    binding so the run stays replaceable where that script looks it up.
+    """
+    receipt_path = work / WORK_RECEIPT_FILE
+    receipt_path.unlink(missing_ok=True)
+    closure_path = work / WORK_CLOSURE_FILE
+    if not closure_path.is_file():
+        print(f"REFUSED: no closure at {closure_path}", file=sys.stderr)
+        return 2
+    try:
+        receipt = run_fn(
+            ClosureRunRequest(
+                closure_path=closure_path,
+                product_root=work / WORK_PRODUCT_DIR,
+                timeout_seconds=timeout,
+                reproduction=reproduction,
+            )
+        )
+    except RunnerRefusal as exc:
+        print(f"REFUSED: {exc}", file=sys.stderr)
+        return 2
+    receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    outcome = receipt["observation_or_outcome"]
+    verdict = outcome["overall_verdict"]
+    print(
+        f"{receipt['receipt_identity']} overall_verdict={verdict} grade={receipt['evidence_grade']}"
+        f" birth_passable={outcome['birth_gate']['birth_passable']}"
+    )
+    return 0 if verdict == "pass" else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    """``l9-conformance-run``: run the closure in the current working directory."""
+    args = work_dir_parser(
+        "Run <cwd>/closure/closure.json against <cwd>/product; write <cwd>/receipt.json.\n"
+        "Exit 0 pass, 1 non-pass receipt, 2 refused (no receipt)."
+    ).parse_args(argv)
+    return run_work_dir(Path.cwd(), args.timeout, CLI_REPRODUCTION)

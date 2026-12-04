@@ -23,7 +23,7 @@ from typing import Any, Final, Literal, cast
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
-from l9_conformance import resources
+from l9_conformance import RECEIPT_SCHEMA_RESOURCE, resource_path
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical
 
 SCHEMA_ID: Final = "l9-conformance/conformance-receipt@1"
@@ -39,7 +39,7 @@ AUTHORITY: Final = {
     "grants_execution_authority": False,
     "is_admission": False,
 }
-SCHEMA_PATH: Final = resources.resource_path(resources.RECEIPT_SCHEMA)
+SCHEMA_PATH: Final = resource_path(RECEIPT_SCHEMA_RESOURCE)
 
 Verdict = Literal["pass", "fail", "error", "unresolved"]
 VERDICTS: Final[tuple[Verdict, ...]] = ("pass", "fail", "error", "unresolved")
