@@ -185,7 +185,7 @@ def test_profile_digest_mismatch_refused(make_closure: Build) -> None:
 
 def test_resolvable_profile_is_bound(make_closure: Build) -> None:
     root = Path(__file__).resolve().parents[1]
-    digest = sha256_file(root / "catalog" / "fixture-profile-core-1.yaml")
+    digest = sha256_file(root / "l9_conformance" / "catalog" / "fixture-profile-core-1.yaml")
     closure = make_closure([replay("ob/a", "test_pass")])
     closure.ir_doc["profiles"] = [{"ref": "l9.fixture-profile/core@1", "digest": digest}]
     receipt = run(closure.request())
@@ -373,7 +373,7 @@ def test_profile_file_bytes_must_match(make_closure: Build, tmp_path: Path) -> N
 
     root = Path(__file__).resolve().parents[1]
     catalog_root = tmp_path / "catalog-copy"
-    shutil.copytree(root / "catalog", catalog_root / "catalog")
+    shutil.copytree(root / "l9_conformance" / "catalog", catalog_root / "catalog")
     profile = catalog_root / "catalog" / "fixture-profile-core-1.yaml"
     digest = sha256_file(profile)
     profile.write_text(profile.read_text(encoding="utf-8") + "# tampered\n", encoding="utf-8")
@@ -411,7 +411,7 @@ def test_catalog_entry_path_must_stay_in_catalog(
 
     root = Path(__file__).resolve().parents[1]
     repo = tmp_path / "repo-copy"
-    shutil.copytree(root / "catalog", repo / "catalog")
+    shutil.copytree(root / "l9_conformance" / "catalog", repo / "catalog")
     shutil.copy(root / "SHA256SUMS", repo / "SHA256SUMS")
     (repo / "outside").mkdir()
     (tmp_path / "x.yaml").write_text("x: 1\n", encoding="utf-8")
@@ -436,10 +436,12 @@ def test_catalog_symlinked_parent_refused(make_closure: Build, tmp_path: Path) -
 
     root = Path(__file__).resolve().parents[1]
     repo = tmp_path / "repo-copy"
-    shutil.copytree(root / "catalog", repo / "catalog")
+    shutil.copytree(root / "l9_conformance" / "catalog", repo / "catalog")
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
-    shutil.copy(root / "catalog" / "fixture-profile-core-1.yaml", elsewhere / "p.yaml")
+    shutil.copy(
+        root / "l9_conformance" / "catalog" / "fixture-profile-core-1.yaml", elsewhere / "p.yaml"
+    )
     (repo / "catalog" / "linked").symlink_to(elsewhere, target_is_directory=True)
     index = repo / "catalog" / "INDEX.yaml"
     doc = _yaml.safe_load(index.read_text(encoding="utf-8"))

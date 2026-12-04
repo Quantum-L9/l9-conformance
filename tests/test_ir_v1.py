@@ -358,7 +358,7 @@ def test_v1_declared_profile_binds_catalog_file_digest(v1: V1) -> None:
     }
     receipt = run(v1.request())
     root = Path(__file__).resolve().parents[1]
-    digest = sha256_file(root / "catalog" / "fixture-profile-core-1.yaml")
+    digest = sha256_file(root / "l9_conformance" / "catalog" / "fixture-profile-core-1.yaml")
     assert receipt["governing_coordinates"]["profiles"] == [
         {"ref": "l9.fixture-profile/core@1", "digest": digest}
     ]

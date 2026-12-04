@@ -14,8 +14,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURE = ROOT / "catalog" / "fixtures" / "semantic-subsystem-requires-core.yaml"
-PROFILE = ROOT / "catalog" / "fixture-profile-core-1.yaml"
+CATALOG = ROOT / "l9_conformance" / "catalog"
+FIXTURE = CATALOG / "fixtures" / "semantic-subsystem-requires-core.yaml"
+PROFILE = CATALOG / "fixture-profile-core-1.yaml"
 REQUIRED_CLASS = "core"
 ARCHETYPE = "l9.dependency-archetype/semantic-subsystem@1"
 PROFILE_ID = "l9.fixture-profile/core@1"

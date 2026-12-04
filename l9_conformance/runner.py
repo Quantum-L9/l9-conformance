@@ -36,7 +36,16 @@ from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import ParseError
 from defusedxml.ElementTree import parse as parse_xml
 
-from l9_conformance import RUNNER_ID, RUNNER_VERSION, closure, harness, ir, ir_v1, node_artifact
+from l9_conformance import (
+    RUNNER_ID,
+    RUNNER_VERSION,
+    closure,
+    harness,
+    ir,
+    ir_v1,
+    node_artifact,
+    resources,
+)
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
 from l9_conformance.receipt import (
     AUTHORITY,
@@ -50,10 +59,13 @@ from l9_conformance.receipt import (
     overall_from_obligations,
 )
 
-REPO_ROOT: Final = Path(__file__).resolve().parents[1]
-CATALOG_INDEX: Final = REPO_ROOT / "catalog" / "INDEX.yaml"
+CATALOG_INDEX: Final = resources.resource_path(resources.CATALOG_INDEX)
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
-SCHEMA_FILE: Final = REPO_ROOT / "schemas" / "conformance-receipt-1.schema.json"
+SCHEMA_FILE: Final = resources.resource_path(resources.RECEIPT_SCHEMA)
+# Logical producer-code labels, fixed whatever the install layout (receipt behaviour of
+# b9d8153: code files labelled ``l9_conformance/<name>.py``, the schema ``schemas/...``).
+PRODUCER_CODE_LABEL: Final = "l9_conformance"
+PRODUCER_SCHEMA_LABEL: Final = "schemas/conformance-receipt-1.schema.json"
 
 # Operator decision D3 (relayed 2026-11-12): process-level isolation is accepted for
 # rehearsal and canonical grade; the receipt records exactly what was achieved.
@@ -623,12 +635,10 @@ def run_case(
 
 def _producer_digest() -> str:
     files = [
-        {"path": p.relative_to(REPO_ROOT).as_posix(), "sha256": sha256_file(p)}
+        {"path": f"{PRODUCER_CODE_LABEL}/{p.name}", "sha256": sha256_file(p)}
         for p in sorted(PACKAGE_DIR.glob("*.py"))
     ]
-    files.append(
-        {"path": SCHEMA_FILE.relative_to(REPO_ROOT).as_posix(), "sha256": sha256_file(SCHEMA_FILE)}
-    )
+    files.append({"path": PRODUCER_SCHEMA_LABEL, "sha256": sha256_file(SCHEMA_FILE)})
     return file_set_digest(files)
 
 
