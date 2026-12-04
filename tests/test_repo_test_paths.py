@@ -73,7 +73,8 @@ def test_listed_paths_are_literal_and_not_the_suite_root() -> None:
     assert listed, "the selection is empty"
     assert len(listed) == len(set(listed)), "the selection lists a path twice"
     for entry in listed:
-        assert "$" not in entry and "*" not in entry, entry
+        assert "$" not in entry, entry
+        assert "*" not in entry, entry
         assert entry.rstrip("/") not in {"", ".", "tests", "test"}, entry
 
 
