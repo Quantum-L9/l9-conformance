@@ -33,11 +33,14 @@ typecheck: ## pyright strict
 # BOUNDED_FAST. This list is the whole suite, not a subset: tests/test_repo_test_paths.py
 # fails when a test module under tests/ is missing from it or it names a missing path.
 REPO_TEST_FAST_PATHS := \
+	tests/test_audit_l1_producer_labels.py \
 	tests/test_catalog.py \
 	tests/test_closure.py \
 	tests/test_harness.py \
 	tests/test_ir_v1.py \
 	tests/test_node_artifact.py \
+	tests/test_packaging.py \
+	tests/test_receipt_golden.py \
 	tests/test_receipt_schema.py \
 	tests/test_rehearse.py \
 	tests/test_repo_test_paths.py \
