@@ -20,7 +20,7 @@ AS_PROFILES = [
 
 @pytest.fixture
 def copy_root(tmp_path: Path) -> Path:
-    shutil.copytree(ROOT / "catalog", tmp_path / "catalog")
+    shutil.copytree(ROOT / "l9_conformance" / "catalog", tmp_path / "l9_conformance" / "catalog")
     shutil.copy(ROOT / "SHA256SUMS", tmp_path / "SHA256SUMS")
     return tmp_path
 
@@ -28,14 +28,14 @@ def copy_root(tmp_path: Path) -> Path:
 def _rebind(root: Path, rel: str) -> None:
     """Re-record a changed file's digest in INDEX and SHA256SUMS (simulates a careless edit)."""
     new = hashlib.sha256((root / rel).read_bytes()).hexdigest()
-    index = root / "catalog" / "INDEX.yaml"
+    index = root / "l9_conformance" / "catalog" / "INDEX.yaml"
     sums = root / "SHA256SUMS"
     old = next(
         line.split()[0] for line in sums.read_text().splitlines() if line.endswith("  " + rel)
     )
     index.write_text(index.read_text().replace(old, new))
     sums.write_text(sums.read_text().replace(old, new))
-    for profile in (root / "catalog").glob("fixture-profile-*.yaml"):
+    for profile in (root / "l9_conformance" / "catalog").glob("fixture-profile-*.yaml"):
         profile.write_text(profile.read_text().replace(old, new))
 
 
@@ -44,7 +44,9 @@ def test_real_catalog_passes() -> None:
 
 
 def test_catalog_lists_four_authoritative_state_profiles() -> None:
-    index: dict[str, Any] = yaml.safe_load((ROOT / "catalog" / "INDEX.yaml").read_text())
+    index: dict[str, Any] = yaml.safe_load(
+        (ROOT / "l9_conformance" / "catalog" / "INDEX.yaml").read_text()
+    )
     entries = {p["id"]: p for p in index["profiles"]}
     for pid in AS_PROFILES:
         assert entries[pid]["status"] == "candidate"
@@ -57,7 +59,12 @@ AS_CLASSES = ("core", "capability", "runtime", "adapter")
 
 def _as_profile(cls: str) -> dict[str, Any]:
     return yaml.safe_load(
-        (ROOT / "catalog" / f"fixture-profile-authoritative-state-{cls}-1.yaml").read_text()
+        (
+            ROOT
+            / "l9_conformance"
+            / "catalog"
+            / f"fixture-profile-authoritative-state-{cls}-1.yaml"
+        ).read_text()
     )
 
 
@@ -71,7 +78,9 @@ def test_profiles_record_unknowns_not_law() -> None:
 
 
 def test_classification_rule_stated_once_in_index() -> None:
-    index: dict[str, Any] = yaml.safe_load((ROOT / "catalog" / "INDEX.yaml").read_text())
+    index: dict[str, Any] = yaml.safe_load(
+        (ROOT / "l9_conformance" / "catalog" / "INDEX.yaml").read_text()
+    )
     assert index["authoritative_state_classification"]["owner"] == "l9-conformance"
     for cls in AS_CLASSES:
         ref = _as_profile(cls)["classification_rule_ref"]
@@ -104,7 +113,9 @@ def test_every_state_law_is_carried_by_exactly_one_profile_or_unresolved_everywh
 
 
 def test_tampered_profile_bytes_fail(copy_root: Path) -> None:
-    path = copy_root / "catalog" / "fixture-profile-authoritative-state-core-1.yaml"
+    path = (
+        copy_root / "l9_conformance" / "catalog" / "fixture-profile-authoritative-state-core-1.yaml"
+    )
     path.write_text(path.read_text() + "# edit\n")
     assert any("digest" in f for f in check(copy_root))
 
@@ -125,14 +136,14 @@ def test_missing_sha256sums_line_fails(copy_root: Path) -> None:
 
 
 def test_fixture_class_drift_fails_even_when_rebound(copy_root: Path) -> None:
-    rel = "catalog/fixtures/authoritative-state-requires-adapter.yaml"
+    rel = "l9_conformance/catalog/fixtures/authoritative-state-requires-adapter.yaml"
     path = copy_root / rel
     path.write_text(
         path.read_text().replace("conformance_class: adapter", "conformance_class: core")
     )
     _rebind(copy_root, rel)
     # Profile bytes changed too (membership_digests), so rebind the profile as well.
-    _rebind(copy_root, "catalog/fixture-profile-authoritative-state-adapter-1.yaml")
+    _rebind(copy_root, "l9_conformance/catalog/fixture-profile-authoritative-state-adapter-1.yaml")
     failures = check(copy_root)
     assert any("differs from profile" in f for f in failures)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check catalog integrity for every profile and fixture in catalog/INDEX.yaml.
+"""Check catalog integrity for every profile and fixture in l9_conformance/catalog/INDEX.yaml.
 
 Always checked (offline):
   * every INDEX digest equals sha256 of the file bytes and the SHA256SUMS line;
@@ -27,6 +27,8 @@ from typing import Any, cast
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+# The catalog ships inside the package: <root>/l9_conformance/catalog/INDEX.yaml.
+PACKAGE = "l9_conformance"
 
 
 def _sha(path: Path) -> str:
@@ -85,13 +87,16 @@ def _check_law(fixture: Mapping[str, Any], law_root: Path, failures: list[str]) 
 
 def check(root: Path, law_root: Path | None = None) -> list[str]:
     failures: list[str] = []
-    index = _yaml(root / "catalog" / "INDEX.yaml")
+    # INDEX entry paths are relative to the package directory; SHA256SUMS paths to the root.
+    package = root / PACKAGE
+    index = _yaml(package / "catalog" / "INDEX.yaml")
     sums = _sums(root)
     listed: set[str] = set()
 
-    def bound(rel: str, digest: str, what: str) -> bool:
+    def bound(index_rel: str, digest: str, what: str) -> bool:
+        rel = f"{PACKAGE}/{index_rel}"
         listed.add(rel)
-        path = root / rel
+        path = package / index_rel
         if not path.is_file():
             failures.append(f"{what}: {rel} missing")
             return False
@@ -106,7 +111,7 @@ def check(root: Path, law_root: Path | None = None) -> list[str]:
         pid = str(entry["id"])
         if not bound(str(entry["path"]), str(entry["digest"]), pid):
             continue
-        profile = _yaml(root / str(entry["path"]))
+        profile = _yaml(package / str(entry["path"]))
         if profile.get("id") != pid:
             failures.append(f"{pid}: file id {profile.get('id')} differs")
         if profile.get("conformance_class") != entry.get("conformance_class"):
@@ -126,7 +131,7 @@ def check(root: Path, law_root: Path | None = None) -> list[str]:
                 continue
             if member_digests and member_digests.get(fid) != fdig:
                 failures.append(f"{pid}: membership_digests[{fid}] != INDEX {fdig}")
-            fixture = _yaml(root / frel)
+            fixture = _yaml(package / frel)
             if fixture.get("id") != fid:
                 failures.append(f"{fid}: file id {fixture.get('id')} differs")
             cls = fixture.get("conformance_class")
