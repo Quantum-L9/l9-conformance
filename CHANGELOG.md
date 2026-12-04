@@ -5,7 +5,7 @@
 - Packaging (lane L1): `pyproject.toml` declares a hatchling `[build-system]`; only
   `l9_conformance` is a package. The catalog and the receipt schema moved (`git mv`, bytes
   unchanged) to `l9_conformance/catalog/` and `l9_conformance/schemas/` and ship as package
-  data, resolved through `importlib.resources` (`l9_conformance.resources`); a missing
+  data, resolved from the package's own directory (`l9_conformance.resources`); a missing
   resource raises `PackagedResourceMissing`. `SHA256SUMS` paths follow the move; no digest
   changed.
 - Console entry `l9-conformance-run` (`l9_conformance.cli`): runs the closure in the current

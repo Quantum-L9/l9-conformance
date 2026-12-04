@@ -42,7 +42,7 @@ python3 scripts/check_catalog.py --law-root <.github>  # plus trace to pinned la
 
 ### Installing
 
-`l9_conformance` is the only package. The profile catalog (`l9_conformance/catalog/`) and the receipt schema (`l9_conformance/schemas/`) ship inside it as package data and are resolved through `importlib.resources`, so a checkout and an installed wheel read the same bytes; a missing resource raises `l9_conformance.resources.PackagedResourceMissing` naming it. Receipts keep the logical labels `l9_conformance/<module>.py` and `schemas/conformance-receipt-1.schema.json` in `producer_identity.code_digest`.
+`l9_conformance` is the only package. The profile catalog (`l9_conformance/catalog/`) and the receipt schema (`l9_conformance/schemas/`) ship inside it as package data and are resolved from the package's own directory, so a checkout and an installed wheel read the same bytes; a missing resource raises `l9_conformance.resources.PackagedResourceMissing` naming it. Receipts keep the logical labels `l9_conformance/<module>.py` and `schemas/conformance-receipt-1.schema.json` in `producer_identity.code_digest`.
 
 ```bash
 pip install git+https://github.com/Quantum-L9/l9-conformance@<revision>
