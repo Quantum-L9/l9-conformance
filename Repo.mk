@@ -28,8 +28,23 @@ lint: ## ruff format --check and ruff check
 typecheck: ## pyright strict
 	uv run pyright
 
-pytest: ## pytest
-	uv run python -m pytest tests
+# The test phase names every test module literally (master CTO ruling A′): the Core PR
+# expense guard judges a bare `pytest tests` as REPO_TEST_FULL and a literal selection as
+# BOUNDED_FAST. This list is the whole suite, not a subset: tests/test_repo_test_paths.py
+# fails when a test module under tests/ is missing from it or it names a missing path.
+REPO_TEST_FAST_PATHS := \
+	tests/test_catalog.py \
+	tests/test_closure.py \
+	tests/test_harness.py \
+	tests/test_ir_v1.py \
+	tests/test_node_artifact.py \
+	tests/test_receipt_schema.py \
+	tests/test_rehearse.py \
+	tests/test_repo_test_paths.py \
+	tests/test_runner.py
+
+pytest: ## pytest (every test module, listed in REPO_TEST_FAST_PATHS)
+	uv run python -m pytest $(REPO_TEST_FAST_PATHS)
 
 catalog-check: ## Core profile witness and catalog integrity
 	uv run python scripts/check_core_profile.py
