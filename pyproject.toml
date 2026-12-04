@@ -9,6 +9,23 @@ dependencies = [
     "defusedxml>=0.7.1",
 ]
 
+[project.scripts]
+# Runs <cwd>/closure/closure.json against <cwd>/product and writes <cwd>/receipt.json.
+l9-conformance-run = "l9_conformance.cli:main"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+# Only l9_conformance is a package. The profile catalog (l9_conformance/catalog/) and the
+# receipt schema (l9_conformance/schemas/) ship inside it as package data. receipts/,
+# testdata/, tests/, scripts/ and docs/ are repository content, never shipped.
+[tool.hatch.build.targets.wheel]
+packages = ["l9_conformance"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/l9_conformance", "/README.md", "/CHANGELOG.md", "/SHA256SUMS"]
+
 [dependency-groups]
 dev = [
     "pytest==9.1.1",

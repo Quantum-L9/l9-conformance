@@ -29,7 +29,7 @@ Archetype `l9.node-archetype/authoritative-state@1` requires conformance classes
 | `l9.fixture-profile/authoritative-state-runtime@1` | `runtime` | candidate |
 | `l9.fixture-profile/authoritative-state-adapter@1` | `adapter` | candidate |
 
-Each profile's membership is one normative fixture witnessing that the archetype requires the class. Each profile's `obligations` are the State laws (by `law_ref`, from the State fixture IR `law_index`, source pinned in `obligation_source`) that the class imposes, assigned by the single rule in `catalog/INDEX.yaml` `authoritative_state_classification` (l9-conformance owns profile resolution). A law whose own statement does not decide one class is carried by no profile and listed as `law_class_assignment` in every profile. Assignment of the archetype's own requirements to classes and the product-declared per-class fixture sets remain `unresolved` entries. Digests are in `catalog/INDEX.yaml` and `SHA256SUMS`.
+Each profile's membership is one normative fixture witnessing that the archetype requires the class. Each profile's `obligations` are the State laws (by `law_ref`, from the State fixture IR `law_index`, source pinned in `obligation_source`) that the class imposes, assigned by the single rule in `l9_conformance/catalog/INDEX.yaml` `authoritative_state_classification` (l9-conformance owns profile resolution). A law whose own statement does not decide one class is carried by no profile and listed as `law_class_assignment` in every profile. Assignment of the archetype's own requirements to classes and the product-declared per-class fixture sets remain `unresolved` entries. Digests are in `l9_conformance/catalog/INDEX.yaml` and `SHA256SUMS`.
 
 ```bash
 python3 scripts/check_catalog.py                       # integrity
@@ -38,7 +38,19 @@ python3 scripts/check_catalog.py --law-root <.github>  # plus trace to pinned la
 
 ## Conformance runner and receipts
 
-`scripts/run_conformance.py` verifies every bound digest (conformance IR, fixture IR, catalog profiles, rendered suite, node artifact), runs each case in a fresh temporary directory and process, and emits an `l9-conformance/conformance-receipt@1` receipt (`schemas/conformance-receipt-1.schema.json`). A receipt is evidence only: it is not admission and grants no authority.
+`scripts/run_conformance.py` verifies every bound digest (conformance IR, fixture IR, catalog profiles, rendered suite, node artifact), runs each case in a fresh temporary directory and process, and emits an `l9-conformance/conformance-receipt@1` receipt (`l9_conformance/schemas/conformance-receipt-1.schema.json`). A receipt is evidence only: it is not admission and grants no authority.
+
+### Installing
+
+`l9_conformance` is the only package. The profile catalog (`l9_conformance/catalog/`) and the receipt schema (`l9_conformance/schemas/`) ship inside it as package data and are resolved through `importlib.resources`, so a checkout and an installed wheel read the same bytes; a missing resource raises `l9_conformance.resources.PackagedResourceMissing` naming it. Receipts keep the logical labels `l9_conformance/<module>.py` and `schemas/conformance-receipt-1.schema.json` in `producer_identity.code_digest`.
+
+```bash
+pip install git+https://github.com/Quantum-L9/l9-conformance@<revision>
+cd <work dir>                     # holds closure/closure.json and product/
+l9-conformance-run [--timeout SECONDS]   # writes ./receipt.json; exit 0 pass, 1 non-pass, 2 refused
+```
+
+`l9-conformance-run` is `scripts/run_conformance.py` with the current working directory as the work directory; like the script it takes no path arguments.
 
 ### Compiler closures (`l9.conformance-closure/v1`)
 

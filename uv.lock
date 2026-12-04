@@ -68,7 +68,7 @@ wheels = [
 [[package]]
 name = "l9-conformance"
 version = "0.2.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
     { name = "jsonschema" },

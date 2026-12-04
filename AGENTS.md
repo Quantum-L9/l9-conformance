@@ -29,7 +29,7 @@ The root `Makefile` is the generated `make-v1` facade (`.l9/repo-workflow.json`,
 - The runner verifies every bound digest before executing peer-supplied code, and runs
   each case in a fresh temporary directory and process.
 - Verdicts are `pass | fail | error | unresolved`; anything not proven passing is not `pass`.
-- Receipts (`schemas/conformance-receipt-1.schema.json`) are immutable and content-addressed;
+- Receipts (`l9_conformance/schemas/conformance-receipt-1.schema.json`) are immutable and content-addressed;
   never add a mutable status/currentness field or an admission field.
 - Published profile and fixture bytes are immutable: change means a new `@N` version and a
   new `SHA256SUMS` line.
