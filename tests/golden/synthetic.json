@@ -1,0 +1,132 @@
+{
+  "authority": {
+    "grants_execution_authority": false,
+    "grants_semantic_authority": false,
+    "is_admission": false
+  },
+  "claim": "The exact subject was executed against the exact bound conformance closure and produced the recorded per-obligation outcomes. This receipt does not admit, authorize, or publish the subject.",
+  "emitted_at": "2026-12-04T00:00:00Z",
+  "evidence_grade": "synthetic_test",
+  "exact_subject_ref": {
+    "implementation": {
+      "bound_source_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "source_revision": "0000000000000000000000000000000000000000",
+      "source_revision_basis": "caller_supplied"
+    },
+    "node_artifact": {
+      "files": [
+        {
+          "path": "toy_node.py",
+          "sha256": "sha256:ba1a531f581d2e6094e978ed6f7aca7a8d92eeb62c6e7ad73ee692f7f18bc772"
+        }
+      ],
+      "manifest_digest": "sha256:0d688a7de3f53619cbf83f89375d120630a19a3f2d38e7632608834b5ed23a11",
+      "manifest_schema": "l9-conformance/synthetic-node-manifest@0"
+    },
+    "product_ref": "synthetic://toy-node"
+  },
+  "governing_coordinates": {
+    "canonical_authority": {
+      "admitted": false,
+      "repository": "Quantum-L9/.github",
+      "revision": "0000000000000000000000000000000000000000"
+    },
+    "conformance_ir": {
+      "digest": "sha256:1967faff105b6664c9a3974205edf90389a7abec9142e157788b4552a4f96c45",
+      "ref": "synthetic://toy-node/conformance-ir"
+    },
+    "fixture_ir": {
+      "digest": "sha256:298c65f729662a91d4b8af931ee8864ce3bd249edc4ca0a55b06f798f8f58405",
+      "ref": "synthetic://toy-node/fixture-ir"
+    },
+    "profiles": [
+      {
+        "digest": "sha256:3d2cb01a2b872215a3e2298b4e3b3d7ae99ecf867d6486f5730a3f98aba2bb2f",
+        "ref": "l9.fixture-profile/core@1"
+      }
+    ],
+    "rendered_suite": {
+      "digest": "sha256:3bb89b1aed222737945d25519ca52f55beeaaad492c253f6a1af703f5345f8f1",
+      "files": [
+        {
+          "path": "test_toy.py",
+          "sha256": "sha256:997d5c009cf2f42f116049db81dcacebcaa787f4e9ce3d7bc8ba4f8bbeaaaeab"
+        }
+      ]
+    },
+    "semantic_source_digests": []
+  },
+  "observation_or_outcome": {
+    "birth_gate": {
+      "birth_passable": false,
+      "open_evidence_obligations": [],
+      "reasons": [
+        "ob/fail: verdict fail"
+      ],
+      "rule": "birth_passable iff no obligation is fail or error and every unresolved obligation is governed only by laws whose law_index verification_class is static_inspection or external_runtime_evidence; those remain unresolved and are open evidence obligations"
+    },
+    "obligations": [
+      {
+        "cases": [
+          {
+            "case_id": "ob/pass/test_pass",
+            "detail": "passed",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "pass"
+          }
+        ],
+        "obligation_id": "ob/pass",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "ob/fail/test_fail",
+            "detail": "assertion failed",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "fail"
+          }
+        ],
+        "obligation_id": "ob/fail",
+        "required": true,
+        "verdict": "fail",
+        "verification_class": "fixture_replay"
+      }
+    ],
+    "overall_verdict": "fail"
+  },
+  "producer_identity": {
+    "code_digest": "<producer code digest: varies with producer source bytes>",
+    "runner": "l9-conformance/runner",
+    "version": "0.2.0"
+  },
+  "receipt_type": "l9.receipt/conformance@1",
+  "schema": "l9-conformance/conformance-receipt@1",
+  "verification_basis": {
+    "case_records": [
+      {
+        "case_id": "ob/pass/test_pass",
+        "exit_code": 0,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "ob/fail/test_fail",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      }
+    ],
+    "isolation": {
+      "achieved": "fresh_tempdir_fresh_process_scrubbed_env",
+      "level": "process",
+      "limitations": [
+        "no container, network namespace, or filesystem sandbox",
+        "network is not blocked; proxy and credential environment variables are not passed to cases"
+      ],
+      "network": "best_effort_unrestricted",
+      "requested": "fresh_subject_per_case"
+    },
+    "reproduction": "golden"
+  }
+}

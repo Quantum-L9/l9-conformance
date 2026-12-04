@@ -1,0 +1,2222 @@
+{
+  "authority": {
+    "grants_execution_authority": false,
+    "grants_semantic_authority": false,
+    "is_admission": false
+  },
+  "claim": "The exact subject was executed against the exact bound conformance closure and produced the recorded per-obligation outcomes. This receipt does not admit, authorize, or publish the subject.",
+  "emitted_at": "2026-12-04T00:00:00Z",
+  "evidence_grade": "candidate_authority_rehearsal",
+  "exact_subject_ref": {
+    "implementation": {
+      "bound_source_digest": "sha256:bcf587b78536b7428c7fe30fc3dad30ba33fa5962ccb07d560ef1ee8188b0e8a",
+      "source_revision": "711da68",
+      "source_revision_basis": "caller_supplied"
+    },
+    "node_artifact": {
+      "compilation_receipt": {
+        "receipt_digest": "sha256:f9dae8f53b71604f7c50d42313f95b135cd935485d899eaca0d226ca2a20b3a4",
+        "receipt_identity": "l9.receipt-instance/7b99044de8dfc9487e87a7ddace3c4bc093f9bbe4a4ed2e61688795566f4b2d4"
+      },
+      "files": [
+        {
+          "path": ".l9/architecture.yaml",
+          "sha256": "sha256:233cfa832e603f32034eac7cbc79745b417e3af06a7b9360c3773fe9a7129fe1"
+        },
+        {
+          "path": ".l9/ci.json",
+          "sha256": "sha256:7e74fa2a3247ff0d175f8343f62492cf3e2c81691373236cd12fd0fa31756a2c"
+        },
+        {
+          "path": ".l9/gate-registration.json",
+          "sha256": "sha256:368e2194594ce7b1f91b84696d51833045c907358ec8c28ecc0b083b3826b118"
+        },
+        {
+          "path": ".l9/ownership.yaml",
+          "sha256": "sha256:052bb944aed73e1e369bd1bbc7c638b9fecbf931c3179354999016807dace938"
+        },
+        {
+          "path": ".l9/repo-contracts.json",
+          "sha256": "sha256:e8c70c29b67203cc052d6130c1a5462674adb65b49e256cc89a583279ae05f92"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "sha256:e1860d20befc8d16e2fea82353f6682e45fb7b2186e4385ead26745b12125f56"
+        },
+        {
+          "path": "ARCHITECTURE.md",
+          "sha256": "sha256:382cfe6a0e6aed2efe79af4dd64af2569033336020db8be4c3be13d5c87f50cb"
+        },
+        {
+          "path": "README.md",
+          "sha256": "sha256:e34afd681b3b9e8c68fe87011848b1e0ddb25cd8d7a14a26ae3886c141623ab6"
+        },
+        {
+          "path": "Repo.mk",
+          "sha256": "sha256:b98f67f7dff6fbe9b700579e303978effb150360c29e04a4de89f97c31dcd753"
+        },
+        {
+          "path": "evidence/artifact-manifest.yaml",
+          "sha256": "sha256:89c93c4f9999cdc9e29ee36a80a5bb49a027b97d8bba4ef8f73a856053620a02"
+        },
+        {
+          "path": "evidence/compilation-receipt.yaml",
+          "sha256": "sha256:d6cb09a936dfcb403e9d559c59b8126ab5d9a325daa549ceda1dd06f9d4b21fc"
+        },
+        {
+          "path": "llm.txt",
+          "sha256": "sha256:94a8419c3eefd16ad5e9211c631bf4749f9e0521154d234aacf89526fb4b8629"
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "sha256:73b4f4663511f996e96a0118843317302823bfd0ca7b0a0f4d5227cbe41b5d75"
+        },
+        {
+          "path": "src/l9_state/__init__.py",
+          "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+        },
+        {
+          "path": "src/l9_state/adapters/__init__.py",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "src/l9_state/adapters/memory.py",
+          "sha256": "sha256:a35da2d6151d550830a69a5a8a133b2955dd5ec6ec5f5da1728854fecac81fc2"
+        },
+        {
+          "path": "src/l9_state/adapters/mongodb.py",
+          "sha256": "sha256:bde735f785d1790e4e31311aed5ccfbe8c53ded382531138d6906e035c7b7cfd"
+        },
+        {
+          "path": "src/l9_state/adapters/mongodb_contract.py",
+          "sha256": "sha256:b0695cdd7e8b8b58f25fca71d270d04412e54383ad4c841edcc3cbd53f4b8fe7"
+        },
+        {
+          "path": "src/l9_state/bindings/__init__.py",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "src/l9_state/bindings/gate.py",
+          "sha256": "sha256:1bc84e96bcf4dea40ff67c378150d554dbbd6dd261d8f0ebea9a8c84d8c8cfca"
+        },
+        {
+          "path": "src/l9_state/catalog.py",
+          "sha256": "sha256:1f0424f68a2497ed5ba3fc7984ce7c631bdbb4b837b3b8d0325a194ac348697e"
+        },
+        {
+          "path": "src/l9_state/cursor.py",
+          "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+        },
+        {
+          "path": "src/l9_state/digests.py",
+          "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+        },
+        {
+          "path": "src/l9_state/errors.py",
+          "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+        },
+        {
+          "path": "src/l9_state/execution.py",
+          "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+        },
+        {
+          "path": "src/l9_state/internal_models.py",
+          "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+        },
+        {
+          "path": "src/l9_state/lifecycle.py",
+          "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+        },
+        {
+          "path": "src/l9_state/models.py",
+          "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+        },
+        {
+          "path": "src/l9_state/outcomes.py",
+          "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+        },
+        {
+          "path": "src/l9_state/ports.py",
+          "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+        },
+        {
+          "path": "src/l9_state/service.py",
+          "sha256": "sha256:8a3193ffe8598cd4891cadaded5168251ee0a882b6d30344f7614674cfaae061"
+        },
+        {
+          "path": "src/l9_state_node/__init__.py",
+          "sha256": "sha256:af7780bdb3a75adf9ed1aefa91adbf67d6fb525e901811a505f4fd956daafddf"
+        },
+        {
+          "path": "src/l9_state_node/composition.py",
+          "sha256": "sha256:15e4e1e789a8a258ae86455c0ef0458c265bcf3fa5f115c2d6c0bdffcf40bc8a"
+        }
+      ],
+      "manifest_digest": "sha256:1c819e1f921c32ec487400b897aaac33f94e1c0633eadc0c1096c903ad8e4a8f",
+      "manifest_schema": "l9.semantic-compiler.node-artifact-manifest/v1"
+    },
+    "product_ref": "l9.state"
+  },
+  "governing_coordinates": {
+    "canonical_authority": {
+      "admitted": false,
+      "repository": "Quantum-L9/.github",
+      "revision": "31b4f4f699becb1437b4804c308650bbad60c00e"
+    },
+    "conformance_closure": {
+      "authority_status": "candidate_not_admitted",
+      "compiler": {
+        "name": "l9-semantic-compiler",
+        "version": "0.16.0"
+      },
+      "digest": "sha256:6776d0fee607765841e574af39f8146d037e3ca2993726bd37655155d7c2a663",
+      "product_manifest_closure_digest": "sha256:7e0322e284428775ae832205e2ed271792028ae563d065ea863a78360a69f3b1",
+      "schema": "l9.conformance-closure/v1",
+      "suite_binding": "pytest/v2"
+    },
+    "conformance_ir": {
+      "digest": "sha256:6bf27d31088240c7e784a016a87bd5e1c767d26d6233630e91972e1c42d872a5",
+      "ref": "l9.conformance-ir/v1",
+      "semantic_digest": "sha256:d92f7bc3f8935385dc95e259a8203797b630ad92cae6c7376626eef9460e336b"
+    },
+    "fixture_ir": {
+      "digest": "sha256:89c6bdad9ccbc535b27a3e6a3b7da8e7b4ce9c04b13046d379e0a489e7c6a1bf",
+      "ref": "l9.fixture-ir/v1",
+      "semantic_digest": "sha256:f627abb24bcea28a752dd72f1376e9087322f8a13b3bd9beb1099a59a61a21e7"
+    },
+    "harness": {
+      "digest": "sha256:0adbfe5c9b7fe6e6c3c57050c93b49968a772ddc6741e63d84d29702d26aa7fb",
+      "driver_ref": "l9_state_conformance_harness.driver:create_driver",
+      "files": [
+        {
+          "path": "src/l9_state_conformance_harness/__init__.py",
+          "sha256": "sha256:5f648f545591b3e7cf39806ebf8e38c60d14491390c4e3b44ab3c98b7fd7d142"
+        },
+        {
+          "path": "src/l9_state_conformance_harness/controls.py",
+          "sha256": "sha256:b6113e01c1d08924de02e6eee3f2eda6362e51a9c18143ca1f5cc19b02709034"
+        },
+        {
+          "path": "src/l9_state_conformance_harness/driver.py",
+          "sha256": "sha256:efa18eeb555631c0b5dc3fe793dd01c8eb5ef1ae1200ed4bac69329c7bb4662c"
+        },
+        {
+          "path": "src/l9_state_conformance_harness/observations.py",
+          "sha256": "sha256:87dd57cb989564ce8c9a444e44a0fc8446b74cb391997c2d9c52110e178e123d"
+        }
+      ],
+      "root": "src/l9_state_conformance_harness",
+      "source_revision": "711da68",
+      "source_revision_basis": "caller_supplied"
+    },
+    "profiles": [],
+    "rendered_suite": {
+      "digest": "sha256:98eed551a6b8d8028be07e6bde0b1a07a7c31ca6a9b8f7f92848434fa1b631b2",
+      "files": [
+        {
+          "path": "conftest.py",
+          "sha256": "sha256:de605ed4c1bce8eedc14daa061a21a6f13dab61ad713d91dacc897fbb6c6fb07"
+        },
+        {
+          "path": "l9_conformance_cases.json",
+          "sha256": "sha256:7f4d2c0502250d3e9dc0d79dc7108a54e93a6eac57d45982560df31b6b11bc8a"
+        },
+        {
+          "path": "l9_conformance_eval.py",
+          "sha256": "sha256:004baaf7e72427fecf351770f59eb34310f83a918a0b573c7a5adebdf82f819f"
+        },
+        {
+          "path": "test_l9_conformance.py",
+          "sha256": "sha256:ad645da60715cee739865172f86b7486258f6cc241b27bb1431057df3d1639e1"
+        }
+      ]
+    },
+    "semantic_source_digests": [
+      {
+        "digest": "sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6",
+        "ref": "l9.conformance-ir/v1"
+      },
+      {
+        "digest": "sha256:8d9443ba1222171c06464af7279081e19f79be5e0ce2e172e22c08e18dff4a14",
+        "ref": "l9.fixture-ir/v1"
+      },
+      {
+        "digest": "sha256:e7182acefd2d28b25bf057b70a3c034c3be5bff22c86bc0ca919d5737a0efe7b",
+        "ref": "l9.harness-surface/v1"
+      }
+    ]
+  },
+  "observation_or_outcome": {
+    "birth_gate": {
+      "birth_passable": false,
+      "open_evidence_obligations": [
+        {
+          "law_refs": [
+            "STATE-DOMAIN-001"
+          ],
+          "obligation_id": "obl.STATE-DOMAIN-001",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "STATE-PROVIDER-001"
+          ],
+          "obligation_id": "obl.STATE-PROVIDER-001",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "STATE-BIRTH-001"
+          ],
+          "obligation_id": "obl.STATE-BIRTH-001",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "STATE-BUDGET-002"
+          ],
+          "obligation_id": "obl.STATE-BUDGET-002",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        }
+      ],
+      "reasons": [
+        "obl.STATE-ATOMIC-001: verdict error",
+        "obl.STATE-FENCE-001: verdict error",
+        "obl.STATE-IDEMP-001: unresolved under a fixture_replay law",
+        "obl.STATE-REV-001: verdict error",
+        "obl.STATE-SCHEMA-001: verdict error",
+        "obl.STATE-JOURNAL-001: verdict error",
+        "obl.STATE-CURSOR-001: verdict error",
+        "obl.STATE-CLAIM-001: verdict error",
+        "obl.STATE-TENANT-001: verdict error",
+        "obl.STATE-READ-001: verdict error",
+        "obl.STATE-RETENTION-001: verdict error",
+        "obl.STATE-RECOVERY-001: verdict error",
+        "obl.STATE-EVENT-001: verdict error",
+        "obl.STATE-GATE-001: unresolved under a fixture_replay law",
+        "obl.STATE-EVENT-OPT-001: verdict error",
+        "obl.STATE-BUDGET-001: verdict error",
+        "obl.STATE-OUTCOME-001: verdict error",
+        "obl.STATE-OUTCOME-002: verdict error",
+        "obl.STATE-OUTCOME-003: verdict error",
+        "obl.STATE-AMBIGUITY-001: verdict error",
+        "obl.STATE-PROBLEM-001: unresolved under a fixture_replay law",
+        "obl.STATE-RETRY-001: verdict error",
+        "obl.STATE-RETRY-002: verdict error",
+        "obl.STATE-LIFECYCLE-001: verdict error",
+        "obl.STATE-RESTORE-001: verdict error",
+        "obl.STATE-ERASE-001: verdict error",
+        "obl.STATE-RETENTION-002: verdict error"
+      ],
+      "rule": "birth_passable iff no obligation is fail or error and every unresolved obligation is governed only by laws whose law_index verification_class is static_inspection or external_runtime_evidence; those remain unresolved and are open evidence obligations"
+    },
+    "obligations": [
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.commits_next_revision_with_event",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-ATOMIC-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-ATOMIC-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-DOMAIN-001",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.STATE-DOMAIN-001",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.acquires_first_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.active_claim_requires_exact_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.foreign_holder_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.second_claim_while_active_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.lease_reassignment_increments_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.renew.extends_lease_with_same_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.renew.stale_fence_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.renew.expired_claim_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.release.expired_claim_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-FENCE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-FENCE-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-IDEMP-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-IDEMP-001",
+        "reason": "IR disposition unresolved (unresolved: a witness case is unresolved or none is executable)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.get.current_and_named_revisions",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.commits_next_revision_with_event",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.stale_revision_is_sticky_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.state_digest_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.stale_expected_revision_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.tombstone.suppresses_current_read_only",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.tombstone.object_identity_is_not_reusable",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.restore.creates_new_active_revision",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.history.bounded_paging",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.history.retention_gap_is_history_unavailable",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-REV-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-REV-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.unadmitted_schema_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.schema_digest_mismatch_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-SCHEMA-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-SCHEMA-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-PROVIDER-001",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.STATE-PROVIDER-001",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.commits_next_revision_with_event",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.list.then_events_cold_resume",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.total_order_within_scope",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.bounded_paging_always_returns_cursor",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.ack.commits_checkpoint_used_for_resume",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.retention_gap_requires_cold_resync",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.new_consumer_starts_at_retained_floor",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.ack.regression_is_nondurable_problem",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-JOURNAL-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-JOURNAL-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.list.then_events_cold_resume",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.list.cursor_filter_must_match",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.bounded_paging_always_returns_cursor",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.cursor_is_scope_bound",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.cursor_is_consumer_bound",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.tampered_cursor_is_invalid",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.foreign_consumer_requires_authorization",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.ack.commits_checkpoint_used_for_resume",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.history.bounded_paging",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.retention_gap_requires_cold_resync",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-CURSOR-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-CURSOR-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.claim.acquires_first_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.active_claim_requires_exact_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.foreign_holder_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.release.foreign_holder_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-CLAIM-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-CLAIM-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.tenants_are_isolated",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.cursor_is_scope_bound",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.foreign_consumer_requires_authorization",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.operation.inspect.authorization_precedes_replay",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-TENANT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-TENANT-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.get.current_and_named_revisions",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.read.observations_create_no_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-READ-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-READ-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.claim.lease_reassignment_increments_fence",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.renew.expired_claim_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.release.expired_claim_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.history.retention_gap_is_history_unavailable",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.retention_gap_requires_cold_resync",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.new_consumer_starts_at_retained_floor",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETENTION-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETENTION-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.operation.inspect.reports_found_and_not_found",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RECOVERY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RECOVERY-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.events.total_order_within_scope",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-EVENT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-EVENT-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-GATE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-GATE-001",
+        "reason": "IR disposition unresolved (unresolved: a witness case is unresolved or none is executable)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-BIRTH-001",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.STATE-BIRTH-001",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.list.then_events_cold_resume",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-EVENT-OPT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-EVENT-OPT-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.get.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.list.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.history.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-BUDGET-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-BUDGET-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-BUDGET-002",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "obl.STATE-BUDGET-002",
+        "reason": "IR disposition unresolved (unresolved: verification class external_runtime_evidence is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.exact_replay_returns_original_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.operation.inspect.reports_found_and_not_found",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.operation.inspect.cross_principal_visibility",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-OUTCOME-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-OUTCOME-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.existing_object_is_sticky_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.unadmitted_schema_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.unadmitted_retention_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.stale_revision_is_sticky_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.state_digest_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.missing_object_is_durable_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.missing_object_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-OUTCOME-002",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-OUTCOME-002",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.exact_replay_returns_original_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.existing_object_is_sticky_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.stale_revision_is_sticky_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.changed_world_retry_needs_new_operation",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-OUTCOME-003",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-OUTCOME-003",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-AMBIGUITY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-AMBIGUITY-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-PROBLEM-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-PROBLEM-001",
+        "reason": "IR disposition unresolved (unresolved: a witness case is unresolved or none is executable)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.malformed_request_is_nondurable_problem",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.create.storage_unavailable_precommit_is_same_operation_retry",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.get.storage_unavailable_read_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.get.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.list.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.events.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.history.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETRY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETRY-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.existing_object_is_sticky_conflict",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.transition.changed_world_retry_needs_new_operation",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETRY-002",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETRY-002",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.transition.tombstoned_object_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.tombstone.suppresses_current_read_only",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.tombstone.already_tombstoned_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.tombstone.object_identity_is_not_reusable",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.restore.creates_new_active_revision",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-LIFECYCLE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-LIFECYCLE-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.restore.creates_new_active_revision",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.restore.active_object_conflicts",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.restore.source_must_be_retained_prior_revision",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RESTORE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RESTORE-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-ERASE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-ERASE-001",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.unadmitted_retention_is_refused",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          },
+          {
+            "case_id": "state.erase.is_not_a_gate_action",
+            "detail": "outcome record: error",
+            "record_digest": "<junit report digest: report carries a timestamp and hostname>",
+            "verdict": "error"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETENTION-002",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETENTION-002",
+        "required": true,
+        "verdict": "error",
+        "verification_class": "fixture_replay"
+      }
+    ],
+    "overall_verdict": "error"
+  },
+  "producer_identity": {
+    "code_digest": "<producer code digest: varies with producer source bytes>",
+    "runner": "l9-conformance/runner",
+    "version": "0.2.0"
+  },
+  "receipt_type": "l9.receipt/conformance@1",
+  "schema": "l9-conformance/conformance-receipt@1",
+  "verification_basis": {
+    "case_records": [
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.commits_next_revision_with_event",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.acquires_first_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.active_claim_requires_exact_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.foreign_holder_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.second_claim_while_active_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.lease_reassignment_increments_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.renew.extends_lease_with_same_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.renew.stale_fence_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.renew.expired_claim_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.release.expired_claim_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.get.current_and_named_revisions",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.commits_next_revision_with_event",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.stale_revision_is_sticky_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.state_digest_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.stale_expected_revision_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.tombstone.suppresses_current_read_only",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.tombstone.object_identity_is_not_reusable",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.restore.creates_new_active_revision",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.history.bounded_paging",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.history.retention_gap_is_history_unavailable",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.unadmitted_schema_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.schema_digest_mismatch_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.commits_next_revision_with_event",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.list.then_events_cold_resume",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.total_order_within_scope",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.bounded_paging_always_returns_cursor",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.ack.commits_checkpoint_used_for_resume",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.retention_gap_requires_cold_resync",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.new_consumer_starts_at_retained_floor",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.ack.regression_is_nondurable_problem",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.list.then_events_cold_resume",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.list.cursor_filter_must_match",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.bounded_paging_always_returns_cursor",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.cursor_is_scope_bound",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.cursor_is_consumer_bound",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.tampered_cursor_is_invalid",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.foreign_consumer_requires_authorization",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.ack.commits_checkpoint_used_for_resume",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.history.bounded_paging",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.retention_gap_requires_cold_resync",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.acquires_first_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.active_claim_requires_exact_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.foreign_holder_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.release.foreign_holder_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.tenants_are_isolated",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.cursor_is_scope_bound",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.foreign_consumer_requires_authorization",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.operation.inspect.authorization_precedes_replay",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.get.current_and_named_revisions",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.read.observations_create_no_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.lease_reassignment_increments_fence",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.renew.expired_claim_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.release.expired_claim_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.history.retention_gap_is_history_unavailable",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.retention_gap_requires_cold_resync",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.new_consumer_starts_at_retained_floor",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.operation.inspect.reports_found_and_not_found",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.total_order_within_scope",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.list.then_events_cold_resume",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.get.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.list.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.history.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.exact_replay_returns_original_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.operation.inspect.reports_found_and_not_found",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.operation.inspect.cross_principal_visibility",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.existing_object_is_sticky_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.unadmitted_schema_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.unadmitted_retention_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.stale_revision_is_sticky_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.state_digest_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.missing_object_is_durable_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.missing_object_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.exact_replay_returns_original_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.existing_object_is_sticky_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.stale_revision_is_sticky_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.changed_world_retry_needs_new_operation",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.malformed_request_is_nondurable_problem",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.storage_unavailable_precommit_is_same_operation_retry",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.get.storage_unavailable_read_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.get.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.list.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.events.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.history.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.existing_object_is_sticky_conflict",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.changed_world_retry_needs_new_operation",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.transition.tombstoned_object_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.tombstone.suppresses_current_read_only",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.tombstone.already_tombstoned_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.tombstone.object_identity_is_not_reusable",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.restore.creates_new_active_revision",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.restore.creates_new_active_revision",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.restore.active_object_conflicts",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.restore.source_must_be_retained_prior_revision",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.create.unadmitted_retention_is_refused",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      },
+      {
+        "case_id": "state.erase.is_not_a_gate_action",
+        "exit_code": 1,
+        "junit_digest": "<junit report digest: report carries a timestamp and hostname>"
+      }
+    ],
+    "isolation": {
+      "achieved": "fresh_tempdir_fresh_process_scrubbed_env",
+      "level": "process",
+      "limitations": [
+        "no container, network namespace, or filesystem sandbox",
+        "network is not blocked; proxy and credential environment variables are not passed to cases"
+      ],
+      "network": "best_effort_unrestricted",
+      "requested": "fresh_subject_per_case"
+    },
+    "reproduction": "golden"
+  }
+}
