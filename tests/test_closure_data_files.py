@@ -164,3 +164,30 @@ def test_invalid_data_files_refuse(compiled: tuple[Path, Path], entries: Any, ma
     with pytest.raises(closure.ClosureRefused, match=match):
         closure.load(closure_json)
     _refused(closure_json, product, match)
+
+
+# --- Auditor findings (auditor-2, CONF-G1 contract, l9-conformance#12) ---
+
+
+def test_auditor_a_data_file_behind_a_symlinked_directory_refuses(
+    compiled: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """CONF-G1: a symlink fails closed. Only the leaf is checked today, so a product
+    directory that is a symlink to a tree outside the product lets the closure bind and
+    lay out a file that is not in the product at all."""
+    closure_json, product = compiled
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    secret = outside / "state.json"
+    secret.write_text("not product data\n", encoding="utf-8")
+    (product / "linked").symlink_to(outside, target_is_directory=True)
+    _with_data_files(closure_json, [{"path": "linked/state.json", "sha256": sha256_file(secret)}])
+
+    def bind_and_check() -> None:
+        loaded = closure.load(closure_json)
+        closure.check_driver(loaded, harness.bind(closure.harness_request(loaded, product)))
+
+    with pytest.raises((closure.ClosureRefused, harness.HarnessRefused)):
+        bind_and_check()
+    with pytest.raises(RunnerRefusal):
+        run_closure(_request(closure_json, product))
