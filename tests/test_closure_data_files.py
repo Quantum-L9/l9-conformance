@@ -52,8 +52,9 @@ def _rewrite(closure_json: Path, mutate: Callable[[dict[str, Any]], None]) -> No
 
 
 def _refused(closure_json: Path, product: Path, match: str) -> None:
+    request = _request(closure_json, product)
     with pytest.raises(RunnerRefusal, match=match):
-        run_closure(_request(closure_json, product))
+        run_closure(request)
 
 
 @pytest.fixture
