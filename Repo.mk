@@ -36,6 +36,7 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_audit_l1_producer_labels.py \
 	tests/test_catalog.py \
 	tests/test_closure.py \
+	tests/test_closure_data_files.py \
 	tests/test_harness.py \
 	tests/test_ir_v1.py \
 	tests/test_node_artifact.py \

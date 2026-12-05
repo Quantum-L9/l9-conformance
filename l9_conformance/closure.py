@@ -18,7 +18,10 @@ suite file set, node artifact, ruling-D5 harness binding):
 * the suite: ``suite_binding`` is ``pytest/v2`` and its case table names the same product
   and closure (its bytes are verified by the runner against ``suite_files``);
 * the driver: ``driver_factory`` names ``module:factory`` whose module file is the one the
-  spec imports; the ruling-D5 harness binding must hold that file at the closure's digest.
+  spec imports; the ruling-D5 harness binding must hold that file at the closure's digest;
+* the driver's data files: optional ``driver_factory.data_files`` (product-relative files
+  outside the harness root, sorted and unique, each with a raw-byte sha256) are handed to
+  the harness binding, which must hold each at exactly the closure's digest.
 
 Nothing here admits, authorizes or reconciles: an unknown schema, status or field refuses.
 """
@@ -52,12 +55,21 @@ class ClosureRefused(RuntimeError):
 
 
 @dataclass(frozen=True)
+class DataFile:
+    """A product file the harness reads, bound by the digest of its raw bytes."""
+
+    path: str
+    sha256: str
+
+
+@dataclass(frozen=True)
 class DriverFactory:
     driver: str
     module_path: str
     digest: str
     harness_root: str
     import_root: str
+    data_files: tuple[DataFile, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -143,12 +155,14 @@ def _driver(value: Any) -> DriverFactory:
     driver = _str(m, "driver", where)
     if not _DRIVER_SPEC.fullmatch(driver):
         raise ClosureRefused(f"{where}.driver {driver!r} is not module:factory")
+    harness_root_rel = _rel(_str(m, "harness_root", where), f"{where}.harness_root")
     factory = DriverFactory(
         driver=driver,
         module_path=_rel(_str(m, "module_path", where), f"{where}.module_path"),
         digest=_digest(m, "digest", where),
-        harness_root=_rel(_str(m, "harness_root", where), f"{where}.harness_root"),
+        harness_root=harness_root_rel,
         import_root=_rel(_str(m, "import_root", where), f"{where}.import_root"),
+        data_files=_data_files(m, harness_root_rel),
     )
     harness_root = PurePosixPath(factory.harness_root)
     if harness_root.parent != PurePosixPath(factory.import_root):
@@ -163,6 +177,28 @@ def _driver(value: Any) -> DriverFactory:
             f"from import_root {factory.import_root}"
         )
     return factory
+
+
+def _data_files(driver_factory: Mapping[str, Any], harness_root: str) -> tuple[DataFile, ...]:
+    """``driver_factory.data_files``: absent means none; present, every entry is checked."""
+    if "data_files" not in driver_factory:
+        return ()
+    where = "closure.driver_factory.data_files"
+    root = PurePosixPath(harness_root)
+    files: list[DataFile] = []
+    for i, raw in enumerate(_list(driver_factory["data_files"], where)):
+        entry_where = f"{where}[{i}]"
+        entry = _mapping(raw, entry_where)
+        path = _rel(_str(entry, "path", entry_where), f"{entry_where}.path")
+        posix = PurePosixPath(path)
+        if posix == root or root in posix.parents:
+            raise ClosureRefused(f"{entry_where}.path {path!r} is inside the harness root")
+        if files and path == files[-1].path:
+            raise ClosureRefused(f"{entry_where}.path {path!r} is bound more than once")
+        if files and path < files[-1].path:
+            raise ClosureRefused(f"{where}: entries are not sorted by path ({path!r})")
+        files.append(DataFile(path=path, sha256=_digest(entry, "sha256", entry_where)))
+    return tuple(files)
 
 
 def _suite_files(document: Mapping[str, Any]) -> tuple[ir.SuiteFile, ...]:
@@ -366,17 +402,28 @@ def harness_request(closure: Closure, product_root: Path) -> harness.HarnessRequ
     for part in PurePosixPath(driver.harness_root).parents:
         if (product_root / part).is_symlink():
             raise ClosureRefused(f"harness root path component {part} is a symlink")
+    for data_file in driver.data_files:
+        # A symlink anywhere on the path, parent directories included, could bind and lay
+        # out bytes that are not in the product.
+        where = f"driver_factory.data_files {data_file.path}"
+        _inside(product_root, data_file.path, where)
+        posix = PurePosixPath(data_file.path)
+        for part in (posix, *posix.parents):
+            if (product_root / part).is_symlink():
+                raise ClosureRefused(f"{where}: path component {part} is a symlink")
     return harness.HarnessRequest(
         root_dir=root_dir,
         root=driver.harness_root,
         source_revision=closure.source_revision,
         driver_ref=driver.driver,
         product_dir=product_root,
+        data_files=tuple(f.path for f in driver.data_files),
     )
 
 
 def check_driver(closure: Closure, binding: harness.HarnessBinding) -> None:
-    """The D5 binding must hold the driver module at exactly the closure's digest."""
+    """The D5 binding must hold the driver module, and every data file the closure names,
+    at exactly the closure's digest."""
     bound = {f["path"]: f["sha256"] for f in binding.files}
     actual = bound.get(closure.driver.module_path)
     if actual is None:
@@ -385,6 +432,15 @@ def check_driver(closure: Closure, binding: harness.HarnessBinding) -> None:
         raise ClosureRefused(
             f"driver module digest mismatch: bound {closure.driver.digest}, actual {actual}"
         )
+    for data_file in closure.driver.data_files:
+        actual = bound.get(data_file.path)
+        if actual is None:
+            raise ClosureRefused(f"driver data file {data_file.path} is not in the harness")
+        if actual != data_file.sha256:
+            raise ClosureRefused(
+                f"driver data file digest mismatch for {data_file.path}: "
+                f"bound {data_file.sha256}, actual {actual}"
+            )
 
 
 def coordinates(closure: Closure) -> dict[str, Any]:
