@@ -403,13 +403,14 @@ def harness_request(closure: Closure, product_root: Path) -> harness.HarnessRequ
         if (product_root / part).is_symlink():
             raise ClosureRefused(f"harness root path component {part} is a symlink")
     for data_file in driver.data_files:
-        # The leaf is checked by the harness binding; a symlinked directory above it
-        # would bind and lay out bytes from outside the product.
-        for part in PurePosixPath(data_file.path).parents:
+        # A symlink anywhere on the path, parent directories included, could bind and lay
+        # out bytes that are not in the product.
+        where = f"driver_factory.data_files {data_file.path}"
+        _inside(product_root, data_file.path, where)
+        posix = PurePosixPath(data_file.path)
+        for part in (posix, *posix.parents):
             if (product_root / part).is_symlink():
-                raise ClosureRefused(
-                    f"driver data file {data_file.path} path component {part} is a symlink"
-                )
+                raise ClosureRefused(f"{where}: path component {part} is a symlink")
     return harness.HarnessRequest(
         root_dir=root_dir,
         root=driver.harness_root,
