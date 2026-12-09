@@ -41,6 +41,7 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_ir_v1.py \
 	tests/test_node_artifact.py \
 	tests/test_packaging.py \
+	tests/test_qualifiers_runtime.py \
 	tests/test_qualifiers_static.py \
 	tests/test_receipt_golden.py \
 	tests/test_receipt_schema.py \

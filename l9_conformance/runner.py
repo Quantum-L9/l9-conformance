@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -52,6 +53,8 @@ from l9_conformance import (
 )
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
 from l9_conformance.qualifiers import law_index
+from l9_conformance.qualifiers.runtime_evidence import EvidenceInput, LoadedEvidence
+from l9_conformance.qualifiers.runtime_evidence import load_input as load_runtime_evidence
 from l9_conformance.receipt import (
     AUTHORITY,
     CLAIM,
@@ -121,6 +124,9 @@ class RunRequest:
     # Run the independent qualifiers (l9_conformance.qualifiers) over the verified inputs
     # before any peer code executes, and record their evidence as ``qualifications``.
     qualify: bool = False
+    # External runtime evidence (l9-conformance/runtime-evidence@1) and the sha256 the caller
+    # binds it to; read only by a qualifying run, and only when bound.
+    runtime_evidence: EvidenceInput | None = None
 
 
 @dataclass(frozen=True)
@@ -135,6 +141,7 @@ class ClosureRunRequest:
     catalog_index: Path = CATALOG_INDEX
     reproduction: str = "python3 scripts/run_conformance.py --closure <closure.json> <inputs>"
     qualify: bool = False
+    runtime_evidence: EvidenceInput | None = None
 
 
 @dataclass(frozen=True)
@@ -431,6 +438,7 @@ def verify_closure(request: ClosureRunRequest) -> RunRequest:
         suite_binding=binding,
         bound_closure=bound,
         qualify=request.qualify,
+        runtime_evidence=request.runtime_evidence,
     )
 
 
@@ -672,8 +680,13 @@ def _governing_laws(
     ]
 
 
-def qualify(request: RunRequest, verified: _Verified) -> list[dict[str, Any]]:
-    """Run every independent qualifier over the verified, not-yet-executed inputs."""
+def qualify(
+    request: RunRequest, verified: _Verified, loaded: LoadedEvidence | None = None
+) -> list[dict[str, Any]]:
+    """Run every independent qualifier over the verified, not-yet-executed inputs.
+
+    ``loaded`` is the run's runtime evidence read once; the receipt binds the same read.
+    """
     cir = verified.conformance_ir
     return qualifiers.qualify(
         [
@@ -688,14 +701,29 @@ def qualify(request: RunRequest, verified: _Verified) -> list[dict[str, Any]]:
         artifact_dir=request.artifact_dir,
         artifact_files=verified.artifact.files,
         law_statements=law_index.statements(request.fixture_ir_path.read_bytes()),
+        subject={
+            "source_revision": request.source_revision,
+            "manifest_digest": verified.artifact.manifest_digest,
+        },
+        runtime_evidence=request.runtime_evidence,
+        loaded=loaded,
     )
 
 
 def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     verified = verify_inputs(request)
     cir = verified.conformance_ir
-    # Qualifiers read the verified bytes before any peer-supplied code runs.
-    qualifications = qualify(request, verified) if request.qualify else None
+    if request.runtime_evidence is not None and not request.qualify:
+        raise RunnerRefusal("runtime evidence is read only by a qualifying run (qualify=True)")
+    # Qualifiers read the verified bytes before any peer-supplied code runs. The runtime
+    # evidence is read exactly once: the record judges, and the receipt binds, that read.
+    qualifications: list[dict[str, Any]] | None = None
+    runtime_coordinates: dict[str, Any] | None = None
+    if request.qualify:
+        loaded = load_runtime_evidence(request.runtime_evidence)
+        qualifications = qualify(request, verified, loaded)
+        if request.runtime_evidence is not None:
+            runtime_coordinates = loaded.coordinates
     obligations_out: list[dict[str, Any]] = []
     case_records: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="l9-conformance-run-") as work:
@@ -812,6 +840,9 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
                 if request.bound_closure is not None
                 else {}
             ),
+            **(
+                {"runtime_evidence": runtime_coordinates} if runtime_coordinates is not None else {}
+            ),
         },
         "observation_or_outcome": {
             "obligations": obligations_out,
@@ -860,6 +891,8 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
 WORK_CLOSURE_FILE: Final = "closure/closure.json"
 WORK_PRODUCT_DIR: Final = "product"
 WORK_RECEIPT_FILE: Final = "receipt.json"
+# Read only with --qualify, and only bound by --runtime-evidence-digest (G5).
+WORK_RUNTIME_EVIDENCE_FILE: Final = "runtime-evidence.json"
 CLI_REPRODUCTION: Final = "l9-conformance-run  # in the work dir: closure/closure.json, product"
 MAX_TIMEOUT_SECONDS: Final = 86400.0
 DEFAULT_TIMEOUT_SECONDS: Final = 120.0
@@ -897,7 +930,23 @@ def work_dir_parser(
         action="store_true",
         help="also run the independent qualifiers and record their evidence in the receipt",
     )
+    out.add_argument(
+        "--runtime-evidence-digest",
+        type=evidence_digest,
+        default=None,
+        help=(
+            f"sha256 binding <cwd>/{WORK_RUNTIME_EVIDENCE_FILE} (requires --qualify); "
+            "without it the evidence file is recorded as unbound and not read"
+        ),
+    )
     return out
+
+
+def evidence_digest(value: str) -> str:
+    """argparse type for ``--runtime-evidence-digest``: ``sha256:<64 hex>``."""
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", value):
+        raise argparse.ArgumentTypeError(f"{value!r} is not sha256:<64 lowercase hex>")
+    return value
 
 
 def run_work_dir(
@@ -907,6 +956,7 @@ def run_work_dir(
     run_fn: Callable[[ClosureRunRequest], dict[str, Any]] = run_closure,
     *,
     qualify: bool = False,
+    runtime_evidence_digest: str | None = None,
 ) -> int:
     """Run ``<work>/closure/closure.json`` against ``<work>/product``; write the receipt.
 
@@ -919,6 +969,12 @@ def run_work_dir(
     if not closure_path.is_file():
         print(f"REFUSED: no closure at {closure_path}", file=sys.stderr)
         return 2
+    evidence_file = work / WORK_RUNTIME_EVIDENCE_FILE
+    runtime_evidence = (
+        EvidenceInput(evidence_file, runtime_evidence_digest)
+        if qualify and (runtime_evidence_digest is not None or evidence_file.exists())
+        else None
+    )
     try:
         receipt = run_fn(
             ClosureRunRequest(
@@ -927,6 +983,7 @@ def run_work_dir(
                 timeout_seconds=timeout,
                 reproduction=reproduction,
                 qualify=qualify,
+                runtime_evidence=runtime_evidence,
             )
         )
     except RunnerRefusal as exc:
@@ -944,10 +1001,21 @@ def run_work_dir(
 
 def main(argv: list[str] | None = None) -> int:
     """``l9-conformance-run``: run the closure in the current working directory."""
-    args = work_dir_parser(
+    parser = work_dir_parser(
         "Run <cwd>/closure/closure.json against <cwd>/product; write <cwd>/receipt.json.\n"
         "Exit 0 pass, 1 non-pass receipt, 2 refused (no receipt).",
         qualify_option=True,
-    ).parse_args(argv)
+    )
+    args = parser.parse_args(argv)
+    if args.runtime_evidence_digest is not None and not args.qualify:
+        parser.error("--runtime-evidence-digest requires --qualify")
     reproduction = CLI_REPRODUCTION + (" --qualify" if args.qualify else "")
-    return run_work_dir(Path.cwd(), args.timeout, reproduction, qualify=args.qualify)
+    if args.runtime_evidence_digest is not None:
+        reproduction += f" --runtime-evidence-digest {args.runtime_evidence_digest}"
+    return run_work_dir(
+        Path.cwd(),
+        args.timeout,
+        reproduction,
+        qualify=args.qualify,
+        runtime_evidence_digest=args.runtime_evidence_digest,
+    )

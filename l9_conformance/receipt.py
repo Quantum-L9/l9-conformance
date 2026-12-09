@@ -289,11 +289,18 @@ def verify_receipt_inputs(
 
 
 def verify_qualifications(
-    receipt: Mapping[str, Any], *, artifact_dir: Path, fixture_ir_bytes: bytes
+    receipt: Mapping[str, Any],
+    *,
+    artifact_dir: Path,
+    fixture_ir_bytes: bytes,
+    runtime_evidence_path: Path | None = None,
 ) -> None:
-    """Verify a receipt, then re-execute every qualifier over the supplied artifact bytes."""
+    """Verify a receipt, then re-execute every qualifier over the supplied bytes.
+
+    ``runtime_evidence_path`` must be given exactly when the receipt binds runtime evidence.
+    """
     verify_receipt(receipt)
     try:
-        qualifiers.rederive(receipt, artifact_dir, fixture_ir_bytes)
+        qualifiers.rederive(receipt, artifact_dir, fixture_ir_bytes, runtime_evidence_path)
     except qualifiers.QualificationInvalid as exc:
         raise ReceiptInvalid(f"qualification: {exc}") from exc

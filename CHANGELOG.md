@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Runtime-evidence qualifier and evidence input (SCE-UNBLOCK-01 lane G5): the new input schema
+  `l9_conformance/schemas/runtime-evidence-1.schema.json` (`l9-conformance/runtime-evidence@1`) carries
+  externally produced observations. They are bound by the caller's sha256
+  (`RunRequest.runtime_evidence` / `ClosureRunRequest.runtime_evidence`, or `<work>/runtime-evidence.json`
+  with `--runtime-evidence-digest`) and recorded in receipt@2 `governing_coordinates.runtime_evidence`.
+  `qualifiers/runtime_evidence.py` judges STATE-BUDGET-002 against pinned criteria. Absent or unbound
+  evidence is `unqualified`; tampered, malformed, insufficient or mismatched evidence is `error`; an
+  attempt past its ExecutionBudget is `failed`. Verdicts are unchanged.
+
 - Static-inspection qualifier (SCE-UNBLOCK-01 lane G4): `l9_conformance/qualifiers/` inspects the bound
   node-artifact files without running them, against l9-conformance's pinned criteria
   (`qualifiers/criteria/static-inspection-authoritative-state-1.yaml`, laws STATE-DOMAIN-001,

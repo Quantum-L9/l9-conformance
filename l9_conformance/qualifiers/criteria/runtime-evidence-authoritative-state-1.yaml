@@ -1,0 +1,43 @@
+# External-runtime-evidence criteria for the authoritative-state product l9.state (candidate).
+#
+# Owner: l9-conformance (executable conformance). The evidence producer and the product under
+# test never define these criteria.
+#
+# Basis: Quantum-L9/.github v3.48.0 (lock 575ed15e) semantics/fixture_ir.schema.yaml
+# verification_classes.external_runtime_evidence: "The law is proven only by evidence produced
+# outside the fixture harness (for example production telemetry)." The evidence reaches the
+# runner as an l9-conformance/runtime-evidence@1 document (schemas/runtime-evidence-1.schema.json)
+# bound by the caller's sha256 and recorded by digest in the receipt.
+#
+# Each law entry binds the exact law statement it judges. A different statement in the fixture
+# IR, or evidence collected for a different statement, is an error and is never reinterpreted.
+#
+# This file is immutable once a receipt cites it: a change is a new @N file and a new pinned
+# digest (l9_conformance/qualifiers/runtime_evidence.py CRITERIA).
+schema: l9-conformance/runtime-evidence-criteria@1
+id: l9-conformance/runtime-evidence-criteria/authoritative-state@1
+owner: l9-conformance
+status: candidate
+product_ref: l9.state
+limitations:
+  - A qualified outcome attests only that every observed attempt in the bound evidence ended within
+    its operation's ExecutionBudget. It covers only the operations the evidence observed, and it is
+    never a pass of the obligation.
+  - The qualifier checks the evidence's form, subject, law statement and arithmetic. It cannot check
+    that the producer observed faithfully. The producer is recorded and is not trusted as a verdict.
+laws:
+  - law_ref: STATE-BUDGET-002
+    statement: Provider retries, transaction retries, commit attempts, and reconciliation never outlive
+      ExecutionBudget.
+    rules:
+      - id: governed-attempts-observed
+        kind: minimum_governed_attempts
+        description: The evidence observes at least this many attempts of the governed kinds. Less is
+          insufficient evidence (an error), never a qualification.
+        minimum: 1
+        attempt_kinds: [provider_retry, transaction_retry, commit_attempt, reconciliation]
+      - id: attempts-within-budget
+        kind: attempts_end_within_budget
+        description: Every attempt of a governed kind ends no later than its operation's ExecutionBudget
+          (ended_ms <= budget_ms) and never ends before it starts.
+        attempt_kinds: [provider_retry, transaction_retry, commit_attempt, reconciliation]
