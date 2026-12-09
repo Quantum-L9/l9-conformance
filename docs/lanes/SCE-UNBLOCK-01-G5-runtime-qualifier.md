@@ -67,12 +67,15 @@ and the optional `governing_coordinates.runtime_evidence`.
   cannot check that the observations were faithful. The criteria state this limitation.
 - **Runtime evidence without `qualify` refuses** (`RunnerRefusal`). A run never accepts an input it will not read.
 - **The re-run records `unqualified` for STATE-BUDGET-002.** No external runtime evidence for l9-state 354a177
-  exists, and none is fabricated.
+  exists, and none is fabricated. The CTO confirmed this ([SU-M4]); a follow-on lane supplies real evidence.
+- **Birth gate** (CTO answer [SU-M4]): `failed` and `error` block `birth_passable`, and `unqualified` never blocks.
 
 ## Write paths
 
 `l9_conformance/**`, `tests/**`, `docs/lanes/SCE-UNBLOCK-01-G5-runtime-qualifier.md`, `CHANGELOG.md`, `README.md`.
-`Repo.mk` (`REPO_TEST_FAST_PATHS` entry for the new test module) only on the CTO's answer.
+`Repo.mk`, limited to the `REPO_TEST_FAST_PATHS` entry `tests/test_qualifiers_runtime.py` (CTO answer [SU-M4]). It
+is published as a stacked child of #15 (CTO ruling [SU-M6]), because the ADR-0052 footprint check refuses
+`Repo.mk` on #15 itself.
 
 ## Non-goals
 
