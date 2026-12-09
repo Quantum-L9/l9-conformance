@@ -595,6 +595,81 @@ def test_v2_receipt_requires_qualifications(qualified_receipt: dict[str, Any]) -
         verify_receipt(_forge(qualified_receipt, strip))
 
 
+# ── auditor findings (L9-AUDIT-001; #14 @ 844a93b) ──────────────────────────
+# Contributed by the independent auditor. Each criterion fails on the audited head: the
+# qualifier records ``qualified`` for source its own pinned criteria declare forbidden, which
+# is a pass claim without the evidence (L9-ASSURANCE-001,
+# l9.contract/validation-and-correctness@1). Rule descriptions are quoted from
+# criteria/static-inspection-authoritative-state-1.yaml.
+#
+# F1: the module path of a relative ImportFrom (level > 0) enters neither the import nor the
+#     name facts, while the absolute spelling of the same import is a finding. l9-state
+#     354a177 imports its own modules relatively throughout src/l9_state.
+# F2: an f-string SQL statement escapes provider-query-syntax (only constant fragments are
+#     matched, none of which is a whole statement).
+# F3: a multi-line SQL statement with one column per line escapes provider-query-syntax.
+
+
+def _audit_status(tmp_path: Path, rel: str, source: str, law: str) -> dict[str, Any]:
+    root, bound = _tree(tmp_path, {rel: source})
+    (record,) = _qualify(root, bound, law)
+    return record
+
+
+@pytest.mark.parametrize(
+    ("law", "source", "rule_id"),
+    [
+        # provider-identifier: "No identifier, import, ... whose word components name a
+        # storage provider or its client library."
+        ("STATE-PROVIDER-001", "from .mongo import Store\n", "provider-identifier"),
+        ("STATE-PROVIDER-001", "from .storage.redis import Cache\n", "provider-identifier"),
+        # domain-term: "No identifier, import, ... whose word components contain a domain
+        # term the law statement names (WorkItem, agent, business)."
+        ("STATE-DOMAIN-001", "from .agent import run\n", "domain-term"),
+        # birth-import: "No import of ... any module whose dotted name has a birth component."
+        ("STATE-BIRTH-001", "from ..l9_state_node.birth import compose\n", "birth-import"),
+    ],
+)
+def test_audit_f1_relative_import_is_inspected(
+    tmp_path: Path, law: str, source: str, rule_id: str
+) -> None:
+    record = _audit_status(tmp_path, "src/l9_state/core.py", source, law)
+    assert record["status"] == "failed", record["evidence"]
+    assert any(f["rule_id"] == rule_id for f in record["evidence"]["findings"])
+
+
+def test_audit_f1_relative_and_absolute_spelling_agree(tmp_path: Path) -> None:
+    absolute = _audit_status(
+        tmp_path / "abs",
+        "src/l9_state/core.py",
+        "from l9_state.mongo import Store\n",
+        "STATE-PROVIDER-001",
+    )
+    relative = _audit_status(
+        tmp_path / "rel", "src/l9_state/core.py", "from .mongo import Store\n", "STATE-PROVIDER-001"
+    )
+    assert absolute["status"] == "failed"
+    assert relative["status"] == absolute["status"]
+
+
+# provider-query-syntax: "No non-docstring string literal that is storage-provider query
+# syntax (a MongoDB operator, or an SQL statement)."
+@pytest.mark.parametrize(
+    "source",
+    [
+        pytest.param("def q(table):\n    return f'SELECT * FROM {table}'\n", id="F2-fstring"),
+        pytest.param("def q(t):\n    return f'DELETE FROM {t} WHERE id = 1'\n", id="F2-delete"),
+        pytest.param(
+            "Q = '''\nSELECT\n    id,\n    name\nFROM states\n'''\n", id="F3-multiline-columns"
+        ),
+    ],
+)
+def test_audit_f2_f3_sql_statement_literal_is_a_finding(tmp_path: Path, source: str) -> None:
+    record = _audit_status(tmp_path, "src/l9_state/queries.py", source, "STATE-PROVIDER-001")
+    assert record["status"] == "failed", record["evidence"]
+    assert any(f["rule_id"] == "provider-query-syntax" for f in record["evidence"]["findings"])
+
+
 def test_recorded_v1_receipt_still_verifies() -> None:
     """@2 is additive: a receipt recorded under @1 before qualification still verifies."""
     import json
