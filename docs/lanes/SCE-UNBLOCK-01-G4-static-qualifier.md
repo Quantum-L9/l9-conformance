@@ -74,6 +74,13 @@ independent qualifier. The runner lists them as open evidence obligations
   qualification blocks because an executed inspection found a violation. An `error` blocks because the
   inspection could not complete, so the gate fails closed. `unqualified` never blocks. Without `--qualify`
   the gate stays byte-identical to the L9-NODE-PIPELINE-01 rule.
+- **Audit findings F1–F3** (auditor, #14 @ 844a93b; fixed in code, criteria bytes unchanged):
+  - F1: relative imports are inspected like absolute ones. The dotted name keeps its leading dots, and
+    `from . import x` imports `.x`.
+  - F2: an f-string is also inspected as the whole literal it spells, with each interpolated value as `{}`.
+  - F3: `forbidden_string_patterns` also match the literal with its whitespace runs collapsed, so an SQL
+    statement split one column per line is still a statement.
+  Re-checked against l9-state 354a177: the three static laws stay `qualified`, with no finding.
 - **Scope choices.** STATE-DOMAIN-001 and STATE-PROVIDER-001 inspect `src/l9_state/**/*.py` without the
   storage-provider adapters (`src/l9_state/adapters/**`). STATE-BIRTH-001 inspects all of `src/l9_state/**/*.py`
   and leaves out the compiler-generated `src/l9_state_node`. Docstrings and comments are not inspected.
