@@ -63,13 +63,17 @@ independent qualifier. The runner lists them as open evidence obligations
   is @1 plus a required `qualifications` array, a required `qualification` on each birth-gate open obligation, the
   qualified birth-gate `rule`, and `producer_identity.receipt_schema_digest` (the @2 schema bytes, which the pinned
   producer label set does not cover). Only a qualifying run emits @2. @1 receipts and bytes are unchanged and
-  `verify_receipt` validates each receipt against the schema it names. Raised to the CTO as a question because it
-  adds a receipt contract version, which l9-conformance owns (`receipt_catalog.yaml` `result_semantics_source`).
+  `verify_receipt` validates each receipt against the schema it names. @2 is additive. Confirmed by the CTO
+  ([SU-M4]): l9-conformance owns the receipt (ADR-001), and Quantum-L9/.github@575ed15e does not pin its version.
+  `test_recorded_v1_receipt_still_verifies` checks that the recorded @1 receipt
+  `receipts/l9.state/970cb0ae….json` still verifies.
 - **Criteria are pinned in code, not the profile catalog.** The catalog index, `SHA256SUMS` and
   `scripts/check_catalog.py` are outside this lane's write paths. The criteria file's digest is pinned in
   `static_inspection.CRITERIA` and a test holds the bytes to it.
-- **A failed or errored qualification blocks `birth_passable`.** This strengthens the gate and never relaxes it.
-  It was raised to the CTO as a question because it touches a gate.
+- **A failed or errored qualification blocks `birth_passable`** (CTO answer [SU-M4]). A `failed`
+  qualification blocks because an executed inspection found a violation. An `error` blocks because the
+  inspection could not complete, so the gate fails closed. `unqualified` never blocks. Without `--qualify`
+  the gate stays byte-identical to the L9-NODE-PIPELINE-01 rule.
 - **Scope choices.** STATE-DOMAIN-001 and STATE-PROVIDER-001 inspect `src/l9_state/**/*.py` without the
   storage-provider adapters (`src/l9_state/adapters/**`). STATE-BIRTH-001 inspects all of `src/l9_state/**/*.py`
   and leaves out the compiler-generated `src/l9_state_node`. Docstrings and comments are not inspected.
@@ -77,7 +81,7 @@ independent qualifier. The runner lists them as open evidence obligations
 ## Write paths
 
 `l9_conformance/**`, `tests/**`, `docs/lanes/SCE-UNBLOCK-01-G4-static-qualifier.md`, `CHANGELOG.md`, `README.md`.
-`Repo.mk` (`REPO_TEST_FAST_PATHS` entry for the new test module) only on the CTO's answer.
+`Repo.mk`, limited to the `REPO_TEST_FAST_PATHS` entry `tests/test_qualifiers_static.py` (CTO answer [SU-M4]).
 
 ## Non-goals
 

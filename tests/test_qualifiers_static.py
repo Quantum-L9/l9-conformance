@@ -596,3 +596,19 @@ def test_v2_receipt_requires_qualifications(qualified_receipt: dict[str, Any]) -
 
     with pytest.raises(ReceiptInvalid, match="schema"):
         verify_receipt(_forge(qualified_receipt, strip))
+
+
+def test_recorded_v1_receipt_still_verifies() -> None:
+    """@2 is additive: a receipt recorded under @1 before qualification still verifies."""
+    import json
+
+    from l9_conformance import receipt as receipt_module
+
+    recorded = (
+        ROOT
+        / "receipts/l9.state/970cb0ae9f403930629fe6e5e984d9f77abe1b2a594f4571eb63ebde336f2060.json"
+    )
+    receipt = json.loads(recorded.read_text(encoding="utf-8"))
+    assert receipt["schema"] == receipt_module.SCHEMA_ID
+    assert "qualifications" not in receipt["observation_or_outcome"]
+    verify_receipt(receipt)
