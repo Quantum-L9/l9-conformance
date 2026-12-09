@@ -1,0 +1,204 @@
+"""Independent qualifiers for obligations fixture replay can never prove.
+
+A non-``fixture_replay`` obligation stays ``unresolved`` in every receipt (Quantum-L9/.github
+v3.48.0 ``semantics/conformance_ir.schema.yaml``: such an obligation is never a pass through
+fixture replay). A *qualification* is a separate, schema-validated, digest-bound evidence
+record about that obligation, produced by an executed qualifier:
+
+``qualified``
+    the qualifier executed and its evidence satisfied every declared criterion;
+``failed``
+    the qualifier executed and its evidence violated a declared criterion;
+``error``
+    the qualifier could not execute to an outcome (unreadable, unparseable, tampered, or
+    inapplicable input);
+``unqualified``
+    no qualifier executed (no criteria or no evidence is bound). Never defaulted to qualified.
+
+A qualification never rewrites an obligation verdict, never admits, and grants no authority
+(L9-EVIDENCE-001, L9-VALIDATION-001). Qualifiers read only already-bound artifact bytes and
+IR files; nothing here imports or runs product code or the semantic compiler.
+
+Every record is re-checkable from the receipt alone (:func:`check_record`) and, given the
+artifact bytes, re-derivable (:func:`rederive`).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
+from pathlib import Path
+from typing import Any, Final, Literal, cast
+
+from l9_conformance.digests import file_set_digest, sha256_canonical, sha256_file
+
+Status = Literal["qualified", "failed", "error", "unqualified"]
+STATUSES: Final[tuple[Status, ...]] = ("qualified", "failed", "error", "unqualified")
+# Aggregation precedence over a set of qualifications: a definite violation outranks an
+# execution error, which outranks the absence of evidence. ``qualified`` only when all are.
+_NON_QUALIFIED_ORDER: Final[tuple[Status, ...]] = ("failed", "error", "unqualified")
+
+QUALIFIED_CLASSES: Final = frozenset({"static_inspection"})
+PACKAGE_DIR: Final = Path(__file__).resolve().parent
+
+
+class QualificationInvalid(ValueError):
+    """A recorded qualification does not re-check against its own evidence or subject."""
+
+
+def aggregate(statuses: Iterable[Status]) -> Status:
+    """``qualified`` only when non-empty and every member is qualified."""
+    seen = list(statuses)
+    if not seen:
+        return "unqualified"
+    if all(s == "qualified" for s in seen):
+        return "qualified"
+    for candidate in _NON_QUALIFIED_ORDER:
+        if candidate in seen:
+            return candidate
+    return "unqualified"
+
+
+def code_digest() -> str:
+    """Digest of the qualifier code and criteria bytes (labels are package-relative)."""
+    files = [
+        {"path": p.relative_to(PACKAGE_DIR).as_posix(), "sha256": sha256_file(p)}
+        for p in sorted(PACKAGE_DIR.rglob("*"))
+        if p.is_file() and (p.suffix in (".py", ".yaml", ".json")) and "__pycache__" not in p.parts
+    ]
+    return file_set_digest(files)
+
+
+def evidence_digest(evidence: Mapping[str, Any]) -> str:
+    return sha256_canonical(evidence)
+
+
+def qualify(
+    obligations: Iterable[Mapping[str, Any]],
+    *,
+    product_ref: str,
+    artifact_dir: Path,
+    artifact_files: list[dict[str, str]],
+    law_statements: Mapping[str, str],
+) -> list[dict[str, Any]]:
+    """One qualification record per (non-replay obligation, governing law) of a qualified class.
+
+    Obligations of a class no qualifier in this package handles produce no record.
+    """
+    from l9_conformance.qualifiers import static_inspection
+
+    records: list[dict[str, Any]] = []
+    for obligation in obligations:
+        if obligation["verification_class"] != "static_inspection":
+            continue
+        records.extend(
+            static_inspection.qualify_obligation(
+                obligation,
+                product_ref=product_ref,
+                artifact_dir=artifact_dir,
+                artifact_files=artifact_files,
+                law_statements=law_statements,
+            )
+        )
+    return records
+
+
+def check_records(receipt: Mapping[str, Any]) -> None:
+    """Re-check every recorded qualification against the receipt alone.
+
+    Coverage is part of the check: when a receipt carries qualifications, every obligation of
+    a qualified class must carry exactly one record per governing law (one law-less record
+    when it has none), and no other obligation may carry any.
+    """
+    from l9_conformance.qualifiers import static_inspection
+
+    outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
+    records = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
+    obligations = {
+        str(o["obligation_id"]): o for o in cast(list[Mapping[str, Any]], outcome["obligations"])
+    }
+    seen: set[tuple[str, str | None]] = set()
+    for record in records:
+        oid = str(record["obligation_id"])
+        key = (oid, cast(str | None, record["law_ref"]))
+        if key in seen:
+            raise QualificationInvalid(f"duplicate qualification for {oid} {key[1]}")
+        seen.add(key)
+        obligation = obligations.get(oid)
+        if obligation is None:
+            raise QualificationInvalid(f"qualification names unknown obligation {oid}")
+        if obligation["verification_class"] != record["verification_class"]:
+            raise QualificationInvalid(
+                f"qualification of {oid} is {record['verification_class']}, obligation is "
+                f"{obligation['verification_class']}"
+            )
+        if record["verification_class"] not in QUALIFIED_CLASSES:
+            raise QualificationInvalid(
+                f"no qualifier exists for verification class {record['verification_class']}"
+            )
+        if (
+            evidence_digest(cast(Mapping[str, Any], record["evidence"]))
+            != record["evidence_digest"]
+        ):
+            raise QualificationInvalid(f"qualification of {oid}: evidence_digest mismatch")
+        static_inspection.check_record(record, obligation, receipt)
+    for oid, obligation in obligations.items():
+        if obligation["verification_class"] not in QUALIFIED_CLASSES:
+            continue
+        laws = cast(list[Mapping[str, Any]], obligation.get("governing_laws") or [])
+        expected: set[tuple[str, str | None]] = (
+            {(oid, str(law["law_ref"])) for law in laws} if laws else {(oid, None)}
+        )
+        missing = expected - seen
+        if missing:
+            raise QualificationInvalid(
+                f"qualification coverage incomplete: {sorted(str(m[1]) for m in missing)} of {oid}"
+            )
+    extra = {key for key in seen if key[0] not in obligations}
+    if extra:
+        raise QualificationInvalid(f"qualifications for unknown obligations: {sorted(extra)}")
+
+
+def by_obligation(records: Iterable[Mapping[str, Any]]) -> dict[str, Status]:
+    """Aggregate status per obligation id."""
+    grouped: dict[str, list[Status]] = {}
+    for record in records:
+        grouped.setdefault(str(record["obligation_id"]), []).append(cast(Status, record["status"]))
+    return {oid: aggregate(statuses) for oid, statuses in grouped.items()}
+
+
+def rederive(receipt: Mapping[str, Any], artifact_dir: Path, fixture_ir_bytes: bytes) -> None:
+    """Re-execute every qualifier against the supplied artifact bytes and compare.
+
+    The supplied tree is checked against the receipt's bound node-artifact files by the
+    qualifier as it reads them; any difference in any record is QualificationInvalid.
+    """
+    from l9_conformance.qualifiers import law_index
+
+    outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
+    recorded = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
+    subject = cast(Mapping[str, Any], receipt["exact_subject_ref"])
+    artifact = cast(Mapping[str, Any], subject["node_artifact"])
+    fresh = qualify(
+        cast(list[Mapping[str, Any]], outcome["obligations"]),
+        product_ref=str(subject["product_ref"]),
+        artifact_dir=artifact_dir,
+        artifact_files=cast(list[dict[str, str]], artifact["files"]),
+        law_statements=law_index.statements(fixture_ir_bytes),
+    )
+
+    def keyed(items: Iterable[Mapping[str, Any]]) -> dict[tuple[str, str | None], Any]:
+        return {
+            (str(r["obligation_id"]), cast(str | None, r["law_ref"])): {
+                k: v for k, v in r.items() if k != "qualifier"
+            }
+            for r in items
+        }
+
+    old, new = keyed(recorded), keyed(fresh)
+    if old.keys() != new.keys():
+        raise QualificationInvalid("re-derived qualifications cover different obligations")
+    for key in sorted(old, key=str):
+        if old[key] != new[key]:
+            raise QualificationInvalid(
+                f"qualification of {key[0]} {key[1]} does not re-derive from the supplied bytes"
+            )

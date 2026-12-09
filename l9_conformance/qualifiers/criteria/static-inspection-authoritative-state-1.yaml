@@ -1,0 +1,123 @@
+# Static-inspection criteria for the authoritative-state product l9.state (candidate).
+#
+# Owner: l9-conformance (executable conformance; Quantum-L9/.github
+# semantics/conformance_model.yaml l9_conformance_owns). The product under test never
+# defines these criteria (receipt_catalog.yaml l9.receipt/conformance@1
+# system_under_test_must_not_define_expected_semantics).
+#
+# Basis: Quantum-L9/.github v3.48.0 (lock 575ed15e) semantics/fixture_ir.schema.yaml
+# verification_classes.static_inspection: "The law is proven by inspecting the product's
+# declared artifacts without running it." The inspected artifacts are the files of the bound
+# node artifact (its manifest digests); no product code is imported or executed.
+#
+# Each law entry binds the exact law statement it inspects. When the product's fixture IR
+# law_index carries a different statement for the law_ref, the criterion does not apply and
+# the qualification is an error: it is never reinterpreted to fit.
+#
+# This file is immutable once published in a receipt: a change is a new @N file and a new
+# pinned digest (l9_conformance/qualifiers/static_inspection.py CRITERIA).
+schema: l9-conformance/static-inspection-criteria@1
+id: l9-conformance/static-inspection-criteria/authoritative-state@1
+owner: l9-conformance
+status: candidate
+product_ref: l9.state
+limitations:
+  - The criteria inspect Python source by syntax tree (identifiers, imports, attribute names, keyword
+    names, and non-docstring string literals). Comments and docstrings are not inspected.
+  - A qualified outcome attests only that no rule below matched inside the declared scope of the
+    bound artifact bytes. It does not prove the law beyond these criteria and is never a pass of the
+    obligation.
+laws:
+  - law_ref: STATE-DOMAIN-001
+    statement: State core contains no domain-specific WorkItem/agent/business branches.
+    scope:
+      description: The state core is the product package src/l9_state, without its storage-provider
+        adapters.
+      include:
+        - src/l9_state/**/*.py
+      exclude:
+        - src/l9_state/adapters/**
+    rules:
+      - id: domain-term
+        kind: forbidden_name_components
+        description: No identifier, import, attribute, keyword, or non-docstring string literal whose
+          word components contain a domain term the law statement names (WorkItem, agent, business).
+        terms:
+          - [work, item]
+          - [workitem]
+          - [agent]
+          - [agents]
+          - [business]
+  - law_ref: STATE-PROVIDER-001
+    statement: Public/domain contracts contain no storage-provider syntax or identifiers.
+    scope:
+      description: The public and domain contracts are the product package src/l9_state outside its
+        storage-provider adapters (src/l9_state/adapters), where provider syntax belongs.
+      include:
+        - src/l9_state/**/*.py
+      exclude:
+        - src/l9_state/adapters/**
+    rules:
+      - id: provider-identifier
+        kind: forbidden_name_components
+        description: No identifier, import, attribute, keyword, or non-docstring string literal whose
+          word components name a storage provider or its client library.
+        terms:
+          - [mongodb]
+          - [mongo]
+          - [pymongo]
+          - [motor]
+          - [bson]
+          - [objectid]
+          - [postgres]
+          - [postgresql]
+          - [psycopg]
+          - [psycopg2]
+          - [asyncpg]
+          - [sqlite]
+          - [sqlite3]
+          - [sqlalchemy]
+          - [mysql]
+          - [redis]
+          - [dynamodb]
+          - [firestore]
+          - [cassandra]
+      - id: provider-query-syntax
+        kind: forbidden_string_patterns
+        description: No non-docstring string literal that is storage-provider query syntax (a
+          MongoDB operator, or an SQL statement).
+        patterns:
+          - '^\$[a-z][A-Za-z]*$'
+          - '(?i)^\s*select\s+.+\s+from\s+\S'
+          - '(?i)^\s*insert\s+into\s+\S'
+          - '(?i)^\s*update\s+\S+\s+set\s+\S'
+          - '(?i)^\s*delete\s+from\s+\S'
+          - '(?i)^\s*(create|drop|alter)\s+(table|index)\s+\S'
+  - law_ref: STATE-BIRTH-001
+    statement: l9-state never owns repository/node birth machinery.
+    scope:
+      description: The product-owned source src/l9_state. The compiler-generated node composition
+        (src/l9_state_node) is birth output of the compiler, not product-owned machinery.
+      include:
+        - src/l9_state/**/*.py
+      exclude: []
+    rules:
+      - id: birth-module
+        kind: forbidden_path_components
+        description: No product module or package whose path names birth machinery.
+        terms:
+          - [birth]
+      - id: birth-import
+        kind: forbidden_imports
+        description: No import of the semantic compiler (the birth machinery owner) or of any module
+          whose dotted name has a birth component.
+        modules:
+          - l9_semantic_compiler
+        terms:
+          - [birth]
+      - id: birth-name
+        kind: forbidden_name_components
+        description: No identifier, attribute, keyword, or non-docstring string literal whose word
+          components name birth machinery.
+        terms:
+          - [birth]

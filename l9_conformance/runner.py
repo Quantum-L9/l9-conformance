@@ -47,14 +47,18 @@ from l9_conformance import (
     ir,
     ir_v1,
     node_artifact,
+    qualifiers,
     resource_path,
 )
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
+from l9_conformance.qualifiers import law_index
 from l9_conformance.receipt import (
     AUTHORITY,
     CLAIM,
     RECEIPT_TYPE,
     SCHEMA_ID,
+    SCHEMA_ID_V2,
+    SCHEMA_V2_PATH,
     Verdict,
     aggregate,
     birth_gate,
@@ -114,6 +118,9 @@ class RunRequest:
     # IR is bound by raw digest in the closure), and the verified closure itself.
     suite_binding: ir_v1.SuiteBinding | None = None
     bound_closure: closure.Closure | None = None
+    # Run the independent qualifiers (l9_conformance.qualifiers) over the verified inputs
+    # before any peer code executes, and record their evidence as ``qualifications``.
+    qualify: bool = False
 
 
 @dataclass(frozen=True)
@@ -127,6 +134,7 @@ class ClosureRunRequest:
     python_executable: str = sys.executable
     catalog_index: Path = CATALOG_INDEX
     reproduction: str = "python3 scripts/run_conformance.py --closure <closure.json> <inputs>"
+    qualify: bool = False
 
 
 @dataclass(frozen=True)
@@ -422,6 +430,7 @@ def verify_closure(request: ClosureRunRequest) -> RunRequest:
         harness=harness_request,
         suite_binding=binding,
         bound_closure=bound,
+        qualify=request.qualify,
     )
 
 
@@ -654,9 +663,39 @@ def grade(conformance_ir: ir.ConformanceIR, unpublished_profiles: tuple[str, ...
     return "candidate_authority_rehearsal"
 
 
+def _governing_laws(
+    obligation: ir.Obligation, laws: Mapping[str, str] | None
+) -> list[dict[str, Any]]:
+    return [
+        {"law_ref": ref, "verification_class": (laws or {}).get(ref)}
+        for ref in obligation.governing_refs
+    ]
+
+
+def qualify(request: RunRequest, verified: _Verified) -> list[dict[str, Any]]:
+    """Run every independent qualifier over the verified, not-yet-executed inputs."""
+    cir = verified.conformance_ir
+    return qualifiers.qualify(
+        [
+            {
+                "obligation_id": o.obligation_id,
+                "verification_class": o.verification_class,
+                "governing_laws": _governing_laws(o, verified.laws),
+            }
+            for o in cir.obligations
+        ],
+        product_ref=cir.product_ref,
+        artifact_dir=request.artifact_dir,
+        artifact_files=verified.artifact.files,
+        law_statements=law_index.statements(request.fixture_ir_path.read_bytes()),
+    )
+
+
 def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     verified = verify_inputs(request)
     cir = verified.conformance_ir
+    # Qualifiers read the verified bytes before any peer-supplied code runs.
+    qualifications = qualify(request, verified) if request.qualify else None
     obligations_out: list[dict[str, Any]] = []
     case_records: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="l9-conformance-run-") as work:
@@ -711,17 +750,13 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
             if reason is not None:
                 entry["reason"] = reason
             if obligation.governing_refs:
-                laws = verified.laws or {}
-                entry["governing_laws"] = [
-                    {"law_ref": ref, "verification_class": laws.get(ref)}
-                    for ref in obligation.governing_refs
-                ]
+                entry["governing_laws"] = _governing_laws(obligation, verified.laws)
             obligations_out.append(entry)
 
     suite_files = [{"path": f.path, "sha256": f.sha256} for f in cir.suite_files]
     emitted = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
     body: dict[str, Any] = {
-        "schema": SCHEMA_ID,
+        "schema": SCHEMA_ID if qualifications is None else SCHEMA_ID_V2,
         "receipt_type": RECEIPT_TYPE,
         "exact_subject_ref": {
             "product_ref": cir.product_ref,
@@ -781,7 +816,8 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
         "observation_or_outcome": {
             "obligations": obligations_out,
             "overall_verdict": overall_from_obligations(obligations_out),
-            "birth_gate": birth_gate(obligations_out),
+            "birth_gate": birth_gate(obligations_out, qualifications),
+            **({"qualifications": qualifications} if qualifications is not None else {}),
         },
         "verification_basis": {
             "isolation": {
@@ -798,6 +834,11 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
             "runner": RUNNER_ID,
             "version": RUNNER_VERSION,
             "code_digest": _producer_digest(),
+            **(
+                {"receipt_schema_digest": sha256_file(SCHEMA_V2_PATH)}
+                if qualifications is not None
+                else {}
+            ),
         },
         "evidence_grade": grade(cir, verified.unpublished_profiles),
         "authority": dict(AUTHORITY),
@@ -835,13 +876,26 @@ def timeout_seconds(value: str) -> float:
     return seconds
 
 
-def work_dir_parser(description: str | None) -> argparse.ArgumentParser:
-    """The work-directory entry points' only option is ``--timeout``."""
+def work_dir_parser(
+    description: str | None, *, qualify_option: bool = False
+) -> argparse.ArgumentParser:
+    """The work-directory entry points take ``--timeout`` and, where offered, ``--qualify``.
+
+    ``--qualify`` is offered only by an entry point that passes it on to the run, so no
+    entry point accepts it and silently ignores it.
+    """
     out = argparse.ArgumentParser(
         description=description, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     out.add_argument(
         "--timeout", type=timeout_seconds, default=DEFAULT_TIMEOUT_SECONDS, help="seconds per case"
+    )
+    if not qualify_option:
+        return out
+    out.add_argument(
+        "--qualify",
+        action="store_true",
+        help="also run the independent qualifiers and record their evidence in the receipt",
     )
     return out
 
@@ -851,6 +905,8 @@ def run_work_dir(
     timeout: float,
     reproduction: str,
     run_fn: Callable[[ClosureRunRequest], dict[str, Any]] = run_closure,
+    *,
+    qualify: bool = False,
 ) -> int:
     """Run ``<work>/closure/closure.json`` against ``<work>/product``; write the receipt.
 
@@ -870,6 +926,7 @@ def run_work_dir(
                 product_root=work / WORK_PRODUCT_DIR,
                 timeout_seconds=timeout,
                 reproduction=reproduction,
+                qualify=qualify,
             )
         )
     except RunnerRefusal as exc:
@@ -889,6 +946,8 @@ def main(argv: list[str] | None = None) -> int:
     """``l9-conformance-run``: run the closure in the current working directory."""
     args = work_dir_parser(
         "Run <cwd>/closure/closure.json against <cwd>/product; write <cwd>/receipt.json.\n"
-        "Exit 0 pass, 1 non-pass receipt, 2 refused (no receipt)."
+        "Exit 0 pass, 1 non-pass receipt, 2 refused (no receipt).",
+        qualify_option=True,
     ).parse_args(argv)
-    return run_work_dir(Path.cwd(), args.timeout, CLI_REPRODUCTION)
+    reproduction = CLI_REPRODUCTION + (" --qualify" if args.qualify else "")
+    return run_work_dir(Path.cwd(), args.timeout, reproduction, qualify=args.qualify)
