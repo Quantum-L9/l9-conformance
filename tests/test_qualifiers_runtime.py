@@ -509,3 +509,34 @@ def test_work_dir_binds_the_fixed_evidence_file(closure_copy: Path, tmp_path: Pa
     seen.clear()
     runner.run_work_dir(work, 30.0, "test", capture, qualify=False)
     assert seen[0].runtime_evidence is None
+
+
+# ── auditor observations (#15): one read, ordered collection window ───────
+
+
+def test_runtime_evidence_is_read_once_and_that_read_is_bound(
+    closure_copy: Path, evidence_file: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[EvidenceInput | None] = []
+    original = runtime_evidence.load_input
+
+    def counting(evidence: EvidenceInput | None) -> runtime_evidence.LoadedEvidence:
+        calls.append(evidence)
+        return original(evidence)
+
+    monkeypatch.setattr(runtime_evidence, "load_input", counting)
+    monkeypatch.setattr(runner, "load_runtime_evidence", counting)
+    receipt = _run(closure_copy, _bound(evidence_file), monkeypatch)
+    assert len(calls) == 1
+    record = _budget_record(receipt)
+    assert record["evidence"]["input"] == receipt["governing_coordinates"]["runtime_evidence"]
+    assert record["evidence"]["input"]["digest"] == sha256_file(evidence_file)
+
+
+def test_collection_window_ending_before_it_starts_is_an_error(
+    closure_copy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    document = _document(closure_copy)
+    document["collection"] = {"from": "2026-12-02T00:00:00Z", "to": "2026-12-01T00:00:00Z"}
+    path = _write(tmp_path, document)
+    assert "ends before it starts" in _error_detail(closure_copy, monkeypatch, _bound(path))

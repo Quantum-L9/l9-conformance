@@ -92,16 +92,21 @@ def qualify(
     law_statements: Mapping[str, str],
     subject: Mapping[str, str],
     runtime_evidence: Any = None,
+    loaded: Any = None,
 ) -> list[dict[str, Any]]:
     """One qualification record per (non-replay obligation, governing law) of a qualified class.
 
     ``subject`` carries the run's ``source_revision`` and node-artifact ``manifest_digest``;
     ``runtime_evidence`` is a ``runtime_evidence.EvidenceInput`` or None (none bound).
+    ``loaded`` is that input already read once (``runtime_evidence.load_input``); a caller
+    that also records the input's coordinates passes it, so the bytes judged are the bytes
+    bound.
     """
     from l9_conformance.qualifiers import runtime_evidence as runtime
     from l9_conformance.qualifiers import static_inspection
 
-    loaded = runtime.load_input(runtime_evidence)
+    if loaded is None:
+        loaded = runtime.load_input(runtime_evidence)
     records: list[dict[str, Any]] = []
     for obligation in obligations:
         vclass = obligation["verification_class"]
@@ -126,13 +131,6 @@ def qualify(
                 )
             )
     return records
-
-
-def runtime_coordinates(runtime_evidence: Any) -> dict[str, Any] | None:
-    """The receipt's ``governing_coordinates.runtime_evidence`` for a run's evidence input."""
-    from l9_conformance.qualifiers import runtime_evidence as runtime
-
-    return runtime.load_input(runtime_evidence).coordinates
 
 
 def check_records(receipt: Mapping[str, Any]) -> None:

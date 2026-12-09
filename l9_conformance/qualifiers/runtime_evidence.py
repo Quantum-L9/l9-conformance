@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from functools import cache
 from pathlib import Path
 from typing import Any, Final, cast
@@ -184,7 +185,25 @@ def load_input(evidence: EvidenceInput | None) -> LoadedEvidence:
             tuple(f"runtime evidence fails {INPUT_SCHEMA_REF}: {e}" for e in errors),
             None,
         )
+    collection = cast(Mapping[str, Any], cast(Mapping[str, Any], document)["collection"])
+    window = _collection_window_error(str(collection["from"]), str(collection["to"]))
+    if window is not None:
+        return LoadedEvidence(coordinates, None, (window,), None)
     return LoadedEvidence(coordinates, cast(Mapping[str, Any], document), (), None)
+
+
+def _collection_window_error(start: str, end: str) -> str | None:
+    """A collection window must not end before it starts (audit observation on #15)."""
+    try:
+        begins = datetime.fromisoformat(start.replace("Z", "+00:00"))
+        ends = datetime.fromisoformat(end.replace("Z", "+00:00"))
+    except ValueError:
+        return f"runtime evidence collection window is not readable ({start!r}, {end!r})"
+    if begins.tzinfo is None or ends.tzinfo is None:
+        return "runtime evidence collection window must carry a UTC offset"
+    if begins > ends:
+        return f"runtime evidence collection window ends before it starts ({start} > {end})"
+    return None
 
 
 # ── judgement ──────────────────────────────────────────────────────────────
@@ -381,14 +400,18 @@ def _judge_law(
         problem = f"runtime evidence is about a different subject ({', '.join(mismatched)})"
         evidence = _empty(statement, loaded, [problem])
         return evidence, _detail(evidence)
-    law_evidence = next(
-        (
-            cast(Mapping[str, Any], law)
-            for law in cast(list[Any], document["laws"])
-            if cast(Mapping[str, Any], law)["law_ref"] == ref
-        ),
-        None,
-    )
+    entries = [
+        cast(Mapping[str, Any], law)
+        for law in cast(list[Any], document["laws"])
+        if cast(Mapping[str, Any], law)["law_ref"] == ref
+    ]
+    if len(entries) > 1:
+        # Two entries for one law are conflicting evidence: judging either one, or their
+        # union, would reconcile them silently (L9-UNKNOWN-001). Refuse the document.
+        problem = f"runtime evidence holds {len(entries)} entries for {ref}; refused as ambiguous"
+        evidence = _empty(statement, loaded, [problem])
+        return evidence, _detail(evidence)
+    law_evidence = entries[0] if entries else None
     if law_evidence is None:
         return _empty(statement, loaded), f"runtime evidence holds no observations for {ref}"
     if law_evidence["statement_digest"] != sha256_canonical(statement):

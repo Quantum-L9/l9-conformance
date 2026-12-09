@@ -53,7 +53,8 @@ from l9_conformance import (
 )
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
 from l9_conformance.qualifiers import law_index
-from l9_conformance.qualifiers.runtime_evidence import EvidenceInput
+from l9_conformance.qualifiers.runtime_evidence import EvidenceInput, LoadedEvidence
+from l9_conformance.qualifiers.runtime_evidence import load_input as load_runtime_evidence
 from l9_conformance.receipt import (
     AUTHORITY,
     CLAIM,
@@ -679,8 +680,13 @@ def _governing_laws(
     ]
 
 
-def qualify(request: RunRequest, verified: _Verified) -> list[dict[str, Any]]:
-    """Run every independent qualifier over the verified, not-yet-executed inputs."""
+def qualify(
+    request: RunRequest, verified: _Verified, loaded: LoadedEvidence | None = None
+) -> list[dict[str, Any]]:
+    """Run every independent qualifier over the verified, not-yet-executed inputs.
+
+    ``loaded`` is the run's runtime evidence read once; the receipt binds the same read.
+    """
     cir = verified.conformance_ir
     return qualifiers.qualify(
         [
@@ -700,21 +706,24 @@ def qualify(request: RunRequest, verified: _Verified) -> list[dict[str, Any]]:
             "manifest_digest": verified.artifact.manifest_digest,
         },
         runtime_evidence=request.runtime_evidence,
+        loaded=loaded,
     )
 
 
 def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     verified = verify_inputs(request)
     cir = verified.conformance_ir
-    # Qualifiers read the verified bytes before any peer-supplied code runs.
-    qualifications = qualify(request, verified) if request.qualify else None
-    runtime_coordinates = (
-        qualifiers.runtime_coordinates(request.runtime_evidence)
-        if request.qualify and request.runtime_evidence is not None
-        else None
-    )
     if request.runtime_evidence is not None and not request.qualify:
         raise RunnerRefusal("runtime evidence is read only by a qualifying run (qualify=True)")
+    # Qualifiers read the verified bytes before any peer-supplied code runs. The runtime
+    # evidence is read exactly once: the record judges, and the receipt binds, that read.
+    qualifications: list[dict[str, Any]] | None = None
+    runtime_coordinates: dict[str, Any] | None = None
+    if request.qualify:
+        loaded = load_runtime_evidence(request.runtime_evidence)
+        qualifications = qualify(request, verified, loaded)
+        if request.runtime_evidence is not None:
+            runtime_coordinates = loaded.coordinates
     obligations_out: list[dict[str, Any]] = []
     case_records: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="l9-conformance-run-") as work:
