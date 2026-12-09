@@ -37,7 +37,7 @@ STATUSES: Final[tuple[Status, ...]] = ("qualified", "failed", "error", "unqualif
 # execution error, which outranks the absence of evidence. ``qualified`` only when all are.
 _NON_QUALIFIED_ORDER: Final[tuple[Status, ...]] = ("failed", "error", "unqualified")
 
-QUALIFIED_CLASSES: Final = frozenset({"static_inspection"})
+QUALIFIED_CLASSES: Final = frozenset({"static_inspection", "external_runtime_evidence"})
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
 
 
@@ -72,6 +72,17 @@ def evidence_digest(evidence: Mapping[str, Any]) -> str:
     return sha256_canonical(evidence)
 
 
+def derive_status(evidence: Mapping[str, Any]) -> Status:
+    """errors -> error; findings -> failed; no executed rule -> unqualified; else qualified."""
+    if evidence["errors"]:
+        return "error"
+    if evidence["findings"]:
+        return "failed"
+    if not evidence["rules"]:
+        return "unqualified"
+    return "qualified"
+
+
 def qualify(
     obligations: Iterable[Mapping[str, Any]],
     *,
@@ -79,27 +90,49 @@ def qualify(
     artifact_dir: Path,
     artifact_files: list[dict[str, str]],
     law_statements: Mapping[str, str],
+    subject: Mapping[str, str],
+    runtime_evidence: Any = None,
 ) -> list[dict[str, Any]]:
     """One qualification record per (non-replay obligation, governing law) of a qualified class.
 
-    Obligations of a class no qualifier in this package handles produce no record.
+    ``subject`` carries the run's ``source_revision`` and node-artifact ``manifest_digest``;
+    ``runtime_evidence`` is a ``runtime_evidence.EvidenceInput`` or None (none bound).
     """
+    from l9_conformance.qualifiers import runtime_evidence as runtime
     from l9_conformance.qualifiers import static_inspection
 
+    loaded = runtime.load_input(runtime_evidence)
     records: list[dict[str, Any]] = []
     for obligation in obligations:
-        if obligation["verification_class"] != "static_inspection":
-            continue
-        records.extend(
-            static_inspection.qualify_obligation(
-                obligation,
-                product_ref=product_ref,
-                artifact_dir=artifact_dir,
-                artifact_files=artifact_files,
-                law_statements=law_statements,
+        vclass = obligation["verification_class"]
+        if vclass == "static_inspection":
+            records.extend(
+                static_inspection.qualify_obligation(
+                    obligation,
+                    product_ref=product_ref,
+                    artifact_dir=artifact_dir,
+                    artifact_files=artifact_files,
+                    law_statements=law_statements,
+                )
             )
-        )
+        elif vclass == "external_runtime_evidence":
+            records.extend(
+                runtime.qualify_obligation(
+                    obligation,
+                    product_ref=product_ref,
+                    subject=subject,
+                    loaded=loaded,
+                    law_statements=law_statements,
+                )
+            )
     return records
+
+
+def runtime_coordinates(runtime_evidence: Any) -> dict[str, Any] | None:
+    """The receipt's ``governing_coordinates.runtime_evidence`` for a run's evidence input."""
+    from l9_conformance.qualifiers import runtime_evidence as runtime
+
+    return runtime.load_input(runtime_evidence).coordinates
 
 
 def check_records(receipt: Mapping[str, Any]) -> None:
@@ -109,8 +142,12 @@ def check_records(receipt: Mapping[str, Any]) -> None:
     a qualified class must carry exactly one record per governing law (one law-less record
     when it has none), and no other obligation may carry any.
     """
-    from l9_conformance.qualifiers import static_inspection
+    from l9_conformance.qualifiers import runtime_evidence, static_inspection
 
+    checkers = {
+        "static_inspection": static_inspection.check_record,
+        "external_runtime_evidence": runtime_evidence.check_record,
+    }
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     records = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
     obligations = {
@@ -140,7 +177,7 @@ def check_records(receipt: Mapping[str, Any]) -> None:
             != record["evidence_digest"]
         ):
             raise QualificationInvalid(f"qualification of {oid}: evidence_digest mismatch")
-        static_inspection.check_record(record, obligation, receipt)
+        checkers[str(record["verification_class"])](record, obligation, receipt)
     for oid, obligation in obligations.items():
         if obligation["verification_class"] not in QUALIFIED_CLASSES:
             continue
@@ -153,9 +190,6 @@ def check_records(receipt: Mapping[str, Any]) -> None:
             raise QualificationInvalid(
                 f"qualification coverage incomplete: {sorted(str(m[1]) for m in missing)} of {oid}"
             )
-    extra = {key for key in seen if key[0] not in obligations}
-    if extra:
-        raise QualificationInvalid(f"qualifications for unknown obligations: {sorted(extra)}")
 
 
 def by_obligation(records: Iterable[Mapping[str, Any]]) -> dict[str, Status]:
@@ -166,24 +200,50 @@ def by_obligation(records: Iterable[Mapping[str, Any]]) -> dict[str, Status]:
     return {oid: aggregate(statuses) for oid, statuses in grouped.items()}
 
 
-def rederive(receipt: Mapping[str, Any], artifact_dir: Path, fixture_ir_bytes: bytes) -> None:
-    """Re-execute every qualifier against the supplied artifact bytes and compare.
+def rederive(
+    receipt: Mapping[str, Any],
+    artifact_dir: Path,
+    fixture_ir_bytes: bytes,
+    runtime_evidence_path: Path | None = None,
+) -> None:
+    """Re-execute every qualifier against the supplied bytes and compare.
 
     The supplied tree is checked against the receipt's bound node-artifact files by the
-    qualifier as it reads them; any difference in any record is QualificationInvalid.
+    qualifier as it reads them, and the supplied runtime evidence against the digest the
+    receipt binds; any difference in any record is QualificationInvalid.
     """
     from l9_conformance.qualifiers import law_index
+    from l9_conformance.qualifiers.runtime_evidence import EvidenceInput
 
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     recorded = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
     subject = cast(Mapping[str, Any], receipt["exact_subject_ref"])
     artifact = cast(Mapping[str, Any], subject["node_artifact"])
+    implementation = cast(Mapping[str, Any], subject["implementation"])
+    bound = cast(
+        Mapping[str, Any] | None,
+        cast(Mapping[str, Any], receipt["governing_coordinates"]).get("runtime_evidence"),
+    )
+    if (bound is None) != (runtime_evidence_path is None):
+        raise QualificationInvalid(
+            "runtime evidence must be supplied exactly when the receipt binds it"
+        )
+    evidence_input = (
+        None
+        if bound is None or runtime_evidence_path is None
+        else EvidenceInput(runtime_evidence_path, cast(str | None, bound["bound_digest"]))
+    )
     fresh = qualify(
         cast(list[Mapping[str, Any]], outcome["obligations"]),
         product_ref=str(subject["product_ref"]),
         artifact_dir=artifact_dir,
         artifact_files=cast(list[dict[str, str]], artifact["files"]),
         law_statements=law_index.statements(fixture_ir_bytes),
+        subject={
+            "source_revision": str(implementation["source_revision"]),
+            "manifest_digest": str(artifact["manifest_digest"]),
+        },
+        runtime_evidence=evidence_input,
     )
 
     def keyed(items: Iterable[Mapping[str, Any]]) -> dict[tuple[str, str | None], Any]:

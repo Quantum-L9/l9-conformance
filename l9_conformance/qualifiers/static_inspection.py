@@ -26,7 +26,12 @@ from typing import Any, Final, cast
 import yaml
 
 from l9_conformance.digests import sha256_bytes, sha256_canonical
-from l9_conformance.qualifiers import PACKAGE_DIR, QualificationInvalid, Status, code_digest
+from l9_conformance.qualifiers import (
+    PACKAGE_DIR,
+    QualificationInvalid,
+    code_digest,
+    derive_status,
+)
 
 QUALIFIER_ID: Final = "l9-conformance/qualifier/static-inspection@1"
 CRITERIA_SCHEMA: Final = "l9-conformance/static-inspection-criteria@1"
@@ -343,17 +348,6 @@ def empty_evidence(statement: str | None, errors: list[str] | None = None) -> di
         "findings": [],
         "errors": list(errors or []),
     }
-
-
-def derive_status(evidence: Mapping[str, Any]) -> Status:
-    """errors -> error; findings -> failed; no executed rule -> unqualified; else qualified."""
-    if evidence["errors"]:
-        return "error"
-    if evidence["findings"]:
-        return "failed"
-    if not evidence["rules"]:
-        return "unqualified"
-    return "qualified"
 
 
 def _record(

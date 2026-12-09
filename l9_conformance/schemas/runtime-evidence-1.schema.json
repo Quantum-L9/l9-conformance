@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/runtime-evidence@1",
+  "title": "l9-conformance external runtime evidence v1",
+  "description": "Evidence input for laws whose fixture-IR law_index verification_class is external_runtime_evidence (Quantum-L9/.github v3.48.0 semantics/fixture_ir.schema.yaml: 'proven only by evidence produced outside the fixture harness'). Produced outside l9-conformance and the fixture harness (for example production telemetry), supplied to the runner as a file whose sha256 the caller binds, and recorded by digest in the conformance receipt. It is observation data only: it states no expected result, carries no verdict, and grants no authority. l9-conformance's runtime-evidence qualifier judges it against l9-conformance's own criteria.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "subject", "producer", "collection", "laws"],
+  "properties": {
+    "schema": { "const": "l9-conformance/runtime-evidence@1" },
+    "subject": {
+      "description": "The exact subject the observations were taken from. The qualifier refuses evidence whose subject is not the run's subject.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_ref", "source_revision", "node_artifact_manifest_digest"],
+      "properties": {
+        "product_ref": { "$ref": "#/$defs/nonEmpty" },
+        "source_revision": { "type": "string", "pattern": "^[0-9a-f]{7,40}$" },
+        "node_artifact_manifest_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "producer": {
+      "description": "Who produced the observations. Recorded, never trusted as a verdict.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "kind": { "enum": ["production_telemetry", "staging_telemetry", "load_test", "other_external_runtime"] }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to"],
+      "properties": {
+        "from": { "type": "string", "format": "date-time" },
+        "to": { "type": "string", "format": "date-time" }
+      }
+    },
+    "laws": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["law_ref", "statement_digest", "observations"],
+        "properties": {
+          "law_ref": { "$ref": "#/$defs/nonEmpty" },
+          "statement_digest": {
+            "description": "sha256 of the canonical JSON of the law statement the observations were collected for.",
+            "$ref": "#/$defs/digest"
+          },
+          "observations": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/operation" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "operation": {
+      "description": "One observed operation: the ExecutionBudget it was granted and every attempt made under it. Times are milliseconds from the start of the operation's ExecutionBudget.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["operation_id", "budget_ms", "attempts"],
+      "properties": {
+        "operation_id": { "$ref": "#/$defs/nonEmpty" },
+        "budget_ms": { "type": "integer", "minimum": 0 },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "started_ms", "ended_ms"],
+            "properties": {
+              "kind": { "enum": ["provider_retry", "transaction_retry", "commit_attempt", "reconciliation"] },
+              "started_ms": { "type": "integer", "minimum": 0 },
+              "ended_ms": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

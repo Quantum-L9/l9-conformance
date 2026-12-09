@@ -380,13 +380,16 @@ def test_birth_gate_open_obligation_without_record_is_unqualified() -> None:
 def test_closure_receipt_records_qualifications(qualified_receipt: dict[str, Any]) -> None:
     verify_receipt(qualified_receipt)
     outcome = qualified_receipt["observation_or_outcome"]
-    assert {q["law_ref"] for q in _records(qualified_receipt)} == set(STATIC_LAWS)
-    for record in _records(qualified_receipt):
+    static = [
+        q for q in _records(qualified_receipt) if q["verification_class"] == "static_inspection"
+    ]
+    assert {q["law_ref"] for q in static} == set(STATIC_LAWS)
+    for record in static:
         assert record["status"] == "qualified", record
     gate = {e["obligation_id"]: e for e in outcome["birth_gate"]["open_evidence_obligations"]}
     for law in STATIC_LAWS:
         assert gate[f"obl.{law}"]["qualification"] == "qualified"
-    # External runtime evidence has no qualifier in this lane: it stays unqualified.
+    # No runtime evidence is bound to this run: the external law stays unqualified.
     assert gate["obl.STATE-BUDGET-002"]["qualification"] == "unqualified"
     # Qualification never rewrites a verdict.
     for obligation in outcome["obligations"]:
