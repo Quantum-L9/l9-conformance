@@ -18,13 +18,15 @@ from __future__ import annotations
 import json
 from collections.abc import Iterable, Mapping
 from functools import cache
+from pathlib import Path
 from typing import Any, Final, Literal, cast
 
 import yaml
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
-from l9_conformance import RECEIPT_SCHEMA_RESOURCE, resource_path
+from l9_conformance import RECEIPT_SCHEMA_RESOURCE, qualifiers, resource_path
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical
+from l9_conformance.qualifiers import law_index, static_inspection
 
 SCHEMA_ID: Final = "l9-conformance/conformance-receipt@1"
 RECEIPT_TYPE: Final = "l9.receipt/conformance@1"
@@ -40,6 +42,11 @@ AUTHORITY: Final = {
     "is_admission": False,
 }
 SCHEMA_PATH: Final = resource_path(RECEIPT_SCHEMA_RESOURCE)
+# Successor @2 (SCE-UNBLOCK-01 G4): @1 plus qualification records. Emitted only by a run
+# that qualifies; @1's published bytes are unchanged and every @1 receipt still verifies.
+SCHEMA_ID_V2: Final = "l9-conformance/conformance-receipt@2"
+RECEIPT_SCHEMA_V2_RESOURCE: Final = "schemas/conformance-receipt-2.schema.json"
+SCHEMA_V2_PATH: Final = resource_path(RECEIPT_SCHEMA_V2_RESOURCE)
 
 Verdict = Literal["pass", "fail", "error", "unresolved"]
 VERDICTS: Final[tuple[Verdict, ...]] = ("pass", "fail", "error", "unresolved")
@@ -57,12 +64,19 @@ def load_schema() -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(SCHEMA_PATH.read_text(encoding="utf-8")))
 
 
-def _validator() -> Draft202012Validator:
-    return Draft202012Validator(load_schema(), format_checker=FormatChecker())
+@cache
+def load_schema_v2() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(SCHEMA_V2_PATH.read_text(encoding="utf-8")))
+
+
+def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
+    schema = load_schema_v2() if schema_id == SCHEMA_ID_V2 else load_schema()
+    return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 def schema_errors(receipt: Mapping[str, Any]) -> list[str]:
-    validator = _validator()
+    """Validate against the schema the receipt names (@2), else @1."""
+    validator = _validator(receipt.get("schema"))
     raw_errors: list[ValidationError] = list(
         validator.iter_errors(cast(Any, receipt))  # pyright: ignore[reportUnknownMemberType]
     )
@@ -118,10 +132,30 @@ BIRTH_GATE_RULE: Final = (
     "governed only by laws whose law_index verification_class is static_inspection or "
     "external_runtime_evidence; those remain unresolved and are open evidence obligations"
 )
+# With qualifications (l9_conformance.qualifiers, SCE-UNBLOCK-01 G4): the same rule, plus a
+# failed or errored qualification of an open evidence obligation is a reason. A qualified
+# obligation is still unresolved; qualification never rewrites a verdict.
+BIRTH_GATE_RULE_QUALIFIED: Final = (
+    "birth_passable iff no obligation is fail or error, every unresolved obligation is governed "
+    "only by laws whose law_index verification_class is static_inspection or "
+    "external_runtime_evidence, and no qualification of such an open evidence obligation is "
+    "failed or error; those obligations remain unresolved, and each carries its qualification "
+    "status (qualified only with executed evidence)"
+)
 
 
-def birth_gate(obligations: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
-    """Derive the birth gate from the recorded obligations alone (re-derivable on verify)."""
+def birth_gate(
+    obligations: Iterable[Mapping[str, Any]],
+    qualifications: Iterable[Mapping[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Derive the birth gate from the recorded obligations (and qualifications) alone.
+
+    ``qualifications`` is None for a run that did not qualify: the gate is then exactly the
+    pre-qualification gate. Otherwise every open evidence obligation carries the aggregate
+    status of its records (``unqualified`` when it has none) and a ``failed`` or ``error``
+    status is a reason.
+    """
+    statuses = None if qualifications is None else qualifiers.by_obligation(qualifications)
     reasons: list[str] = []
     open_obligations: list[dict[str, Any]] = []
     seen = False
@@ -140,20 +174,24 @@ def birth_gate(obligations: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
         elif any(c not in OPEN_EVIDENCE_CLASSES for c in classes):
             reasons.append(f"{oid}: unresolved under a {'/'.join(sorted(set(classes)))} law")
         else:
-            open_obligations.append(
-                {
-                    "obligation_id": oid,
-                    "law_refs": [law["law_ref"] for law in laws],
-                    "verification_classes": sorted(set(classes)),
-                }
-            )
+            entry: dict[str, Any] = {
+                "obligation_id": oid,
+                "law_refs": [law["law_ref"] for law in laws],
+                "verification_classes": sorted(set(classes)),
+            }
+            if statuses is not None:
+                status = statuses.get(oid, "unqualified")
+                entry["qualification"] = status
+                if status in ("failed", "error"):
+                    reasons.append(f"{oid}: qualification {status}")
+            open_obligations.append(entry)
     if not seen:
         reasons.append("no obligation was evaluated")
     return {
         "birth_passable": not reasons,
         "reasons": reasons,
         "open_evidence_obligations": open_obligations,
-        "rule": BIRTH_GATE_RULE,
+        "rule": BIRTH_GATE_RULE if statuses is None else BIRTH_GATE_RULE_QUALIFIED,
     }
 
 
@@ -180,7 +218,8 @@ def _verify_verdicts(outcome: Mapping[str, Any]) -> None:
         raise ReceiptInvalid(
             f"overall_verdict recorded {outcome['overall_verdict']}, derived {derived_overall}"
         )
-    if "birth_gate" in outcome and outcome["birth_gate"] != birth_gate(obligations):
+    records = cast(list[Mapping[str, Any]] | None, outcome.get("qualifications"))
+    if "birth_gate" in outcome and outcome["birth_gate"] != birth_gate(obligations, records):
         raise ReceiptInvalid("birth_gate is not derived from the recorded obligations")
 
 
@@ -197,6 +236,11 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
     if receipt["receipt_identity"] != IDENTITY_PREFIX + digest:
         raise ReceiptInvalid("receipt_identity is not derived from receipt_digest")
     _verify_verdicts(cast(Mapping[str, Any], receipt["observation_or_outcome"]))
+    if "qualifications" in receipt["observation_or_outcome"]:
+        try:
+            qualifiers.check_records(receipt)
+        except qualifiers.QualificationInvalid as exc:
+            raise ReceiptInvalid(f"qualification: {exc}") from exc
     coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
     for block in ("rendered_suite", "harness"):
         if block in coordinates:
@@ -230,3 +274,26 @@ def verify_receipt_inputs(
                 raise ReceiptInvalid(f"{key} bytes are unparseable: {exc}") from exc
             if sha256_canonical(document) != bound["semantic_digest"]:
                 raise ReceiptInvalid(f"{key}.semantic_digest does not match the supplied bytes")
+    records = cast(
+        list[Mapping[str, Any]],
+        cast(Mapping[str, Any], receipt["observation_or_outcome"]).get("qualifications") or [],
+    )
+    statements = law_index.statements(fixture_ir_bytes)
+    for (oid, law_ref), digest in static_inspection.statement_digests(records).items():
+        if digest is not None and (
+            law_ref not in statements or sha256_canonical(statements[law_ref]) != digest
+        ):
+            raise ReceiptInvalid(
+                f"qualification of {oid}: {law_ref} statement digest is not the fixture IR's"
+            )
+
+
+def verify_qualifications(
+    receipt: Mapping[str, Any], *, artifact_dir: Path, fixture_ir_bytes: bytes
+) -> None:
+    """Verify a receipt, then re-execute every qualifier over the supplied artifact bytes."""
+    verify_receipt(receipt)
+    try:
+        qualifiers.rederive(receipt, artifact_dir, fixture_ir_bytes)
+    except qualifiers.QualificationInvalid as exc:
+        raise ReceiptInvalid(f"qualification: {exc}") from exc

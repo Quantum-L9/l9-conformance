@@ -78,6 +78,17 @@ Every receipt carries a birth-gate classification (CTO ruling, campaign L9-NODE-
 
 `overall_verdict` and the exit code (0 only on `pass`) are unchanged. The birth gate is evidence classification only: it is not admission and grants no authority.
 
+### Qualification of open evidence obligations (`observation_or_outcome.qualifications`)
+
+Fixture replay can never prove a `static_inspection` or `external_runtime_evidence` law, so its obligation stays `unresolved`. A run with `--qualify` (`l9-conformance-run --qualify`, or `qualify=True` on `RunRequest` / `ClosureRunRequest`) also runs the independent qualifiers in `l9_conformance/qualifiers/` and records their evidence in a `l9-conformance/conformance-receipt@2` receipt (`l9_conformance/schemas/conformance-receipt-2.schema.json`: @1 plus the qualification fields). A run without `--qualify` emits the unchanged @1 receipt. Qualifiers run after every input is verified and before any peer code executes. They import neither the product nor the semantic compiler.
+
+- **Static inspection** (`l9-conformance/qualifier/static-inspection@1`): reads the bytes of the bound node-artifact files, re-hashes each one, parses Python with `ast` and applies the l9-conformance criteria for the product (`qualifiers/criteria/*.yaml`, pinned by digest). Each criterion binds the exact law statement it inspects. A different statement in the fixture IR is an `error`, never a reinterpretation.
+- Each record has `status` `qualified`, `failed` (a criterion matched), `error` (unreadable, tampered, unparseable or inapplicable input) or `unqualified` (no criteria or evidence; never defaulted). The status is derived from the record's evidence alone, and `evidence_digest` binds that evidence.
+- With qualifications, each open evidence obligation in `birth_gate` carries its `qualification`. A `failed` or `error` qualification is a reason, and `birth_passable` is false.
+- `verify_receipt` re-checks every record from the receipt: status, digests, criteria pin, executed rules, scope, that inspected files are exactly the in-scope bound files, and coverage. `verify_qualifications(receipt, artifact_dir=…, fixture_ir_bytes=…)` re-executes the qualifiers over supplied bytes and requires identical records.
+
+A qualification never changes an obligation `verdict` or `overall_verdict`. It is evidence only: not admission, and it grants no authority.
+
 Test data: `testdata/compiled-closures/` is real compiler output (`PROVENANCE.md`; check with `scripts/regen_compiled_closure.py --check`).
 
 ### Rehearsal (`scripts/rehearse.py`)

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- Static-inspection qualifier (SCE-UNBLOCK-01 lane G4): `l9_conformance/qualifiers/` inspects the bound
+  node-artifact files without running them, against l9-conformance's pinned criteria
+  (`qualifiers/criteria/static-inspection-authoritative-state-1.yaml`, laws STATE-DOMAIN-001,
+  STATE-PROVIDER-001, STATE-BIRTH-001). Opt-in with `l9-conformance-run --qualify` / `qualify=True`;
+  records land in `observation_or_outcome.qualifications` of a successor receipt
+  `l9-conformance/conformance-receipt@2` (`schemas/conformance-receipt-2.schema.json`; status
+  `qualified | failed | error | unqualified`, evidence digest-bound). The @1 schema bytes are unchanged. `verify_receipt` re-checks them, and the new
+  `receipt.verify_qualifications` re-derives them from the artifact bytes. With qualifications, the
+  birth gate's open obligations carry `qualification`, and a failed or errored qualification is a
+  reason. Obligation verdicts are unchanged. A run without `--qualify` emits exactly the previous
+  receipt.
+
 - Packaging (lane L1): `pyproject.toml` declares a hatchling `[build-system]`; only
   `l9_conformance` is a package. The catalog and the receipt schema moved (`git mv`, bytes
   unchanged) to `l9_conformance/catalog/` and `l9_conformance/schemas/` and ship as package
