@@ -242,10 +242,41 @@ def _facts(tree: ast.AST) -> _Facts:
             strings.append((line, node.value))
         if isinstance(node, ast.Import):
             imports.extend((line, a.name) for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            imports.append((line, node.module))
-            names.append((line, node.module))
+        elif isinstance(node, ast.ImportFrom):
+            # Relative imports are inspected like absolute ones (audit F1): the dotted name
+            # keeps its leading dots, and ``from . import x`` imports the module ``.x``.
+            prefix = "." * node.level
+            if node.module:
+                imports.append((line, prefix + node.module))
+                names.append((line, node.module))
+            else:
+                imports.extend((line, prefix + a.name) for a in node.names)
+        elif isinstance(node, ast.JoinedStr) and id(node) not in docstrings:
+            # An f-string is inspected as the whole literal it spells (audit F2), with each
+            # interpolated value standing in as ``{}``; its constant fragments are also
+            # inspected as Constant nodes.
+            strings.append((line, _joined_text(node)))
     return _Facts(names=names, strings=strings, imports=imports)
+
+
+def _joined_text(node: ast.JoinedStr) -> str:
+    parts: list[str] = []
+    for value in node.values:
+        if isinstance(value, ast.Constant) and isinstance(value.value, str):
+            parts.append(value.value)
+        else:
+            parts.append("{}")
+    return "".join(parts)
+
+
+def _statement_forms(text: str) -> tuple[str, ...]:
+    """The literal as written and with its whitespace runs collapsed to single spaces.
+
+    A statement split one clause or column per line is the same statement (audit F3);
+    collapsing lets the criteria's single-line patterns see it.
+    """
+    collapsed = " ".join(text.split())
+    return (text,) if collapsed == text else (text, collapsed)
 
 
 def _clip(text: str) -> str:
@@ -272,12 +303,12 @@ def _apply(
     elif kind == "forbidden_string_patterns":
         patterns = [re.compile(str(p)) for p in cast(list[Any], rule.get("patterns") or [])]
         for line, text in facts.strings:
-            if any(p.search(text) for p in patterns):
+            if any(p.search(form) for p in patterns for form in _statement_forms(text)):
                 found.append((rid, path, line, _clip(text)))
     elif kind == "forbidden_imports":
         modules = [str(m) for m in cast(list[Any], rule.get("modules") or [])]
         for line, module in facts.imports:
-            components = [w for part in module.split(".") for w in words(part)]
+            components = [w for part in module.split(".") if part for w in words(part)]
             if any(module == m or module.startswith(m + ".") for m in modules) or any(
                 _contains(components, t) for t in _terms(rule)
             ):
