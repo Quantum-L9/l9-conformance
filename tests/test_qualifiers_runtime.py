@@ -509,3 +509,32 @@ def test_work_dir_binds_the_fixed_evidence_file(closure_copy: Path, tmp_path: Pa
     seen.clear()
     runner.run_work_dir(work, 30.0, "test", capture, qualify=False)
     assert seen[0].runtime_evidence is None
+
+
+# ── auditor findings (L9-AUDIT-001; #15 @ 2066357) ──────────────────────────
+# Contributed by the independent auditor; fails on the audited head.
+#
+# F4: an evidence document with two ``laws`` entries for the same law_ref is judged on the
+#     first entry only (``next(...)`` in ``_judge_law``). An overrun recorded in the second
+#     entry is never judged, and the record says ``qualified``. The input schema does not
+#     forbid the duplicate, so the evidence the run read contains an observation that
+#     violates the criteria, and the record claims none was found. Either judging every
+#     entry (``failed``) or refusing the conflicting document (``error``) keeps the claim
+#     inside the evidence (L9-UNKNOWN-001, L9-ASSURANCE-001); ``qualified`` does not.
+
+
+def test_audit_f4_duplicate_law_entry_cannot_hide_an_overrun(
+    closure_copy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    within = _document(closure_copy, [{"kind": "commit_attempt", "started_ms": 0, "ended_ms": 500}])
+    overrun = _document(
+        closure_copy, [{"kind": "commit_attempt", "started_ms": 0, "ended_ms": 5000}]
+    )
+    document = {**within, "laws": [*within["laws"], *overrun["laws"]]}
+    path = _write(tmp_path, document)
+    receipt = _run(closure_copy, _bound(path), monkeypatch)
+    record = _budget_record(receipt)
+    assert record["status"] in ("failed", "error"), record
+    reasons = receipt["observation_or_outcome"]["birth_gate"]["reasons"]
+    assert f"{OID}: qualification {record['status']}" in reasons
+    assert _verdict(receipt) == "unresolved"
