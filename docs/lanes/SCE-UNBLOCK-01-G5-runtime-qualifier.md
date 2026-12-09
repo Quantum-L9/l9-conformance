@@ -62,6 +62,14 @@ and the optional `governing_coordinates.runtime_evidence`.
   `unqualified`. A digest without a file is an `error`. Neither is ever defaulted.
 - **Insufficient evidence is an error, not a qualification.** Evidence that holds no governed attempt cannot show
   the law holds.
+- **One entry per law** (auditor finding F4 on #15). A document with more than one `laws[]` entry for a law is
+  ambiguous and is refused as an `error`. Judging only the first entry, or the union of the entries, would reconcile
+  conflicting evidence silently (L9-UNKNOWN-001).
+- **One read, one binding** (auditor observation on #15). The runner reads the evidence once
+  (`runtime_evidence.load_input`). The records judge that read, and `governing_coordinates.runtime_evidence` binds
+  it, so the bytes judged are the bytes bound.
+- **Ordered collection window** (auditor observation on #15). Evidence whose `collection.from` is after
+  `collection.to`, or whose times carry no UTC offset, is refused as an `error`.
 - **The subject must match exactly.** Evidence about another product, revision or node artifact is an `error`.
 - **The producer is recorded, not trusted.** The qualifier checks form, subject, statement and arithmetic, and
   cannot check that the observations were faithful. The criteria state this limitation.
