@@ -56,6 +56,21 @@ row G5: the external-runtime-evidence law STATE-BUDGET-002 has no independent qu
 The receipt@2 schema gains a per-class `evidence` shape (`staticInspectionEvidence`, `runtimeEvidenceEvidence`)
 and the optional `governing_coordinates.runtime_evidence`.
 
+## Evidence input and its binding (master ruling SU5=A, CTO [SU-M13])
+
+- **Input path and schema.** The external runtime evidence is an `l9-conformance/runtime-evidence@1` document
+  (`l9_conformance/schemas/runtime-evidence-1.schema.json`). It reaches the runner as
+  `RunRequest.runtime_evidence` / `ClosureRunRequest.runtime_evidence` (`EvidenceInput(path, digest)`), or on the CLI
+  as `<work>/runtime-evidence.json` with `l9-conformance-run --qualify --runtime-evidence-digest sha256:<hex>`.
+- **Digest binding in the receipt.** The runner reads the file once. Receipt@2 `governing_coordinates.runtime_evidence`
+  records the input schema ref, the packaged schema digest, the caller-bound digest and the digest of the bytes
+  read. Every STATE-BUDGET-002 qualification record carries the same input, and `verify_receipt` requires them to
+  agree.
+- **When STATE-BUDGET-002 qualifies.** Only when real external runtime evidence, observed from a deployed l9-state,
+  is bound. Deploying l9-state is out of scope for SCE-UNBLOCK-01, so for l9-state 354a177 the obligation stays
+  `unqualified` with the reason "no runtime evidence input is bound to the run". A CI run or a fixture run is never
+  external runtime evidence and is never bound as such.
+
 ## Decisions (lane-local)
 
 - **Unbound is not read.** A present file without a caller digest is recorded with `bound_digest: null` and stays
