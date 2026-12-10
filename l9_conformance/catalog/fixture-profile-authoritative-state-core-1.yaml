@@ -80,11 +80,20 @@ obligations:
   statement: Trusted tenant identity is transport-derived and present in every persistence key.
   state_law_class: security
   verification_class: fixture_replay
-unresolved:
-- id: U-AS-CORE-2
-  kind: class_assignment
-  statement: The archetype requirements below are not assigned to any conformance class by governing semantics;
-    none is included in this profile.
+unresolved: []
+archetype_requirements_scope:
+  resolves: U-AS-CORE-2
+  ruling: out_of_class_profile_scope
+  statement: Governing semantics name the conformance classes the archetype requires but assign none of the
+    archetype requirements below to a class, so no class profile carries them as obligations. They remain
+    requirements of the archetype itself; this profile neither verifies nor waives them.
+  basis:
+    repository: Quantum-L9/.github
+    revision: 55eb7aadb9b0e1ea39e67e8ad6a7cfc04fce20ed
+    path: semantics/node_archetypes.yaml
+    selector: l9.node-archetype/authoritative-state@1 requires (and its l9.node-archetype/semantic-capability@1
+      parent)
+  ruled_by: l9-conformance (campaign CONV-STATE-12-10 lane B4, route 1a of Quantum-L9/.github#351)
   unassigned_archetype_requirements:
     required_architecture_patterns:
     - l9.pattern/immutable-revisioned-state@1
@@ -110,11 +119,20 @@ unresolved:
     - semantic_ownership_inferred_from_transport
     - direct_peer_routing_when_gate_is_required
     - provider_becomes_semantic_owner
-- id: U-AS-CORE-3
-  kind: product_fixture_sets
-  statement: No product-declared fixture set for this archetype/class is known to l9-conformance (State
-    topology profile_refs is empty per coordinator; not independently read).
-  resolution_requires: product-declared fixture set references with digests
+product_fixture_sets:
+  resolves: U-AS-CORE-3
+  statement: The product-declared fixture set, read from the product's own topology. Its bytes are the
+    law_index this profile's obligation_source already binds. Binding it does not admit it; its status is
+    the product's.
+  sets:
+  - product_ref: l9.state
+    repository: Quantum-L9/l9-state
+    revision: 354a177e0fa7e3e50d7954df00ea9b5f796fccf7
+    declared_at: product-topology.yaml conformance.fixture_case_refs
+    ref: urn:l9:state:fixtures:OperationConformance:1.0
+    path: fixtures/conformance/STATE_FIXTURE_CASES.yaml
+    digest: sha256:90e55346e9c3f258a1c631bb77a533f47a4a918c45c8edf63f12d2e3175fb1e8
+    product_status: candidate_pending_fixture_ir_admission
 publication:
   canonical_identity: l9.fixture-profile/authoritative-state-core@1
   immutable_prior_versions: true

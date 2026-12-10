@@ -71,9 +71,17 @@ def _as_profile(cls: str) -> dict[str, Any]:
 def test_profiles_record_unknowns_not_law() -> None:
     for cls in AS_CLASSES:
         profile = _as_profile(cls)
-        kinds = {u["kind"] for u in profile["unresolved"]}
-        assert "obligation_content" not in kinds
-        assert {"class_assignment", "product_fixture_sets"} <= kinds
+        # Route 1a (Quantum-L9/.github#351 section 3): no Unknown remains; each former Unknown is
+        # resolved by a recorded scope ruling or a digest-bound product declaration, never by law.
+        assert profile["unresolved"] == []
+        scope = profile["archetype_requirements_scope"]
+        assert scope["ruling"] == "out_of_class_profile_scope"
+        assert scope["basis"]["path"] == "semantics/node_archetypes.yaml"
+        assert scope["unassigned_archetype_requirements"]
+        (fixture_set,) = profile["product_fixture_sets"]["sets"]
+        assert fixture_set["ref"] == "urn:l9:state:fixtures:OperationConformance:1.0"
+        # The product-declared set is the law_index bytes the profile already binds.
+        assert fixture_set["digest"] == profile["obligation_source"]["law_index"]["sha256"]
         assert profile["publication"]["admitted"] is False
 
 
