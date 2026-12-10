@@ -1,0 +1,55 @@
+# K2 CONF-FIXIR2: l9-conformance accepts `l9.fixture-ir/v2` (brief B10)
+
+Spec carried by the lane's pull requests. Builder: K2. Coordinator: the campaign CTO.
+
+## Decision
+
+Operator decision CNV-18 = option A (binding, 2026-12-10): build from
+`Quantum-L9/.github#346`. `l9.fixture-ir/v1` is preserved. The minimal successor
+`l9.fixture-ir/v2` expresses the existing transport-idempotency obligation. The State scenario
+is not deleted and coverage is not reduced.
+
+Candidate read (read-only, `git fetch origin pull/346/head`):
+
+| Field | Value |
+|---|---|
+| Repository | `Quantum-L9/.github` |
+| PR head | `6b30f168154f0f567b40a0f4da5970068ddf3f35` |
+| Path | `docs/candidates/304-fixture-context-idempotency/README.md` |
+| sha256 (raw bytes) | `d3f760568340239a51437b38d15a63f538d55561836f1c8ec30de93c35bd1761` |
+| Status | candidate, not admitted. Section 5.3 names this repository's changes. |
+
+When Foundation admits it, the CTO relays the admitted subject and the v2 binding is re-pinned
+to it.
+
+## Requirements
+
+1. Accept `l9.fixture-ir/v2` alongside v1 in `l9_conformance/closure.py`: the schema const,
+   `law_index`, and `suite_binding` (the fixture IR's own schema, not a fixed v1).
+2. v1 closures verify exactly as before. v1 golden receipts stay byte-identical.
+3. Validate the v2 invocation context exactly as the candidate defines it: optional
+   `idempotency_key: string` on the four context descriptors (given `interface_action` step,
+   `when`, `when.steps[]`, `expect.observations[]`), with no new semantic rule (candidate Q5).
+4. Pass the context's `idempotency_key` through to the product driver interface, provided the
+   existing harness contract carries context. Finding: it does. The rendered `pytest/v2` suite
+   calls `driver.interface_action(operation, request, context)` with each step's `context`
+   verbatim. The runner never reads `context`, which matches candidate section 5.3. No runner
+   or replay change is required, and no interface is invented.
+5. A v2 golden closure plus tests. Every existing test stays green.
+6. No change to the G4/G5 qualifiers.
+
+## Split (CTO directive, merge-early rule)
+
+| Part | Depends on the candidate? | PR |
+|---|---|---|
+| Version-table acceptance path. `FIXTURE_IR_SCHEMAS` holds v1 only. The fixture IR schema must equal `schema_binding.schemas.fixture_ir.ref`, and the suite binding carries the fixture IR's own schema. v1 regression and refusal tests. | no: inert for v2 until v2 is in the table | mergeable |
+| `l9.fixture-ir/v2` in the table, v2 context validation, the v2 golden closure and its tests | yes: binds candidate bytes | `HELD — do not merge:` until admission |
+
+## Decisions recorded (lane-local)
+
+- The closure's schema binding must name the fixture IR schema, and it must be one this runner
+  interprets. A closure that binds no fixture IR schema refuses. Every real compiler closure
+  binds one (`l9.binding/conformance-closure@1`), so this only narrows.
+- A mismatch between the fixture IR's `schema` and the binding's `fixture_ir.ref` refuses in
+  both directions. With a new const, a consumer that has not moved refuses a v2 document by its
+  const (candidate section 3.1, point 2).
