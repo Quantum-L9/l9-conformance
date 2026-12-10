@@ -74,9 +74,10 @@ Before: exit 1, eight `underspecified`.
 ## Write paths
 
 `l9_conformance/catalog/fixture-profile-authoritative-state-*-1.yaml`, `l9_conformance/catalog/INDEX.yaml`,
-`SHA256SUMS`, `docs/campaigns/CONV-STATE-12-10/**`. `tests/test_catalog.py`
-(`test_profiles_record_unknowns_not_law`) is pending a CTO answer: it asserts the Unknowns this lane
-resolves.
+`SHA256SUMS`, `docs/campaigns/CONV-STATE-12-10/**`, and `tests/test_catalog.py:71-77`
+(`test_profiles_record_unknowns_not_law`), per CTO DIRECTIVE (master ruling Route 1a, CTO-Foundation): the test
+asserted the Unknowns this lane resolves. It now asserts that none remains, that each profile records the
+scope ruling with its basis, and that the product fixture set is the law_index the profile already binds.
 
 ## Non-goals
 
