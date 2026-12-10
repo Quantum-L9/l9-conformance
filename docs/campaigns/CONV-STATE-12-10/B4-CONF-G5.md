@@ -79,6 +79,42 @@ Before: exit 1, eight `underspecified`.
 asserted the Unknowns this lane resolves. It now asserts that none remains, that each profile records the
 scope ruling with its basis, and that the product fixture set is the law_index the profile already binds.
 
+## Decision record (operator ACTIVE AUTONOMY DIRECTIVE, 2026-12-10)
+
+Resolved without escalating, from evidence:
+
+- #3's single review thread: answered from the pinned callee's source; no change. A guard in the caller
+  would have diverged from the managed template.
+- @1 reissue, not @2: the four bodies are `status: candidate` and `admitted: false`. AGENTS.md's
+  immutability covers published bytes. Keeping @1 leaves l9-state's decided profile identities
+  (`product-topology.yaml` `decided_profile_identities`) valid.
+- `product_fixture_sets`: read independently from l9-state `354a177`. The file hashes to the declared
+  digest, which equals each profile's `law_index` digest. The product's candidate status is recorded
+  as `product_status`, never promoted (L9-PROMOTION-001).
+- The G5 State binding as configuration: a YAML record plus a run of the unchanged qualifier, with no
+  new criteria, schema, receipt or module.
+- No fresh `birth-closure` re-run: compiler 0.20.0 refuses State `354a177` at the product gate, whether
+  run with the engine's authority (`575ed15`) or State's own lock (`dcd9d00`). STATE-BUDGET-002's G5
+  status depends only on the evidence input, which is the same in every run. The #17 re-run already
+  records it as `unqualified`.
+
+Escalations that turned out unnecessary:
+
+- B3's spec section for #22. Whatever it says, ruling SU-M13 makes a local replica-set run inadmissible as
+  G5 evidence, and #22's own spec says it measures no ExecutionBudget timing.
+- The `tests/test_catalog.py` question. The CTO directive later settled it. The test only encoded the
+  Unknowns this lane exists to resolve.
+
+Constraints that were ambiguous in the brief:
+
+- "G5 ... reports PASS for the obligations it covers": G5 covers one law, STATE-BUDGET-002, and that law
+  cannot pass on a local run. The outcome is an explicit non-pass, not a PASS.
+- "separate from the G5 evidence work if they diverge": they did not diverge (both are configuration and
+  docs), so they remain one PR, as the brief said.
+
+Escalated (reserved authority or outside the lane): the operator-reserved deploy that would produce
+runtime-evidence@1. The `.github` items in section 3. The l9-repo-template pins.
+
 ## Non-goals
 
 Any G5 code, criteria or schema change. Any Quantum-L9/.github or l9-state change. Deploy. Fabricating
