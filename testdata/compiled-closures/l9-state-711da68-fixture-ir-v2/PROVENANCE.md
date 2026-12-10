@@ -13,9 +13,15 @@ re-derives it and requires byte identity.
 | `overlay/closure.json` | `fixture_ir_digest`, `ir_digest`, the case table's `suite_files` digest, and `schema_binding.schemas.fixture_ir` (`l9.fixture-ir/v2` at the digest below) re-bound |
 | `fixture_ir_v2.schema.yaml` | candidate bytes: `Quantum-L9/.github` main `semantics/fixture_ir.schema.yaml` (sha256 `8d9443ba…`) with the unified diff of the candidate's section 3.2 applied (`patch`, clean). sha256 `e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f` |
 
-Candidate source: `Quantum-L9/.github` PR #346, head `6b30f168154f0f567b40a0f4da5970068ddf3f35`,
-`docs/candidates/304-fixture-context-idempotency/README.md`, sha256
-`d3f760568340239a51437b38d15a63f538d55561836f1c8ec30de93c35bd1761`. `candidate_not_admitted`.
+Candidate source (completed candidate): `Quantum-L9/.github` PR #356, head
+`1555bfbd83d6ebaf5f51fd5432294bc661c90c47`,
+`docs/candidates/304-fixture-context-idempotency/candidate/semantics/fixture_ir_v2.schema.yaml`
+(blob `dd42f11e07bb12a8c1d3f8a2e064b90fa61491c9`, sha256 `e513d699…`). `fixture_ir_v2.schema.yaml`
+here is byte-identical to that file (`cmp`, 2026-12-10). `@1` is byte-identical. Predicted
+admission subject: schemas `[fixture_ir_v2.schema.yaml]`, canonical_sources
+`[l9.source/ir-catalog@1]`. Status: `candidate_not_admitted`. The bytes were first rebuilt from
+the earlier candidate, PR #346 head `6b30f168` (README sha256 `d3f76056…`), section 3.2, and #356
+reproduces them exactly.
 
 Dispositions are left exactly as the compiler wrote them. Promoting the case and its three
 obligations is compiler and State work (candidate sections 5.2 and 5.4). The run's obligations

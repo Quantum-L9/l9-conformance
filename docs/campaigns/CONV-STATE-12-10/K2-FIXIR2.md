@@ -9,15 +9,16 @@ Operator decision CNV-18 = option A (binding, 2026-12-10): build from
 `l9.fixture-ir/v2` expresses the existing transport-idempotency obligation. The State scenario
 is not deleted and coverage is not reduced.
 
-Candidate read (read-only, `git fetch origin pull/346/head`):
+Candidate read (read-only, `git fetch origin pull/<n>/head`):
 
 | Field | Value |
 |---|---|
 | Repository | `Quantum-L9/.github` |
-| PR head | `6b30f168154f0f567b40a0f4da5970068ddf3f35` |
-| Path | `docs/candidates/304-fixture-context-idempotency/README.md` |
-| sha256 (raw bytes) | `d3f760568340239a51437b38d15a63f538d55561836f1c8ec30de93c35bd1761` |
-| Status | candidate, not admitted. Section 5.3 names this repository's changes. |
+| Completed candidate (CTO ANSWER, K2 bind) | PR #356, head `1555bfbd83d6ebaf5f51fd5432294bc661c90c47` |
+| Schema | `docs/candidates/304-fixture-context-idempotency/candidate/semantics/fixture_ir_v2.schema.yaml`, blob `dd42f11e`, sha256 `e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f`. Byte-identical to the pinned golden schema (`cmp`). |
+| Predicted subject | schemas `[fixture_ir_v2.schema.yaml]`; canonical_sources `[l9.source/ir-catalog@1]` |
+| Earlier candidate | PR #346, head `6b30f168…`, README sha256 `d3f76056…`. Its section 3.2 diff rebuilds the same bytes. |
+| Status | candidate, not admitted. Section 5.3 of the README names this repository's changes. |
 
 When Foundation admits it, the CTO relays the admitted subject and the v2 binding is re-pinned
 to it.
