@@ -11,10 +11,13 @@ from __future__ import annotations
 import json
 import re
 import shutil
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import fixture_ir_v2_golden
 import pytest
 import run_conformance
 
@@ -311,7 +314,7 @@ def test_fixture_ir_reformatting_is_not_a_semantic_change(compiled: tuple[Path, 
     assert closure.law_index(bound)["STATE-DOMAIN-001"] == "static_inspection"
 
 
-# ── fixture IR payload schema (K2, Quantum-L9/.github#304 candidate #346) ────
+# ── fixture IR payload schema (K2, Quantum-L9/.github#304 candidate #356) ────
 
 
 def _set_fixture_ir_schema(closure_json: Path, schema: str) -> None:
@@ -585,3 +588,206 @@ def test_birth_gate_refuses(obligation: dict[str, Any], reason: str) -> None:
 
 def test_birth_gate_with_no_obligations_is_not_passable() -> None:
     assert birth_gate([])["birth_passable"] is False
+
+
+# ── l9.fixture-ir/v2 (K2, Quantum-L9/.github#356 candidate; HELD until admission) ──
+
+V2_CASE = fixture_ir_v2_golden.CASE_ID
+V2_LITERAL = fixture_ir_v2_golden.IDEMPOTENCY_KEY
+
+
+@pytest.fixture
+def compiled_v2(tmp_path: Path) -> tuple[Path, Path]:
+    return fixture_ir_v2_golden.assemble(tmp_path / "fixture-v2")
+
+
+@pytest.fixture(scope="module")
+def receipt_v2(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    closure_json, product = fixture_ir_v2_golden.assemble(tmp_path_factory.mktemp("v2") / "f")
+    return run_closure(_request(closure_json, product))
+
+
+def test_v2_golden_overlay_is_derived_byte_identically(tmp_path: Path) -> None:
+    fixture_ir_v2_golden.derive(tmp_path)
+    for rel in fixture_ir_v2_golden.CHANGED:
+        assert (tmp_path / rel).read_bytes() == (fixture_ir_v2_golden.OVERLAY / rel).read_bytes()
+
+
+def test_v2_golden_pins_the_candidate_schema_bytes() -> None:
+    schema = fixture_ir_v2_golden.SCHEMA_FILE
+    assert sha256_file(schema) == (
+        "sha256:e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f"
+    )
+    text = schema.read_text(encoding="utf-8")
+    assert "artifact_id: l9.schema/fixture-ir@2\n" in text
+    assert "successor_of: l9.schema/fixture-ir@1\n" in text
+    assert "    const: l9.fixture-ir/v2\n" in text
+    assert text.count("idempotency_key:\n") == 4
+    doc = _closure_doc(fixture_ir_v2_golden.OVERLAY / "closure.json")
+    assert doc["schema_binding"]["schemas"]["fixture_ir"] == {
+        "digest": sha256_file(schema),
+        "ref": closure.FIXTURE_IR_V2_SCHEMA,
+    }
+
+
+def test_v1_golden_closure_is_unchanged_by_v2() -> None:
+    """The v2 golden is an overlay; the v1 compiler closure keeps its own v1 bytes."""
+    v1 = fixture_ir_v2_golden.V1 / "closure"
+    assert json.loads((v1 / "fixture-ir.json").read_text())["schema"] == "l9.fixture-ir/v1"
+    assert sha256_file(v1 / "closure.json") != sha256_file(
+        fixture_ir_v2_golden.OVERLAY / "closure.json"
+    )
+    assert V2_LITERAL not in (v1 / "fixture-ir.json").read_text()
+
+
+def test_v2_closure_is_accepted_and_carries_its_own_schema(compiled_v2: tuple[Path, Path]) -> None:
+    closure_json, _ = compiled_v2
+    bound = closure.load(closure_json)
+    assert bound.fixture_ir_schema_ref == "l9.fixture-ir/v2"
+    assert closure.fixture_ir_schema(bound) == "l9.fixture-ir/v2"
+    assert closure.suite_binding(bound).fixture_ir_ref == "l9.fixture-ir/v2"
+    assert closure.law_index(bound) == closure.law_index(
+        closure.load(FIXTURE / "closure/closure.json")
+    )
+
+
+def test_v2_closure_yields_a_verifiable_receipt_with_the_same_coverage(
+    receipt: dict[str, Any], receipt_v2: dict[str, Any]
+) -> None:
+    """Same obligations and verdicts as the v1 run: the case is kept, coverage is not reduced."""
+    verify_receipt(receipt_v2)
+    assert receipt_v2["evidence_grade"] == "candidate_authority_rehearsal"
+    coordinates = receipt_v2["governing_coordinates"]
+    assert coordinates["fixture_ir"]["ref"] == "l9.fixture-ir/v2"
+    sources = {s["ref"]: s["digest"] for s in coordinates["semantic_source_digests"]}
+    assert sources["l9.fixture-ir/v2"] == sha256_file(fixture_ir_v2_golden.SCHEMA_FILE)
+    assert "l9.fixture-ir/v1" not in sources
+
+    def verdicts(r: dict[str, Any]) -> dict[str, str]:
+        return {oid: o["verdict"] for oid, o in _obligations(r).items()}
+
+    assert verdicts(receipt_v2) == verdicts(receipt)
+
+
+_RECORDING_DRIVER = """
+import json, sys
+sys.path.insert(0, sys.argv[1])
+import test_l9_conformance as suite
+
+class Recorder:
+    calls = []
+    def interface_action(self, operation, request, context):
+        self.calls.append({"operation": operation, "context": context})
+        return {}
+    def result_contract(self, operation, result):
+        return None
+
+driver = Recorder()
+suite._when(driver, suite._CASES[sys.argv[2]], {}, {})
+print(json.dumps(driver.calls))
+"""
+
+
+def test_v2_idempotency_key_reaches_the_driver_through_the_bound_suite(
+    compiled_v2: tuple[Path, Path], tmp_path: Path
+) -> None:
+    """The runner never reads context; the bound pytest/v2 suite hands the step's context,
+    idempotency_key included, verbatim to driver.interface_action (the existing contract)."""
+    closure_json, _ = compiled_v2
+    script = tmp_path / "record.py"
+    script.write_text(_RECORDING_DRIVER, encoding="utf-8")
+    out = subprocess.run(
+        [sys.executable, "-I", str(script), str(closure_json.parent / "suite"), V2_CASE],
+        capture_output=True,
+        text=True,
+        check=True,
+        cwd=tmp_path,
+    )
+    calls = json.loads(out.stdout)
+    assert calls == [
+        {
+            "operation": "state.create",
+            "context": {
+                "budget_ms": 30000,
+                "idempotency_key": V2_LITERAL,
+                "principal_ref": "agent-a",
+                "tenant_ref": "tenant-a",
+            },
+        }
+    ]
+
+
+def _v2_fixture(closure_json: Path) -> tuple[Path, dict[str, Any]]:
+    path = closure_json.parent / "fixture-ir.json"
+    return path, json.loads(path.read_text())
+
+
+def _holder(doc: dict[str, Any], position: str) -> dict[str, Any]:
+    """The first fixture-IR member at ``position`` that carries an invocation context."""
+    for case in doc["fixture_cases"]:
+        if position == "when" and "context" in case["when"]:
+            return case["when"]
+        candidates = {
+            "given": case.get("given", {}).get("steps", []),
+            "when.steps": case["when"].get("steps", []),
+            "observations": case["expect"].get("observations", []),
+        }.get(position, [])
+        for member in candidates:
+            if "context" in member:
+                return member
+    raise AssertionError(f"no context at {position}")
+
+
+@pytest.mark.parametrize("position", ["given", "when", "when.steps", "observations"])
+@pytest.mark.parametrize("value", [7, "", {"$from": {"step": "g1", "path": "operation_id"}}, None])
+def test_v2_idempotency_key_must_be_a_non_empty_string_literal(
+    compiled_v2: tuple[Path, Path], position: str, value: Any
+) -> None:
+    closure_json, product = compiled_v2
+    path, doc = _v2_fixture(closure_json)
+    _holder(doc, position)["context"]["idempotency_key"] = value
+    path.write_text(json.dumps(doc))
+    with pytest.raises(closure.ClosureRefused, match=r"idempotency_key: expected non-empty string"):
+        closure.law_index(closure.load(closure_json))
+    _refused(closure_json, product, r"idempotency_key: expected non-empty string")
+
+
+@pytest.mark.parametrize("position", ["given", "when", "when.steps", "observations"])
+def test_v2_idempotency_key_is_accepted_at_every_declared_position(
+    compiled_v2: tuple[Path, Path], position: str
+) -> None:
+    closure_json, _ = compiled_v2
+    path, doc = _v2_fixture(closure_json)
+    _holder(doc, position)["context"]["idempotency_key"] = "op.any"
+    path.write_text(json.dumps(doc))
+    assert closure.law_index(closure.load(closure_json))
+
+
+def test_v2_without_any_idempotency_key_is_accepted(compiled_v2: tuple[Path, Path]) -> None:
+    """The term is optional (candidate P2)."""
+    closure_json, _ = compiled_v2
+    path, doc = _v2_fixture(closure_json)
+    for case in doc["fixture_cases"]:
+        case["when"].get("context", {}).pop("idempotency_key", None)
+    path.write_text(json.dumps(doc))
+    assert V2_LITERAL not in path.read_text()
+    assert closure.law_index(closure.load(closure_json))
+
+
+@pytest.mark.parametrize(
+    ("document_schema", "binding_ref", "match"),
+    [
+        ("l9.fixture-ir/v1", None, r"l9\.fixture-ir/v1 is not the closure schema binding's"),
+        (None, "l9.fixture-ir/v1", r"l9\.fixture-ir/v2 is not the closure schema binding's"),
+    ],
+)
+def test_v2_document_and_binding_must_agree(
+    compiled_v2: tuple[Path, Path], document_schema: str | None, binding_ref: str | None, match: str
+) -> None:
+    """A v1 document under a v2 binding, or a v2 document under a v1 binding, refuses (N4)."""
+    closure_json, product = compiled_v2
+    if document_schema is not None:
+        _set_fixture_ir_schema(closure_json, document_schema)
+    if binding_ref is not None:
+        _rewrite(closure_json, _set_fixture_ir_binding(binding_ref))
+    _refused(closure_json, product, match)
