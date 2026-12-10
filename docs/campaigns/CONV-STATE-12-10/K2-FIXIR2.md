@@ -45,6 +45,28 @@ to it.
 | Version-table acceptance path. `FIXTURE_IR_SCHEMAS` holds v1 only. The fixture IR schema must equal `schema_binding.schemas.fixture_ir.ref`, and the suite binding carries the fixture IR's own schema. v1 regression and refusal tests. | no: inert for v2 until v2 is in the table | mergeable |
 | `l9.fixture-ir/v2` in the table, v2 context validation, the v2 golden closure and its tests | yes: binds candidate bytes | `HELD — do not merge:` until admission |
 
+## v2 binding (HELD PR)
+
+- `FIXTURE_IR_V2_SCHEMA = "l9.fixture-ir/v2"` is in `FIXTURE_IR_SCHEMAS`.
+- For a v2 fixture IR, an `idempotency_key` in any of the four declared context positions must
+  be a non-empty string literal. A number, `""`, a `$from` mapping or null refuses (candidate N1
+  and N3). It is optional (P2). v1 documents are not inspected, so they behave exactly as
+  before.
+- v2 golden: `testdata/compiled-closures/l9-state-711da68-fixture-ir-v2` (an overlay on the
+  v1 compiler closure, with its PROVENANCE). It pins the candidate schema bytes reconstructed
+  from section 3.2: sha256 `e513d699…`.
+- Evidence: the run over the v2 golden gives the same obligations and verdicts as the v1 run.
+  The bound suite hands `idempotency_key` verbatim to `driver.interface_action`.
+- Re-pin on admission: the admitted schema bytes and the pinned digest. The CTO relays the
+  admitted subject.
+
+## Finding (not changed here)
+
+F-304-1, carried over from the candidate: a v1 fixture IR that carries `idempotency_key` is not
+refused by this runner, which reads no v1 context. The engine refuses it at compile time
+through its no-law check. Refusing it here would change v1 behavior, which this lane
+preserves. It is reported to the CTO.
+
 ## Decisions recorded (lane-local)
 
 - The closure's schema binding must name the fixture IR schema, and it must be one this runner
