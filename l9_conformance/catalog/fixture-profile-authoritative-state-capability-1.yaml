@@ -128,11 +128,11 @@ product_fixture_sets:
   sets:
   - product_ref: l9.state
     repository: Quantum-L9/l9-state
-    revision: 354a177e0fa7e3e50d7954df00ea9b5f796fccf7
+    revision: 4bb692f2ba3c21db499365d3ee25eb34cac35147
     declared_at: product-topology.yaml conformance.fixture_case_refs
     ref: urn:l9:state:fixtures:OperationConformance:1.0
     path: fixtures/conformance/STATE_FIXTURE_CASES.yaml
-    digest: sha256:90e55346e9c3f258a1c631bb77a533f47a4a918c45c8edf63f12d2e3175fb1e8
+    digest: sha256:1788b77b398896ca5dbda04e9edc51abb5fa492e4e651650376dd046e5769f88
     product_status: candidate_pending_fixture_ir_admission
 publication:
   canonical_identity: l9.fixture-profile/authoritative-state-capability@1
