@@ -593,7 +593,7 @@ def test_birth_gate_with_no_obligations_is_not_passable() -> None:
 # ── l9.fixture-ir/v2 (K2, Quantum-L9/.github#346 candidate; HELD until admission) ──
 
 V2_CASE = fixture_ir_v2_golden.CASE_ID
-V2_KEY = fixture_ir_v2_golden.IDEMPOTENCY_KEY
+V2_LITERAL = fixture_ir_v2_golden.IDEMPOTENCY_KEY
 
 
 @pytest.fixture
@@ -637,7 +637,7 @@ def test_v1_golden_closure_is_unchanged_by_v2() -> None:
     assert sha256_file(v1 / "closure.json") != sha256_file(
         fixture_ir_v2_golden.OVERLAY / "closure.json"
     )
-    assert V2_KEY not in (v1 / "fixture-ir.json").read_text()
+    assert V2_LITERAL not in (v1 / "fixture-ir.json").read_text()
 
 
 def test_v2_closure_is_accepted_and_carries_its_own_schema(compiled_v2: tuple[Path, Path]) -> None:
@@ -709,7 +709,7 @@ def test_v2_idempotency_key_reaches_the_driver_through_the_bound_suite(
             "operation": "state.create",
             "context": {
                 "budget_ms": 30000,
-                "idempotency_key": V2_KEY,
+                "idempotency_key": V2_LITERAL,
                 "principal_ref": "agent-a",
                 "tenant_ref": "tenant-a",
             },
@@ -770,7 +770,7 @@ def test_v2_without_any_idempotency_key_is_accepted(compiled_v2: tuple[Path, Pat
     for case in doc["fixture_cases"]:
         case["when"].get("context", {}).pop("idempotency_key", None)
     path.write_text(json.dumps(doc))
-    assert V2_KEY not in path.read_text()
+    assert V2_LITERAL not in path.read_text()
     assert closure.law_index(closure.load(closure_json))
 
 
