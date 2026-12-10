@@ -1,0 +1,62 @@
+# State evidence bound to G5 (l9-conformance runtime-evidence qualifier), campaign CONV-STATE-12-10 lane B4.
+#
+# Configuration only: this file names each piece of State evidence by exact coordinate and digest and
+# records how the unchanged G5 qualifier treats it. It changes no G5 code, criteria or schema, and it
+# admits, qualifies or passes nothing.
+#
+# G5 judges one law, STATE-BUDGET-002, and only from an l9-conformance/runtime-evidence@1 document
+# (l9_conformance/schemas/runtime-evidence-1.schema.json) produced by a deployed l9-state
+# (ruling SU-M13, master SU5=A; docs/lanes/SCE-UNBLOCK-01-G5-runtime-qualifier.md). A CI run, a fixture
+# run or a local replica-set run is never that evidence.
+schema: l9-conformance/state-evidence-binding@0
+campaign: CONV-STATE-12-10
+lane: B4-CONF-G5
+product_ref: l9.state
+qualifier: l9-conformance/qualifier/runtime-evidence@1
+criteria_ref: l9-conformance/runtime-evidence-criteria/authoritative-state@1
+g5_covered_laws:
+  - law_ref: STATE-BUDGET-002
+    status: unqualified
+    reason: no runtime evidence input is bound to the run
+    missing_input: >-
+      an l9-conformance/runtime-evidence@1 document from a deployed l9-state, observing provider
+      retries, transaction retries, commit attempts and reconciliation with each operation's
+      ExecutionBudget, for subject {product l9.state, source revision, node-artifact manifest digest}
+evidence:
+  - id: state-18-replica-set
+    source: {repository: Quantum-L9/l9-state, pull_request: 18, head: 4e4ff76d0664b6a82ebaf4cee1239e4383d3832b}
+    kind: local_replica_set_test_run
+    deployment: local single-region MongoDB 9.0.9 replica set (not a deployed l9-state)
+    files:
+      - path: docs/campaigns/state-first/S-RSET/evidence/after.junit.xml
+        sha256: sha256:19db0053de74bce423f30f0c89500261bf48022bdd3e8d38cc9895f780eff49c
+      - path: docs/campaigns/state-first/S-RSET/evidence/after.out.txt
+        sha256: sha256:49c16101e7a3307e7bc8c7df48b1b46fd9d29aff680439cff310f5fec8970e64
+    obligations: docs/MONGODB_RUNTIME.md obligations 1-5 and 7-10 (docs/MONGODB_RUNTIME_EVIDENCE.md)
+    g5_disposition: not_runtime_evidence_input
+    g5_result:
+      bound_by_digest: {status: error, detail: "runtime evidence is not JSON: JSONDecodeError"}
+      present_unbound: {status: unqualified, detail: "runtime evidence is present but unbound (no caller digest); it was not read"}
+    covered_by_g5: false
+    reason: >-
+      These obligations are storage-runtime obligations of State's own MONGODB_RUNTIME.md, not laws in
+      G5's criteria. The run is local evidence (its own document: "a green local run is local evidence
+      only, not production qualification").
+  - id: state-22-failover
+    source: {repository: Quantum-L9/l9-state, pull_request: 22, head: 9c9db290d42f3bf8e5c261063bbc0fd250e6da07}
+    kind: local_replica_set_test_run
+    deployment: local three-member MongoDB 9.0.9 replica set rs3 (not a deployed l9-state)
+    files:
+      - path: (not committed) JUnit receipt of tests/test_mongodb_failover_load.py
+        sha256: sha256:57c23dee57d70e01d4f828273466b3f98d993711b9eb4971ea5ab37e6dea2cef
+      - path: (not committed) console output, -v -rA
+        sha256: sha256:07ce7eb12bca4a77e87dc6bf96a39e339cee0658ea4b556f705acf42b395e14b
+    obligations: docs/MONGODB_RUNTIME.md obligation 6 (restart/failover)
+    g5_disposition: not_runtime_evidence_input
+    g5_result:
+      bound_by_recorded_digest: {status: error, detail: runtime evidence file is missing}
+    covered_by_g5: false
+    reason: >-
+      Failover is not a G5 law. For ExecutionBudget the PR's own spec says "No attempt timing is measured
+      against ExecutionBudget" and names the evidence producer a later lane (Q2), so it carries no
+      STATE-BUDGET-002 observation.
