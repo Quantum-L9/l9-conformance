@@ -1,0 +1,2639 @@
+{
+  "authority": {
+    "grants_execution_authority": false,
+    "grants_semantic_authority": false,
+    "is_admission": false
+  },
+  "claim": "The exact subject was executed against the exact bound conformance closure and produced the recorded per-obligation outcomes. This receipt does not admit, authorize, or publish the subject.",
+  "emitted_at": "2026-12-10T20:02:26Z",
+  "evidence_grade": "candidate_authority_rehearsal",
+  "exact_subject_ref": {
+    "implementation": {
+      "bound_source_digest": "sha256:a4de54507dac99ec07d22b041783f96f83e8b3db8686982acb574ab5818c8d21",
+      "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3",
+      "source_revision_basis": "caller_supplied"
+    },
+    "node_artifact": {
+      "compilation_receipt": {
+        "receipt_digest": "sha256:13844e03946d63d52f064b94df82d8996bc76498b3e88dfe7d5e7ff8c771b76a",
+        "receipt_identity": "l9.receipt-instance/886720f1ba3eec49ce224d70068c57e37015bef740e6d1716ca659a2c7d112e7"
+      },
+      "files": [
+        {
+          "path": ".l9/architecture.yaml",
+          "sha256": "sha256:233cfa832e603f32034eac7cbc79745b417e3af06a7b9360c3773fe9a7129fe1"
+        },
+        {
+          "path": ".l9/ci.json",
+          "sha256": "sha256:7e74fa2a3247ff0d175f8343f62492cf3e2c81691373236cd12fd0fa31756a2c"
+        },
+        {
+          "path": ".l9/gate-registration.json",
+          "sha256": "sha256:368e2194594ce7b1f91b84696d51833045c907358ec8c28ecc0b083b3826b118"
+        },
+        {
+          "path": ".l9/node-runtime.json",
+          "sha256": "sha256:f55f4a743c77d5a7f68075d72e0587623f9060f6d87ea3ee326d14e8a545afb8"
+        },
+        {
+          "path": ".l9/ownership.yaml",
+          "sha256": "sha256:7e318120ac4813bd4c945e31fdb954ca0918106f2a0cc54214423028df8133d2"
+        },
+        {
+          "path": ".l9/repo-contracts.json",
+          "sha256": "sha256:67f7388c1bc064a4d5d8a9a7e09003a89caad68f1ce9954f734a761a761a81b3"
+        },
+        {
+          "path": "AGENTS.md",
+          "sha256": "sha256:3cb2c69a661244dfb2804e69024193401267767f751717444a8434364edb91ff"
+        },
+        {
+          "path": "ARCHITECTURE.md",
+          "sha256": "sha256:5b54ffac6a151ea36a1fe90a97662ccc931348680df95fb9a6adcd81d5a2c396"
+        },
+        {
+          "path": "Dockerfile",
+          "sha256": "sha256:e31568b8f7c9260d923d78beba5b9abdf81c0291c09c733b3e0732ca401ad01b"
+        },
+        {
+          "path": "README.md",
+          "sha256": "sha256:b89bfc62cb148db7f61c14a0c16717e75db748f90b2370360fda1e39c342ec39"
+        },
+        {
+          "path": "Repo.mk",
+          "sha256": "sha256:48bd71b90042d92f74106974cab16b759e2d29f8776165dcc12c842a0804d29c"
+        },
+        {
+          "path": "evidence/artifact-manifest.yaml",
+          "sha256": "sha256:56020c95a8472afd90ab7d0d524f6a877b6bf0b60025d0f2f55040a57419c05a"
+        },
+        {
+          "path": "evidence/compilation-receipt.yaml",
+          "sha256": "sha256:dc4221d2a4b1e6fd384fc0307f1e195c2987802aed14302af3be1cb2f497d887"
+        },
+        {
+          "path": "llm.txt",
+          "sha256": "sha256:c932ca6b1137eb596b437d3fa5d956d12786d5fb3a37c2a3c19633d15d5923b2"
+        },
+        {
+          "path": "pyproject.toml",
+          "sha256": "sha256:c6bdd40afa3b1fe708e43ccd9b529a39b24f70a2c752c975a79b48bcfd9c9fcc"
+        },
+        {
+          "path": "src/l9_state/__init__.py",
+          "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+        },
+        {
+          "path": "src/l9_state/adapters/__init__.py",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "src/l9_state/adapters/memory.py",
+          "sha256": "sha256:99cf1b1d07e4cb134d339b53570dd2b3a5c52e5fa6eab02ade78188f2c1c6ce5"
+        },
+        {
+          "path": "src/l9_state/adapters/mongodb.py",
+          "sha256": "sha256:f818710eb8ec80b5fddb1d36585ace57e8b37943ec1c9cb079c508584331b52d"
+        },
+        {
+          "path": "src/l9_state/adapters/mongodb_contract.py",
+          "sha256": "sha256:b0695cdd7e8b8b58f25fca71d270d04412e54383ad4c841edcc3cbd53f4b8fe7"
+        },
+        {
+          "path": "src/l9_state/admission.py",
+          "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+        },
+        {
+          "path": "src/l9_state/bindings/__init__.py",
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "src/l9_state/bindings/gate.py",
+          "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+        },
+        {
+          "path": "src/l9_state/catalog.py",
+          "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+        },
+        {
+          "path": "src/l9_state/cursor.py",
+          "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+        },
+        {
+          "path": "src/l9_state/digests.py",
+          "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+        },
+        {
+          "path": "src/l9_state/errors.py",
+          "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+        },
+        {
+          "path": "src/l9_state/execution.py",
+          "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+        },
+        {
+          "path": "src/l9_state/internal_models.py",
+          "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+        },
+        {
+          "path": "src/l9_state/lifecycle.py",
+          "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+        },
+        {
+          "path": "src/l9_state/models.py",
+          "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+        },
+        {
+          "path": "src/l9_state/outcomes.py",
+          "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+        },
+        {
+          "path": "src/l9_state/ports.py",
+          "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+        },
+        {
+          "path": "src/l9_state/retention.py",
+          "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+        },
+        {
+          "path": "src/l9_state/service.py",
+          "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+        },
+        {
+          "path": "src/l9_state/startup.py",
+          "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+        },
+        {
+          "path": "src/l9_state/timestamps.py",
+          "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+        },
+        {
+          "path": "src/l9_state_node/__init__.py",
+          "sha256": "sha256:af7780bdb3a75adf9ed1aefa91adbf67d6fb525e901811a505f4fd956daafddf"
+        },
+        {
+          "path": "src/l9_state_node/asgi.py",
+          "sha256": "sha256:0500629003b585035de4682d48d87a7039258a282250a76a70e3fc5fc652d0c9"
+        },
+        {
+          "path": "src/l9_state_node/composition.py",
+          "sha256": "sha256:8a06d5a3c7d10be55780b69d70c05a90040d9f34e81db9a77822254f6f34e832"
+        }
+      ],
+      "manifest_digest": "sha256:29db32034deaa2a222c2e39dac25cf326b3c585e40f21a01eb81e9011ff3e2ea",
+      "manifest_schema": "l9.semantic-compiler.node-artifact-manifest/v1"
+    },
+    "product_ref": "l9.state"
+  },
+  "governing_coordinates": {
+    "canonical_authority": {
+      "admitted": false,
+      "repository": "Quantum-L9/.github",
+      "revision": "575ed15e534530ae9f94af3b50fbdd37a12535dc"
+    },
+    "conformance_closure": {
+      "authority_status": "candidate_not_admitted",
+      "compiler": {
+        "name": "l9-semantic-compiler",
+        "version": "0.20.0"
+      },
+      "digest": "sha256:7895dff2c1cb08a8b0f6d95c79abf13e444ba62678cc9cb3e2f47d36c218ea7d",
+      "product_manifest_closure_digest": "sha256:9683bf249b830b79847351cc1898b9d5a360e98b23bf99b954aeb7fa2048ed07",
+      "schema": "l9.conformance-closure/v1",
+      "suite_binding": "pytest/v2"
+    },
+    "conformance_ir": {
+      "digest": "sha256:83c4ac03096c47192f03ba4ac256dacf7a8609bad80ca0e7b8b34e5814f7adb2",
+      "ref": "l9.conformance-ir/v1",
+      "semantic_digest": "sha256:6692a76f825a07e35726908d0662dcc62e1a5f69d59e7bbd15504b39aad08d9c"
+    },
+    "fixture_ir": {
+      "digest": "sha256:f7b521b36b063efb1457cf19c5168b57bab1943470000510151e82b0908d9e00",
+      "ref": "l9.fixture-ir/v1",
+      "semantic_digest": "sha256:42b8e8b2d78e32c066336dd7809166a990c2c31eb07fad4910121445a225dcd4"
+    },
+    "harness": {
+      "digest": "sha256:ac09edd348f7536603fc2b15d4e7e771eea8a2811f54574cad689dd09e4cafa4",
+      "driver_ref": "l9_state_conformance_harness.driver:create_driver",
+      "files": [
+        {
+          "path": "src/l9_state_conformance_harness/__init__.py",
+          "sha256": "sha256:5f648f545591b3e7cf39806ebf8e38c60d14491390c4e3b44ab3c98b7fd7d142"
+        },
+        {
+          "path": "src/l9_state_conformance_harness/controls.py",
+          "sha256": "sha256:b6113e01c1d08924de02e6eee3f2eda6362e51a9c18143ca1f5cc19b02709034"
+        },
+        {
+          "path": "src/l9_state_conformance_harness/driver.py",
+          "sha256": "sha256:efa18eeb555631c0b5dc3fe793dd01c8eb5ef1ae1200ed4bac69329c7bb4662c"
+        },
+        {
+          "path": "src/l9_state_conformance_harness/observations.py",
+          "sha256": "sha256:87dd57cb989564ce8c9a444e44a0fc8446b74cb391997c2d9c52110e178e123d"
+        },
+        {
+          "path": "contracts/STATE_HARNESS_CONTRACTS.yaml",
+          "sha256": "sha256:479614a01e2414f3359da8a5a3d8e4ee4ffe287eb834b8adc3727f48e5caab5c"
+        },
+        {
+          "path": "contracts/STATE_HARNESS_SURFACE.yaml",
+          "sha256": "sha256:445cb49b351d949c72da3e4f08f49a551affba6a5155a8775b678c562133f968"
+        },
+        {
+          "path": "product-topology.yaml",
+          "sha256": "sha256:6c4084c8df13134823e1ea690d7de5a5563270561513ae5e471e9e712ea61fc9"
+        }
+      ],
+      "root": "src/l9_state_conformance_harness",
+      "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3",
+      "source_revision_basis": "caller_supplied"
+    },
+    "profiles": [],
+    "rendered_suite": {
+      "digest": "sha256:1d8406a42a79bca053c6191ee296b7223ccc3a219944fce5b90e009af4472aa3",
+      "files": [
+        {
+          "path": "conftest.py",
+          "sha256": "sha256:de605ed4c1bce8eedc14daa061a21a6f13dab61ad713d91dacc897fbb6c6fb07"
+        },
+        {
+          "path": "l9_conformance_cases.json",
+          "sha256": "sha256:8791251e91e347b1a9e70011bf11bc8454b86b2068957a1224cc4fe8babab453"
+        },
+        {
+          "path": "l9_conformance_eval.py",
+          "sha256": "sha256:004baaf7e72427fecf351770f59eb34310f83a918a0b573c7a5adebdf82f819f"
+        },
+        {
+          "path": "test_l9_conformance.py",
+          "sha256": "sha256:ad645da60715cee739865172f86b7486258f6cc241b27bb1431057df3d1639e1"
+        }
+      ]
+    },
+    "runtime_evidence": {
+      "bound_digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+      "digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+      "schema_digest": "sha256:96d327a21da50dfefa3e5ea4a8c7330d98879fe324788ad00c467ef15f9e08e2",
+      "schema_ref": "l9-conformance/runtime-evidence@1"
+    },
+    "semantic_source_digests": [
+      {
+        "digest": "sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6",
+        "ref": "l9.conformance-ir/v1"
+      },
+      {
+        "digest": "sha256:8d9443ba1222171c06464af7279081e19f79be5e0ce2e172e22c08e18dff4a14",
+        "ref": "l9.fixture-ir/v1"
+      },
+      {
+        "digest": "sha256:e7182acefd2d28b25bf057b70a3c034c3be5bff22c86bc0ca919d5737a0efe7b",
+        "ref": "l9.harness-surface/v1"
+      },
+      {
+        "digest": "sha256:7d9cf953db203507eac51fd4af47baae570ba89727f56a9de37e7e2e3b3b5750",
+        "ref": "l9.harness-surface/v2"
+      }
+    ]
+  },
+  "observation_or_outcome": {
+    "birth_gate": {
+      "birth_passable": false,
+      "open_evidence_obligations": [
+        {
+          "law_refs": [
+            "STATE-DOMAIN-001"
+          ],
+          "obligation_id": "obl.STATE-DOMAIN-001",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "STATE-PROVIDER-001"
+          ],
+          "obligation_id": "obl.STATE-PROVIDER-001",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "STATE-BIRTH-001"
+          ],
+          "obligation_id": "obl.STATE-BIRTH-001",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "STATE-BUDGET-002"
+          ],
+          "obligation_id": "obl.STATE-BUDGET-002",
+          "qualification": "error",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        }
+      ],
+      "reasons": [
+        "obl.STATE-IDEMP-001: unresolved under a fixture_replay law",
+        "obl.STATE-GATE-001: unresolved under a fixture_replay law",
+        "obl.STATE-BUDGET-002: qualification error",
+        "obl.STATE-PROBLEM-001: unresolved under a fixture_replay law"
+      ],
+      "rule": "birth_passable iff no obligation is fail or error, every unresolved obligation is governed only by laws whose law_index verification_class is static_inspection or external_runtime_evidence, and no qualification of such an open evidence obligation is failed or error; those obligations remain unresolved, and each carries its qualification status (qualified only with executed evidence)"
+    },
+    "obligations": [
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:925f7c95e6e7dd810c650263f1fe7eadb80669287f619ae4271f516796388fc0",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.commits_next_revision_with_event",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0b0828d3d21cfcc05fbe52ecd3a3001693ddf854e395db0807c05e9f8dad0107",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-ATOMIC-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-ATOMIC-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-DOMAIN-001",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.STATE-DOMAIN-001",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:344e9667f9d049dd91ce393eb25a79c3bd5ab96aca4cd6a7c85c906adee3dc19",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.acquires_first_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:3b7fd8e30fde968daef665144c8bfec379c9642f6f3c72990a0656f58733a010",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.active_claim_requires_exact_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:cc0614606bc53443df23581d49be1fc6adf3e2949ececa06dc4b45dfe993e5d4",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.foreign_holder_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d9bae0841e58b0fa63c7c4c456e00ce5559081dd1239fc0a94ff64f959d77f00",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.second_claim_while_active_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:2ac27eecfaf3ac37a3b270d7c43b9a3b0aaa4ed52895ccdc257c4d64a7569301",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.lease_reassignment_increments_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ee412812dcb752174ec84dbaef478fb8182a6ca299853a575cb50d887d3322eb",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:15d97621d13333fbfe68320c91fb94f4052bfd6efc11c963b47bf8aedba6d213",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.renew.extends_lease_with_same_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e2a5d1c4bca537dbeb6f188ac129882043029c78f27f1b99e881facddc792449",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.renew.stale_fence_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4aaf61a6ea0d2859251eae61e2b174fb8d77f4ffc4cfb2976d3f0ee5df8f16a7",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.renew.expired_claim_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:052136b41122ea3c0f0bbd8e9721dfeb9fb3b55957d6f5a515222e3e229aaefa",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0e178075485294aa4624db6136dddae2ebc10446359f7c6cafd6089ec1394848",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.release.expired_claim_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f610976345685cf82cc49db9918d27bdf29348cbb8e5eb7934dc8cfecdce70c1",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a0b452bd95a9db1df32d0b81cd2999c42ddc90e167b934f0b9f15bd5af3bcecc",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-FENCE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-FENCE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-IDEMP-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-IDEMP-001",
+        "reason": "IR disposition unresolved (unresolved: a witness case is unresolved or none is executable)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:5f3526b39129d15b15dad71b0443bcf3f08c53cb1c570e9ed08e6f4d7bfa1d4f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.get.current_and_named_revisions",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d7fdf77dc5d8923d553042ed9da00c5921d29d36205c22e962e0a2cd9ed04ee7",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.commits_next_revision_with_event",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a014aaed1724709d522a5039a7cd820b212e98845fde5580f58dee63bdbe2470",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.stale_revision_is_sticky_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c41b4dd0643173c938dc2d0e16a41b545f40acf39de25e1ced67b1bb37850063",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.state_digest_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4a5d6a0de4b789091ce70dc7f6c4ddec5a7d0f2ca1d0660142b5f5624ea516af",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:babde417f45d42873a093eafca8eb40d29a24e3c715322323c844ac724d95128",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.stale_expected_revision_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:2a4ba88bfe0ccfa8e3d7efe4fd8588c41e3c84d38a84caf8061ca599ecb2d268",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.tombstone.suppresses_current_read_only",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e830d8dd630c1c518a9cbb3d3b7cc6aa74ae45f5ccb63d737fb008db9d348315",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.tombstone.object_identity_is_not_reusable",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:5c4d93d8ecc6b2c26a38f539bfa1bbd15a9cb8f478029fc976a41c86df3c5e50",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.restore.creates_new_active_revision",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d0d147eb0573fc7a53717d2a793014e6046d8e275a338b580e0b94645454d131",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.history.bounded_paging",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:420ae47d30462dc0cca9246e6e493cec072dd49a05167a50d16f542d4c87616e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.history.retention_gap_is_history_unavailable",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:00244f2dde24263d24f8f80ab045871ea7425799faa0d7bfe24d4dae0a6623bc",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-REV-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-REV-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.unadmitted_schema_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9fd55747229cdf29320da86b231220c86b6452c1906e490e806e3a0235590823",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.schema_digest_mismatch_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:73b816dcd516055da6158eaea71eed78d94bc172bf6df9cb244a8db3d4bc17fb",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:390656ff0b01448b707b7cf4335c334513ed58af1b69cb43465a58bdf6676feb",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9490c29bd7e1ce39188b2bde78c36c333cca414e4b32a01a467d48f56622b3e2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:761ecfa826d862b68d000c553d240db1afc6566d6f8918521b64fefb4a73f219",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-SCHEMA-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-SCHEMA-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-PROVIDER-001",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.STATE-PROVIDER-001",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9aa9c392fbd45cd0815a48627da540e155958d7b98b88360508b9d4edd77fe15",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.commits_next_revision_with_event",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:db1700b0c47714b69dd890dddfe849be92ddfd96e231ee83015260cd4bbf7288",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.list.then_events_cold_resume",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4f503f99bb716881ca9e6b6b34ab8ae8aa1d9474192908cc68dc80169243c706",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.total_order_within_scope",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:1756a28008c31c32e88d4c8ba4106ec2146b48e247e66d7465805fddaab88195",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.bounded_paging_always_returns_cursor",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:971f9b1863cd251fd86f386a80e0612b85ae06ed0ffb02721133f5fc96dc2df2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.ack.commits_checkpoint_used_for_resume",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e261ac4da77eb8583c0d7ab6c7bc4350f788e39656815b3e885e4b3c299b6328",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.retention_gap_requires_cold_resync",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:244ea06b8df907995adef2668382320862b6c88efe30b6f2b68e4f3636ff706f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.new_consumer_starts_at_retained_floor",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f3023c089c838f28762c93547004752d512cc5eb953285f3bc6848fcc016161f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.ack.regression_is_nondurable_problem",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:76e4cf3bf7be5fe8e20bc9dff52be22d2184629cef8b2bd8a63cb380eff12710",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-JOURNAL-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-JOURNAL-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.list.then_events_cold_resume",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:6ab91f23104a14ad0cb66e78139499e1fc4bc9d74c9926e03e70d773080e6774",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.list.cursor_filter_must_match",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:92600df950390a05dc5e40201576f4deba7dbe712c5d2633bd4c409866e6ceb1",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.bounded_paging_always_returns_cursor",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:410b60cc60907df40636babcec5a93133324c459c082870de581ff799821b569",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.cursor_is_scope_bound",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:711b140d0faa05ac019688d0e8b1a2f8ccd83caa1f0dae5e0d61e6dcacdc4bfc",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.cursor_is_consumer_bound",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:14678059caecd8a60fdc5af5169cad5d0e024a51fca8511807903f5b3e220b89",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.tampered_cursor_is_invalid",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:33538a0681ec2d9c46f2f94c6ef9347c3a159c3de6479f8795a52c233c793684",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.foreign_consumer_requires_authorization",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:10c84d36f5557f755e54056011ab0d1a1cf7f6293009aa6c8136c7c80bc128f8",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.ack.commits_checkpoint_used_for_resume",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9a346988b1b64021ee981e1fafe9c5752b9700cddff7db5082f22a80c51c1e6a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.history.bounded_paging",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c348b3e970709776123056d92a80f7161249ffa45dfa3ea1731ca353980b8c1e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.retention_gap_requires_cold_resync",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:eb2dd93cb27f98be9d10ec62f7da059f36531b0ed415bb1fae035d09828c24c2",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-CURSOR-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-CURSOR-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.claim.acquires_first_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:10cad2e4af758534051825541383333097769b3416b9e5b3558e2155a7dd3fdb",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.active_claim_requires_exact_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:7730de28b6a6bbe728d48e4fe9bf793db0460e0e70b6bf906e886b7d5a7459d5",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.foreign_holder_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:6e3a03ba2e8452296b45065e93a6e022bdbe79f2441e5ec33584fa132ff34fca",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9f54b79a3ba025587fd09b6fda0235099ca202b9eb6debf2dda13047f641c2e1",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e27b76c7e38f6662e65e859cea1f9539bd5522d42cfb853e7dade680e1d57084",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4ae8d992be3136c3724922cba22de6a8ba74ffe962704e2378ba202456616009",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.release.foreign_holder_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:75043df2e11fe155294b37931020fe8c898367f49702f6553e720c5fd283cedc",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b0265a665d7e64886976126669ac399eddc97b8b00f6ba0478aad856390a65e4",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-CLAIM-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-CLAIM-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.tenants_are_isolated",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e0a96d6338173a365895225234d873c6155447de13aadf155e0f0a8cad5d3427",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e4ad7908f6a40eda51e6319164405d1eb6a9690e113495256b87205578b44dfb",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.cursor_is_scope_bound",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:444430ed759adfa24ccca705a509addd30cdded138e761f534ba7e4024383509",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.foreign_consumer_requires_authorization",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ea4dfb9df63180ca56182e7882213c84f6738bea52c9d32cb2d3b189409eef53",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.operation.inspect.authorization_precedes_replay",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8f60dbaa7daa6b7062c9ed0d813a1c0a1b95847cb71c770230f6d903d1494381",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-TENANT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-TENANT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.get.current_and_named_revisions",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:7c2ae84b84d100f5bcc78b039b281fb52b8d1ec8ae566176e15f9d094248b065",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.read.observations_create_no_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a7a1d6b54153ce965a4f08e14d3434401627392ec9c9fe7a869b5376e0fa3e67",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-READ-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-READ-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.claim.lease_reassignment_increments_fence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:5b7135bede6ab5ebb37a55ddf3cb6a7940f21f6f53dd06fb1ec8c537be8a809d",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:132a4d347da64f80d30572e8ea800aa880803c265ddec9d4ec6ef18707bb0465",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.renew.expired_claim_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:bf6b099241370ce5213111bf7d9ae01cc27eb6fa026228d558f384d917240ea7",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.release.expired_claim_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a8d95dab6ee5872669cbae8182f6983c712ce5c30dbd0bec6c79fbf8abe4a763",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.history.retention_gap_is_history_unavailable",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9ed8d6b4a4519c167d162234936ed2b50e9dea03e48a4136b497d89a9e0ad98e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.retention_gap_requires_cold_resync",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d0a56d5f33ecb1f859f88e29cacebdea053e50a33825ad6cdbef69f0872d525f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.new_consumer_starts_at_retained_floor",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4e47a1cb674f9748e864e31ed01248790351adb35936df1fcd5c922ba737b556",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETENTION-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETENTION-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d2edad18e45f0bd2adc9a36fcaaa59e7d63c37dd3a4e86d8256b09575d718cbe",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.operation.inspect.reports_found_and_not_found",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:41da3c4b29d4e742dcd1ef3e116481a49d2fda6f4f115252b2ba5d00c61b1347",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RECOVERY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RECOVERY-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.events.total_order_within_scope",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:fd699a0fba9e699dff55f4c5477095a68232cfef34caeaee8c237f35eb24c6dc",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-EVENT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-EVENT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-GATE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-GATE-001",
+        "reason": "IR disposition unresolved (unresolved: a witness case is unresolved or none is executable)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-BIRTH-001",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.STATE-BIRTH-001",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.list.then_events_cold_resume",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:7f57f2a240a7263f4f7bbb8f1e2e4c6a9358ee9dd016c00c29e1b3ad930e2635",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-EVENT-OPT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-EVENT-OPT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:7ea57dc3240972091fe50644d254ab0a22edb100a25ee1b66d98e2e9e28d87b2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.get.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f2ad9920be947e6a72a17cccddd11f918dba0b91eb391eacf3420822b061fb3a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.list.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4dfcd4282e986dbc51b651b62508ede6e5db4486eee8ed4983fe11b22aafb937",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f7325ada2fe8d779d595b655ed90d2467bc6cc339521543ac01e975ee835db6c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.history.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:100a192978b91b180c82ee2aed832018a98080f0bbc15ab56282f26b30e0497d",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:758f1ce25c3db7e01fa509eb6b0c5e0cf811f4f5ada1cd05c61ad427261748c2",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-BUDGET-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-BUDGET-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-BUDGET-002",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "obl.STATE-BUDGET-002",
+        "reason": "IR disposition unresolved (unresolved: verification class external_runtime_evidence is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.exact_replay_returns_original_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:87746cd52923f3e9ef0f27f4add8ee0c22fd09d60edf11fd9cb70312a281daa4",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a9f889c7e5f01a5fa05466e99ac991774892c065a8e8734515600378f03789b9",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:348ea4a11736405ed88beef2df9f6ef7c06ada763def5d6803bd070f5e39dbe0",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.operation.inspect.reports_found_and_not_found",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c255243835b0f406a919fc611de500ee870eea7f41d34c1e875a0d431215a81e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.operation.inspect.cross_principal_visibility",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:04daf7216dbc627074aaad311f7ee1120ca064d0f523e44a3f080ef0e741fee1",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-OUTCOME-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-OUTCOME-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.commits_revision_zero",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e096174aa41c8925b0ca3ad3be202bddc849ca1eaa306c5992ea39992306cc49",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.existing_object_is_sticky_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0e83924731f524f1ec595432bec3ac99a94ab35975bca5a9607e773506620390",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.unadmitted_schema_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f41d8ee899061b1de4f8794065e21e5ee6ae13ed58f5e91ec0dc744a135447d0",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.unadmitted_retention_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d37d7f8be073a472d279e19c7d39e10a3504928d10f5c8d0eb443f83e715a1e8",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.stale_revision_is_sticky_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f37de21842b05a9c179edf05b69dd529a351d824a12caf46513057c49fa617e3",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.state_digest_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:abdcde320ad5c67b03350344925d51489afe4b04683d4b6e18c032f39c2c3998",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ac2da62b2de22510d851753f66aaf46f1dbdf3478c2f9fc0a0aa9d1c02e14593",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.missing_object_is_durable_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:32f72e64a01266bf446cbf5b7172306720795927232d2732a3c0790486b29200",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.missing_object_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:621f13cac324994d4ef058473ef774d4d6166a55598e79cac4c8ebbf3f31f235",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:863632931312dfb32f5c7aa79be41576e6f53014d12eabf2a8265d1fd3c4d237",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:942c4cc36965d05715f595fff18b4cd16ddb3ab9b265e9129ee0cd752cf29a82",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-OUTCOME-002",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-OUTCOME-002",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.exact_replay_returns_original_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:58576fb98dc78ea5cf6c5a894b31e0a537681c93ba97dc68b56d42d0a09db599",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.existing_object_is_sticky_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b078003d68d5fcbcf9ecf043e76bc609e194c389b450ba7195aebb6860e179b2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.stale_revision_is_sticky_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:160b36c580b1727988445862d86a682ab8d3862a7ca334b5c02a596f78cf297f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.changed_world_retry_needs_new_operation",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9cabbed42dcba36162734e9c5478642d93522efee1579f7619b12d49052de2a0",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:de16053db888ed82cb479dfdb9a4d8d9f39fce296472deba213cd94007c0e5e2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:57567a73838efbb0ea4210ba684dfce1c42bbcb1a8ef212de0c15e7700707380",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-OUTCOME-003",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-OUTCOME-003",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:14dd566cbe532a841675e499a0812ac32b0cd08535792dd097e80798bc1018bd",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-AMBIGUITY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-AMBIGUITY-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-PROBLEM-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-PROBLEM-001",
+        "reason": "IR disposition unresolved (unresolved: a witness case is unresolved or none is executable)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.malformed_request_is_nondurable_problem",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:fe8c505e86df874d1beafed221fbd8fbf1c196b0476524761f15d63cb78d73a0",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:32f160cba2857e00e8cdf40751ebb61b6bab2bc28232c921874cd544c6bb1029",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.create.storage_unavailable_precommit_is_same_operation_retry",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4e01d3b7b282e7ecf43124b69a43b7501774b8356434a083e9ad1c2fd4830c05",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.get.storage_unavailable_read_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:260980f8f7e46de0cac33a55257f11c29976840c26442f42b439a83e5421b31c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.get.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:af117e37965f54b29f8602238e8a8c370cfaecc005abaf15f2ef4f3dfe13b966",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.list.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:dc76b27e6e2c313612e7da8ce5298eb11c1836f57d02cf0acdcedba73a4a0d9b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.events.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:81d4c5ce9612509eea6460508d4573797a4fd54f4b4d53ab4cd8f2685ea6e508",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.history.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8bc69a0860c154de77048a0cf50d2b1a8d150d6bd73dea4a2358706c6c7e7e44",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d243bed31440982002b848a815e269bb0499a83f5feaadeb17f3ab773ad58b40",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETRY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETRY-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.existing_object_is_sticky_conflict",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:6548cbee032585c5aa68b82e9e79cbf0a2953343bf87148d5ab4b85738c9f6f0",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.transition.changed_world_retry_needs_new_operation",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a3c2031831eaaf14734b21cfd0ec325a91c6a68ea7c6f22e5738f846f1412387",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETRY-002",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETRY-002",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.transition.tombstoned_object_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4d307fffc1da6068f57b84e1c6bba99a06d209b162b66e9bb27c640fa443df43",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.tombstone.suppresses_current_read_only",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:5a5a13a19d48cfe6f3bfeac4ff1c53f9d42a14a6a0b3ae9b76d5dc37bf423e61",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.tombstone.already_tombstoned_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:40ea2d3544fcb62e882118f738c32801531af250bba4cbcb71e8449282fbb9d7",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.tombstone.object_identity_is_not_reusable",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0fd3b872bab8c2977c94e0ee9f83e2b165c881b091095e75c56c90106242127e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.restore.creates_new_active_revision",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:fe7d91e8e219cae816256ff1af0d0c7d766c77d3b10dbce2d95fe202fb8e37f3",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e4a83bbbb9233398b12015c1c2937f3f835d361b932ced02041f83b7e681a396",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-LIFECYCLE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-LIFECYCLE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.restore.creates_new_active_revision",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:446da3849ec92546f3ed3c851670f98ad89c7ed14eac677522d4b7e7f44eded5",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.restore.active_object_conflicts",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f55223263c27fec148acd938d7b159423f509628b20b6a5eaf0596aa56589fe8",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.restore.source_must_be_retained_prior_revision",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:dd8cd76df94af7ecde06048539b8bf6d1e21c3c0995a98cd7b097fc3d0d3d1e2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:dfdbf56dde38fc1cfbb1de8a9be9cdc4489f3e2b79b16f5dcb4931bbbd4a5c20",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RESTORE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RESTORE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ac12a7008e196e20bb78aa7541eb8554261a760f9b1ebf85aee86906d247a934",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-ERASE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-ERASE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "state.create.unadmitted_retention_is_refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:82b61287b393798be414f8a7f47402ff7b4cc596baaed3cd7fd4a7825019c662",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:06bd02be2e2d772f44956064007ee0f530287d05882f5d38c9f74c3f086f915f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "state.erase.is_not_a_gate_action",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9265597eff83377385df7b26163b0bf799de3f7215ae1e9b5319ae3b07c56159",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "STATE-RETENTION-002",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.STATE-RETENTION-002",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      }
+    ],
+    "overall_verdict": "unresolved",
+    "qualifications": [
+      {
+        "detail": "1 rule(s) executed over 18 bound file(s); no finding",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "inspected_files": [
+            {
+              "path": "src/l9_state/__init__.py",
+              "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+            },
+            {
+              "path": "src/l9_state/admission.py",
+              "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+            },
+            {
+              "path": "src/l9_state/bindings/__init__.py",
+              "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "src/l9_state/bindings/gate.py",
+              "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+            },
+            {
+              "path": "src/l9_state/catalog.py",
+              "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+            },
+            {
+              "path": "src/l9_state/cursor.py",
+              "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+            },
+            {
+              "path": "src/l9_state/digests.py",
+              "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+            },
+            {
+              "path": "src/l9_state/errors.py",
+              "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+            },
+            {
+              "path": "src/l9_state/execution.py",
+              "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+            },
+            {
+              "path": "src/l9_state/internal_models.py",
+              "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+            },
+            {
+              "path": "src/l9_state/lifecycle.py",
+              "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+            },
+            {
+              "path": "src/l9_state/models.py",
+              "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+            },
+            {
+              "path": "src/l9_state/outcomes.py",
+              "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+            },
+            {
+              "path": "src/l9_state/ports.py",
+              "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+            },
+            {
+              "path": "src/l9_state/retention.py",
+              "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+            },
+            {
+              "path": "src/l9_state/service.py",
+              "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+            },
+            {
+              "path": "src/l9_state/startup.py",
+              "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+            },
+            {
+              "path": "src/l9_state/timestamps.py",
+              "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+            }
+          ],
+          "rules": [
+            {
+              "id": "domain-term",
+              "kind": "forbidden_name_components"
+            }
+          ],
+          "scope": {
+            "exclude": [
+              "src/l9_state/adapters/**"
+            ],
+            "include": [
+              "src/l9_state/**/*.py"
+            ]
+          },
+          "statement_digest": "sha256:4980975f33d52501b8c615834fd365ce59e905fef9288cd2814019bf538df8cc"
+        },
+        "evidence_digest": "sha256:c9567608eb4b8e79628d35814aa3b237ad70abeda28ecdd7db9f0e8f5154c838",
+        "law_ref": "STATE-DOMAIN-001",
+        "obligation_id": "obl.STATE-DOMAIN-001",
+        "qualifier": {
+          "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+          "criteria_digest": "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+          "criteria_ref": "l9-conformance/static-inspection-criteria/authoritative-state@1",
+          "id": "l9-conformance/qualifier/static-inspection@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      },
+      {
+        "detail": "2 rule(s) executed over 18 bound file(s); no finding",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "inspected_files": [
+            {
+              "path": "src/l9_state/__init__.py",
+              "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+            },
+            {
+              "path": "src/l9_state/admission.py",
+              "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+            },
+            {
+              "path": "src/l9_state/bindings/__init__.py",
+              "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "src/l9_state/bindings/gate.py",
+              "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+            },
+            {
+              "path": "src/l9_state/catalog.py",
+              "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+            },
+            {
+              "path": "src/l9_state/cursor.py",
+              "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+            },
+            {
+              "path": "src/l9_state/digests.py",
+              "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+            },
+            {
+              "path": "src/l9_state/errors.py",
+              "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+            },
+            {
+              "path": "src/l9_state/execution.py",
+              "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+            },
+            {
+              "path": "src/l9_state/internal_models.py",
+              "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+            },
+            {
+              "path": "src/l9_state/lifecycle.py",
+              "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+            },
+            {
+              "path": "src/l9_state/models.py",
+              "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+            },
+            {
+              "path": "src/l9_state/outcomes.py",
+              "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+            },
+            {
+              "path": "src/l9_state/ports.py",
+              "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+            },
+            {
+              "path": "src/l9_state/retention.py",
+              "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+            },
+            {
+              "path": "src/l9_state/service.py",
+              "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+            },
+            {
+              "path": "src/l9_state/startup.py",
+              "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+            },
+            {
+              "path": "src/l9_state/timestamps.py",
+              "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+            }
+          ],
+          "rules": [
+            {
+              "id": "provider-identifier",
+              "kind": "forbidden_name_components"
+            },
+            {
+              "id": "provider-query-syntax",
+              "kind": "forbidden_string_patterns"
+            }
+          ],
+          "scope": {
+            "exclude": [
+              "src/l9_state/adapters/**"
+            ],
+            "include": [
+              "src/l9_state/**/*.py"
+            ]
+          },
+          "statement_digest": "sha256:8d79d299c38659b5cabe13c5206f28ccd94990da154534f25e8f59153f997525"
+        },
+        "evidence_digest": "sha256:bb59ef34cc2b4a4abf22cfd89ebd881ca6513108ce3349b0c8ba9447621fc557",
+        "law_ref": "STATE-PROVIDER-001",
+        "obligation_id": "obl.STATE-PROVIDER-001",
+        "qualifier": {
+          "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+          "criteria_digest": "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+          "criteria_ref": "l9-conformance/static-inspection-criteria/authoritative-state@1",
+          "id": "l9-conformance/qualifier/static-inspection@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      },
+      {
+        "detail": "3 rule(s) executed over 22 bound file(s); no finding",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "inspected_files": [
+            {
+              "path": "src/l9_state/__init__.py",
+              "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+            },
+            {
+              "path": "src/l9_state/adapters/__init__.py",
+              "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "src/l9_state/adapters/memory.py",
+              "sha256": "sha256:99cf1b1d07e4cb134d339b53570dd2b3a5c52e5fa6eab02ade78188f2c1c6ce5"
+            },
+            {
+              "path": "src/l9_state/adapters/mongodb.py",
+              "sha256": "sha256:f818710eb8ec80b5fddb1d36585ace57e8b37943ec1c9cb079c508584331b52d"
+            },
+            {
+              "path": "src/l9_state/adapters/mongodb_contract.py",
+              "sha256": "sha256:b0695cdd7e8b8b58f25fca71d270d04412e54383ad4c841edcc3cbd53f4b8fe7"
+            },
+            {
+              "path": "src/l9_state/admission.py",
+              "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+            },
+            {
+              "path": "src/l9_state/bindings/__init__.py",
+              "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            {
+              "path": "src/l9_state/bindings/gate.py",
+              "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+            },
+            {
+              "path": "src/l9_state/catalog.py",
+              "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+            },
+            {
+              "path": "src/l9_state/cursor.py",
+              "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+            },
+            {
+              "path": "src/l9_state/digests.py",
+              "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+            },
+            {
+              "path": "src/l9_state/errors.py",
+              "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+            },
+            {
+              "path": "src/l9_state/execution.py",
+              "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+            },
+            {
+              "path": "src/l9_state/internal_models.py",
+              "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+            },
+            {
+              "path": "src/l9_state/lifecycle.py",
+              "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+            },
+            {
+              "path": "src/l9_state/models.py",
+              "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+            },
+            {
+              "path": "src/l9_state/outcomes.py",
+              "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+            },
+            {
+              "path": "src/l9_state/ports.py",
+              "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+            },
+            {
+              "path": "src/l9_state/retention.py",
+              "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+            },
+            {
+              "path": "src/l9_state/service.py",
+              "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+            },
+            {
+              "path": "src/l9_state/startup.py",
+              "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+            },
+            {
+              "path": "src/l9_state/timestamps.py",
+              "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+            }
+          ],
+          "rules": [
+            {
+              "id": "birth-module",
+              "kind": "forbidden_path_components"
+            },
+            {
+              "id": "birth-import",
+              "kind": "forbidden_imports"
+            },
+            {
+              "id": "birth-name",
+              "kind": "forbidden_name_components"
+            }
+          ],
+          "scope": {
+            "exclude": [],
+            "include": [
+              "src/l9_state/**/*.py"
+            ]
+          },
+          "statement_digest": "sha256:18ea0dbfd063ab821af1507e966071015ef9272e3d621892c95a9007ab6c6677"
+        },
+        "evidence_digest": "sha256:9b2b14bddbeb60914382383b3f1ac396cc5d25761f1e5770bbc6555c735840b1",
+        "law_ref": "STATE-BIRTH-001",
+        "obligation_id": "obl.STATE-BIRTH-001",
+        "qualifier": {
+          "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+          "criteria_digest": "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+          "criteria_ref": "l9-conformance/static-inspection-criteria/authoritative-state@1",
+          "id": "l9-conformance/qualifier/static-inspection@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      },
+      {
+        "detail": "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)",
+        "evidence": {
+          "errors": [
+            "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)"
+          ],
+          "findings": [],
+          "governed_attempts": 0,
+          "input": {
+            "bound_digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+            "digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+            "schema_digest": "sha256:96d327a21da50dfefa3e5ea4a8c7330d98879fe324788ad00c467ef15f9e08e2",
+            "schema_ref": "l9-conformance/runtime-evidence@1"
+          },
+          "observed_operations": 0,
+          "producer": {
+            "id": "Quantum-L9/l9-state tests/test_mongodb_failover_load.py::test_mongo_failover_with_operations_in_flight[budget-5000ms]",
+            "kind": "load_test"
+          },
+          "rules": [],
+          "statement_digest": "sha256:c9d8b173c8a523a49045b8adf4889ec124a23fdb8a6b4ebc1fd69aa856c73539"
+        },
+        "evidence_digest": "sha256:2c933f55f4cf1f3e78aff8760a7d087fa66480517d8941d49f00778a1f34d08d",
+        "law_ref": "STATE-BUDGET-002",
+        "obligation_id": "obl.STATE-BUDGET-002",
+        "qualifier": {
+          "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+          "criteria_digest": "sha256:a77c489f0541a61e360e796614c662a79dbc333d8fb4b29dde5bc7986ce8fdcc",
+          "criteria_ref": "l9-conformance/runtime-evidence-criteria/authoritative-state@1",
+          "id": "l9-conformance/qualifier/runtime-evidence@1"
+        },
+        "status": "error",
+        "verification_class": "external_runtime_evidence"
+      }
+    ]
+  },
+  "producer_identity": {
+    "code_digest": "sha256:00d55fd561a27ccda56f697586375b2232378e3c6d2c9e3c6e786eecee02b68a",
+    "receipt_schema_digest": "sha256:c21704d98ce46fe87baebf8e21ae9201cb57d8bc858ffa3e7ee1a5f4dd1af737",
+    "runner": "l9-conformance/runner",
+    "version": "0.2.0"
+  },
+  "receipt_digest": "sha256:04ab9476fa3c0b1e8cfdc97a67c167fc0bc3bf459300c4a1835a2b6de6c35811",
+  "receipt_identity": "l9-conformance/receipt:sha256:04ab9476fa3c0b1e8cfdc97a67c167fc0bc3bf459300c4a1835a2b6de6c35811",
+  "receipt_type": "l9.receipt/conformance@1",
+  "schema": "l9-conformance/conformance-receipt@2",
+  "verification_basis": {
+    "case_records": [
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 0,
+        "junit_digest": "sha256:925f7c95e6e7dd810c650263f1fe7eadb80669287f619ae4271f516796388fc0"
+      },
+      {
+        "case_id": "state.transition.commits_next_revision_with_event",
+        "exit_code": 0,
+        "junit_digest": "sha256:0b0828d3d21cfcc05fbe52ecd3a3001693ddf854e395db0807c05e9f8dad0107"
+      },
+      {
+        "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+        "exit_code": 0,
+        "junit_digest": "sha256:344e9667f9d049dd91ce393eb25a79c3bd5ab96aca4cd6a7c85c906adee3dc19"
+      },
+      {
+        "case_id": "state.claim.acquires_first_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:3b7fd8e30fde968daef665144c8bfec379c9642f6f3c72990a0656f58733a010"
+      },
+      {
+        "case_id": "state.claim.active_claim_requires_exact_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:cc0614606bc53443df23581d49be1fc6adf3e2949ececa06dc4b45dfe993e5d4"
+      },
+      {
+        "case_id": "state.claim.foreign_holder_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:d9bae0841e58b0fa63c7c4c456e00ce5559081dd1239fc0a94ff64f959d77f00"
+      },
+      {
+        "case_id": "state.claim.second_claim_while_active_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:2ac27eecfaf3ac37a3b270d7c43b9a3b0aaa4ed52895ccdc257c4d64a7569301"
+      },
+      {
+        "case_id": "state.claim.lease_reassignment_increments_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:ee412812dcb752174ec84dbaef478fb8182a6ca299853a575cb50d887d3322eb"
+      },
+      {
+        "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+        "exit_code": 0,
+        "junit_digest": "sha256:15d97621d13333fbfe68320c91fb94f4052bfd6efc11c963b47bf8aedba6d213"
+      },
+      {
+        "case_id": "state.renew.extends_lease_with_same_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:e2a5d1c4bca537dbeb6f188ac129882043029c78f27f1b99e881facddc792449"
+      },
+      {
+        "case_id": "state.renew.stale_fence_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:4aaf61a6ea0d2859251eae61e2b174fb8d77f4ffc4cfb2976d3f0ee5df8f16a7"
+      },
+      {
+        "case_id": "state.renew.expired_claim_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:052136b41122ea3c0f0bbd8e9721dfeb9fb3b55957d6f5a515222e3e229aaefa"
+      },
+      {
+        "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+        "exit_code": 0,
+        "junit_digest": "sha256:0e178075485294aa4624db6136dddae2ebc10446359f7c6cafd6089ec1394848"
+      },
+      {
+        "case_id": "state.release.expired_claim_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:f610976345685cf82cc49db9918d27bdf29348cbb8e5eb7934dc8cfecdce70c1"
+      },
+      {
+        "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+        "exit_code": 0,
+        "junit_digest": "sha256:a0b452bd95a9db1df32d0b81cd2999c42ddc90e167b934f0b9f15bd5af3bcecc"
+      },
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 0,
+        "junit_digest": "sha256:5f3526b39129d15b15dad71b0443bcf3f08c53cb1c570e9ed08e6f4d7bfa1d4f"
+      },
+      {
+        "case_id": "state.get.current_and_named_revisions",
+        "exit_code": 0,
+        "junit_digest": "sha256:d7fdf77dc5d8923d553042ed9da00c5921d29d36205c22e962e0a2cd9ed04ee7"
+      },
+      {
+        "case_id": "state.transition.commits_next_revision_with_event",
+        "exit_code": 0,
+        "junit_digest": "sha256:a014aaed1724709d522a5039a7cd820b212e98845fde5580f58dee63bdbe2470"
+      },
+      {
+        "case_id": "state.transition.stale_revision_is_sticky_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:c41b4dd0643173c938dc2d0e16a41b545f40acf39de25e1ced67b1bb37850063"
+      },
+      {
+        "case_id": "state.transition.state_digest_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:4a5d6a0de4b789091ce70dc7f6c4ddec5a7d0f2ca1d0660142b5f5624ea516af"
+      },
+      {
+        "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+        "exit_code": 0,
+        "junit_digest": "sha256:babde417f45d42873a093eafca8eb40d29a24e3c715322323c844ac724d95128"
+      },
+      {
+        "case_id": "state.claim.stale_expected_revision_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:2a4ba88bfe0ccfa8e3d7efe4fd8588c41e3c84d38a84caf8061ca599ecb2d268"
+      },
+      {
+        "case_id": "state.tombstone.suppresses_current_read_only",
+        "exit_code": 0,
+        "junit_digest": "sha256:e830d8dd630c1c518a9cbb3d3b7cc6aa74ae45f5ccb63d737fb008db9d348315"
+      },
+      {
+        "case_id": "state.tombstone.object_identity_is_not_reusable",
+        "exit_code": 0,
+        "junit_digest": "sha256:5c4d93d8ecc6b2c26a38f539bfa1bbd15a9cb8f478029fc976a41c86df3c5e50"
+      },
+      {
+        "case_id": "state.restore.creates_new_active_revision",
+        "exit_code": 0,
+        "junit_digest": "sha256:d0d147eb0573fc7a53717d2a793014e6046d8e275a338b580e0b94645454d131"
+      },
+      {
+        "case_id": "state.history.bounded_paging",
+        "exit_code": 0,
+        "junit_digest": "sha256:420ae47d30462dc0cca9246e6e493cec072dd49a05167a50d16f542d4c87616e"
+      },
+      {
+        "case_id": "state.history.retention_gap_is_history_unavailable",
+        "exit_code": 0,
+        "junit_digest": "sha256:00244f2dde24263d24f8f80ab045871ea7425799faa0d7bfe24d4dae0a6623bc"
+      },
+      {
+        "case_id": "state.create.unadmitted_schema_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:9fd55747229cdf29320da86b231220c86b6452c1906e490e806e3a0235590823"
+      },
+      {
+        "case_id": "state.create.schema_digest_mismatch_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:73b816dcd516055da6158eaea71eed78d94bc172bf6df9cb244a8db3d4bc17fb"
+      },
+      {
+        "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+        "exit_code": 0,
+        "junit_digest": "sha256:390656ff0b01448b707b7cf4335c334513ed58af1b69cb43465a58bdf6676feb"
+      },
+      {
+        "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 0,
+        "junit_digest": "sha256:9490c29bd7e1ce39188b2bde78c36c333cca414e4b32a01a467d48f56622b3e2"
+      },
+      {
+        "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 0,
+        "junit_digest": "sha256:761ecfa826d862b68d000c553d240db1afc6566d6f8918521b64fefb4a73f219"
+      },
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 0,
+        "junit_digest": "sha256:9aa9c392fbd45cd0815a48627da540e155958d7b98b88360508b9d4edd77fe15"
+      },
+      {
+        "case_id": "state.transition.commits_next_revision_with_event",
+        "exit_code": 0,
+        "junit_digest": "sha256:db1700b0c47714b69dd890dddfe849be92ddfd96e231ee83015260cd4bbf7288"
+      },
+      {
+        "case_id": "state.list.then_events_cold_resume",
+        "exit_code": 0,
+        "junit_digest": "sha256:4f503f99bb716881ca9e6b6b34ab8ae8aa1d9474192908cc68dc80169243c706"
+      },
+      {
+        "case_id": "state.events.total_order_within_scope",
+        "exit_code": 0,
+        "junit_digest": "sha256:1756a28008c31c32e88d4c8ba4106ec2146b48e247e66d7465805fddaab88195"
+      },
+      {
+        "case_id": "state.events.bounded_paging_always_returns_cursor",
+        "exit_code": 0,
+        "junit_digest": "sha256:971f9b1863cd251fd86f386a80e0612b85ae06ed0ffb02721133f5fc96dc2df2"
+      },
+      {
+        "case_id": "state.ack.commits_checkpoint_used_for_resume",
+        "exit_code": 0,
+        "junit_digest": "sha256:e261ac4da77eb8583c0d7ab6c7bc4350f788e39656815b3e885e4b3c299b6328"
+      },
+      {
+        "case_id": "state.events.retention_gap_requires_cold_resync",
+        "exit_code": 0,
+        "junit_digest": "sha256:244ea06b8df907995adef2668382320862b6c88efe30b6f2b68e4f3636ff706f"
+      },
+      {
+        "case_id": "state.events.new_consumer_starts_at_retained_floor",
+        "exit_code": 0,
+        "junit_digest": "sha256:f3023c089c838f28762c93547004752d512cc5eb953285f3bc6848fcc016161f"
+      },
+      {
+        "case_id": "state.ack.regression_is_nondurable_problem",
+        "exit_code": 0,
+        "junit_digest": "sha256:76e4cf3bf7be5fe8e20bc9dff52be22d2184629cef8b2bd8a63cb380eff12710"
+      },
+      {
+        "case_id": "state.list.then_events_cold_resume",
+        "exit_code": 0,
+        "junit_digest": "sha256:6ab91f23104a14ad0cb66e78139499e1fc4bc9d74c9926e03e70d773080e6774"
+      },
+      {
+        "case_id": "state.list.cursor_filter_must_match",
+        "exit_code": 0,
+        "junit_digest": "sha256:92600df950390a05dc5e40201576f4deba7dbe712c5d2633bd4c409866e6ceb1"
+      },
+      {
+        "case_id": "state.events.bounded_paging_always_returns_cursor",
+        "exit_code": 0,
+        "junit_digest": "sha256:410b60cc60907df40636babcec5a93133324c459c082870de581ff799821b569"
+      },
+      {
+        "case_id": "state.events.cursor_is_scope_bound",
+        "exit_code": 0,
+        "junit_digest": "sha256:711b140d0faa05ac019688d0e8b1a2f8ccd83caa1f0dae5e0d61e6dcacdc4bfc"
+      },
+      {
+        "case_id": "state.events.cursor_is_consumer_bound",
+        "exit_code": 0,
+        "junit_digest": "sha256:14678059caecd8a60fdc5af5169cad5d0e024a51fca8511807903f5b3e220b89"
+      },
+      {
+        "case_id": "state.events.tampered_cursor_is_invalid",
+        "exit_code": 0,
+        "junit_digest": "sha256:33538a0681ec2d9c46f2f94c6ef9347c3a159c3de6479f8795a52c233c793684"
+      },
+      {
+        "case_id": "state.events.foreign_consumer_requires_authorization",
+        "exit_code": 0,
+        "junit_digest": "sha256:10c84d36f5557f755e54056011ab0d1a1cf7f6293009aa6c8136c7c80bc128f8"
+      },
+      {
+        "case_id": "state.ack.commits_checkpoint_used_for_resume",
+        "exit_code": 0,
+        "junit_digest": "sha256:9a346988b1b64021ee981e1fafe9c5752b9700cddff7db5082f22a80c51c1e6a"
+      },
+      {
+        "case_id": "state.history.bounded_paging",
+        "exit_code": 0,
+        "junit_digest": "sha256:c348b3e970709776123056d92a80f7161249ffa45dfa3ea1731ca353980b8c1e"
+      },
+      {
+        "case_id": "state.events.retention_gap_requires_cold_resync",
+        "exit_code": 0,
+        "junit_digest": "sha256:eb2dd93cb27f98be9d10ec62f7da059f36531b0ed415bb1fae035d09828c24c2"
+      },
+      {
+        "case_id": "state.claim.acquires_first_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:10cad2e4af758534051825541383333097769b3416b9e5b3558e2155a7dd3fdb"
+      },
+      {
+        "case_id": "state.claim.active_claim_requires_exact_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:7730de28b6a6bbe728d48e4fe9bf793db0460e0e70b6bf906e886b7d5a7459d5"
+      },
+      {
+        "case_id": "state.claim.foreign_holder_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:6e3a03ba2e8452296b45065e93a6e022bdbe79f2441e5ec33584fa132ff34fca"
+      },
+      {
+        "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+        "exit_code": 0,
+        "junit_digest": "sha256:9f54b79a3ba025587fd09b6fda0235099ca202b9eb6debf2dda13047f641c2e1"
+      },
+      {
+        "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:e27b76c7e38f6662e65e859cea1f9539bd5522d42cfb853e7dade680e1d57084"
+      },
+      {
+        "case_id": "state.release.ends_claim_and_fence_stays_monotonic",
+        "exit_code": 0,
+        "junit_digest": "sha256:4ae8d992be3136c3724922cba22de6a8ba74ffe962704e2378ba202456616009"
+      },
+      {
+        "case_id": "state.release.foreign_holder_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:75043df2e11fe155294b37931020fe8c898367f49702f6553e720c5fd283cedc"
+      },
+      {
+        "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+        "exit_code": 0,
+        "junit_digest": "sha256:b0265a665d7e64886976126669ac399eddc97b8b00f6ba0478aad856390a65e4"
+      },
+      {
+        "case_id": "state.create.tenants_are_isolated",
+        "exit_code": 0,
+        "junit_digest": "sha256:e0a96d6338173a365895225234d873c6155447de13aadf155e0f0a8cad5d3427"
+      },
+      {
+        "case_id": "state.claim.holder_without_scope_authorization_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:e4ad7908f6a40eda51e6319164405d1eb6a9690e113495256b87205578b44dfb"
+      },
+      {
+        "case_id": "state.events.cursor_is_scope_bound",
+        "exit_code": 0,
+        "junit_digest": "sha256:444430ed759adfa24ccca705a509addd30cdded138e761f534ba7e4024383509"
+      },
+      {
+        "case_id": "state.events.foreign_consumer_requires_authorization",
+        "exit_code": 0,
+        "junit_digest": "sha256:ea4dfb9df63180ca56182e7882213c84f6738bea52c9d32cb2d3b189409eef53"
+      },
+      {
+        "case_id": "state.operation.inspect.authorization_precedes_replay",
+        "exit_code": 0,
+        "junit_digest": "sha256:8f60dbaa7daa6b7062c9ed0d813a1c0a1b95847cb71c770230f6d903d1494381"
+      },
+      {
+        "case_id": "state.get.current_and_named_revisions",
+        "exit_code": 0,
+        "junit_digest": "sha256:7c2ae84b84d100f5bcc78b039b281fb52b8d1ec8ae566176e15f9d094248b065"
+      },
+      {
+        "case_id": "state.read.observations_create_no_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:a7a1d6b54153ce965a4f08e14d3434401627392ec9c9fe7a869b5376e0fa3e67"
+      },
+      {
+        "case_id": "state.claim.lease_reassignment_increments_fence",
+        "exit_code": 0,
+        "junit_digest": "sha256:5b7135bede6ab5ebb37a55ddf3cb6a7940f21f6f53dd06fb1ec8c537be8a809d"
+      },
+      {
+        "case_id": "state.claim.expired_claim_cannot_authorize_writes",
+        "exit_code": 0,
+        "junit_digest": "sha256:132a4d347da64f80d30572e8ea800aa880803c265ddec9d4ec6ef18707bb0465"
+      },
+      {
+        "case_id": "state.renew.expired_claim_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:bf6b099241370ce5213111bf7d9ae01cc27eb6fa026228d558f384d917240ea7"
+      },
+      {
+        "case_id": "state.release.expired_claim_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:a8d95dab6ee5872669cbae8182f6983c712ce5c30dbd0bec6c79fbf8abe4a763"
+      },
+      {
+        "case_id": "state.history.retention_gap_is_history_unavailable",
+        "exit_code": 0,
+        "junit_digest": "sha256:9ed8d6b4a4519c167d162234936ed2b50e9dea03e48a4136b497d89a9e0ad98e"
+      },
+      {
+        "case_id": "state.events.retention_gap_requires_cold_resync",
+        "exit_code": 0,
+        "junit_digest": "sha256:d0a56d5f33ecb1f859f88e29cacebdea053e50a33825ad6cdbef69f0872d525f"
+      },
+      {
+        "case_id": "state.events.new_consumer_starts_at_retained_floor",
+        "exit_code": 0,
+        "junit_digest": "sha256:4e47a1cb674f9748e864e31ed01248790351adb35936df1fcd5c922ba737b556"
+      },
+      {
+        "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:d2edad18e45f0bd2adc9a36fcaaa59e7d63c37dd3a4e86d8256b09575d718cbe"
+      },
+      {
+        "case_id": "state.operation.inspect.reports_found_and_not_found",
+        "exit_code": 0,
+        "junit_digest": "sha256:41da3c4b29d4e742dcd1ef3e116481a49d2fda6f4f115252b2ba5d00c61b1347"
+      },
+      {
+        "case_id": "state.events.total_order_within_scope",
+        "exit_code": 0,
+        "junit_digest": "sha256:fd699a0fba9e699dff55f4c5477095a68232cfef34caeaee8c237f35eb24c6dc"
+      },
+      {
+        "case_id": "state.list.then_events_cold_resume",
+        "exit_code": 0,
+        "junit_digest": "sha256:7f57f2a240a7263f4f7bbb8f1e2e4c6a9358ee9dd016c00c29e1b3ad930e2635"
+      },
+      {
+        "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:7ea57dc3240972091fe50644d254ab0a22edb100a25ee1b66d98e2e9e28d87b2"
+      },
+      {
+        "case_id": "state.get.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:f2ad9920be947e6a72a17cccddd11f918dba0b91eb391eacf3420822b061fb3a"
+      },
+      {
+        "case_id": "state.list.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:4dfcd4282e986dbc51b651b62508ede6e5db4486eee8ed4983fe11b22aafb937"
+      },
+      {
+        "case_id": "state.events.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:f7325ada2fe8d779d595b655ed90d2467bc6cc339521543ac01e975ee835db6c"
+      },
+      {
+        "case_id": "state.history.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:100a192978b91b180c82ee2aed832018a98080f0bbc15ab56282f26b30e0497d"
+      },
+      {
+        "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:758f1ce25c3db7e01fa509eb6b0c5e0cf811f4f5ada1cd05c61ad427261748c2"
+      },
+      {
+        "case_id": "state.create.exact_replay_returns_original_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:87746cd52923f3e9ef0f27f4add8ee0c22fd09d60edf11fd9cb70312a281daa4"
+      },
+      {
+        "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:a9f889c7e5f01a5fa05466e99ac991774892c065a8e8734515600378f03789b9"
+      },
+      {
+        "case_id": "state.transition.concurrent_cas_writers_exactly_one_commits",
+        "exit_code": 0,
+        "junit_digest": "sha256:348ea4a11736405ed88beef2df9f6ef7c06ada763def5d6803bd070f5e39dbe0"
+      },
+      {
+        "case_id": "state.operation.inspect.reports_found_and_not_found",
+        "exit_code": 0,
+        "junit_digest": "sha256:c255243835b0f406a919fc611de500ee870eea7f41d34c1e875a0d431215a81e"
+      },
+      {
+        "case_id": "state.operation.inspect.cross_principal_visibility",
+        "exit_code": 0,
+        "junit_digest": "sha256:04daf7216dbc627074aaad311f7ee1120ca064d0f523e44a3f080ef0e741fee1"
+      },
+      {
+        "case_id": "state.create.commits_revision_zero",
+        "exit_code": 0,
+        "junit_digest": "sha256:e096174aa41c8925b0ca3ad3be202bddc849ca1eaa306c5992ea39992306cc49"
+      },
+      {
+        "case_id": "state.create.existing_object_is_sticky_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:0e83924731f524f1ec595432bec3ac99a94ab35975bca5a9607e773506620390"
+      },
+      {
+        "case_id": "state.create.unadmitted_schema_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:f41d8ee899061b1de4f8794065e21e5ee6ae13ed58f5e91ec0dc744a135447d0"
+      },
+      {
+        "case_id": "state.create.unadmitted_retention_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:d37d7f8be073a472d279e19c7d39e10a3504928d10f5c8d0eb443f83e715a1e8"
+      },
+      {
+        "case_id": "state.transition.stale_revision_is_sticky_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:f37de21842b05a9c179edf05b69dd529a351d824a12caf46513057c49fa617e3"
+      },
+      {
+        "case_id": "state.transition.state_digest_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:abdcde320ad5c67b03350344925d51489afe4b04683d4b6e18c032f39c2c3998"
+      },
+      {
+        "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+        "exit_code": 0,
+        "junit_digest": "sha256:ac2da62b2de22510d851753f66aaf46f1dbdf3478c2f9fc0a0aa9d1c02e14593"
+      },
+      {
+        "case_id": "state.transition.missing_object_is_durable_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:32f72e64a01266bf446cbf5b7172306720795927232d2732a3c0790486b29200"
+      },
+      {
+        "case_id": "state.claim.missing_object_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:621f13cac324994d4ef058473ef774d4d6166a55598e79cac4c8ebbf3f31f235"
+      },
+      {
+        "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 0,
+        "junit_digest": "sha256:863632931312dfb32f5c7aa79be41576e6f53014d12eabf2a8265d1fd3c4d237"
+      },
+      {
+        "case_id": "state.transition.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 0,
+        "junit_digest": "sha256:942c4cc36965d05715f595fff18b4cd16ddb3ab9b265e9129ee0cd752cf29a82"
+      },
+      {
+        "case_id": "state.create.exact_replay_returns_original_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:58576fb98dc78ea5cf6c5a894b31e0a537681c93ba97dc68b56d42d0a09db599"
+      },
+      {
+        "case_id": "state.create.existing_object_is_sticky_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:b078003d68d5fcbcf9ecf043e76bc609e194c389b450ba7195aebb6860e179b2"
+      },
+      {
+        "case_id": "state.transition.stale_revision_is_sticky_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:160b36c580b1727988445862d86a682ab8d3862a7ca334b5c02a596f78cf297f"
+      },
+      {
+        "case_id": "state.transition.changed_world_retry_needs_new_operation",
+        "exit_code": 0,
+        "junit_digest": "sha256:9cabbed42dcba36162734e9c5478642d93522efee1579f7619b12d49052de2a0"
+      },
+      {
+        "case_id": "state.transition.schema_binding_is_immutable_and_refusal_sticky",
+        "exit_code": 0,
+        "junit_digest": "sha256:de16053db888ed82cb479dfdb9a4d8d9f39fce296472deba213cd94007c0e5e2"
+      },
+      {
+        "case_id": "state.create.schema_rejected_payload_is_durable_refusal",
+        "exit_code": 0,
+        "junit_digest": "sha256:57567a73838efbb0ea4210ba684dfce1c42bbcb1a8ef212de0c15e7700707380"
+      },
+      {
+        "case_id": "state.create.ambiguous_commit_reconciles_by_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:14dd566cbe532a841675e499a0812ac32b0cd08535792dd097e80798bc1018bd"
+      },
+      {
+        "case_id": "state.create.malformed_request_is_nondurable_problem",
+        "exit_code": 0,
+        "junit_digest": "sha256:fe8c505e86df874d1beafed221fbd8fbf1c196b0476524761f15d63cb78d73a0"
+      },
+      {
+        "case_id": "state.create.precommit_deadline_has_no_durable_receipt",
+        "exit_code": 0,
+        "junit_digest": "sha256:32f160cba2857e00e8cdf40751ebb61b6bab2bc28232c921874cd544c6bb1029"
+      },
+      {
+        "case_id": "state.create.storage_unavailable_precommit_is_same_operation_retry",
+        "exit_code": 0,
+        "junit_digest": "sha256:4e01d3b7b282e7ecf43124b69a43b7501774b8356434a083e9ad1c2fd4830c05"
+      },
+      {
+        "case_id": "state.get.storage_unavailable_read_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:260980f8f7e46de0cac33a55257f11c29976840c26442f42b439a83e5421b31c"
+      },
+      {
+        "case_id": "state.get.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:af117e37965f54b29f8602238e8a8c370cfaecc005abaf15f2ef4f3dfe13b966"
+      },
+      {
+        "case_id": "state.list.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:dc76b27e6e2c313612e7da8ce5298eb11c1836f57d02cf0acdcedba73a4a0d9b"
+      },
+      {
+        "case_id": "state.events.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:81d4c5ce9612509eea6460508d4573797a4fd54f4b4d53ab4cd8f2685ea6e508"
+      },
+      {
+        "case_id": "state.history.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:8bc69a0860c154de77048a0cf50d2b1a8d150d6bd73dea4a2358706c6c7e7e44"
+      },
+      {
+        "case_id": "state.operation.inspect.read_deadline_is_retry_later",
+        "exit_code": 0,
+        "junit_digest": "sha256:d243bed31440982002b848a815e269bb0499a83f5feaadeb17f3ab773ad58b40"
+      },
+      {
+        "case_id": "state.create.existing_object_is_sticky_conflict",
+        "exit_code": 0,
+        "junit_digest": "sha256:6548cbee032585c5aa68b82e9e79cbf0a2953343bf87148d5ab4b85738c9f6f0"
+      },
+      {
+        "case_id": "state.transition.changed_world_retry_needs_new_operation",
+        "exit_code": 0,
+        "junit_digest": "sha256:a3c2031831eaaf14734b21cfd0ec325a91c6a68ea7c6f22e5738f846f1412387"
+      },
+      {
+        "case_id": "state.transition.tombstoned_object_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:4d307fffc1da6068f57b84e1c6bba99a06d209b162b66e9bb27c640fa443df43"
+      },
+      {
+        "case_id": "state.tombstone.suppresses_current_read_only",
+        "exit_code": 0,
+        "junit_digest": "sha256:5a5a13a19d48cfe6f3bfeac4ff1c53f9d42a14a6a0b3ae9b76d5dc37bf423e61"
+      },
+      {
+        "case_id": "state.tombstone.already_tombstoned_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:40ea2d3544fcb62e882118f738c32801531af250bba4cbcb71e8449282fbb9d7"
+      },
+      {
+        "case_id": "state.tombstone.object_identity_is_not_reusable",
+        "exit_code": 0,
+        "junit_digest": "sha256:0fd3b872bab8c2977c94e0ee9f83e2b165c881b091095e75c56c90106242127e"
+      },
+      {
+        "case_id": "state.restore.creates_new_active_revision",
+        "exit_code": 0,
+        "junit_digest": "sha256:fe7d91e8e219cae816256ff1af0d0c7d766c77d3b10dbce2d95fe202fb8e37f3"
+      },
+      {
+        "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+        "exit_code": 0,
+        "junit_digest": "sha256:e4a83bbbb9233398b12015c1c2937f3f835d361b932ced02041f83b7e681a396"
+      },
+      {
+        "case_id": "state.restore.creates_new_active_revision",
+        "exit_code": 0,
+        "junit_digest": "sha256:446da3849ec92546f3ed3c851670f98ad89c7ed14eac677522d4b7e7f44eded5"
+      },
+      {
+        "case_id": "state.restore.active_object_conflicts",
+        "exit_code": 0,
+        "junit_digest": "sha256:f55223263c27fec148acd938d7b159423f509628b20b6a5eaf0596aa56589fe8"
+      },
+      {
+        "case_id": "state.restore.source_must_be_retained_prior_revision",
+        "exit_code": 0,
+        "junit_digest": "sha256:dd8cd76df94af7ecde06048539b8bf6d1e21c3c0995a98cd7b097fc3d0d3d1e2"
+      },
+      {
+        "case_id": "state.claim.tombstoned_object_is_claimable_and_fences_restore",
+        "exit_code": 0,
+        "junit_digest": "sha256:dfdbf56dde38fc1cfbb1de8a9be9cdc4489f3e2b79b16f5dcb4931bbbd4a5c20"
+      },
+      {
+        "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+        "exit_code": 0,
+        "junit_digest": "sha256:ac12a7008e196e20bb78aa7541eb8554261a760f9b1ebf85aee86906d247a934"
+      },
+      {
+        "case_id": "state.create.unadmitted_retention_is_refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:82b61287b393798be414f8a7f47402ff7b4cc596baaed3cd7fd4a7825019c662"
+      },
+      {
+        "case_id": "state.erase.scrubs_payload_preserves_identity_and_replay",
+        "exit_code": 0,
+        "junit_digest": "sha256:06bd02be2e2d772f44956064007ee0f530287d05882f5d38c9f74c3f086f915f"
+      },
+      {
+        "case_id": "state.erase.is_not_a_gate_action",
+        "exit_code": 0,
+        "junit_digest": "sha256:9265597eff83377385df7b26163b0bf799de3f7215ae1e9b5319ae3b07c56159"
+      }
+    ],
+    "isolation": {
+      "achieved": "fresh_tempdir_fresh_process_scrubbed_env",
+      "level": "process",
+      "limitations": [
+        "no container, network namespace, or filesystem sandbox",
+        "network is not blocked; proxy and credential environment variables are not passed to cases"
+      ],
+      "network": "best_effort_unrestricted",
+      "requested": "fresh_subject_per_case"
+    },
+    "reproduction": "l9-conformance-run  # in the work dir: closure/closure.json, product --qualify --runtime-evidence-digest sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41"
+  }
+}
