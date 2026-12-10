@@ -112,9 +112,9 @@ archetype_requirements_scope:
     - provider_becomes_semantic_owner
 product_fixture_sets:
   resolves: U-AS-RUNTIME-3
-  statement: The product-declared fixture set, read from the product's own topology. Its bytes are the
-    law_index this profile's obligation_source already binds. Binding it does not admit it; its status is
-    the product's.
+  statement: The product-declared fixture set, read from the product's own topology. Its $.law_index is
+    byte-identical to the law_index this profile's obligation_source binds; the documents differ only in
+    fixture_cases and unresolved. Binding it does not admit it; its status is the product's.
   sets:
   - product_ref: l9.state
     repository: Quantum-L9/l9-state
