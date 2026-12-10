@@ -1,0 +1,551 @@
+{
+ "g4_static_inspection": [
+  {
+   "detail": "1 rule(s) executed over 18 bound file(s); no finding",
+   "evidence": {
+    "errors": [],
+    "findings": [],
+    "inspected_files": [
+     {
+      "path": "src/l9_state/__init__.py",
+      "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+     },
+     {
+      "path": "src/l9_state/admission.py",
+      "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+     },
+     {
+      "path": "src/l9_state/bindings/__init__.py",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "src/l9_state/bindings/gate.py",
+      "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+     },
+     {
+      "path": "src/l9_state/catalog.py",
+      "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+     },
+     {
+      "path": "src/l9_state/cursor.py",
+      "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+     },
+     {
+      "path": "src/l9_state/digests.py",
+      "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+     },
+     {
+      "path": "src/l9_state/errors.py",
+      "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+     },
+     {
+      "path": "src/l9_state/execution.py",
+      "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+     },
+     {
+      "path": "src/l9_state/internal_models.py",
+      "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+     },
+     {
+      "path": "src/l9_state/lifecycle.py",
+      "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+     },
+     {
+      "path": "src/l9_state/models.py",
+      "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+     },
+     {
+      "path": "src/l9_state/outcomes.py",
+      "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+     },
+     {
+      "path": "src/l9_state/ports.py",
+      "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+     },
+     {
+      "path": "src/l9_state/retention.py",
+      "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+     },
+     {
+      "path": "src/l9_state/service.py",
+      "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+     },
+     {
+      "path": "src/l9_state/startup.py",
+      "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+     },
+     {
+      "path": "src/l9_state/timestamps.py",
+      "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+     }
+    ],
+    "rules": [
+     {
+      "id": "domain-term",
+      "kind": "forbidden_name_components"
+     }
+    ],
+    "scope": {
+     "exclude": [
+      "src/l9_state/adapters/**"
+     ],
+     "include": [
+      "src/l9_state/**/*.py"
+     ]
+    },
+    "statement_digest": "sha256:4980975f33d52501b8c615834fd365ce59e905fef9288cd2814019bf538df8cc"
+   },
+   "evidence_digest": "sha256:c9567608eb4b8e79628d35814aa3b237ad70abeda28ecdd7db9f0e8f5154c838",
+   "law_ref": "STATE-DOMAIN-001",
+   "obligation_id": "obl.STATE-DOMAIN-001",
+   "qualifier": {
+    "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+    "criteria_digest": "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+    "criteria_ref": "l9-conformance/static-inspection-criteria/authoritative-state@1",
+    "id": "l9-conformance/qualifier/static-inspection@1"
+   },
+   "status": "qualified",
+   "verification_class": "static_inspection"
+  },
+  {
+   "detail": "2 rule(s) executed over 18 bound file(s); no finding",
+   "evidence": {
+    "errors": [],
+    "findings": [],
+    "inspected_files": [
+     {
+      "path": "src/l9_state/__init__.py",
+      "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+     },
+     {
+      "path": "src/l9_state/admission.py",
+      "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+     },
+     {
+      "path": "src/l9_state/bindings/__init__.py",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "src/l9_state/bindings/gate.py",
+      "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+     },
+     {
+      "path": "src/l9_state/catalog.py",
+      "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+     },
+     {
+      "path": "src/l9_state/cursor.py",
+      "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+     },
+     {
+      "path": "src/l9_state/digests.py",
+      "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+     },
+     {
+      "path": "src/l9_state/errors.py",
+      "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+     },
+     {
+      "path": "src/l9_state/execution.py",
+      "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+     },
+     {
+      "path": "src/l9_state/internal_models.py",
+      "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+     },
+     {
+      "path": "src/l9_state/lifecycle.py",
+      "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+     },
+     {
+      "path": "src/l9_state/models.py",
+      "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+     },
+     {
+      "path": "src/l9_state/outcomes.py",
+      "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+     },
+     {
+      "path": "src/l9_state/ports.py",
+      "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+     },
+     {
+      "path": "src/l9_state/retention.py",
+      "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+     },
+     {
+      "path": "src/l9_state/service.py",
+      "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+     },
+     {
+      "path": "src/l9_state/startup.py",
+      "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+     },
+     {
+      "path": "src/l9_state/timestamps.py",
+      "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+     }
+    ],
+    "rules": [
+     {
+      "id": "provider-identifier",
+      "kind": "forbidden_name_components"
+     },
+     {
+      "id": "provider-query-syntax",
+      "kind": "forbidden_string_patterns"
+     }
+    ],
+    "scope": {
+     "exclude": [
+      "src/l9_state/adapters/**"
+     ],
+     "include": [
+      "src/l9_state/**/*.py"
+     ]
+    },
+    "statement_digest": "sha256:8d79d299c38659b5cabe13c5206f28ccd94990da154534f25e8f59153f997525"
+   },
+   "evidence_digest": "sha256:bb59ef34cc2b4a4abf22cfd89ebd881ca6513108ce3349b0c8ba9447621fc557",
+   "law_ref": "STATE-PROVIDER-001",
+   "obligation_id": "obl.STATE-PROVIDER-001",
+   "qualifier": {
+    "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+    "criteria_digest": "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+    "criteria_ref": "l9-conformance/static-inspection-criteria/authoritative-state@1",
+    "id": "l9-conformance/qualifier/static-inspection@1"
+   },
+   "status": "qualified",
+   "verification_class": "static_inspection"
+  },
+  {
+   "detail": "3 rule(s) executed over 22 bound file(s); no finding",
+   "evidence": {
+    "errors": [],
+    "findings": [],
+    "inspected_files": [
+     {
+      "path": "src/l9_state/__init__.py",
+      "sha256": "sha256:cfa08333b82465bf45c23cfdba335ba0779baefb004e2c2f0ce32ff8eb95ebd7"
+     },
+     {
+      "path": "src/l9_state/adapters/__init__.py",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "src/l9_state/adapters/memory.py",
+      "sha256": "sha256:99cf1b1d07e4cb134d339b53570dd2b3a5c52e5fa6eab02ade78188f2c1c6ce5"
+     },
+     {
+      "path": "src/l9_state/adapters/mongodb.py",
+      "sha256": "sha256:f818710eb8ec80b5fddb1d36585ace57e8b37943ec1c9cb079c508584331b52d"
+     },
+     {
+      "path": "src/l9_state/adapters/mongodb_contract.py",
+      "sha256": "sha256:b0695cdd7e8b8b58f25fca71d270d04412e54383ad4c841edcc3cbd53f4b8fe7"
+     },
+     {
+      "path": "src/l9_state/admission.py",
+      "sha256": "sha256:b887f8cc12a31a4f803dcb107b83142cbc86c86f697b3f979908eb10963c6044"
+     },
+     {
+      "path": "src/l9_state/bindings/__init__.py",
+      "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+     },
+     {
+      "path": "src/l9_state/bindings/gate.py",
+      "sha256": "sha256:a7c90e1525a6e7dbb38042b1ffaca30886ef945b4d01cfcb322b14f78e27755b"
+     },
+     {
+      "path": "src/l9_state/catalog.py",
+      "sha256": "sha256:2d1327193e64b27e6f2f42d01624698ddae8a988cbdd57c01b51aaae9cad9aea"
+     },
+     {
+      "path": "src/l9_state/cursor.py",
+      "sha256": "sha256:2f839377ce7e73389b3e2fc59acca312486262a1fba8a94cfc23d0c4a172df94"
+     },
+     {
+      "path": "src/l9_state/digests.py",
+      "sha256": "sha256:0abb2a7b99cf88f8ee23f5776861f2edcbe1e552753b01acf042a424bcdbcf5c"
+     },
+     {
+      "path": "src/l9_state/errors.py",
+      "sha256": "sha256:ba77dc1498a3094e20aed290df7f4bd52454d98e01c11423733754c72218f92a"
+     },
+     {
+      "path": "src/l9_state/execution.py",
+      "sha256": "sha256:680c4fddb328a5b22475365053f093347a37b1aa6d885e2f1380a3d0c01a0209"
+     },
+     {
+      "path": "src/l9_state/internal_models.py",
+      "sha256": "sha256:059d6535c9b1a8f6da66160eaa559cfe790ddd353597ee42dcb912efe38b735b"
+     },
+     {
+      "path": "src/l9_state/lifecycle.py",
+      "sha256": "sha256:868f3ebcd5c3bf1fa904ccbca7e7a87d2507f351243e343ecae68c973da65769"
+     },
+     {
+      "path": "src/l9_state/models.py",
+      "sha256": "sha256:7262ddcb3fd840e1d145b4a8f96c5f9e8c6598c62ab2daa6b5786bdc4baa5e17"
+     },
+     {
+      "path": "src/l9_state/outcomes.py",
+      "sha256": "sha256:8c8cdf27df496973aece2acad2a4a1a35c080da42f2340129892c2b324757829"
+     },
+     {
+      "path": "src/l9_state/ports.py",
+      "sha256": "sha256:a734082e411ef1fe25f8235ededf850e45993d997c7fd115bed0f4d08615ed07"
+     },
+     {
+      "path": "src/l9_state/retention.py",
+      "sha256": "sha256:79ce597df5884f3d0a91e6815ef51bf9d8e74c5e1937f24aa29e06312198a94d"
+     },
+     {
+      "path": "src/l9_state/service.py",
+      "sha256": "sha256:ed92eae9fa14ef40cad4bc6b797d88bb652a32d985ace6177867bd9d7096caaa"
+     },
+     {
+      "path": "src/l9_state/startup.py",
+      "sha256": "sha256:bc7212faf0c75a62332d8fbada01aec7c440a7207e320fa80f1184d7213d0c4f"
+     },
+     {
+      "path": "src/l9_state/timestamps.py",
+      "sha256": "sha256:841480d2a5aaa17df57963b9cfb8322509478d47ae9b90701ac264e9aa1cf9ea"
+     }
+    ],
+    "rules": [
+     {
+      "id": "birth-module",
+      "kind": "forbidden_path_components"
+     },
+     {
+      "id": "birth-import",
+      "kind": "forbidden_imports"
+     },
+     {
+      "id": "birth-name",
+      "kind": "forbidden_name_components"
+     }
+    ],
+    "scope": {
+     "exclude": [],
+     "include": [
+      "src/l9_state/**/*.py"
+     ]
+    },
+    "statement_digest": "sha256:18ea0dbfd063ab821af1507e966071015ef9272e3d621892c95a9007ab6c6677"
+   },
+   "evidence_digest": "sha256:9b2b14bddbeb60914382383b3f1ac396cc5d25761f1e5770bbc6555c735840b1",
+   "law_ref": "STATE-BIRTH-001",
+   "obligation_id": "obl.STATE-BIRTH-001",
+   "qualifier": {
+    "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+    "criteria_digest": "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+    "criteria_ref": "l9-conformance/static-inspection-criteria/authoritative-state@1",
+    "id": "l9-conformance/qualifier/static-inspection@1"
+   },
+   "status": "qualified",
+   "verification_class": "static_inspection"
+  }
+ ],
+ "g5_runtime_evidence": [
+  {
+   "id": "none",
+   "input": {
+    "bound_digest": null,
+    "path": null
+   },
+   "records": [
+    {
+     "detail": "no runtime evidence input is bound to the run",
+     "evidence": {
+      "errors": [],
+      "findings": [],
+      "governed_attempts": 0,
+      "input": null,
+      "observed_operations": 0,
+      "producer": null,
+      "rules": [],
+      "statement_digest": "sha256:c9d8b173c8a523a49045b8adf4889ec124a23fdb8a6b4ebc1fd69aa856c73539"
+     },
+     "evidence_digest": "sha256:7c4b60b34baabd40ca9d3c8ff82db8c1252a4e6a9b3ab53a510d3d0dbb343a16",
+     "law_ref": "STATE-BUDGET-002",
+     "obligation_id": "obl.STATE-BUDGET-002",
+     "qualifier": {
+      "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+      "criteria_digest": "sha256:a77c489f0541a61e360e796614c662a79dbc333d8fb4b29dde5bc7986ce8fdcc",
+      "criteria_ref": "l9-conformance/runtime-evidence-criteria/authoritative-state@1",
+      "id": "l9-conformance/qualifier/runtime-evidence@1"
+     },
+     "status": "unqualified",
+     "verification_class": "external_runtime_evidence"
+    }
+   ],
+   "subject": {
+    "manifest_digest": "sha256:6a51f106dd316a2fd5c8ed01218079268a0d21e3d8ab7f9fc8cec6173a7bc027",
+    "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3"
+   }
+  },
+  {
+   "id": "state-23-budget-1000ms",
+   "input": {
+    "bound_digest": "sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404",
+    "file_sha256": "sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404",
+    "path": "runtime-evidence.budget-1000ms.json"
+   },
+   "records": [
+    {
+     "detail": "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)",
+     "evidence": {
+      "errors": [
+       "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)"
+      ],
+      "findings": [],
+      "governed_attempts": 0,
+      "input": {
+       "bound_digest": "sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404",
+       "digest": "sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404",
+       "schema_digest": "sha256:96d327a21da50dfefa3e5ea4a8c7330d98879fe324788ad00c467ef15f9e08e2",
+       "schema_ref": "l9-conformance/runtime-evidence@1"
+      },
+      "observed_operations": 0,
+      "producer": {
+       "id": "Quantum-L9/l9-state tests/test_mongodb_failover_load.py::test_mongo_failover_with_operations_in_flight[budget-1000ms]",
+       "kind": "load_test"
+      },
+      "rules": [],
+      "statement_digest": "sha256:c9d8b173c8a523a49045b8adf4889ec124a23fdb8a6b4ebc1fd69aa856c73539"
+     },
+     "evidence_digest": "sha256:045ac356e7f25c7d61e40b3cdda10c5cea4ae165e04ea83e5e4bd19237f093a1",
+     "law_ref": "STATE-BUDGET-002",
+     "obligation_id": "obl.STATE-BUDGET-002",
+     "qualifier": {
+      "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+      "criteria_digest": "sha256:a77c489f0541a61e360e796614c662a79dbc333d8fb4b29dde5bc7986ce8fdcc",
+      "criteria_ref": "l9-conformance/runtime-evidence-criteria/authoritative-state@1",
+      "id": "l9-conformance/qualifier/runtime-evidence@1"
+     },
+     "status": "error",
+     "verification_class": "external_runtime_evidence"
+    }
+   ],
+   "subject": {
+    "manifest_digest": "sha256:6a51f106dd316a2fd5c8ed01218079268a0d21e3d8ab7f9fc8cec6173a7bc027",
+    "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3"
+   }
+  },
+  {
+   "id": "state-23-budget-5000ms",
+   "input": {
+    "bound_digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+    "file_sha256": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+    "path": "runtime-evidence.budget-5000ms.json"
+   },
+   "records": [
+    {
+     "detail": "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)",
+     "evidence": {
+      "errors": [
+       "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)"
+      ],
+      "findings": [],
+      "governed_attempts": 0,
+      "input": {
+       "bound_digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+       "digest": "sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41",
+       "schema_digest": "sha256:96d327a21da50dfefa3e5ea4a8c7330d98879fe324788ad00c467ef15f9e08e2",
+       "schema_ref": "l9-conformance/runtime-evidence@1"
+      },
+      "observed_operations": 0,
+      "producer": {
+       "id": "Quantum-L9/l9-state tests/test_mongodb_failover_load.py::test_mongo_failover_with_operations_in_flight[budget-5000ms]",
+       "kind": "load_test"
+      },
+      "rules": [],
+      "statement_digest": "sha256:c9d8b173c8a523a49045b8adf4889ec124a23fdb8a6b4ebc1fd69aa856c73539"
+     },
+     "evidence_digest": "sha256:2c933f55f4cf1f3e78aff8760a7d087fa66480517d8941d49f00778a1f34d08d",
+     "law_ref": "STATE-BUDGET-002",
+     "obligation_id": "obl.STATE-BUDGET-002",
+     "qualifier": {
+      "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+      "criteria_digest": "sha256:a77c489f0541a61e360e796614c662a79dbc333d8fb4b29dde5bc7986ce8fdcc",
+      "criteria_ref": "l9-conformance/runtime-evidence-criteria/authoritative-state@1",
+      "id": "l9-conformance/qualifier/runtime-evidence@1"
+     },
+     "status": "error",
+     "verification_class": "external_runtime_evidence"
+    }
+   ],
+   "subject": {
+    "manifest_digest": "sha256:6a51f106dd316a2fd5c8ed01218079268a0d21e3d8ab7f9fc8cec6173a7bc027",
+    "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3"
+   }
+  },
+  {
+   "id": "state-18-replica-set",
+   "input": {
+    "bound_digest": "sha256:19db0053de74bce423f30f0c89500261bf48022bdd3e8d38cc9895f780eff49c",
+    "file_sha256": "sha256:19db0053de74bce423f30f0c89500261bf48022bdd3e8d38cc9895f780eff49c",
+    "path": "after.junit.xml"
+   },
+   "records": [
+    {
+     "detail": "runtime evidence is not JSON: JSONDecodeError",
+     "evidence": {
+      "errors": [
+       "runtime evidence is not JSON: JSONDecodeError"
+      ],
+      "findings": [],
+      "governed_attempts": 0,
+      "input": {
+       "bound_digest": "sha256:19db0053de74bce423f30f0c89500261bf48022bdd3e8d38cc9895f780eff49c",
+       "digest": "sha256:19db0053de74bce423f30f0c89500261bf48022bdd3e8d38cc9895f780eff49c",
+       "schema_digest": "sha256:96d327a21da50dfefa3e5ea4a8c7330d98879fe324788ad00c467ef15f9e08e2",
+       "schema_ref": "l9-conformance/runtime-evidence@1"
+      },
+      "observed_operations": 0,
+      "producer": null,
+      "rules": [],
+      "statement_digest": "sha256:c9d8b173c8a523a49045b8adf4889ec124a23fdb8a6b4ebc1fd69aa856c73539"
+     },
+     "evidence_digest": "sha256:ef8ec2da232cf73f52d8057ee4101305daeda66b559c56a734c0af0eddb8e616",
+     "law_ref": "STATE-BUDGET-002",
+     "obligation_id": "obl.STATE-BUDGET-002",
+     "qualifier": {
+      "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+      "criteria_digest": "sha256:a77c489f0541a61e360e796614c662a79dbc333d8fb4b29dde5bc7986ce8fdcc",
+      "criteria_ref": "l9-conformance/runtime-evidence-criteria/authoritative-state@1",
+      "id": "l9-conformance/qualifier/runtime-evidence@1"
+     },
+     "status": "error",
+     "verification_class": "external_runtime_evidence"
+    }
+   ],
+   "subject": {
+    "manifest_digest": "sha256:6a51f106dd316a2fd5c8ed01218079268a0d21e3d8ab7f9fc8cec6173a7bc027",
+    "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3"
+   }
+  }
+ ],
+ "inputs": {
+  "fixture_ir": {
+   "path": "STATE_FIXTURE_CASES.yaml",
+   "sha256": "sha256:90e55346e9c3f258a1c631bb77a533f47a4a918c45c8edf63f12d2e3175fb1e8"
+  }
+ },
+ "product_ref": "l9.state",
+ "qualifier": {
+  "code_digest": "sha256:055102fcd56fe77bfb4cfa9e5af2366fda96d36eea0245af2c3ca38ec75bec56",
+  "l9_conformance_commit": "04cea05cb4dbbc24dc128921177518bd647511c7",
+  "runtime_evidence_input_schema_digest": "sha256:96d327a21da50dfefa3e5ea4a8c7330d98879fe324788ad00c467ef15f9e08e2"
+ },
+ "schema": "l9-conformance/state-qualification-run@0",
+ "subject": {
+  "compiler": "l9-semantic-compiler@0.20.0",
+  "node_artifact_files": 40,
+  "node_artifact_manifest_digest": "sha256:6a51f106dd316a2fd5c8ed01218079268a0d21e3d8ab7f9fc8cec6173a7bc027",
+  "node_artifact_manifest_schema": "l9.semantic-compiler.node-artifact-manifest/v1",
+  "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3"
+ }
+}

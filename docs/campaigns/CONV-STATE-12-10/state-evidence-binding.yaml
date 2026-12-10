@@ -60,3 +60,60 @@ evidence:
       Failover is not a G5 law. For ExecutionBudget the PR's own spec says "No attempt timing is measured
       against ExecutionBudget" and names the evidence producer a later lane (Q2), so it carries no
       STATE-BUDGET-002 observation.
+  # Lane B7 (CONF-G5RUN): the #22 run's STATE-BUDGET-002 documents, committed by l9-state #23, judged by
+  # the unchanged G5 qualifier against State main af7e1bd (B7-G5-RUN.md). B4's entries above stay as
+  # recorded at their heads.
+  - id: state-23-budget-1000ms
+    source: {repository: Quantum-L9/l9-state, pull_request: 23, head: 4d6096307dbf41215e9a5ece18dcc0531e485970}
+    kind: runtime_evidence_document
+    deployment: local three-member MongoDB 9.0.9 replica set rs3 (not a deployed l9-state)
+    files:
+      - path: docs/campaigns/state-first/OPQ/evidence/state-budget-002/runtime-evidence.budget-1000ms.json
+        sha256: sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404
+    declared_subject:
+      product_ref: l9.state
+      source_revision: 354a177e0fa7e3e50d7954df00ea9b5f796fccf7
+      node_artifact_manifest_digest: sha256:a4c7118d656e8c347982c7a7c7b8098a59a0f45d88e6ffc8f1e99bf504b44902
+    producer:
+      kind: load_test
+      id: Quantum-L9/l9-state tests/test_mongodb_failover_load.py::test_mongo_failover_with_operations_in_flight[budget-1000ms]
+    obligations: STATE-BUDGET-002
+    g5_disposition: inadmissible_local_run
+    g5_result:
+      state_main_af7e1bd_bound_by_digest:
+        status: error
+        detail: "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)"
+        evidence_digest: sha256:045ac356e7f25c7d61e40b3cdda10c5cea4ae165e04ea83e5e4bd19237f093a1
+    covered_by_g5: true
+    reason: >-
+      A document of the right form, about another subject (354a177) and from a local load test. Ruling
+      SU-M13 makes a local run inadmissible as G5 evidence, so STATE-BUDGET-002 stays a non-pass whatever
+      its subject.
+  - id: state-23-budget-5000ms
+    source: {repository: Quantum-L9/l9-state, pull_request: 23, head: 4d6096307dbf41215e9a5ece18dcc0531e485970}
+    kind: runtime_evidence_document
+    deployment: local three-member MongoDB 9.0.9 replica set rs3 (not a deployed l9-state)
+    files:
+      - path: docs/campaigns/state-first/OPQ/evidence/state-budget-002/runtime-evidence.budget-5000ms.json
+        sha256: sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41
+    declared_subject:
+      product_ref: l9.state
+      source_revision: 354a177e0fa7e3e50d7954df00ea9b5f796fccf7
+      node_artifact_manifest_digest: sha256:a4c7118d656e8c347982c7a7c7b8098a59a0f45d88e6ffc8f1e99bf504b44902
+    producer:
+      kind: load_test
+      id: Quantum-L9/l9-state tests/test_mongodb_failover_load.py::test_mongo_failover_with_operations_in_flight[budget-5000ms]
+    obligations: STATE-BUDGET-002
+    g5_disposition: inadmissible_local_run
+    g5_result:
+      state_main_af7e1bd_bound_by_digest:
+        status: error
+        detail: "runtime evidence is about a different subject (node_artifact_manifest_digest, source_revision)"
+        evidence_digest: sha256:2c933f55f4cf1f3e78aff8760a7d087fa66480517d8941d49f00778a1f34d08d
+    covered_by_g5: true
+    reason: As for state-23-budget-1000ms.
+b7_run:
+  record: B7-G5-RUN.md
+  subject: {product_ref: l9.state, source_revision: af7e1bd948aa12c048d16eb8f9e291a611c61dd3}
+  qualifier_commit: 04cea05cb4dbbc24dc128921177518bd647511c7
+  STATE-BUDGET-002: non-pass under every binding (unqualified when unbound; error for both #23 documents and for #18)
