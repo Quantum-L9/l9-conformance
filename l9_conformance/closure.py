@@ -13,7 +13,9 @@ suite file set, node artifact, ruling-D5 harness binding):
 * ``closure.json``: exact schema, every field typed, every path relative and contained;
 * the conformance IR: raw-byte digest, then its coordinates against the closure (product,
   fixture IR and closure digests, authority revision, profile refs);
-* the fixture IR: schema, subject, witness cases, and its ``law_index`` (law ref -> declared
+* the fixture IR: schema (one of ``FIXTURE_IR_SCHEMAS``, and exactly the one
+  ``schema_binding.schemas.fixture_ir`` names; the suite binding carries that schema),
+  subject, witness cases, and its ``law_index`` (law ref -> declared
   verification class), which the birth gate reads;
 * the suite: ``suite_binding`` is ``pytest/v2`` and its case table names the same product
   and closure (its bytes are verified by the runner against ``suite_files``);
@@ -40,6 +42,11 @@ from l9_conformance.digests import sha256_bytes, sha256_file
 
 CLOSURE_SCHEMA: Final = "l9.conformance-closure/v1"
 FIXTURE_IR_SCHEMA: Final = "l9.fixture-ir/v1"
+# Fixture IR payload schemas this runner interprets. A closure's fixture IR must carry one of
+# them, and its schema must be the one the closure's own schema binding names. Every entry is
+# a Quantum-L9/.github fixture-IR const; adding one is a reviewed change, never inferred.
+FIXTURE_IR_SCHEMAS: Final[frozenset[str]] = frozenset({FIXTURE_IR_SCHEMA})
+_FIXTURE_IR_BINDING_KEY: Final = "fixture_ir"
 SUITE_BINDING: Final = "pytest/v2"
 # authority_status -> admitted. Only values this runner can interpret; any other refuses.
 AUTHORITY_STATUS: Final[Mapping[str, bool]] = {"candidate_not_admitted": False}
@@ -93,6 +100,7 @@ class Closure:
     authority_status: str
     product_manifest_closure_digest: str
     schema_sources: tuple[ir.RefDigest, ...]
+    fixture_ir_schema_ref: str  # schema_binding.schemas.fixture_ir.ref
     compiler: Mapping[str, str]
 
 
@@ -243,6 +251,19 @@ def _schema_sources(document: Mapping[str, Any], status: str) -> tuple[ir.RefDig
     return tuple(sources)
 
 
+def _fixture_ir_binding(document: Mapping[str, Any]) -> str:
+    """The fixture IR schema the closure's schema binding names; it must be interpretable."""
+    schemas = _mapping(
+        _mapping(document.get("schema_binding"), "closure.schema_binding").get("schemas"),
+        "closure.schema_binding.schemas",
+    )
+    where = f"closure.schema_binding.schemas.{_FIXTURE_IR_BINDING_KEY}"
+    ref = _str(_mapping(schemas.get(_FIXTURE_IR_BINDING_KEY), where), "ref", where)
+    if ref not in FIXTURE_IR_SCHEMAS:
+        raise ClosureRefused(f"{where}.ref {ref!r} is not one of {sorted(FIXTURE_IR_SCHEMAS)}")
+    return ref
+
+
 def load(closure_path: Path) -> Closure:
     """Parse and structurally verify ``closure.json``; file bytes are checked later."""
     document = _mapping(_json(closure_path, _CLOSURE), _CLOSURE)
@@ -281,6 +302,7 @@ def load(closure_path: Path) -> Closure:
             document, "product_manifest_closure_digest", _CLOSURE
         ),
         schema_sources=_schema_sources(document, status),
+        fixture_ir_schema_ref=_fixture_ir_binding(document),
         compiler={
             "name": _str(compiler, "name", _COMPILER),
             "version": _str(compiler, "version", _COMPILER),
@@ -315,12 +337,33 @@ def check_ir(closure: Closure) -> None:
         raise ClosureRefused("ir.fixture_profile.profile_refs differ from the closure's")
 
 
+def _fixture_ir_schema(closure: Closure, document: Mapping[str, Any]) -> str:
+    """The fixture IR's own schema: one this runner interprets, and the one the closure's
+    schema binding names for its fixture IR (when the binding names one)."""
+    schema = document.get("schema")
+    if not isinstance(schema, str) or schema not in FIXTURE_IR_SCHEMAS:
+        raise ClosureRefused(
+            f"fixture IR schema {schema!r} is not one of {sorted(FIXTURE_IR_SCHEMAS)}"
+        )
+    bound = closure.fixture_ir_schema_ref
+    if bound != schema:
+        raise ClosureRefused(
+            f"fixture IR schema {schema} is not the closure schema binding's {bound}"
+        )
+    return schema
+
+
+def fixture_ir_schema(closure: Closure) -> str:
+    """The closure's fixture IR payload schema, verified as in :func:`law_index`."""
+    document = _mapping(_json(closure.fixture_ir_path, "fixture IR"), "fixture IR")
+    return _fixture_ir_schema(closure, document)
+
+
 def law_index(closure: Closure) -> dict[str, str]:
     """The fixture IR's law ref -> declared verification class (its semantic digest is
     verified by the runner); its subject must be the closure's."""
     document = _mapping(_json(closure.fixture_ir_path, "fixture IR"), "fixture IR")
-    if document.get("schema") != FIXTURE_IR_SCHEMA:
-        raise ClosureRefused(f"fixture IR schema is not {FIXTURE_IR_SCHEMA}")
+    _fixture_ir_schema(closure, document)
     subject = _mapping(document.get("subject"), "fixture IR subject")
     if subject.get("product_ref") != closure.product_ref:
         raise ClosureRefused("fixture IR subject.product_ref is not the closure product")
@@ -388,7 +431,7 @@ def suite_binding(closure: Closure) -> ir_v1.SuiteBinding:
     return ir_v1.SuiteBinding(
         files=closure.suite_files,
         ir_ref=ir_v1.SCHEMA,
-        fixture_ir_ref=FIXTURE_IR_SCHEMA,
+        fixture_ir_ref=fixture_ir_schema(closure),
         canonical_admitted=AUTHORITY_STATUS[closure.authority_status],
     )
 

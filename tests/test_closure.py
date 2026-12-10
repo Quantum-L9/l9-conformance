@@ -9,6 +9,7 @@ record, JUnit cross-check) are covered by ``test_ir_v1.py``.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 from collections.abc import Callable
 from pathlib import Path
@@ -308,6 +309,86 @@ def test_fixture_ir_reformatting_is_not_a_semantic_change(compiled: tuple[Path, 
     bound = closure.load(closure_json)
     assert bound.fixture_ir_digest == before
     assert closure.law_index(bound)["STATE-DOMAIN-001"] == "static_inspection"
+
+
+# ── fixture IR payload schema (K2, Quantum-L9/.github#304 candidate #346) ────
+
+
+def _set_fixture_ir_schema(closure_json: Path, schema: str) -> None:
+    path = closure_json.parent / "fixture-ir.json"
+    doc = json.loads(path.read_text())
+    doc["schema"] = schema
+    path.write_text(json.dumps(doc))
+
+
+def _set_fixture_ir_binding(ref: Any) -> Callable[[dict[str, Any]], None]:
+    def mutate(doc: dict[str, Any]) -> None:
+        if ref is None:
+            del doc["schema_binding"]["schemas"]["fixture_ir"]
+        else:
+            doc["schema_binding"]["schemas"]["fixture_ir"]["ref"] = ref
+
+    return mutate
+
+
+def test_v1_fixture_ir_is_accepted_and_carried_unchanged(
+    compiled: tuple[Path, Path], receipt: dict[str, Any]
+) -> None:
+    """v1 closures verify exactly as before: the schema the suite binding carries is v1."""
+    closure_json, _ = compiled
+    bound = closure.load(closure_json)
+    assert closure.FIXTURE_IR_SCHEMA == "l9.fixture-ir/v1"
+    assert closure.FIXTURE_IR_SCHEMA in closure.FIXTURE_IR_SCHEMAS
+    assert bound.fixture_ir_schema_ref == "l9.fixture-ir/v1"
+    assert closure.fixture_ir_schema(bound) == "l9.fixture-ir/v1"
+    assert closure.suite_binding(bound).fixture_ir_ref == "l9.fixture-ir/v1"
+    assert receipt["governing_coordinates"]["fixture_ir"]["ref"] == "l9.fixture-ir/v1"
+
+
+@pytest.mark.parametrize(
+    "schema", ["l9.fixture-ir/v0", "l9.fixture-ir/v9", "l9.fixture-ir", 1, None]
+)
+def test_uninterpretable_fixture_ir_schema_refuses(
+    compiled: tuple[Path, Path], schema: Any
+) -> None:
+    closure_json, product = compiled
+    _set_fixture_ir_schema(closure_json, schema)
+    with pytest.raises(closure.ClosureRefused, match=r"fixture IR schema .* is not one of"):
+        closure.law_index(closure.load(closure_json))
+    _refused(closure_json, product, r"fixture IR schema .* is not one of")
+
+
+@pytest.mark.parametrize(
+    ("ref", "match"),
+    [
+        ("l9.fixture-ir/v9", r"schemas\.fixture_ir\.ref 'l9\.fixture-ir/v9' is not one of"),
+        ("", r"schemas\.fixture_ir\.ref: expected non-empty string"),
+        (None, r"schemas\.fixture_ir: expected mapping"),
+    ],
+)
+def test_closure_must_bind_an_interpretable_fixture_ir_schema(
+    compiled: tuple[Path, Path], ref: Any, match: str
+) -> None:
+    closure_json, product = compiled
+    _rewrite(closure_json, _set_fixture_ir_binding(ref))
+    _refused(closure_json, product, match)
+
+
+def test_fixture_ir_schema_must_be_the_closure_binding_s(
+    compiled: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With two interpretable schemas, a fixture IR whose schema is not the one the closure
+    binds refuses, in both directions (the second schema here is a test-only const)."""
+    closure_json, product = compiled
+    other = "l9.fixture-ir/test-only"
+    monkeypatch.setattr(
+        closure, "FIXTURE_IR_SCHEMAS", frozenset({closure.FIXTURE_IR_SCHEMA, other})
+    )
+    _set_fixture_ir_schema(closure_json, other)
+    _refused(closure_json, product, rf"fixture IR schema {re.escape(other)} is not the closure")
+    _rewrite(closure_json, _set_fixture_ir_binding(other))
+    _set_fixture_ir_schema(closure_json, closure.FIXTURE_IR_SCHEMA)
+    _refused(closure_json, product, r"fixture IR schema l9\.fixture-ir/v1 is not the closure")
 
 
 def test_node_artifact_tampering_refuses(compiled: tuple[Path, Path]) -> None:
