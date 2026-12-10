@@ -7,7 +7,9 @@ Consumer: lane B6 (State qualification bundle) reads the verdict receipts below.
 
 ## Brief (restated)
 
-- Take l9-state `main` after its successor merge wave (#15–#22, #24 merged; #23 and #25 open).
+- Take l9-state `main` after its successor merge wave: `af7e1bd` (#15–#22, #24 merged), as the CTO directed.
+  #23 merged later as `27fa6d38`. It adds only the two runtime-evidence documents, so `af7e1bd` stays the
+  subject of record.
 - Run the existing G4 static-inspection qualifier and G5 runtime-evidence qualifier exactly as
   l9-conformance documents them (README "Qualification of open evidence obligations";
   `docs/lanes/SCE-UNBLOCK-01-G4-static-qualifier.md`, `docs/lanes/SCE-UNBLOCK-01-G5-runtime-qualifier.md`).
@@ -24,7 +26,7 @@ Consumer: lane B6 (State qualification bundle) reads the verdict receipts below.
 | l9-state | `main` @ `af7e1bd948aa12c048d16eb8f9e291a611c61dd3` (after #24) | `git archive`; never written |
 | State fixture IR (law_index) | `fixtures/conformance/STATE_FIXTURE_CASES.yaml` | `sha256:90e55346…b1e8` (= `product-topology.yaml` `fixture_case_refs[0].digest`; unchanged since `354a177`) |
 | Qualifier | l9-conformance `04cea05cb4dbbc24dc128921177518bd647511c7`, package unchanged by this PR | runner `code_digest` `sha256:00d55fd5…b68a`; qualifier `code_digest` `sha256:055102fc…ec56`; runtime-evidence@1 schema `sha256:96d327a2…08e2` |
-| #23 budget-1000ms | `docs/campaigns/state-first/OPQ/evidence/state-budget-002/runtime-evidence.budget-1000ms.json` @ #23 head `4d609630` | `sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404` |
+| #23 budget-1000ms | `docs/campaigns/state-first/OPQ/evidence/state-budget-002/runtime-evidence.budget-1000ms.json`, bound at #23 head `4d609630` and re-pinned to State `main` @ `27fa6d38` (#23 merge; same bytes) | `sha256:e386f8d429f71f055fd602586bb9897ce7c3f044d42fc3dc0031d4f633c9b404` |
 | #23 budget-5000ms | same directory, `runtime-evidence.budget-5000ms.json` | `sha256:486c6339c5b5c9dc5faa0db8d847e179e2281d16ccd7aeb9c1a7abf787a69e41` |
 | #18 replica-set | `docs/campaigns/state-first/S-RSET/evidence/after.junit.xml` @ State `main` | `sha256:19db0053de74bce423f30f0c89500261bf48022bdd3e8d38cc9895f780eff49c` |
 
@@ -62,9 +64,12 @@ not admitted):
 | none | `sha256:306e57db…dc7d` | [`B7/receipts/run-a-none.receipt.json`](B7/receipts/run-a-none.receipt.json) |
 | #23 budget-1000ms | `sha256:2ea4aecf…185e` | [`B7/receipts/run-a-state-23-budget-1000ms.receipt.json`](B7/receipts/run-a-state-23-budget-1000ms.receipt.json) |
 | #23 budget-5000ms | `sha256:04ab9476…5811` | [`B7/receipts/run-a-state-23-budget-5000ms.receipt.json`](B7/receipts/run-a-state-23-budget-5000ms.receipt.json) |
-| #18 replica-set | see `SHA256SUMS` | [`B7/receipts/run-a-state-18-replica-set.receipt.json`](B7/receipts/run-a-state-18-replica-set.receipt.json) |
+| #18 replica-set | `sha256:3f9efcfc…8322` | [`B7/receipts/run-a-state-18-replica-set.receipt.json`](B7/receipts/run-a-state-18-replica-set.receipt.json) |
 
-Full identities and file digests are in [`B7/receipts/SHA256SUMS`](B7/receipts/SHA256SUMS).
+Full identities and file digests are in [`B7/receipts/SHA256SUMS`](B7/receipts/SHA256SUMS). Each Run A
+receipt passes `l9_conformance.receipt.verify_qualifications` against the closure's node and fixture IR, and,
+where evidence is bound, against the bound evidence file. That call re-validates the schema and re-executes
+the qualifiers.
 
 ### G4 static inspection (every receipt above)
 

@@ -64,7 +64,7 @@ evidence:
   # the unchanged G5 qualifier against State main af7e1bd (B7-G5-RUN.md). B4's entries above stay as
   # recorded at their heads.
   - id: state-23-budget-1000ms
-    source: {repository: Quantum-L9/l9-state, pull_request: 23, head: 4d6096307dbf41215e9a5ece18dcc0531e485970}
+    source: {repository: Quantum-L9/l9-state, pull_request: 23, head: 4d6096307dbf41215e9a5ece18dcc0531e485970, merged_to_main: 27fa6d38a2e71d49fa1c1b4548615b7823f5de19}
     kind: runtime_evidence_document
     deployment: local three-member MongoDB 9.0.9 replica set rs3 (not a deployed l9-state)
     files:
@@ -90,7 +90,7 @@ evidence:
       SU-M13 makes a local run inadmissible as G5 evidence, so STATE-BUDGET-002 stays a non-pass whatever
       its subject.
   - id: state-23-budget-5000ms
-    source: {repository: Quantum-L9/l9-state, pull_request: 23, head: 4d6096307dbf41215e9a5ece18dcc0531e485970}
+    source: {repository: Quantum-L9/l9-state, pull_request: 23, head: 4d6096307dbf41215e9a5ece18dcc0531e485970, merged_to_main: 27fa6d38a2e71d49fa1c1b4548615b7823f5de19}
     kind: runtime_evidence_document
     deployment: local three-member MongoDB 9.0.9 replica set rs3 (not a deployed l9-state)
     files:
