@@ -4,8 +4,9 @@ Spec carried by the lane's pull requests. Builder: K2. Coordinator: the campaign
 
 ## Decision
 
-Operator decision CNV-18 = option A (binding, 2026-12-10): build from
-`Quantum-L9/.github#346`. `l9.fixture-ir/v1` is preserved. The minimal successor
+Operator decision CNV-18 = option A (binding, 2026-12-10): build from the
+fixture-ir@2 candidate, now completed as `Quantum-L9/.github#356` head `1555bfbd` (it
+supersedes the earlier candidate #346). `l9.fixture-ir/v1` is preserved. The minimal successor
 `l9.fixture-ir/v2` expresses the existing transport-idempotency obligation. The State scenario
 is not deleted and coverage is not reduced.
 
@@ -54,8 +55,9 @@ to it.
   and N3). It is optional (P2). v1 documents are not inspected, so they behave exactly as
   before.
 - v2 golden: `testdata/compiled-closures/l9-state-711da68-fixture-ir-v2` (an overlay on the
-  v1 compiler closure, with its PROVENANCE). It pins the candidate schema bytes reconstructed
-  from section 3.2: sha256 `e513d699…`.
+  v1 compiler closure, with its PROVENANCE). It pins #356's candidate schema bytes,
+  byte-identical to `candidate/semantics/fixture_ir_v2.schema.yaml` (blob `dd42f11e`, sha256
+  `e513d699…`).
 - Evidence: the run over the v2 golden gives the same obligations and verdicts as the v1 run.
   The bound suite hands `idempotency_key` verbatim to `driver.interface_action`.
 - Re-pin on admission: the admitted schema bytes and the pinned digest. The CTO relays the
