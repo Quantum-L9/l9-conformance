@@ -22,7 +22,7 @@ RUNNER_ID = "l9-conformance/runner"
 # receipt's ``producer_identity.version``. A literal, so a receipt never depends on which
 # distribution metadata happens to be installed; tests/test_packaging.py fails when it
 # and pyproject.toml (or the built wheel's metadata) diverge.
-RUNNER_VERSION = "0.3.0"
+RUNNER_VERSION = "0.3.1"
 
 PACKAGE: Final = "l9_conformance"
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
