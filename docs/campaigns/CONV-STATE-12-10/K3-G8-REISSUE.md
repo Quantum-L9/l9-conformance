@@ -73,9 +73,10 @@ Run of Foundation's own tool, `ops/admit-profiles.py check` (merged in `.github#
 | Birth requirements | `l9-semantic-compiler-engine@c45df60` `docs/evidence/realization-fidelity-w4/STATE/rehearsal-354a177/closure/birth-requirements.json`, sha256 `dd31de5715f8d33a3ca47c0d04a7c7fb363fca9b7776b69af47b631ec6e9408c` (the input `g8-consolidated-admission` §1 uses) |
 
 **Verdict: exit 0, `status: admissible`, `product_ref: l9.state`, `gaps: []`, `present: []`, 4 admissible.**
-The catalog was read from `l9_conformance/catalog/INDEX.yaml`. Report:
-[`K3/admit-profiles-check-87bf5dc.json`](K3/admit-profiles-check-87bf5dc.json), sha256
-`3e7c3ee2acbddb206e4dc824437c5ed0a50cbca573ec738950ce317d8dfc2065`.
+The catalog was read from `l9_conformance/catalog/INDEX.yaml`. The JSON report (stdout,
+sha256 `3e7c3ee2acbddb206e4dc824437c5ed0a50cbca573ec738950ce317d8dfc2065`) is not committed:
+it is outside this PR's footprint (ADR-0052). Its `admissible` entries are the four rows below,
+verbatim.
 
 | Profile | Class | Digest (`distribution_path` `l9_conformance/catalog/…`) |
 |---|---|---|
