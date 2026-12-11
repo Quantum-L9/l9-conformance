@@ -37,7 +37,7 @@
   file set stay exactly b9d8153's (`l9_conformance/<module>.py` for the same nine modules,
   plus `schemas/conformance-receipt-1.schema.json`), so no producer module was added.
 
-## 0.2.0
+## 0.2.0 - 2026-11-15
 
 - The runner consumes the compiler's conformance closure `l9.conformance-closure/v1`
   (l9-semantic-compiler 0.16.0 `birth-closure`, campaign L9-NODE-PIPELINE-01 lane C):
@@ -66,7 +66,7 @@
   verdicts, harness binding (ruling D5), governing semantic sources, source-subject node
   manifests, `scripts/rehearse.py`, and the M2 State trial receipt.
 
-## 0.1.0
+## 0.1.0 - 2026-11-12
 
 - Receipt schema, fail-closed runner (synthetic conformance IR), candidate
   authoritative-state profiles.
