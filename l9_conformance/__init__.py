@@ -17,7 +17,12 @@ from pathlib import Path
 from typing import Final
 
 RUNNER_ID = "l9-conformance/runner"
-RUNNER_VERSION = "0.2.0"
+# The runner is versioned with the package: this is the ``[project] version`` of
+# pyproject.toml (the release version authority, .l9/release.json), stamped into every
+# receipt's ``producer_identity.version``. A literal, so a receipt never depends on which
+# distribution metadata happens to be installed; tests/test_packaging.py fails when it
+# and pyproject.toml (or the built wheel's metadata) diverge.
+RUNNER_VERSION = "0.3.0"
 
 PACKAGE: Final = "l9_conformance"
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
