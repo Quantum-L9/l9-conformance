@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 - 2026-12-11
 
 - Runtime-evidence qualifier and evidence input (SCE-UNBLOCK-01 lane G5): the new input schema
   `l9_conformance/schemas/runtime-evidence-1.schema.json` (`l9-conformance/runtime-evidence@1`) carries
