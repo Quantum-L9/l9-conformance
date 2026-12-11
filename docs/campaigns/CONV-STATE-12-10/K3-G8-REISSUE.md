@@ -60,3 +60,30 @@ lands. If S1's bytes change, the CTO relays the new digest and this PR re-binds.
 The profiles pin l9-state#37's head `996852a`. When #37 merges, the squash creates a new commit,
 and the revision is re-pinned once more to #37's merge commit on main, with the digest unchanged
 (CTO REMEDIATE). G8 pins the revision that is actually on main.
+
+## Foundation `admit-profiles check` against this PR (B10 pre-validation)
+
+Run of Foundation's own tool, `ops/admit-profiles.py check` (merged in `.github#351`), at
+`Quantum-L9/.github` main `d7a7f02ca4a7347125e721fa7feee61992cc8e08`, which includes `.github#366`:
+
+| Input | Value |
+|---|---|
+| Tool | `ops/admit-profiles.py`, sha256 `f8a41c4ea1f124b2d96a9cb83f01efd90c6e3a25a8b7535319570894a9778b13`, run from a `git archive` of `.github` `d7a7f02` |
+| Catalog revision | `--catalog-revision 87bf5dc0358ffa1dd34026cdb8d3ec4839cd2cd4` (this PR's head; `git archive` at `$RUNNER_TEMP/admission/catalog`) |
+| Birth requirements | `l9-semantic-compiler-engine@c45df60` `docs/evidence/realization-fidelity-w4/STATE/rehearsal-354a177/closure/birth-requirements.json`, sha256 `dd31de5715f8d33a3ca47c0d04a7c7fb363fca9b7776b69af47b631ec6e9408c` (the input `g8-consolidated-admission` §1 uses) |
+
+**Verdict: exit 0, `status: admissible`, `product_ref: l9.state`, `gaps: []`, `present: []`, 4 admissible.**
+The catalog was read from `l9_conformance/catalog/INDEX.yaml`. Report:
+[`K3/admit-profiles-check-87bf5dc.json`](K3/admit-profiles-check-87bf5dc.json), sha256
+`3e7c3ee2acbddb206e4dc824437c5ed0a50cbca573ec738950ce317d8dfc2065`.
+
+| Profile | Class | Digest (`distribution_path` `l9_conformance/catalog/…`) |
+|---|---|---|
+| `l9.fixture-profile/authoritative-state-core@1` | core | `sha256:327bccd0646512af5c6627806bf6a2c4b3f77695d11c0ab84fa053fd82158f8b` |
+| `l9.fixture-profile/authoritative-state-capability@1` | capability | `sha256:4ece51cdc855de51f1cc0b6128f434cfacf6eaebf1d7bc9fa712b9e54d2817bc` |
+| `l9.fixture-profile/authoritative-state-runtime@1` | runtime | `sha256:ec3b9bfde5bc3b9a464018963ad52b87f050b76a2f2e9ef6913fdf70022ef6e5` |
+| `l9.fixture-profile/authoritative-state-adapter@1` | adapter | `sha256:75ad18cec063f7445f9ba32fa56f54b9dde0732e726f66b626af751bc6d05dbb` |
+
+`check` is not admission: it decides nothing (the tool's own docstring). Admission is Foundation's
+`apply` and the owner's decision. The revision re-pin to #37's merge commit changes these four
+digests, so `check` is re-run then.
