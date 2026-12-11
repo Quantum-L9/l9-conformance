@@ -18,7 +18,7 @@ governing_refs:
 classification_rule_ref: catalog/INDEX.yaml#authoritative_state_classification
 obligation_source:
   repository: Quantum-L9/l9-state
-  revision: cb1ac1f438d95ffaf6e24742db552f8c4ea56df8
+  revision: 996852acb4ed12d15985e56077835b0e07156803
   law_index:
     path: fixtures/conformance/STATE_FIXTURE_CASES.yaml
     sha256: sha256:e84efed35d297812a903516aaefdee6987c2b8876a7e8f3ee0cee136fb2e7b62
@@ -118,7 +118,7 @@ product_fixture_sets:
   sets:
   - product_ref: l9.state
     repository: Quantum-L9/l9-state
-    revision: cb1ac1f438d95ffaf6e24742db552f8c4ea56df8
+    revision: 996852acb4ed12d15985e56077835b0e07156803
     declared_at: product-topology.yaml conformance.fixture_case_refs
     ref: urn:l9:state:fixtures:OperationConformance:1.0
     path: fixtures/conformance/STATE_FIXTURE_CASES.yaml

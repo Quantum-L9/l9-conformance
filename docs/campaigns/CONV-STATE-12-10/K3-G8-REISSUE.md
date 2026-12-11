@@ -14,10 +14,10 @@ that digest stale.
 
 | Item | Value |
 |---|---|
-| State fixture set (lane S1) | `Quantum-L9/l9-state#36`, head `73904862c780eeda9ebb9c0cb61518b44e7599b3`, carrying `cb1ac1f438d95ffaf6e24742db552f8c4ea56df8` |
-| `fixtures/conformance/STATE_FIXTURE_CASES.yaml` at `cb1ac1f` (and at the head) | sha256 `e84efed35d297812a903516aaefdee6987c2b8876a7e8f3ee0cee136fb2e7b62`, equal to the CTO's provisional value |
-| State's own declaration at `cb1ac1f` | `product-topology.yaml` `conformance.fixture_case_refs`: `urn:l9:state:fixtures:OperationConformance:1.0`, digest `e84efed3…` |
-| `invariants.yaml` at `cb1ac1f` | sha256 `f6fc5abb…`, the same bytes the profiles already bind as `law_source` |
+| State fixture set (lane S1, canonical) | `Quantum-L9/l9-state#37`, head `996852acb4ed12d15985e56077835b0e07156803` (supersedes closed #36 at `cb1ac1f`; fixture bytes identical) |
+| `fixtures/conformance/STATE_FIXTURE_CASES.yaml` at `996852a` (and at superseded `cb1ac1f`) | sha256 `e84efed35d297812a903516aaefdee6987c2b8876a7e8f3ee0cee136fb2e7b62`, equal to the CTO's provisional value |
+| State's own declaration at `996852a` | `product-topology.yaml` `conformance.fixture_case_refs`: `urn:l9:state:fixtures:OperationConformance:1.0`, digest `e84efed3…` |
+| `invariants.yaml` at `996852a` | sha256 `f6fc5abb…`, the same bytes the profiles already bind as `law_source` |
 | Fixture schema | `l9.fixture-ir/v2`, `.github#356` `1555bfbd`, candidate (K2: l9-conformance#25) |
 
 Diff between the old set (`354a177`) and the new one: the header comment, `schema`, the case
@@ -30,10 +30,10 @@ it is.
 
 In each of `fixture-profile-authoritative-state-{core,capability,runtime,adapter}-1.yaml`:
 
-- `product_fixture_sets.sets[0]`: `revision` becomes `cb1ac1f…` and `digest` becomes
+- `product_fixture_sets.sets[0]`: `revision` becomes `996852a…` and `digest` becomes
   `e84efed3…`. `product_status` stays `candidate_pending_fixture_ir_admission`: State's status is
   recorded, not promoted.
-- `obligation_source`: `Quantum-L9/l9-wip@da3f4bcb` becomes `Quantum-L9/l9-state@cb1ac1f`, with
+- `obligation_source`: `Quantum-L9/l9-wip@da3f4bcb` becomes `Quantum-L9/l9-state@996852a`, with
   paths `fixtures/conformance/STATE_FIXTURE_CASES.yaml` (`law_index`, `e84efed3…`) and
   `invariants.yaml` (`law_source`, unchanged `f6fc5abb…`). Decision: `test_catalog.py:84`
   requires the fixture set's digest to equal `law_index.sha256`, and the new bytes exist only in
@@ -52,5 +52,11 @@ lists stay empty; `publication.admitted: false`.
 
 ## HELD
 
-HELD until `l9.fixture-ir/v2` is admitted, Foundation's G8 apply runs, and S1 (l9-state#36)
+HELD until `l9.fixture-ir/v2` is admitted, Foundation's G8 apply runs, and S1 (l9-state#37)
 lands. If S1's bytes change, the CTO relays the new digest and this PR re-binds.
+
+## Revision pin
+
+The profiles pin l9-state#37's head `996852a`. When #37 merges, the squash creates a new commit,
+and the revision is re-pinned once more to #37's merge commit on main, with the digest unchanged
+(CTO REMEDIATE). G8 pins the revision that is actually on main.
