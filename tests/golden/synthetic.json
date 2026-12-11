@@ -100,7 +100,7 @@
   "producer_identity": {
     "code_digest": "<producer code digest: varies with producer source bytes>",
     "runner": "l9-conformance/runner",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "receipt_type": "l9.receipt/conformance@1",
   "schema": "l9-conformance/conformance-receipt@1",
