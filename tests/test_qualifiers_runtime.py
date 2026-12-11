@@ -569,3 +569,93 @@ def test_audit_f4_duplicate_law_entry_cannot_hide_an_overrun(
     reasons = receipt["observation_or_outcome"]["birth_gate"]["reasons"]
     assert f"{OID}: qualification {record['status']}" in reasons
     assert _verdict(receipt) == "unresolved"
+
+
+# ── CONF-G5-DRYRUN: State's #35 witness shape through the binding path (PLACEHOLDER) ──
+
+PLACEHOLDER_DIR = ROOT / "testdata/runtime-evidence-placeholder"
+PLACEHOLDER_FILE = PLACEHOLDER_DIR / "PLACEHOLDER.runtime-evidence.af7e1bd.budget-5000ms.json"
+PLACEHOLDER_DIGEST = "sha256:87550200183e4d439bca18157cfa1b7843ccb964bc9a26f9155924b4ed4fbaee"
+# The last qualified State run (B7 Run A), used as the placeholder's subject.
+PLACEHOLDER_SUBJECT = {
+    "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3",
+    "manifest_digest": "sha256:29db32034deaa2a222c2e39dac25cf326b3c585e40f21a01eb81e9011ff3e2ea",
+}
+# The documented CLI dry run (l9-conformance-run --qualify --runtime-evidence-digest) over the
+# rebuilt B7 work dir recorded this evidence digest for STATE-BUDGET-002.
+PLACEHOLDER_EVIDENCE_DIGEST = (
+    "sha256:08fab813e44c1b95f5ef31f0505f7b7420edfee9049324010d2a6e0c645c33d3"
+)
+
+
+def _placeholder_qualification(evidence: EvidenceInput | None) -> dict[str, Any]:
+    (record,) = runtime_evidence.qualify_obligation(
+        {
+            "obligation_id": OID,
+            "governing_laws": [{"law_ref": LAW, "verification_class": "external_runtime_evidence"}],
+        },
+        product_ref="l9.state",
+        subject=PLACEHOLDER_SUBJECT,
+        loaded=runtime_evidence.load_input(evidence),
+        law_statements={LAW: STATEMENT},
+    )
+    return record
+
+
+def test_g5_dryrun_placeholder_is_labelled_and_never_bound_as_evidence() -> None:
+    assert sha256_file(PLACEHOLDER_FILE) == PLACEHOLDER_DIGEST
+    document = json.loads(PLACEHOLDER_FILE.read_text(encoding="utf-8"))
+    assert document["producer"]["id"].startswith("PLACEHOLDER G5-DRYRUN NOT-QUALIFICATION-EVIDENCE")
+    assert "PLACEHOLDER" in PLACEHOLDER_FILE.name
+    assert "NOT QUALIFICATION EVIDENCE" in (PLACEHOLDER_DIR / "README.md").read_text("utf-8")
+    hex_digest = PLACEHOLDER_DIGEST.removeprefix("sha256:")
+    citing = [
+        p.relative_to(ROOT).as_posix()
+        for p in (ROOT / "docs").rglob("*")
+        if p.is_file()
+        and p.suffix in {".json", ".yaml", ".yml"}
+        and hex_digest in p.read_text(encoding="utf-8", errors="replace")
+    ]
+    assert citing == [], f"the placeholder is bound as evidence in {citing}"
+
+
+def test_g5_dryrun_placeholder_drives_the_binding_path_to_qualified() -> None:
+    """The witness's document shape is accepted end to end: schema, subject, statement, rules."""
+    assert runtime_evidence.input_schema_errors(json.loads(PLACEHOLDER_FILE.read_text())) == []
+    record = _placeholder_qualification(EvidenceInput(PLACEHOLDER_FILE, PLACEHOLDER_DIGEST))
+    assert record["status"] == "qualified", record["detail"]
+    assert record["detail"] == (
+        "2 rule(s) executed over 171 observed operation(s), 1572 governed attempt(s); no finding"
+    )
+    assert record["evidence_digest"] == PLACEHOLDER_EVIDENCE_DIGEST
+    assert record["evidence"]["input"]["digest"] == PLACEHOLDER_DIGEST
+    assert record["evidence"]["input"]["bound_digest"] == PLACEHOLDER_DIGEST
+
+
+def test_g5_dryrun_placeholder_observes_only_two_governed_kinds() -> None:
+    """criteria limitations: a qualification attests only the attempt kinds observed."""
+    document = json.loads(PLACEHOLDER_FILE.read_text(encoding="utf-8"))
+    kinds: dict[str, int] = {}
+    for observation in document["laws"][0]["observations"]:
+        for attempt in observation["attempts"]:
+            kinds[attempt["kind"]] = kinds.get(attempt["kind"], 0) + 1
+    assert kinds == {"commit_attempt": 171, "transaction_retry": 1401}
+
+
+def test_g5_dryrun_placeholder_unbound_is_not_read() -> None:
+    record = _placeholder_qualification(EvidenceInput(PLACEHOLDER_FILE, None))
+    assert record["status"] == "unqualified"
+    assert record["detail"] == (
+        "runtime evidence is present but unbound (no caller digest); it was not read"
+    )
+
+
+def test_g5_dryrun_placeholder_never_qualifies_another_subject(
+    closure_copy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Bound to the checked-in compiler closure (State 711da68), the placeholder is an error."""
+    receipt = _run(closure_copy, EvidenceInput(PLACEHOLDER_FILE, PLACEHOLDER_DIGEST), monkeypatch)
+    record = _budget_record(receipt)
+    assert record["status"] == "error"
+    assert "different subject" in record["detail"]
+    assert _verdict(receipt) == "unresolved"
