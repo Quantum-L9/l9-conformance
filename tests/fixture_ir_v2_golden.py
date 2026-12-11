@@ -1,4 +1,4 @@
-"""The ``l9.fixture-ir/v2`` golden closure (lane K2, Quantum-L9/.github#367 candidate).
+"""The ``l9.fixture-ir/v2`` golden closure (lane K2, Quantum-L9/.github#369 candidate).
 
 No compiler emits ``l9.fixture-ir/v2`` yet (candidate section 5.2), so the v2 golden is derived
 from the real compiler closure ``testdata/compiled-closures/l9-state-711da68`` by one

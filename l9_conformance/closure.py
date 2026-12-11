@@ -46,7 +46,7 @@ FIXTURE_IR_SCHEMA: Final = "l9.fixture-ir/v1"
 # them, and its schema must be the one the closure's own schema binding names. Every entry is
 # a Quantum-L9/.github fixture-IR const; adding one is a reviewed change, never inferred.
 # l9.fixture-ir/v2: v1 plus the optional invocation-context idempotency_key (Quantum-L9/.github
-# #304; v3.57.0 candidate PR #367 head 70250cd, semantics/fixture_ir_v2.schema.yaml sha256
+# #304; v3.57.0 candidate PR #369 head d8ad145, semantics/fixture_ir_v2.schema.yaml sha256
 # e513d699...; candidate_not_admitted). Re-pinned to the admitted subject.
 FIXTURE_IR_V2_SCHEMA: Final = "l9.fixture-ir/v2"
 FIXTURE_IR_SCHEMAS: Final[frozenset[str]] = frozenset({FIXTURE_IR_SCHEMA, FIXTURE_IR_V2_SCHEMA})

@@ -5,8 +5,8 @@ Spec carried by the lane's pull requests. Builder: K2. Coordinator: the campaign
 ## Decision
 
 Operator decision CNV-18 = option A (binding, 2026-12-10): build from the
-fixture-ir@2 candidate, now folded into the v3.57.0 candidate `Quantum-L9/.github#367` head
-`70250cd` (after #356 `1555bfbd` and #346, which carry the same bytes). `l9.fixture-ir/v1` is preserved. The minimal successor
+fixture-ir@2 candidate, now folded into the v3.57.0 candidate `Quantum-L9/.github#369` head
+`d8ad145` (after #356 `1555bfbd` and #346, which carry the same bytes). `l9.fixture-ir/v1` is preserved. The minimal successor
 `l9.fixture-ir/v2` expresses the existing transport-idempotency obligation. The State scenario
 is not deleted and coverage is not reduced.
 
@@ -15,8 +15,8 @@ Candidate read (read-only, `git fetch origin pull/<n>/head`):
 | Field | Value |
 |---|---|
 | Repository | `Quantum-L9/.github` |
-| Release candidate (CTO REMEDIATE) | PR #367 (v3.57.0 candidate; folds fixture-ir@2 and CNV-17), head `70250cd678a5bb544ef59e22cae8c304fba824fb` |
-| Schema | `semantics/fixture_ir_v2.schema.yaml` at #367, blob `dd42f11e`, sha256 `e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f`. Byte-identical to the pinned golden schema. `@1` (`semantics/fixture_ir.schema.yaml`) is still `8d9443ba…`. |
+| Release candidate (CTO REMEDIATE) | PR #369 (combined v3.57.0 candidate, superseding the closed #367; folds fixture-ir@2 and CNV-17), head `d8ad1454894df20046941ca3c7f4dc93a0ca067a` |
+| Schema | `semantics/fixture_ir_v2.schema.yaml` at #369, blob `dd42f11e`, sha256 `e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f`. Byte-identical to the pinned golden schema. `@1` (`semantics/fixture_ir.schema.yaml`) is still `8d9443ba…`. |
 | Completed candidate | PR #356, head `1555bfbd83d6ebaf5f51fd5432294bc661c90c47`, the same bytes under `docs/candidates/304-fixture-context-idempotency/candidate/semantics/` |
 | Predicted subject | schemas `[fixture_ir_v2.schema.yaml]`; canonical_sources `[l9.source/ir-catalog@1]` |
 | Earlier candidate | PR #346, head `6b30f168…`, README sha256 `d3f76056…`. Its section 3.2 diff rebuilds the same bytes. |
@@ -57,7 +57,7 @@ to it.
   before.
 - v2 golden: `testdata/compiled-closures/l9-state-711da68-fixture-ir-v2` (an overlay on the
   v1 compiler closure, with its PROVENANCE). It pins the v3.57.0 candidate's schema bytes,
-  byte-identical to #367 `semantics/fixture_ir_v2.schema.yaml` (blob `dd42f11e`, sha256
+  byte-identical to #369 `semantics/fixture_ir_v2.schema.yaml` (blob `dd42f11e`, sha256
   `e513d699…`).
 - Evidence: the run over the v2 golden gives the same obligations and verdicts as the v1 run.
   The bound suite hands `idempotency_key` verbatim to `driver.interface_action`.

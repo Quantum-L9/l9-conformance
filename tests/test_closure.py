@@ -314,7 +314,7 @@ def test_fixture_ir_reformatting_is_not_a_semantic_change(compiled: tuple[Path, 
     assert closure.law_index(bound)["STATE-DOMAIN-001"] == "static_inspection"
 
 
-# ── fixture IR payload schema (K2, Quantum-L9/.github#304 candidate #367) ────
+# ── fixture IR payload schema (K2, Quantum-L9/.github#304 candidate #369) ────
 
 
 def _set_fixture_ir_schema(closure_json: Path, schema: str) -> None:
@@ -590,7 +590,7 @@ def test_birth_gate_with_no_obligations_is_not_passable() -> None:
     assert birth_gate([])["birth_passable"] is False
 
 
-# ── l9.fixture-ir/v2 (K2, Quantum-L9/.github#367 candidate; HELD until admission) ──
+# ── l9.fixture-ir/v2 (K2, Quantum-L9/.github#369 candidate; HELD until admission) ──
 
 V2_CASE = fixture_ir_v2_golden.CASE_ID
 V2_LITERAL = fixture_ir_v2_golden.IDEMPOTENCY_KEY
