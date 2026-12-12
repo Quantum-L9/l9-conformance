@@ -45,7 +45,14 @@ FIXTURE_IR_SCHEMA: Final = "l9.fixture-ir/v1"
 # Fixture IR payload schemas this runner interprets. A closure's fixture IR must carry one of
 # them, and its schema must be the one the closure's own schema binding names. Every entry is
 # a Quantum-L9/.github fixture-IR const; adding one is a reviewed change, never inferred.
-FIXTURE_IR_SCHEMAS: Final[frozenset[str]] = frozenset({FIXTURE_IR_SCHEMA})
+# l9.fixture-ir/v2: v1 plus the optional invocation-context idempotency_key (Quantum-L9/.github
+# #304; v3.57.0 candidate PR #369 head d8ad145, semantics/fixture_ir_v2.schema.yaml sha256
+# e513d699...; candidate_not_admitted). Re-pinned to the admitted subject.
+FIXTURE_IR_V2_SCHEMA: Final = "l9.fixture-ir/v2"
+FIXTURE_IR_SCHEMAS: Final[frozenset[str]] = frozenset({FIXTURE_IR_SCHEMA, FIXTURE_IR_V2_SCHEMA})
+# The v2 context member and its declared type (`type: string`; the candidate's interpreters
+# both read string as a non-empty string). It is optional and adds no semantic rule (Q5).
+IDEMPOTENCY_KEY: Final = "idempotency_key"
 _FIXTURE_IR_BINDING_KEY: Final = "fixture_ir"
 SUITE_BINDING: Final = "pytest/v2"
 # authority_status -> admitted. Only values this runner can interpret; any other refuses.
@@ -353,6 +360,45 @@ def _fixture_ir_schema(closure: Closure, document: Mapping[str, Any]) -> str:
     return schema
 
 
+def _contexts(case: Mapping[str, Any], where: str) -> list[tuple[str, Any]]:
+    """Every invocation context the v2 schema declares, at its four positions: a given step,
+    ``when``, a ``when.steps[]`` member, and an ``expect.observations[]`` member."""
+    found: list[tuple[str, Any]] = []
+
+    def collect(holder: Any, at: str) -> None:
+        if isinstance(holder, Mapping) and "context" in holder:
+            found.append((f"{at}.context", cast(Mapping[str, Any], holder)["context"]))
+
+    def members(parent: Any, key: str, at: str) -> list[Any]:
+        if not isinstance(parent, Mapping):
+            return []
+        value = cast(Mapping[str, Any], parent).get(key)
+        return _list(value, f"{at}.{key}") if value is not None else []
+
+    given, when, expect = case.get("given"), case.get("when"), case.get("expect")
+    for j, step in enumerate(members(given, "steps", f"{where}.given")):
+        collect(step, f"{where}.given.steps[{j}]")
+    collect(when, f"{where}.when")
+    for j, step in enumerate(members(when, "steps", f"{where}.when")):
+        collect(step, f"{where}.when.steps[{j}]")
+    for j, obs in enumerate(members(expect, "observations", f"{where}.expect")):
+        collect(obs, f"{where}.expect.observations[{j}]")
+    return found
+
+
+def _check_v2_contexts(document: Mapping[str, Any]) -> None:
+    """``l9.fixture-ir/v2`` context: an ``idempotency_key``, where present, is a non-empty
+    string literal (never a mapping such as ``$from``, a number, or empty). v1 is untouched."""
+    for i, raw in enumerate(_list(document.get("fixture_cases"), "fixture IR fixture_cases")):
+        where = f"fixture_cases[{i}]"
+        for at, context in _contexts(_mapping(raw, where), where):
+            if not isinstance(context, Mapping) or IDEMPOTENCY_KEY not in context:
+                continue
+            value = cast(Mapping[str, Any], context)[IDEMPOTENCY_KEY]
+            if not isinstance(value, str) or not value:
+                raise ClosureRefused(f"{at}.{IDEMPOTENCY_KEY}: expected non-empty string")
+
+
 def fixture_ir_schema(closure: Closure) -> str:
     """The closure's fixture IR payload schema, verified as in :func:`law_index`."""
     document = _mapping(_json(closure.fixture_ir_path, "fixture IR"), "fixture IR")
@@ -363,7 +409,8 @@ def law_index(closure: Closure) -> dict[str, str]:
     """The fixture IR's law ref -> declared verification class (its semantic digest is
     verified by the runner); its subject must be the closure's."""
     document = _mapping(_json(closure.fixture_ir_path, "fixture IR"), "fixture IR")
-    _fixture_ir_schema(closure, document)
+    if _fixture_ir_schema(closure, document) == FIXTURE_IR_V2_SCHEMA:
+        _check_v2_contexts(document)
     subject = _mapping(document.get("subject"), "fixture IR subject")
     if subject.get("product_ref") != closure.product_ref:
         raise ClosureRefused("fixture IR subject.product_ref is not the closure product")

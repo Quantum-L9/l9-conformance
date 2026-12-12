@@ -4,20 +4,23 @@ Spec carried by the lane's pull requests. Builder: K2. Coordinator: the campaign
 
 ## Decision
 
-Operator decision CNV-18 = option A (binding, 2026-12-10): build from
-`Quantum-L9/.github#346`. `l9.fixture-ir/v1` is preserved. The minimal successor
+Operator decision CNV-18 = option A (binding, 2026-12-10): build from the
+fixture-ir@2 candidate, now folded into the v3.57.0 candidate `Quantum-L9/.github#369` head
+`d8ad145` (after #356 `1555bfbd` and #346, which carry the same bytes). `l9.fixture-ir/v1` is preserved. The minimal successor
 `l9.fixture-ir/v2` expresses the existing transport-idempotency obligation. The State scenario
 is not deleted and coverage is not reduced.
 
-Candidate read (read-only, `git fetch origin pull/346/head`):
+Candidate read (read-only, `git fetch origin pull/<n>/head`):
 
 | Field | Value |
 |---|---|
 | Repository | `Quantum-L9/.github` |
-| PR head | `6b30f168154f0f567b40a0f4da5970068ddf3f35` |
-| Path | `docs/candidates/304-fixture-context-idempotency/README.md` |
-| sha256 (raw bytes) | `d3f760568340239a51437b38d15a63f538d55561836f1c8ec30de93c35bd1761` |
-| Status | candidate, not admitted. Section 5.3 names this repository's changes. |
+| Release candidate (CTO REMEDIATE) | PR #369 (combined v3.57.0 candidate, superseding the closed #367; folds fixture-ir@2 and CNV-17), head `d8ad1454894df20046941ca3c7f4dc93a0ca067a` |
+| Schema | `semantics/fixture_ir_v2.schema.yaml` at #369, blob `dd42f11e`, sha256 `e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f`. Byte-identical to the pinned golden schema. `@1` (`semantics/fixture_ir.schema.yaml`) is still `8d9443ba…`. |
+| Completed candidate | PR #356, head `1555bfbd83d6ebaf5f51fd5432294bc661c90c47`, the same bytes under `docs/candidates/304-fixture-context-idempotency/candidate/semantics/` |
+| Predicted subject | schemas `[fixture_ir_v2.schema.yaml]`; canonical_sources `[l9.source/ir-catalog@1]` |
+| Earlier candidate | PR #346, head `6b30f168…`, README sha256 `d3f76056…`. Its section 3.2 diff rebuilds the same bytes. |
+| Status | candidate, not admitted. Section 5.3 of the README names this repository's changes. |
 
 When Foundation admits it, the CTO relays the admitted subject and the v2 binding is re-pinned
 to it.
@@ -44,6 +47,29 @@ to it.
 |---|---|---|
 | Version-table acceptance path. `FIXTURE_IR_SCHEMAS` holds v1 only. The fixture IR schema must equal `schema_binding.schemas.fixture_ir.ref`, and the suite binding carries the fixture IR's own schema. v1 regression and refusal tests. | no: inert for v2 until v2 is in the table | mergeable |
 | `l9.fixture-ir/v2` in the table, v2 context validation, the v2 golden closure and its tests | yes: binds candidate bytes | `HELD — do not merge:` until admission |
+
+## v2 binding (HELD PR)
+
+- `FIXTURE_IR_V2_SCHEMA = "l9.fixture-ir/v2"` is in `FIXTURE_IR_SCHEMAS`.
+- For a v2 fixture IR, an `idempotency_key` in any of the four declared context positions must
+  be a non-empty string literal. A number, `""`, a `$from` mapping or null refuses (candidate N1
+  and N3). It is optional (P2). v1 documents are not inspected, so they behave exactly as
+  before.
+- v2 golden: `testdata/compiled-closures/l9-state-711da68-fixture-ir-v2` (an overlay on the
+  v1 compiler closure, with its PROVENANCE). It pins the v3.57.0 candidate's schema bytes,
+  byte-identical to #369 `semantics/fixture_ir_v2.schema.yaml` (blob `dd42f11e`, sha256
+  `e513d699…`).
+- Evidence: the run over the v2 golden gives the same obligations and verdicts as the v1 run.
+  The bound suite hands `idempotency_key` verbatim to `driver.interface_action`.
+- Re-pin on admission: the admitted schema bytes and the pinned digest. The CTO relays the
+  admitted subject.
+
+## Finding (not changed here)
+
+F-304-1, carried over from the candidate: a v1 fixture IR that carries `idempotency_key` is not
+refused by this runner, which reads no v1 context. The engine refuses it at compile time
+through its no-law check. Refusing it here would change v1 behavior, which this lane
+preserves. It is reported to the CTO.
 
 ## Decisions recorded (lane-local)
 
