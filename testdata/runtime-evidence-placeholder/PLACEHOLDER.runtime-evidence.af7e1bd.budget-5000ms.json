@@ -1,0 +1,8910 @@
+{
+ "collection": {
+  "from": "2026-12-11T01:40:18.652+00:00",
+  "to": "2026-12-11T01:40:20.936+00:00"
+ },
+ "laws": [
+  {
+   "law_ref": "STATE-BUDGET-002",
+   "observations": [
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "commit_attempt",
+       "started_ms": 19
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 11,
+       "kind": "commit_attempt",
+       "started_ms": 8
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 18
+      },
+      {
+       "ended_ms": 33,
+       "kind": "commit_attempt",
+       "started_ms": 30
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 12,
+       "kind": "commit_attempt",
+       "started_ms": 9
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 16
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 49,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 49,
+       "kind": "commit_attempt",
+       "started_ms": 45
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 10,
+       "kind": "commit_attempt",
+       "started_ms": 7
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 17
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 39
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 62,
+       "kind": "commit_attempt",
+       "started_ms": 57
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 11,
+       "kind": "commit_attempt",
+       "started_ms": 8
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 38,
+       "kind": "transaction_retry",
+       "started_ms": 29
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 52,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 51
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 58
+      },
+      {
+       "ended_ms": 73,
+       "kind": "commit_attempt",
+       "started_ms": 70
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 10,
+       "kind": "commit_attempt",
+       "started_ms": 7
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 27
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 51,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 50
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 72,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 71
+      },
+      {
+       "ended_ms": 86,
+       "kind": "commit_attempt",
+       "started_ms": 83
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 9,
+       "kind": "commit_attempt",
+       "started_ms": 7
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 16
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 51,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 58,
+       "kind": "transaction_retry",
+       "started_ms": 50
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 57
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 81,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 102,
+       "kind": "commit_attempt",
+       "started_ms": 97
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 11,
+       "kind": "commit_attempt",
+       "started_ms": 8
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 37,
+       "kind": "transaction_retry",
+       "started_ms": 29
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 36
+      },
+      {
+       "ended_ms": 52,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 51
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 71,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 70
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 94,
+       "kind": "transaction_retry",
+       "started_ms": 85
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 93
+      },
+      {
+       "ended_ms": 116,
+       "kind": "transaction_retry",
+       "started_ms": 101
+      },
+      {
+       "ended_ms": 116,
+       "kind": "commit_attempt",
+       "started_ms": 112
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.create#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 10,
+       "kind": "commit_attempt",
+       "started_ms": 7
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.claim#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 36,
+       "kind": "commit_attempt",
+       "started_ms": 32
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 18,
+       "kind": "commit_attempt",
+       "started_ms": 15
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 58,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 57
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 112,
+       "kind": "transaction_retry",
+       "started_ms": 101
+      },
+      {
+       "ended_ms": 125,
+       "kind": "transaction_retry",
+       "started_ms": 111
+      },
+      {
+       "ended_ms": 125,
+       "kind": "commit_attempt",
+       "started_ms": 122
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 71,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 71,
+       "kind": "commit_attempt",
+       "started_ms": 68
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 42,
+       "kind": "commit_attempt",
+       "started_ms": 36
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 98,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 108,
+       "kind": "transaction_retry",
+       "started_ms": 97
+      },
+      {
+       "ended_ms": 120,
+       "kind": "transaction_retry",
+       "started_ms": 107
+      },
+      {
+       "ended_ms": 132,
+       "kind": "transaction_retry",
+       "started_ms": 119
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 131
+      },
+      {
+       "ended_ms": 155,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 165,
+       "kind": "transaction_retry",
+       "started_ms": 154
+      },
+      {
+       "ended_ms": 181,
+       "kind": "transaction_retry",
+       "started_ms": 164
+      },
+      {
+       "ended_ms": 181,
+       "kind": "commit_attempt",
+       "started_ms": 178
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 55
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 124,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 123
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 154,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 169,
+       "kind": "transaction_retry",
+       "started_ms": 153
+      },
+      {
+       "ended_ms": 169,
+       "kind": "commit_attempt",
+       "started_ms": 166
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 99,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 110,
+       "kind": "transaction_retry",
+       "started_ms": 98
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 109
+      },
+      {
+       "ended_ms": 135,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 146,
+       "kind": "transaction_retry",
+       "started_ms": 134
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 145
+      },
+      {
+       "ended_ms": 168,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 179,
+       "kind": "transaction_retry",
+       "started_ms": 167
+      },
+      {
+       "ended_ms": 195,
+       "kind": "transaction_retry",
+       "started_ms": 178
+      },
+      {
+       "ended_ms": 195,
+       "kind": "commit_attempt",
+       "started_ms": 192
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 72,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 81,
+       "kind": "transaction_retry",
+       "started_ms": 71
+      },
+      {
+       "ended_ms": 92,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 91
+      },
+      {
+       "ended_ms": 114,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 124,
+       "kind": "transaction_retry",
+       "started_ms": 113
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 123
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 171,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 181,
+       "kind": "transaction_retry",
+       "started_ms": 170
+      },
+      {
+       "ended_ms": 192,
+       "kind": "transaction_retry",
+       "started_ms": 180
+      },
+      {
+       "ended_ms": 202,
+       "kind": "transaction_retry",
+       "started_ms": 191
+      },
+      {
+       "ended_ms": 214,
+       "kind": "transaction_retry",
+       "started_ms": 201
+      },
+      {
+       "ended_ms": 225,
+       "kind": "transaction_retry",
+       "started_ms": 213
+      },
+      {
+       "ended_ms": 234,
+       "kind": "transaction_retry",
+       "started_ms": 224
+      },
+      {
+       "ended_ms": 248,
+       "kind": "transaction_retry",
+       "started_ms": 233
+      },
+      {
+       "ended_ms": 248,
+       "kind": "commit_attempt",
+       "started_ms": 246
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t1#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 30,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 82,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 82,
+       "kind": "commit_attempt",
+       "started_ms": 79
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 37,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 37,
+       "kind": "commit_attempt",
+       "started_ms": 34
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 34,
+       "kind": "commit_attempt",
+       "started_ms": 32
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 55
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 108,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 118,
+       "kind": "transaction_retry",
+       "started_ms": 107
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 117
+      },
+      {
+       "ended_ms": 133,
+       "kind": "commit_attempt",
+       "started_ms": 130
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 25,
+       "kind": "commit_attempt",
+       "started_ms": 23
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 64,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 63
+      },
+      {
+       "ended_ms": 79,
+       "kind": "commit_attempt",
+       "started_ms": 76
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 63,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 62
+      },
+      {
+       "ended_ms": 83,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 82
+      },
+      {
+       "ended_ms": 105,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 114,
+       "kind": "transaction_retry",
+       "started_ms": 104
+      },
+      {
+       "ended_ms": 125,
+       "kind": "transaction_retry",
+       "started_ms": 113
+      },
+      {
+       "ended_ms": 137,
+       "kind": "transaction_retry",
+       "started_ms": 124
+      },
+      {
+       "ended_ms": 146,
+       "kind": "transaction_retry",
+       "started_ms": 136
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 145
+      },
+      {
+       "ended_ms": 167,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 177,
+       "kind": "transaction_retry",
+       "started_ms": 166
+      },
+      {
+       "ended_ms": 187,
+       "kind": "transaction_retry",
+       "started_ms": 176
+      },
+      {
+       "ended_ms": 198,
+       "kind": "transaction_retry",
+       "started_ms": 186
+      },
+      {
+       "ended_ms": 214,
+       "kind": "transaction_retry",
+       "started_ms": 197
+      },
+      {
+       "ended_ms": 214,
+       "kind": "commit_attempt",
+       "started_ms": 210
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 99,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 107,
+       "kind": "transaction_retry",
+       "started_ms": 98
+      },
+      {
+       "ended_ms": 118,
+       "kind": "transaction_retry",
+       "started_ms": 106
+      },
+      {
+       "ended_ms": 127,
+       "kind": "transaction_retry",
+       "started_ms": 117
+      },
+      {
+       "ended_ms": 138,
+       "kind": "transaction_retry",
+       "started_ms": 126
+      },
+      {
+       "ended_ms": 149,
+       "kind": "transaction_retry",
+       "started_ms": 137
+      },
+      {
+       "ended_ms": 159,
+       "kind": "transaction_retry",
+       "started_ms": 148
+      },
+      {
+       "ended_ms": 171,
+       "kind": "transaction_retry",
+       "started_ms": 158
+      },
+      {
+       "ended_ms": 184,
+       "kind": "transaction_retry",
+       "started_ms": 170
+      },
+      {
+       "ended_ms": 184,
+       "kind": "commit_attempt",
+       "started_ms": 181
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 71,
+       "kind": "transaction_retry",
+       "started_ms": 55
+      },
+      {
+       "ended_ms": 71,
+       "kind": "commit_attempt",
+       "started_ms": 68
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 55
+      },
+      {
+       "ended_ms": 70,
+       "kind": "commit_attempt",
+       "started_ms": 67
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 30
+      },
+      {
+       "ended_ms": 52,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 51
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 61
+      },
+      {
+       "ended_ms": 83,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 82
+      },
+      {
+       "ended_ms": 109,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 109,
+       "kind": "commit_attempt",
+       "started_ms": 106
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 31,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 41,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 40
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 67,
+       "kind": "commit_attempt",
+       "started_ms": 64
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 40,
+       "kind": "commit_attempt",
+       "started_ms": 36
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 75,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 85,
+       "kind": "transaction_retry",
+       "started_ms": 74
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 84
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 113,
+       "kind": "commit_attempt",
+       "started_ms": 110
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 70,
+       "kind": "commit_attempt",
+       "started_ms": 67
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 58,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 57
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 110,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 120,
+       "kind": "transaction_retry",
+       "started_ms": 109
+      },
+      {
+       "ended_ms": 131,
+       "kind": "transaction_retry",
+       "started_ms": 119
+      },
+      {
+       "ended_ms": 140,
+       "kind": "transaction_retry",
+       "started_ms": 130
+      },
+      {
+       "ended_ms": 151,
+       "kind": "transaction_retry",
+       "started_ms": 139
+      },
+      {
+       "ended_ms": 161,
+       "kind": "transaction_retry",
+       "started_ms": 150
+      },
+      {
+       "ended_ms": 173,
+       "kind": "transaction_retry",
+       "started_ms": 160
+      },
+      {
+       "ended_ms": 186,
+       "kind": "transaction_retry",
+       "started_ms": 172
+      },
+      {
+       "ended_ms": 197,
+       "kind": "transaction_retry",
+       "started_ms": 185
+      },
+      {
+       "ended_ms": 206,
+       "kind": "transaction_retry",
+       "started_ms": 196
+      },
+      {
+       "ended_ms": 215,
+       "kind": "transaction_retry",
+       "started_ms": 205
+      },
+      {
+       "ended_ms": 225,
+       "kind": "transaction_retry",
+       "started_ms": 214
+      },
+      {
+       "ended_ms": 235,
+       "kind": "transaction_retry",
+       "started_ms": 224
+      },
+      {
+       "ended_ms": 245,
+       "kind": "transaction_retry",
+       "started_ms": 234
+      },
+      {
+       "ended_ms": 256,
+       "kind": "transaction_retry",
+       "started_ms": 244
+      },
+      {
+       "ended_ms": 265,
+       "kind": "transaction_retry",
+       "started_ms": 255
+      },
+      {
+       "ended_ms": 278,
+       "kind": "transaction_retry",
+       "started_ms": 264
+      },
+      {
+       "ended_ms": 287,
+       "kind": "transaction_retry",
+       "started_ms": 277
+      },
+      {
+       "ended_ms": 300,
+       "kind": "transaction_retry",
+       "started_ms": 286
+      },
+      {
+       "ended_ms": 311,
+       "kind": "transaction_retry",
+       "started_ms": 299
+      },
+      {
+       "ended_ms": 322,
+       "kind": "transaction_retry",
+       "started_ms": 310
+      },
+      {
+       "ended_ms": 332,
+       "kind": "transaction_retry",
+       "started_ms": 321
+      },
+      {
+       "ended_ms": 342,
+       "kind": "transaction_retry",
+       "started_ms": 331
+      },
+      {
+       "ended_ms": 352,
+       "kind": "transaction_retry",
+       "started_ms": 341
+      },
+      {
+       "ended_ms": 363,
+       "kind": "transaction_retry",
+       "started_ms": 351
+      },
+      {
+       "ended_ms": 374,
+       "kind": "transaction_retry",
+       "started_ms": 362
+      },
+      {
+       "ended_ms": 384,
+       "kind": "transaction_retry",
+       "started_ms": 373
+      },
+      {
+       "ended_ms": 394,
+       "kind": "transaction_retry",
+       "started_ms": 383
+      },
+      {
+       "ended_ms": 406,
+       "kind": "transaction_retry",
+       "started_ms": 393
+      },
+      {
+       "ended_ms": 416,
+       "kind": "transaction_retry",
+       "started_ms": 405
+      },
+      {
+       "ended_ms": 426,
+       "kind": "transaction_retry",
+       "started_ms": 415
+      },
+      {
+       "ended_ms": 437,
+       "kind": "transaction_retry",
+       "started_ms": 425
+      },
+      {
+       "ended_ms": 448,
+       "kind": "transaction_retry",
+       "started_ms": 436
+      },
+      {
+       "ended_ms": 458,
+       "kind": "transaction_retry",
+       "started_ms": 447
+      },
+      {
+       "ended_ms": 474,
+       "kind": "transaction_retry",
+       "started_ms": 457
+      },
+      {
+       "ended_ms": 474,
+       "kind": "commit_attempt",
+       "started_ms": 471
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 116,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 116,
+       "kind": "commit_attempt",
+       "started_ms": 113
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 112,
+       "kind": "transaction_retry",
+       "started_ms": 101
+      },
+      {
+       "ended_ms": 124,
+       "kind": "transaction_retry",
+       "started_ms": 111
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 123
+      },
+      {
+       "ended_ms": 144,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 155,
+       "kind": "transaction_retry",
+       "started_ms": 143
+      },
+      {
+       "ended_ms": 164,
+       "kind": "transaction_retry",
+       "started_ms": 154
+      },
+      {
+       "ended_ms": 176,
+       "kind": "transaction_retry",
+       "started_ms": 163
+      },
+      {
+       "ended_ms": 185,
+       "kind": "transaction_retry",
+       "started_ms": 175
+      },
+      {
+       "ended_ms": 196,
+       "kind": "transaction_retry",
+       "started_ms": 184
+      },
+      {
+       "ended_ms": 204,
+       "kind": "transaction_retry",
+       "started_ms": 195
+      },
+      {
+       "ended_ms": 215,
+       "kind": "transaction_retry",
+       "started_ms": 203
+      },
+      {
+       "ended_ms": 226,
+       "kind": "transaction_retry",
+       "started_ms": 214
+      },
+      {
+       "ended_ms": 236,
+       "kind": "transaction_retry",
+       "started_ms": 225
+      },
+      {
+       "ended_ms": 247,
+       "kind": "transaction_retry",
+       "started_ms": 235
+      },
+      {
+       "ended_ms": 256,
+       "kind": "transaction_retry",
+       "started_ms": 246
+      },
+      {
+       "ended_ms": 266,
+       "kind": "transaction_retry",
+       "started_ms": 255
+      },
+      {
+       "ended_ms": 279,
+       "kind": "transaction_retry",
+       "started_ms": 265
+      },
+      {
+       "ended_ms": 291,
+       "kind": "transaction_retry",
+       "started_ms": 278
+      },
+      {
+       "ended_ms": 301,
+       "kind": "transaction_retry",
+       "started_ms": 290
+      },
+      {
+       "ended_ms": 314,
+       "kind": "transaction_retry",
+       "started_ms": 300
+      },
+      {
+       "ended_ms": 331,
+       "kind": "transaction_retry",
+       "started_ms": 313
+      },
+      {
+       "ended_ms": 331,
+       "kind": "commit_attempt",
+       "started_ms": 328
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 84,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 95,
+       "kind": "transaction_retry",
+       "started_ms": 83
+      },
+      {
+       "ended_ms": 105,
+       "kind": "transaction_retry",
+       "started_ms": 94
+      },
+      {
+       "ended_ms": 117,
+       "kind": "transaction_retry",
+       "started_ms": 104
+      },
+      {
+       "ended_ms": 127,
+       "kind": "transaction_retry",
+       "started_ms": 116
+      },
+      {
+       "ended_ms": 138,
+       "kind": "transaction_retry",
+       "started_ms": 126
+      },
+      {
+       "ended_ms": 149,
+       "kind": "transaction_retry",
+       "started_ms": 137
+      },
+      {
+       "ended_ms": 159,
+       "kind": "transaction_retry",
+       "started_ms": 148
+      },
+      {
+       "ended_ms": 169,
+       "kind": "transaction_retry",
+       "started_ms": 158
+      },
+      {
+       "ended_ms": 180,
+       "kind": "transaction_retry",
+       "started_ms": 168
+      },
+      {
+       "ended_ms": 193,
+       "kind": "transaction_retry",
+       "started_ms": 179
+      },
+      {
+       "ended_ms": 204,
+       "kind": "transaction_retry",
+       "started_ms": 192
+      },
+      {
+       "ended_ms": 217,
+       "kind": "transaction_retry",
+       "started_ms": 203
+      },
+      {
+       "ended_ms": 229,
+       "kind": "transaction_retry",
+       "started_ms": 216
+      },
+      {
+       "ended_ms": 245,
+       "kind": "transaction_retry",
+       "started_ms": 228
+      },
+      {
+       "ended_ms": 245,
+       "kind": "commit_attempt",
+       "started_ms": 242
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 58,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 57
+      },
+      {
+       "ended_ms": 80,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 116,
+       "kind": "transaction_retry",
+       "started_ms": 100
+      },
+      {
+       "ended_ms": 116,
+       "kind": "commit_attempt",
+       "started_ms": 113
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 31,
+       "kind": "commit_attempt",
+       "started_ms": 28
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 32,
+       "kind": "commit_attempt",
+       "started_ms": 28
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 37,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 49,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 48
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 58
+      },
+      {
+       "ended_ms": 80,
+       "kind": "transaction_retry",
+       "started_ms": 69
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 79
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 123,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 122
+      },
+      {
+       "ended_ms": 150,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 150,
+       "kind": "commit_attempt",
+       "started_ms": 147
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 28
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 38
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 80,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 79
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 132,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 143,
+       "kind": "transaction_retry",
+       "started_ms": 131
+      },
+      {
+       "ended_ms": 154,
+       "kind": "transaction_retry",
+       "started_ms": 142
+      },
+      {
+       "ended_ms": 166,
+       "kind": "transaction_retry",
+       "started_ms": 153
+      },
+      {
+       "ended_ms": 176,
+       "kind": "transaction_retry",
+       "started_ms": 165
+      },
+      {
+       "ended_ms": 187,
+       "kind": "transaction_retry",
+       "started_ms": 175
+      },
+      {
+       "ended_ms": 198,
+       "kind": "transaction_retry",
+       "started_ms": 186
+      },
+      {
+       "ended_ms": 207,
+       "kind": "transaction_retry",
+       "started_ms": 197
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 206
+      },
+      {
+       "ended_ms": 231,
+       "kind": "transaction_retry",
+       "started_ms": 218
+      },
+      {
+       "ended_ms": 243,
+       "kind": "transaction_retry",
+       "started_ms": 230
+      },
+      {
+       "ended_ms": 254,
+       "kind": "transaction_retry",
+       "started_ms": 242
+      },
+      {
+       "ended_ms": 264,
+       "kind": "transaction_retry",
+       "started_ms": 253
+      },
+      {
+       "ended_ms": 276,
+       "kind": "transaction_retry",
+       "started_ms": 263
+      },
+      {
+       "ended_ms": 287,
+       "kind": "transaction_retry",
+       "started_ms": 275
+      },
+      {
+       "ended_ms": 297,
+       "kind": "transaction_retry",
+       "started_ms": 286
+      },
+      {
+       "ended_ms": 309,
+       "kind": "transaction_retry",
+       "started_ms": 296
+      },
+      {
+       "ended_ms": 318,
+       "kind": "transaction_retry",
+       "started_ms": 308
+      },
+      {
+       "ended_ms": 329,
+       "kind": "transaction_retry",
+       "started_ms": 317
+      },
+      {
+       "ended_ms": 338,
+       "kind": "transaction_retry",
+       "started_ms": 328
+      },
+      {
+       "ended_ms": 348,
+       "kind": "transaction_retry",
+       "started_ms": 337
+      },
+      {
+       "ended_ms": 358,
+       "kind": "transaction_retry",
+       "started_ms": 347
+      },
+      {
+       "ended_ms": 367,
+       "kind": "transaction_retry",
+       "started_ms": 357
+      },
+      {
+       "ended_ms": 379,
+       "kind": "transaction_retry",
+       "started_ms": 366
+      },
+      {
+       "ended_ms": 391,
+       "kind": "transaction_retry",
+       "started_ms": 378
+      },
+      {
+       "ended_ms": 401,
+       "kind": "transaction_retry",
+       "started_ms": 390
+      },
+      {
+       "ended_ms": 410,
+       "kind": "transaction_retry",
+       "started_ms": 400
+      },
+      {
+       "ended_ms": 421,
+       "kind": "transaction_retry",
+       "started_ms": 409
+      },
+      {
+       "ended_ms": 431,
+       "kind": "transaction_retry",
+       "started_ms": 420
+      },
+      {
+       "ended_ms": 442,
+       "kind": "transaction_retry",
+       "started_ms": 430
+      },
+      {
+       "ended_ms": 454,
+       "kind": "transaction_retry",
+       "started_ms": 441
+      },
+      {
+       "ended_ms": 467,
+       "kind": "transaction_retry",
+       "started_ms": 453
+      },
+      {
+       "ended_ms": 478,
+       "kind": "transaction_retry",
+       "started_ms": 466
+      },
+      {
+       "ended_ms": 489,
+       "kind": "transaction_retry",
+       "started_ms": 477
+      },
+      {
+       "ended_ms": 502,
+       "kind": "transaction_retry",
+       "started_ms": 488
+      },
+      {
+       "ended_ms": 512,
+       "kind": "transaction_retry",
+       "started_ms": 501
+      },
+      {
+       "ended_ms": 523,
+       "kind": "transaction_retry",
+       "started_ms": 511
+      },
+      {
+       "ended_ms": 533,
+       "kind": "transaction_retry",
+       "started_ms": 522
+      },
+      {
+       "ended_ms": 545,
+       "kind": "transaction_retry",
+       "started_ms": 532
+      },
+      {
+       "ended_ms": 556,
+       "kind": "transaction_retry",
+       "started_ms": 544
+      },
+      {
+       "ended_ms": 567,
+       "kind": "transaction_retry",
+       "started_ms": 555
+      },
+      {
+       "ended_ms": 578,
+       "kind": "transaction_retry",
+       "started_ms": 566
+      },
+      {
+       "ended_ms": 588,
+       "kind": "transaction_retry",
+       "started_ms": 577
+      },
+      {
+       "ended_ms": 599,
+       "kind": "transaction_retry",
+       "started_ms": 587
+      },
+      {
+       "ended_ms": 609,
+       "kind": "transaction_retry",
+       "started_ms": 598
+      },
+      {
+       "ended_ms": 625,
+       "kind": "transaction_retry",
+       "started_ms": 608
+      },
+      {
+       "ended_ms": 625,
+       "kind": "commit_attempt",
+       "started_ms": 622
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t2#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 55
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 100
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 131,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 141,
+       "kind": "transaction_retry",
+       "started_ms": 130
+      },
+      {
+       "ended_ms": 152,
+       "kind": "transaction_retry",
+       "started_ms": 140
+      },
+      {
+       "ended_ms": 164,
+       "kind": "transaction_retry",
+       "started_ms": 151
+      },
+      {
+       "ended_ms": 175,
+       "kind": "transaction_retry",
+       "started_ms": 163
+      },
+      {
+       "ended_ms": 187,
+       "kind": "transaction_retry",
+       "started_ms": 174
+      },
+      {
+       "ended_ms": 197,
+       "kind": "transaction_retry",
+       "started_ms": 186
+      },
+      {
+       "ended_ms": 208,
+       "kind": "transaction_retry",
+       "started_ms": 196
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 207
+      },
+      {
+       "ended_ms": 233,
+       "kind": "transaction_retry",
+       "started_ms": 218
+      },
+      {
+       "ended_ms": 233,
+       "kind": "commit_attempt",
+       "started_ms": 230
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 110,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 120,
+       "kind": "transaction_retry",
+       "started_ms": 109
+      },
+      {
+       "ended_ms": 128,
+       "kind": "transaction_retry",
+       "started_ms": 119
+      },
+      {
+       "ended_ms": 142,
+       "kind": "transaction_retry",
+       "started_ms": 127
+      },
+      {
+       "ended_ms": 142,
+       "kind": "commit_attempt",
+       "started_ms": 139
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 69
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 99,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 110,
+       "kind": "transaction_retry",
+       "started_ms": 98
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 109
+      },
+      {
+       "ended_ms": 131,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 143,
+       "kind": "transaction_retry",
+       "started_ms": 130
+      },
+      {
+       "ended_ms": 153,
+       "kind": "transaction_retry",
+       "started_ms": 142
+      },
+      {
+       "ended_ms": 164,
+       "kind": "transaction_retry",
+       "started_ms": 152
+      },
+      {
+       "ended_ms": 174,
+       "kind": "transaction_retry",
+       "started_ms": 163
+      },
+      {
+       "ended_ms": 186,
+       "kind": "transaction_retry",
+       "started_ms": 173
+      },
+      {
+       "ended_ms": 196,
+       "kind": "transaction_retry",
+       "started_ms": 185
+      },
+      {
+       "ended_ms": 206,
+       "kind": "transaction_retry",
+       "started_ms": 195
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 205
+      },
+      {
+       "ended_ms": 233,
+       "kind": "transaction_retry",
+       "started_ms": 218
+      },
+      {
+       "ended_ms": 233,
+       "kind": "commit_attempt",
+       "started_ms": 229
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 52,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 51
+      },
+      {
+       "ended_ms": 72,
+       "kind": "transaction_retry",
+       "started_ms": 61
+      },
+      {
+       "ended_ms": 84,
+       "kind": "transaction_retry",
+       "started_ms": 71
+      },
+      {
+       "ended_ms": 95,
+       "kind": "transaction_retry",
+       "started_ms": 83
+      },
+      {
+       "ended_ms": 109,
+       "kind": "transaction_retry",
+       "started_ms": 94
+      },
+      {
+       "ended_ms": 109,
+       "kind": "commit_attempt",
+       "started_ms": 106
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 108,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 119,
+       "kind": "transaction_retry",
+       "started_ms": 107
+      },
+      {
+       "ended_ms": 139,
+       "kind": "transaction_retry",
+       "started_ms": 118
+      },
+      {
+       "ended_ms": 139,
+       "kind": "commit_attempt",
+       "started_ms": 137
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 37,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 36
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 69,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 81,
+       "kind": "transaction_retry",
+       "started_ms": 68
+      },
+      {
+       "ended_ms": 96,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 116,
+       "kind": "transaction_retry",
+       "started_ms": 95
+      },
+      {
+       "ended_ms": 116,
+       "kind": "commit_attempt",
+       "started_ms": 113
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 91,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 90
+      },
+      {
+       "ended_ms": 115,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 125,
+       "kind": "transaction_retry",
+       "started_ms": 114
+      },
+      {
+       "ended_ms": 136,
+       "kind": "transaction_retry",
+       "started_ms": 124
+      },
+      {
+       "ended_ms": 146,
+       "kind": "transaction_retry",
+       "started_ms": 135
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 145
+      },
+      {
+       "ended_ms": 168,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 180,
+       "kind": "transaction_retry",
+       "started_ms": 167
+      },
+      {
+       "ended_ms": 191,
+       "kind": "transaction_retry",
+       "started_ms": 179
+      },
+      {
+       "ended_ms": 202,
+       "kind": "transaction_retry",
+       "started_ms": 190
+      },
+      {
+       "ended_ms": 212,
+       "kind": "transaction_retry",
+       "started_ms": 201
+      },
+      {
+       "ended_ms": 223,
+       "kind": "transaction_retry",
+       "started_ms": 211
+      },
+      {
+       "ended_ms": 233,
+       "kind": "transaction_retry",
+       "started_ms": 222
+      },
+      {
+       "ended_ms": 249,
+       "kind": "transaction_retry",
+       "started_ms": 232
+      },
+      {
+       "ended_ms": 258,
+       "kind": "transaction_retry",
+       "started_ms": 248
+      },
+      {
+       "ended_ms": 273,
+       "kind": "transaction_retry",
+       "started_ms": 257
+      },
+      {
+       "ended_ms": 287,
+       "kind": "transaction_retry",
+       "started_ms": 272
+      },
+      {
+       "ended_ms": 287,
+       "kind": "commit_attempt",
+       "started_ms": 283
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 38,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 64,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 74,
+       "kind": "transaction_retry",
+       "started_ms": 63
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 73
+      },
+      {
+       "ended_ms": 88,
+       "kind": "commit_attempt",
+       "started_ms": 85
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 37,
+       "kind": "transaction_retry",
+       "started_ms": 27
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 36
+      },
+      {
+       "ended_ms": 63,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 62
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 88,
+       "kind": "commit_attempt",
+       "started_ms": 85
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 23
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 64,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 63
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 96,
+       "kind": "transaction_retry",
+       "started_ms": 85
+      },
+      {
+       "ended_ms": 106,
+       "kind": "transaction_retry",
+       "started_ms": 95
+      },
+      {
+       "ended_ms": 119,
+       "kind": "transaction_retry",
+       "started_ms": 105
+      },
+      {
+       "ended_ms": 119,
+       "kind": "commit_attempt",
+       "started_ms": 117
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 16,
+       "kind": "commit_attempt",
+       "started_ms": 13
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 18
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 75,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 74
+      },
+      {
+       "ended_ms": 96,
+       "kind": "transaction_retry",
+       "started_ms": 85
+      },
+      {
+       "ended_ms": 106,
+       "kind": "transaction_retry",
+       "started_ms": 95
+      },
+      {
+       "ended_ms": 117,
+       "kind": "transaction_retry",
+       "started_ms": 105
+      },
+      {
+       "ended_ms": 128,
+       "kind": "transaction_retry",
+       "started_ms": 116
+      },
+      {
+       "ended_ms": 139,
+       "kind": "transaction_retry",
+       "started_ms": 127
+      },
+      {
+       "ended_ms": 150,
+       "kind": "transaction_retry",
+       "started_ms": 138
+      },
+      {
+       "ended_ms": 161,
+       "kind": "transaction_retry",
+       "started_ms": 149
+      },
+      {
+       "ended_ms": 172,
+       "kind": "transaction_retry",
+       "started_ms": 160
+      },
+      {
+       "ended_ms": 186,
+       "kind": "transaction_retry",
+       "started_ms": 171
+      },
+      {
+       "ended_ms": 186,
+       "kind": "commit_attempt",
+       "started_ms": 183
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t16#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 26
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 38
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 71,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 82,
+       "kind": "transaction_retry",
+       "started_ms": 70
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 81
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 114,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 125,
+       "kind": "transaction_retry",
+       "started_ms": 113
+      },
+      {
+       "ended_ms": 135,
+       "kind": "transaction_retry",
+       "started_ms": 124
+      },
+      {
+       "ended_ms": 146,
+       "kind": "transaction_retry",
+       "started_ms": 134
+      },
+      {
+       "ended_ms": 160,
+       "kind": "transaction_retry",
+       "started_ms": 145
+      },
+      {
+       "ended_ms": 171,
+       "kind": "transaction_retry",
+       "started_ms": 159
+      },
+      {
+       "ended_ms": 186,
+       "kind": "transaction_retry",
+       "started_ms": 170
+      },
+      {
+       "ended_ms": 197,
+       "kind": "transaction_retry",
+       "started_ms": 185
+      },
+      {
+       "ended_ms": 208,
+       "kind": "transaction_retry",
+       "started_ms": 196
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 207
+      },
+      {
+       "ended_ms": 229,
+       "kind": "transaction_retry",
+       "started_ms": 218
+      },
+      {
+       "ended_ms": 239,
+       "kind": "transaction_retry",
+       "started_ms": 228
+      },
+      {
+       "ended_ms": 250,
+       "kind": "transaction_retry",
+       "started_ms": 238
+      },
+      {
+       "ended_ms": 259,
+       "kind": "transaction_retry",
+       "started_ms": 249
+      },
+      {
+       "ended_ms": 270,
+       "kind": "transaction_retry",
+       "started_ms": 258
+      },
+      {
+       "ended_ms": 281,
+       "kind": "transaction_retry",
+       "started_ms": 269
+      },
+      {
+       "ended_ms": 291,
+       "kind": "transaction_retry",
+       "started_ms": 280
+      },
+      {
+       "ended_ms": 301,
+       "kind": "transaction_retry",
+       "started_ms": 290
+      },
+      {
+       "ended_ms": 311,
+       "kind": "transaction_retry",
+       "started_ms": 300
+      },
+      {
+       "ended_ms": 321,
+       "kind": "transaction_retry",
+       "started_ms": 310
+      },
+      {
+       "ended_ms": 330,
+       "kind": "transaction_retry",
+       "started_ms": 320
+      },
+      {
+       "ended_ms": 340,
+       "kind": "transaction_retry",
+       "started_ms": 329
+      },
+      {
+       "ended_ms": 348,
+       "kind": "transaction_retry",
+       "started_ms": 339
+      },
+      {
+       "ended_ms": 364,
+       "kind": "transaction_retry",
+       "started_ms": 347
+      },
+      {
+       "ended_ms": 364,
+       "kind": "commit_attempt",
+       "started_ms": 361
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 30,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 122,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 121
+      },
+      {
+       "ended_ms": 146,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 156,
+       "kind": "transaction_retry",
+       "started_ms": 145
+      },
+      {
+       "ended_ms": 167,
+       "kind": "transaction_retry",
+       "started_ms": 155
+      },
+      {
+       "ended_ms": 179,
+       "kind": "transaction_retry",
+       "started_ms": 166
+      },
+      {
+       "ended_ms": 189,
+       "kind": "transaction_retry",
+       "started_ms": 178
+      },
+      {
+       "ended_ms": 204,
+       "kind": "transaction_retry",
+       "started_ms": 188
+      },
+      {
+       "ended_ms": 204,
+       "kind": "commit_attempt",
+       "started_ms": 201
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 82,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 82,
+       "kind": "commit_attempt",
+       "started_ms": 78
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t17#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 39,
+       "kind": "commit_attempt",
+       "started_ms": 36
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 40,
+       "kind": "commit_attempt",
+       "started_ms": 37
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 17
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 28
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 39
+      },
+      {
+       "ended_ms": 61,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 60
+      },
+      {
+       "ended_ms": 82,
+       "kind": "transaction_retry",
+       "started_ms": 69
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 81
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 123,
+       "kind": "transaction_retry",
+       "started_ms": 112
+      },
+      {
+       "ended_ms": 135,
+       "kind": "transaction_retry",
+       "started_ms": 122
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 134
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 167,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 178,
+       "kind": "transaction_retry",
+       "started_ms": 166
+      },
+      {
+       "ended_ms": 189,
+       "kind": "transaction_retry",
+       "started_ms": 177
+      },
+      {
+       "ended_ms": 200,
+       "kind": "transaction_retry",
+       "started_ms": 188
+      },
+      {
+       "ended_ms": 212,
+       "kind": "transaction_retry",
+       "started_ms": 199
+      },
+      {
+       "ended_ms": 221,
+       "kind": "transaction_retry",
+       "started_ms": 211
+      },
+      {
+       "ended_ms": 233,
+       "kind": "transaction_retry",
+       "started_ms": 220
+      },
+      {
+       "ended_ms": 244,
+       "kind": "transaction_retry",
+       "started_ms": 232
+      },
+      {
+       "ended_ms": 254,
+       "kind": "transaction_retry",
+       "started_ms": 243
+      },
+      {
+       "ended_ms": 263,
+       "kind": "transaction_retry",
+       "started_ms": 253
+      },
+      {
+       "ended_ms": 273,
+       "kind": "transaction_retry",
+       "started_ms": 262
+      },
+      {
+       "ended_ms": 288,
+       "kind": "transaction_retry",
+       "started_ms": 272
+      },
+      {
+       "ended_ms": 288,
+       "kind": "commit_attempt",
+       "started_ms": 286
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 27
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 91,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 90
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 100
+      },
+      {
+       "ended_ms": 120,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 119
+      },
+      {
+       "ended_ms": 143,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 154,
+       "kind": "transaction_retry",
+       "started_ms": 142
+      },
+      {
+       "ended_ms": 164,
+       "kind": "transaction_retry",
+       "started_ms": 153
+      },
+      {
+       "ended_ms": 175,
+       "kind": "transaction_retry",
+       "started_ms": 163
+      },
+      {
+       "ended_ms": 191,
+       "kind": "transaction_retry",
+       "started_ms": 174
+      },
+      {
+       "ended_ms": 191,
+       "kind": "commit_attempt",
+       "started_ms": 188
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 16,
+       "kind": "commit_attempt",
+       "started_ms": 13
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t16#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 41,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 40
+      },
+      {
+       "ended_ms": 63,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 62
+      },
+      {
+       "ended_ms": 83,
+       "kind": "transaction_retry",
+       "started_ms": 73
+      },
+      {
+       "ended_ms": 95,
+       "kind": "transaction_retry",
+       "started_ms": 82
+      },
+      {
+       "ended_ms": 105,
+       "kind": "transaction_retry",
+       "started_ms": 94
+      },
+      {
+       "ended_ms": 115,
+       "kind": "transaction_retry",
+       "started_ms": 104
+      },
+      {
+       "ended_ms": 124,
+       "kind": "transaction_retry",
+       "started_ms": 114
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 123
+      },
+      {
+       "ended_ms": 143,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 155,
+       "kind": "transaction_retry",
+       "started_ms": 142
+      },
+      {
+       "ended_ms": 165,
+       "kind": "transaction_retry",
+       "started_ms": 154
+      },
+      {
+       "ended_ms": 175,
+       "kind": "transaction_retry",
+       "started_ms": 164
+      },
+      {
+       "ended_ms": 186,
+       "kind": "transaction_retry",
+       "started_ms": 174
+      },
+      {
+       "ended_ms": 196,
+       "kind": "transaction_retry",
+       "started_ms": 185
+      },
+      {
+       "ended_ms": 209,
+       "kind": "transaction_retry",
+       "started_ms": 195
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 208
+      },
+      {
+       "ended_ms": 234,
+       "kind": "transaction_retry",
+       "started_ms": 218
+      },
+      {
+       "ended_ms": 234,
+       "kind": "commit_attempt",
+       "started_ms": 231
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t17#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 31,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 81,
+       "kind": "transaction_retry",
+       "started_ms": 69
+      },
+      {
+       "ended_ms": 91,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 90
+      },
+      {
+       "ended_ms": 112,
+       "kind": "transaction_retry",
+       "started_ms": 100
+      },
+      {
+       "ended_ms": 122,
+       "kind": "transaction_retry",
+       "started_ms": 111
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 121
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 154,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 166,
+       "kind": "transaction_retry",
+       "started_ms": 153
+      },
+      {
+       "ended_ms": 181,
+       "kind": "transaction_retry",
+       "started_ms": 165
+      },
+      {
+       "ended_ms": 181,
+       "kind": "commit_attempt",
+       "started_ms": 178
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 94,
+       "kind": "transaction_retry",
+       "started_ms": 85
+      },
+      {
+       "ended_ms": 105,
+       "kind": "transaction_retry",
+       "started_ms": 93
+      },
+      {
+       "ended_ms": 114,
+       "kind": "transaction_retry",
+       "started_ms": 104
+      },
+      {
+       "ended_ms": 128,
+       "kind": "transaction_retry",
+       "started_ms": 113
+      },
+      {
+       "ended_ms": 140,
+       "kind": "transaction_retry",
+       "started_ms": 128
+      },
+      {
+       "ended_ms": 154,
+       "kind": "transaction_retry",
+       "started_ms": 139
+      },
+      {
+       "ended_ms": 154,
+       "kind": "commit_attempt",
+       "started_ms": 151
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t18#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 40,
+       "kind": "commit_attempt",
+       "started_ms": 37
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 30,
+       "kind": "commit_attempt",
+       "started_ms": 27
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t19#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 101
+      },
+      {
+       "ended_ms": 123,
+       "kind": "transaction_retry",
+       "started_ms": 112
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 122
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 159,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 159,
+       "kind": "commit_attempt",
+       "started_ms": 157
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 70,
+       "kind": "commit_attempt",
+       "started_ms": 68
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t16#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 74,
+       "kind": "transaction_retry",
+       "started_ms": 61
+      },
+      {
+       "ended_ms": 84,
+       "kind": "transaction_retry",
+       "started_ms": 73
+      },
+      {
+       "ended_ms": 95,
+       "kind": "transaction_retry",
+       "started_ms": 83
+      },
+      {
+       "ended_ms": 105,
+       "kind": "transaction_retry",
+       "started_ms": 94
+      },
+      {
+       "ended_ms": 116,
+       "kind": "transaction_retry",
+       "started_ms": 104
+      },
+      {
+       "ended_ms": 127,
+       "kind": "transaction_retry",
+       "started_ms": 115
+      },
+      {
+       "ended_ms": 137,
+       "kind": "transaction_retry",
+       "started_ms": 126
+      },
+      {
+       "ended_ms": 147,
+       "kind": "transaction_retry",
+       "started_ms": 136
+      },
+      {
+       "ended_ms": 159,
+       "kind": "transaction_retry",
+       "started_ms": 146
+      },
+      {
+       "ended_ms": 178,
+       "kind": "transaction_retry",
+       "started_ms": 158
+      },
+      {
+       "ended_ms": 178,
+       "kind": "commit_attempt",
+       "started_ms": 175
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 62,
+       "kind": "commit_attempt",
+       "started_ms": 59
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t20#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 40,
+       "kind": "commit_attempt",
+       "started_ms": 34
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t21#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 17
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 72,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 71
+      },
+      {
+       "ended_ms": 86,
+       "kind": "commit_attempt",
+       "started_ms": 83
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t17#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 38,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 71,
+       "kind": "transaction_retry",
+       "started_ms": 58
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 70
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 115,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 115,
+       "kind": "commit_attempt",
+       "started_ms": 112
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 31,
+       "kind": "commit_attempt",
+       "started_ms": 28
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t18#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 98,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 109,
+       "kind": "transaction_retry",
+       "started_ms": 97
+      },
+      {
+       "ended_ms": 118,
+       "kind": "transaction_retry",
+       "started_ms": 108
+      },
+      {
+       "ended_ms": 129,
+       "kind": "transaction_retry",
+       "started_ms": 117
+      },
+      {
+       "ended_ms": 140,
+       "kind": "transaction_retry",
+       "started_ms": 128
+      },
+      {
+       "ended_ms": 151,
+       "kind": "transaction_retry",
+       "started_ms": 139
+      },
+      {
+       "ended_ms": 161,
+       "kind": "transaction_retry",
+       "started_ms": 150
+      },
+      {
+       "ended_ms": 172,
+       "kind": "transaction_retry",
+       "started_ms": 160
+      },
+      {
+       "ended_ms": 182,
+       "kind": "transaction_retry",
+       "started_ms": 171
+      },
+      {
+       "ended_ms": 194,
+       "kind": "transaction_retry",
+       "started_ms": 182
+      },
+      {
+       "ended_ms": 204,
+       "kind": "transaction_retry",
+       "started_ms": 193
+      },
+      {
+       "ended_ms": 217,
+       "kind": "transaction_retry",
+       "started_ms": 203
+      },
+      {
+       "ended_ms": 227,
+       "kind": "transaction_retry",
+       "started_ms": 216
+      },
+      {
+       "ended_ms": 238,
+       "kind": "transaction_retry",
+       "started_ms": 226
+      },
+      {
+       "ended_ms": 250,
+       "kind": "transaction_retry",
+       "started_ms": 237
+      },
+      {
+       "ended_ms": 269,
+       "kind": "transaction_retry",
+       "started_ms": 249
+      },
+      {
+       "ended_ms": 282,
+       "kind": "transaction_retry",
+       "started_ms": 268
+      },
+      {
+       "ended_ms": 293,
+       "kind": "transaction_retry",
+       "started_ms": 281
+      },
+      {
+       "ended_ms": 304,
+       "kind": "transaction_retry",
+       "started_ms": 292
+      },
+      {
+       "ended_ms": 315,
+       "kind": "transaction_retry",
+       "started_ms": 303
+      },
+      {
+       "ended_ms": 330,
+       "kind": "transaction_retry",
+       "started_ms": 314
+      },
+      {
+       "ended_ms": 330,
+       "kind": "commit_attempt",
+       "started_ms": 327
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 16
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 29
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 39
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 61
+      },
+      {
+       "ended_ms": 84,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 83
+      },
+      {
+       "ended_ms": 97,
+       "kind": "commit_attempt",
+       "started_ms": 94
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 83,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 94,
+       "kind": "transaction_retry",
+       "started_ms": 82
+      },
+      {
+       "ended_ms": 110,
+       "kind": "transaction_retry",
+       "started_ms": 93
+      },
+      {
+       "ended_ms": 124,
+       "kind": "transaction_retry",
+       "started_ms": 109
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 123
+      },
+      {
+       "ended_ms": 147,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 158,
+       "kind": "transaction_retry",
+       "started_ms": 146
+      },
+      {
+       "ended_ms": 168,
+       "kind": "transaction_retry",
+       "started_ms": 157
+      },
+      {
+       "ended_ms": 180,
+       "kind": "transaction_retry",
+       "started_ms": 167
+      },
+      {
+       "ended_ms": 188,
+       "kind": "transaction_retry",
+       "started_ms": 179
+      },
+      {
+       "ended_ms": 203,
+       "kind": "transaction_retry",
+       "started_ms": 187
+      },
+      {
+       "ended_ms": 203,
+       "kind": "commit_attempt",
+       "started_ms": 200
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 63,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 75,
+       "kind": "transaction_retry",
+       "started_ms": 62
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 74
+      },
+      {
+       "ended_ms": 96,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 107,
+       "kind": "transaction_retry",
+       "started_ms": 95
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 106
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 144,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 164,
+       "kind": "transaction_retry",
+       "started_ms": 143
+      },
+      {
+       "ended_ms": 179,
+       "kind": "transaction_retry",
+       "started_ms": 163
+      },
+      {
+       "ended_ms": 189,
+       "kind": "transaction_retry",
+       "started_ms": 178
+      },
+      {
+       "ended_ms": 200,
+       "kind": "transaction_retry",
+       "started_ms": 188
+      },
+      {
+       "ended_ms": 213,
+       "kind": "transaction_retry",
+       "started_ms": 199
+      },
+      {
+       "ended_ms": 223,
+       "kind": "transaction_retry",
+       "started_ms": 212
+      },
+      {
+       "ended_ms": 234,
+       "kind": "transaction_retry",
+       "started_ms": 222
+      },
+      {
+       "ended_ms": 247,
+       "kind": "transaction_retry",
+       "started_ms": 233
+      },
+      {
+       "ended_ms": 257,
+       "kind": "transaction_retry",
+       "started_ms": 246
+      },
+      {
+       "ended_ms": 270,
+       "kind": "transaction_retry",
+       "started_ms": 256
+      },
+      {
+       "ended_ms": 270,
+       "kind": "commit_attempt",
+       "started_ms": 267
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t18#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 66,
+       "kind": "commit_attempt",
+       "started_ms": 63
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t19#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 38
+      },
+      {
+       "ended_ms": 64,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 64,
+       "kind": "commit_attempt",
+       "started_ms": 61
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 18,
+       "kind": "commit_attempt",
+       "started_ms": 15
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 41,
+       "kind": "transaction_retry",
+       "started_ms": 30
+      },
+      {
+       "ended_ms": 53,
+       "kind": "transaction_retry",
+       "started_ms": 40
+      },
+      {
+       "ended_ms": 92,
+       "kind": "transaction_retry",
+       "started_ms": 52
+      },
+      {
+       "ended_ms": 92,
+       "kind": "commit_attempt",
+       "started_ms": 64
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 51,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 51,
+       "kind": "commit_attempt",
+       "started_ms": 48
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 27
+      },
+      {
+       "ended_ms": 75,
+       "kind": "transaction_retry",
+       "started_ms": 38
+      },
+      {
+       "ended_ms": 84,
+       "kind": "transaction_retry",
+       "started_ms": 74
+      },
+      {
+       "ended_ms": 98,
+       "kind": "transaction_retry",
+       "started_ms": 83
+      },
+      {
+       "ended_ms": 98,
+       "kind": "commit_attempt",
+       "started_ms": 95
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t20#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 49,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 48
+      },
+      {
+       "ended_ms": 69,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 81,
+       "kind": "transaction_retry",
+       "started_ms": 69
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 123,
+       "kind": "transaction_retry",
+       "started_ms": 112
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 122
+      },
+      {
+       "ended_ms": 144,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 181,
+       "kind": "transaction_retry",
+       "started_ms": 143
+      },
+      {
+       "ended_ms": 193,
+       "kind": "transaction_retry",
+       "started_ms": 180
+      },
+      {
+       "ended_ms": 204,
+       "kind": "transaction_retry",
+       "started_ms": 192
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 203
+      },
+      {
+       "ended_ms": 219,
+       "kind": "commit_attempt",
+       "started_ms": 216
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t22#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 38,
+       "kind": "transaction_retry",
+       "started_ms": 27
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 58,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 70,
+       "kind": "transaction_retry",
+       "started_ms": 57
+      },
+      {
+       "ended_ms": 80,
+       "kind": "transaction_retry",
+       "started_ms": 69
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 79
+      },
+      {
+       "ended_ms": 106,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 116,
+       "kind": "transaction_retry",
+       "started_ms": 105
+      },
+      {
+       "ended_ms": 130,
+       "kind": "transaction_retry",
+       "started_ms": 115
+      },
+      {
+       "ended_ms": 141,
+       "kind": "transaction_retry",
+       "started_ms": 129
+      },
+      {
+       "ended_ms": 151,
+       "kind": "transaction_retry",
+       "started_ms": 140
+      },
+      {
+       "ended_ms": 162,
+       "kind": "transaction_retry",
+       "started_ms": 150
+      },
+      {
+       "ended_ms": 173,
+       "kind": "transaction_retry",
+       "started_ms": 161
+      },
+      {
+       "ended_ms": 182,
+       "kind": "transaction_retry",
+       "started_ms": 172
+      },
+      {
+       "ended_ms": 193,
+       "kind": "transaction_retry",
+       "started_ms": 181
+      },
+      {
+       "ended_ms": 203,
+       "kind": "transaction_retry",
+       "started_ms": 192
+      },
+      {
+       "ended_ms": 215,
+       "kind": "transaction_retry",
+       "started_ms": 202
+      },
+      {
+       "ended_ms": 226,
+       "kind": "transaction_retry",
+       "started_ms": 214
+      },
+      {
+       "ended_ms": 237,
+       "kind": "transaction_retry",
+       "started_ms": 225
+      },
+      {
+       "ended_ms": 248,
+       "kind": "transaction_retry",
+       "started_ms": 236
+      },
+      {
+       "ended_ms": 257,
+       "kind": "transaction_retry",
+       "started_ms": 247
+      },
+      {
+       "ended_ms": 267,
+       "kind": "transaction_retry",
+       "started_ms": 256
+      },
+      {
+       "ended_ms": 277,
+       "kind": "transaction_retry",
+       "started_ms": 266
+      },
+      {
+       "ended_ms": 288,
+       "kind": "transaction_retry",
+       "started_ms": 276
+      },
+      {
+       "ended_ms": 298,
+       "kind": "transaction_retry",
+       "started_ms": 287
+      },
+      {
+       "ended_ms": 308,
+       "kind": "transaction_retry",
+       "started_ms": 297
+      },
+      {
+       "ended_ms": 319,
+       "kind": "transaction_retry",
+       "started_ms": 307
+      },
+      {
+       "ended_ms": 330,
+       "kind": "transaction_retry",
+       "started_ms": 318
+      },
+      {
+       "ended_ms": 342,
+       "kind": "transaction_retry",
+       "started_ms": 329
+      },
+      {
+       "ended_ms": 351,
+       "kind": "transaction_retry",
+       "started_ms": 341
+      },
+      {
+       "ended_ms": 361,
+       "kind": "transaction_retry",
+       "started_ms": 351
+      },
+      {
+       "ended_ms": 370,
+       "kind": "transaction_retry",
+       "started_ms": 360
+      },
+      {
+       "ended_ms": 382,
+       "kind": "transaction_retry",
+       "started_ms": 369
+      },
+      {
+       "ended_ms": 394,
+       "kind": "transaction_retry",
+       "started_ms": 381
+      },
+      {
+       "ended_ms": 405,
+       "kind": "transaction_retry",
+       "started_ms": 393
+      },
+      {
+       "ended_ms": 416,
+       "kind": "transaction_retry",
+       "started_ms": 404
+      },
+      {
+       "ended_ms": 427,
+       "kind": "transaction_retry",
+       "started_ms": 415
+      },
+      {
+       "ended_ms": 438,
+       "kind": "transaction_retry",
+       "started_ms": 426
+      },
+      {
+       "ended_ms": 448,
+       "kind": "transaction_retry",
+       "started_ms": 437
+      },
+      {
+       "ended_ms": 457,
+       "kind": "transaction_retry",
+       "started_ms": 447
+      },
+      {
+       "ended_ms": 467,
+       "kind": "transaction_retry",
+       "started_ms": 456
+      },
+      {
+       "ended_ms": 477,
+       "kind": "transaction_retry",
+       "started_ms": 466
+      },
+      {
+       "ended_ms": 488,
+       "kind": "transaction_retry",
+       "started_ms": 476
+      },
+      {
+       "ended_ms": 498,
+       "kind": "transaction_retry",
+       "started_ms": 487
+      },
+      {
+       "ended_ms": 508,
+       "kind": "transaction_retry",
+       "started_ms": 497
+      },
+      {
+       "ended_ms": 520,
+       "kind": "transaction_retry",
+       "started_ms": 507
+      },
+      {
+       "ended_ms": 529,
+       "kind": "transaction_retry",
+       "started_ms": 519
+      },
+      {
+       "ended_ms": 542,
+       "kind": "transaction_retry",
+       "started_ms": 528
+      },
+      {
+       "ended_ms": 552,
+       "kind": "transaction_retry",
+       "started_ms": 541
+      },
+      {
+       "ended_ms": 566,
+       "kind": "transaction_retry",
+       "started_ms": 551
+      },
+      {
+       "ended_ms": 576,
+       "kind": "transaction_retry",
+       "started_ms": 565
+      },
+      {
+       "ended_ms": 589,
+       "kind": "transaction_retry",
+       "started_ms": 575
+      },
+      {
+       "ended_ms": 604,
+       "kind": "transaction_retry",
+       "started_ms": 588
+      },
+      {
+       "ended_ms": 613,
+       "kind": "transaction_retry",
+       "started_ms": 603
+      },
+      {
+       "ended_ms": 626,
+       "kind": "transaction_retry",
+       "started_ms": 613
+      },
+      {
+       "ended_ms": 644,
+       "kind": "transaction_retry",
+       "started_ms": 625
+      },
+      {
+       "ended_ms": 656,
+       "kind": "transaction_retry",
+       "started_ms": 643
+      },
+      {
+       "ended_ms": 667,
+       "kind": "transaction_retry",
+       "started_ms": 655
+      },
+      {
+       "ended_ms": 678,
+       "kind": "transaction_retry",
+       "started_ms": 666
+      },
+      {
+       "ended_ms": 690,
+       "kind": "transaction_retry",
+       "started_ms": 677
+      },
+      {
+       "ended_ms": 700,
+       "kind": "transaction_retry",
+       "started_ms": 689
+      },
+      {
+       "ended_ms": 711,
+       "kind": "transaction_retry",
+       "started_ms": 699
+      },
+      {
+       "ended_ms": 722,
+       "kind": "transaction_retry",
+       "started_ms": 710
+      },
+      {
+       "ended_ms": 734,
+       "kind": "transaction_retry",
+       "started_ms": 721
+      },
+      {
+       "ended_ms": 742,
+       "kind": "transaction_retry",
+       "started_ms": 733
+      },
+      {
+       "ended_ms": 752,
+       "kind": "transaction_retry",
+       "started_ms": 741
+      },
+      {
+       "ended_ms": 763,
+       "kind": "transaction_retry",
+       "started_ms": 751
+      },
+      {
+       "ended_ms": 774,
+       "kind": "transaction_retry",
+       "started_ms": 762
+      },
+      {
+       "ended_ms": 786,
+       "kind": "transaction_retry",
+       "started_ms": 773
+      },
+      {
+       "ended_ms": 796,
+       "kind": "transaction_retry",
+       "started_ms": 785
+      },
+      {
+       "ended_ms": 832,
+       "kind": "transaction_retry",
+       "started_ms": 795
+      },
+      {
+       "ended_ms": 843,
+       "kind": "transaction_retry",
+       "started_ms": 831
+      },
+      {
+       "ended_ms": 855,
+       "kind": "transaction_retry",
+       "started_ms": 842
+      },
+      {
+       "ended_ms": 866,
+       "kind": "transaction_retry",
+       "started_ms": 854
+      },
+      {
+       "ended_ms": 879,
+       "kind": "transaction_retry",
+       "started_ms": 865
+      },
+      {
+       "ended_ms": 879,
+       "kind": "commit_attempt",
+       "started_ms": 876
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t3#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 91,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 90
+      },
+      {
+       "ended_ms": 115,
+       "kind": "transaction_retry",
+       "started_ms": 101
+      },
+      {
+       "ended_ms": 125,
+       "kind": "transaction_retry",
+       "started_ms": 114
+      },
+      {
+       "ended_ms": 135,
+       "kind": "transaction_retry",
+       "started_ms": 124
+      },
+      {
+       "ended_ms": 150,
+       "kind": "transaction_retry",
+       "started_ms": 134
+      },
+      {
+       "ended_ms": 150,
+       "kind": "commit_attempt",
+       "started_ms": 147
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t19#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t4#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 29
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 56,
+       "kind": "commit_attempt",
+       "started_ms": 53
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t23#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 9
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 112,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 112,
+       "kind": "commit_attempt",
+       "started_ms": 107
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 39,
+       "kind": "commit_attempt",
+       "started_ms": 37
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t5#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 40,
+       "kind": "commit_attempt",
+       "started_ms": 37
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t24#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 30,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 30,
+       "kind": "commit_attempt",
+       "started_ms": 26
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t6#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 90,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 89
+      },
+      {
+       "ended_ms": 112,
+       "kind": "transaction_retry",
+       "started_ms": 100
+      },
+      {
+       "ended_ms": 149,
+       "kind": "transaction_retry",
+       "started_ms": 111
+      },
+      {
+       "ended_ms": 159,
+       "kind": "transaction_retry",
+       "started_ms": 148
+      },
+      {
+       "ended_ms": 172,
+       "kind": "transaction_retry",
+       "started_ms": 158
+      },
+      {
+       "ended_ms": 184,
+       "kind": "transaction_retry",
+       "started_ms": 171
+      },
+      {
+       "ended_ms": 195,
+       "kind": "transaction_retry",
+       "started_ms": 183
+      },
+      {
+       "ended_ms": 206,
+       "kind": "transaction_retry",
+       "started_ms": 194
+      },
+      {
+       "ended_ms": 216,
+       "kind": "transaction_retry",
+       "started_ms": 205
+      },
+      {
+       "ended_ms": 227,
+       "kind": "transaction_retry",
+       "started_ms": 215
+      },
+      {
+       "ended_ms": 237,
+       "kind": "transaction_retry",
+       "started_ms": 226
+      },
+      {
+       "ended_ms": 248,
+       "kind": "transaction_retry",
+       "started_ms": 236
+      },
+      {
+       "ended_ms": 261,
+       "kind": "transaction_retry",
+       "started_ms": 247
+      },
+      {
+       "ended_ms": 272,
+       "kind": "transaction_retry",
+       "started_ms": 260
+      },
+      {
+       "ended_ms": 283,
+       "kind": "transaction_retry",
+       "started_ms": 271
+      },
+      {
+       "ended_ms": 293,
+       "kind": "transaction_retry",
+       "started_ms": 282
+      },
+      {
+       "ended_ms": 303,
+       "kind": "transaction_retry",
+       "started_ms": 292
+      },
+      {
+       "ended_ms": 318,
+       "kind": "transaction_retry",
+       "started_ms": 302
+      },
+      {
+       "ended_ms": 318,
+       "kind": "commit_attempt",
+       "started_ms": 315
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 98,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 112,
+       "kind": "transaction_retry",
+       "started_ms": 97
+      },
+      {
+       "ended_ms": 112,
+       "kind": "commit_attempt",
+       "started_ms": 109
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t20#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 41
+      },
+      {
+       "ended_ms": 59,
+       "kind": "commit_attempt",
+       "started_ms": 54
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t25#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 40,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 40,
+       "kind": "commit_attempt",
+       "started_ms": 36
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 75,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 74
+      },
+      {
+       "ended_ms": 98,
+       "kind": "transaction_retry",
+       "started_ms": 85
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 97
+      },
+      {
+       "ended_ms": 113,
+       "kind": "commit_attempt",
+       "started_ms": 109
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t16#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 27
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t17#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 15
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 26
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 98,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 109,
+       "kind": "transaction_retry",
+       "started_ms": 97
+      },
+      {
+       "ended_ms": 120,
+       "kind": "transaction_retry",
+       "started_ms": 108
+      },
+      {
+       "ended_ms": 130,
+       "kind": "transaction_retry",
+       "started_ms": 119
+      },
+      {
+       "ended_ms": 143,
+       "kind": "transaction_retry",
+       "started_ms": 129
+      },
+      {
+       "ended_ms": 152,
+       "kind": "transaction_retry",
+       "started_ms": 142
+      },
+      {
+       "ended_ms": 164,
+       "kind": "transaction_retry",
+       "started_ms": 151
+      },
+      {
+       "ended_ms": 175,
+       "kind": "transaction_retry",
+       "started_ms": 163
+      },
+      {
+       "ended_ms": 183,
+       "kind": "transaction_retry",
+       "started_ms": 174
+      },
+      {
+       "ended_ms": 193,
+       "kind": "transaction_retry",
+       "started_ms": 182
+      },
+      {
+       "ended_ms": 204,
+       "kind": "transaction_retry",
+       "started_ms": 192
+      },
+      {
+       "ended_ms": 217,
+       "kind": "transaction_retry",
+       "started_ms": 203
+      },
+      {
+       "ended_ms": 227,
+       "kind": "transaction_retry",
+       "started_ms": 216
+      },
+      {
+       "ended_ms": 238,
+       "kind": "transaction_retry",
+       "started_ms": 226
+      },
+      {
+       "ended_ms": 252,
+       "kind": "transaction_retry",
+       "started_ms": 237
+      },
+      {
+       "ended_ms": 252,
+       "kind": "commit_attempt",
+       "started_ms": 248
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t16#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 39,
+       "kind": "commit_attempt",
+       "started_ms": 36
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 39,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 39,
+       "kind": "commit_attempt",
+       "started_ms": 36
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t18#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 26,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 17,
+       "kind": "commit_attempt",
+       "started_ms": 13
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 52,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 51
+      },
+      {
+       "ended_ms": 68,
+       "kind": "commit_attempt",
+       "started_ms": 64
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t17#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 82,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 81
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 123,
+       "kind": "transaction_retry",
+       "started_ms": 112
+      },
+      {
+       "ended_ms": 134,
+       "kind": "transaction_retry",
+       "started_ms": 122
+      },
+      {
+       "ended_ms": 144,
+       "kind": "transaction_retry",
+       "started_ms": 133
+      },
+      {
+       "ended_ms": 156,
+       "kind": "transaction_retry",
+       "started_ms": 143
+      },
+      {
+       "ended_ms": 167,
+       "kind": "transaction_retry",
+       "started_ms": 155
+      },
+      {
+       "ended_ms": 178,
+       "kind": "transaction_retry",
+       "started_ms": 167
+      },
+      {
+       "ended_ms": 193,
+       "kind": "transaction_retry",
+       "started_ms": 177
+      },
+      {
+       "ended_ms": 193,
+       "kind": "commit_attempt",
+       "started_ms": 191
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t7#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t18#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 26,
+       "kind": "commit_attempt",
+       "started_ms": 23
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t8#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 63,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 74,
+       "kind": "transaction_retry",
+       "started_ms": 62
+      },
+      {
+       "ended_ms": 83,
+       "kind": "transaction_retry",
+       "started_ms": 73
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 82
+      },
+      {
+       "ended_ms": 97,
+       "kind": "commit_attempt",
+       "started_ms": 94
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t19#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 42,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 42,
+       "kind": "commit_attempt",
+       "started_ms": 39
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t19#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 47,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 46
+      },
+      {
+       "ended_ms": 69,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 68
+      },
+      {
+       "ended_ms": 114,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 126,
+       "kind": "transaction_retry",
+       "started_ms": 113
+      },
+      {
+       "ended_ms": 138,
+       "kind": "transaction_retry",
+       "started_ms": 125
+      },
+      {
+       "ended_ms": 149,
+       "kind": "transaction_retry",
+       "started_ms": 137
+      },
+      {
+       "ended_ms": 159,
+       "kind": "transaction_retry",
+       "started_ms": 148
+      },
+      {
+       "ended_ms": 169,
+       "kind": "transaction_retry",
+       "started_ms": 158
+      },
+      {
+       "ended_ms": 178,
+       "kind": "transaction_retry",
+       "started_ms": 168
+      },
+      {
+       "ended_ms": 191,
+       "kind": "transaction_retry",
+       "started_ms": 177
+      },
+      {
+       "ended_ms": 201,
+       "kind": "transaction_retry",
+       "started_ms": 190
+      },
+      {
+       "ended_ms": 211,
+       "kind": "transaction_retry",
+       "started_ms": 200
+      },
+      {
+       "ended_ms": 224,
+       "kind": "transaction_retry",
+       "started_ms": 210
+      },
+      {
+       "ended_ms": 232,
+       "kind": "transaction_retry",
+       "started_ms": 223
+      },
+      {
+       "ended_ms": 241,
+       "kind": "transaction_retry",
+       "started_ms": 231
+      },
+      {
+       "ended_ms": 250,
+       "kind": "transaction_retry",
+       "started_ms": 240
+      },
+      {
+       "ended_ms": 261,
+       "kind": "transaction_retry",
+       "started_ms": 249
+      },
+      {
+       "ended_ms": 272,
+       "kind": "transaction_retry",
+       "started_ms": 260
+      },
+      {
+       "ended_ms": 284,
+       "kind": "transaction_retry",
+       "started_ms": 271
+      },
+      {
+       "ended_ms": 296,
+       "kind": "transaction_retry",
+       "started_ms": 283
+      },
+      {
+       "ended_ms": 306,
+       "kind": "transaction_retry",
+       "started_ms": 295
+      },
+      {
+       "ended_ms": 317,
+       "kind": "transaction_retry",
+       "started_ms": 305
+      },
+      {
+       "ended_ms": 329,
+       "kind": "transaction_retry",
+       "started_ms": 316
+      },
+      {
+       "ended_ms": 340,
+       "kind": "transaction_retry",
+       "started_ms": 328
+      },
+      {
+       "ended_ms": 349,
+       "kind": "transaction_retry",
+       "started_ms": 339
+      },
+      {
+       "ended_ms": 361,
+       "kind": "transaction_retry",
+       "started_ms": 348
+      },
+      {
+       "ended_ms": 372,
+       "kind": "transaction_retry",
+       "started_ms": 360
+      },
+      {
+       "ended_ms": 382,
+       "kind": "transaction_retry",
+       "started_ms": 371
+      },
+      {
+       "ended_ms": 392,
+       "kind": "transaction_retry",
+       "started_ms": 381
+      },
+      {
+       "ended_ms": 401,
+       "kind": "transaction_retry",
+       "started_ms": 391
+      },
+      {
+       "ended_ms": 412,
+       "kind": "transaction_retry",
+       "started_ms": 400
+      },
+      {
+       "ended_ms": 424,
+       "kind": "transaction_retry",
+       "started_ms": 411
+      },
+      {
+       "ended_ms": 435,
+       "kind": "transaction_retry",
+       "started_ms": 423
+      },
+      {
+       "ended_ms": 447,
+       "kind": "transaction_retry",
+       "started_ms": 434
+      },
+      {
+       "ended_ms": 458,
+       "kind": "transaction_retry",
+       "started_ms": 446
+      },
+      {
+       "ended_ms": 470,
+       "kind": "transaction_retry",
+       "started_ms": 457
+      },
+      {
+       "ended_ms": 479,
+       "kind": "transaction_retry",
+       "started_ms": 469
+      },
+      {
+       "ended_ms": 489,
+       "kind": "transaction_retry",
+       "started_ms": 478
+      },
+      {
+       "ended_ms": 498,
+       "kind": "transaction_retry",
+       "started_ms": 488
+      },
+      {
+       "ended_ms": 510,
+       "kind": "transaction_retry",
+       "started_ms": 497
+      },
+      {
+       "ended_ms": 525,
+       "kind": "transaction_retry",
+       "started_ms": 509
+      },
+      {
+       "ended_ms": 525,
+       "kind": "commit_attempt",
+       "started_ms": 522
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t11#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 16,
+       "kind": "commit_attempt",
+       "started_ms": 13
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t12#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 37,
+       "kind": "transaction_retry",
+       "started_ms": 26
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 36
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 68,
+       "kind": "transaction_retry",
+       "started_ms": 58
+      },
+      {
+       "ended_ms": 79,
+       "kind": "transaction_retry",
+       "started_ms": 67
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 78
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 106,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 117,
+       "kind": "transaction_retry",
+       "started_ms": 105
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 116
+      },
+      {
+       "ended_ms": 133,
+       "kind": "commit_attempt",
+       "started_ms": 130
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 29,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 29,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t13#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 27,
+       "kind": "commit_attempt",
+       "started_ms": 24
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 21,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 31,
+       "kind": "transaction_retry",
+       "started_ms": 20
+      },
+      {
+       "ended_ms": 41,
+       "kind": "transaction_retry",
+       "started_ms": 30
+      },
+      {
+       "ended_ms": 50,
+       "kind": "transaction_retry",
+       "started_ms": 40
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 49
+      },
+      {
+       "ended_ms": 72,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 81,
+       "kind": "transaction_retry",
+       "started_ms": 71
+      },
+      {
+       "ended_ms": 92,
+       "kind": "transaction_retry",
+       "started_ms": 80
+      },
+      {
+       "ended_ms": 107,
+       "kind": "transaction_retry",
+       "started_ms": 91
+      },
+      {
+       "ended_ms": 107,
+       "kind": "commit_attempt",
+       "started_ms": 103
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t20#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 56,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 55
+      },
+      {
+       "ended_ms": 77,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 87,
+       "kind": "transaction_retry",
+       "started_ms": 76
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 86
+      },
+      {
+       "ended_ms": 108,
+       "kind": "transaction_retry",
+       "started_ms": 96
+      },
+      {
+       "ended_ms": 118,
+       "kind": "transaction_retry",
+       "started_ms": 107
+      },
+      {
+       "ended_ms": 128,
+       "kind": "transaction_retry",
+       "started_ms": 117
+      },
+      {
+       "ended_ms": 138,
+       "kind": "transaction_retry",
+       "started_ms": 127
+      },
+      {
+       "ended_ms": 148,
+       "kind": "transaction_retry",
+       "started_ms": 137
+      },
+      {
+       "ended_ms": 161,
+       "kind": "transaction_retry",
+       "started_ms": 148
+      },
+      {
+       "ended_ms": 172,
+       "kind": "transaction_retry",
+       "started_ms": 160
+      },
+      {
+       "ended_ms": 183,
+       "kind": "transaction_retry",
+       "started_ms": 171
+      },
+      {
+       "ended_ms": 191,
+       "kind": "transaction_retry",
+       "started_ms": 182
+      },
+      {
+       "ended_ms": 201,
+       "kind": "transaction_retry",
+       "started_ms": 190
+      },
+      {
+       "ended_ms": 214,
+       "kind": "transaction_retry",
+       "started_ms": 200
+      },
+      {
+       "ended_ms": 224,
+       "kind": "transaction_retry",
+       "started_ms": 213
+      },
+      {
+       "ended_ms": 234,
+       "kind": "transaction_retry",
+       "started_ms": 223
+      },
+      {
+       "ended_ms": 245,
+       "kind": "transaction_retry",
+       "started_ms": 233
+      },
+      {
+       "ended_ms": 256,
+       "kind": "transaction_retry",
+       "started_ms": 244
+      },
+      {
+       "ended_ms": 266,
+       "kind": "transaction_retry",
+       "started_ms": 255
+      },
+      {
+       "ended_ms": 277,
+       "kind": "transaction_retry",
+       "started_ms": 265
+      },
+      {
+       "ended_ms": 288,
+       "kind": "transaction_retry",
+       "started_ms": 276
+      },
+      {
+       "ended_ms": 298,
+       "kind": "transaction_retry",
+       "started_ms": 287
+      },
+      {
+       "ended_ms": 310,
+       "kind": "transaction_retry",
+       "started_ms": 297
+      },
+      {
+       "ended_ms": 327,
+       "kind": "transaction_retry",
+       "started_ms": 309
+      },
+      {
+       "ended_ms": 327,
+       "kind": "commit_attempt",
+       "started_ms": 322
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t21#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 111,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 110
+      },
+      {
+       "ended_ms": 132,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 142,
+       "kind": "transaction_retry",
+       "started_ms": 131
+      },
+      {
+       "ended_ms": 155,
+       "kind": "transaction_retry",
+       "started_ms": 141
+      },
+      {
+       "ended_ms": 166,
+       "kind": "transaction_retry",
+       "started_ms": 154
+      },
+      {
+       "ended_ms": 176,
+       "kind": "transaction_retry",
+       "started_ms": 165
+      },
+      {
+       "ended_ms": 187,
+       "kind": "transaction_retry",
+       "started_ms": 175
+      },
+      {
+       "ended_ms": 198,
+       "kind": "transaction_retry",
+       "started_ms": 186
+      },
+      {
+       "ended_ms": 208,
+       "kind": "transaction_retry",
+       "started_ms": 197
+      },
+      {
+       "ended_ms": 221,
+       "kind": "transaction_retry",
+       "started_ms": 207
+      },
+      {
+       "ended_ms": 230,
+       "kind": "transaction_retry",
+       "started_ms": 220
+      },
+      {
+       "ended_ms": 240,
+       "kind": "transaction_retry",
+       "started_ms": 229
+      },
+      {
+       "ended_ms": 253,
+       "kind": "transaction_retry",
+       "started_ms": 239
+      },
+      {
+       "ended_ms": 263,
+       "kind": "transaction_retry",
+       "started_ms": 252
+      },
+      {
+       "ended_ms": 277,
+       "kind": "transaction_retry",
+       "started_ms": 262
+      },
+      {
+       "ended_ms": 286,
+       "kind": "transaction_retry",
+       "started_ms": 276
+      },
+      {
+       "ended_ms": 297,
+       "kind": "transaction_retry",
+       "started_ms": 285
+      },
+      {
+       "ended_ms": 307,
+       "kind": "transaction_retry",
+       "started_ms": 296
+      },
+      {
+       "ended_ms": 324,
+       "kind": "transaction_retry",
+       "started_ms": 306
+      },
+      {
+       "ended_ms": 324,
+       "kind": "commit_attempt",
+       "started_ms": 321
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t26#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 10
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 46,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 45
+      },
+      {
+       "ended_ms": 72,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 72,
+       "kind": "commit_attempt",
+       "started_ms": 68
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t14#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 44,
+       "kind": "commit_attempt",
+       "started_ms": 39
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t22#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 34,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 33
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 124,
+       "kind": "transaction_retry",
+       "started_ms": 112
+      },
+      {
+       "ended_ms": 133,
+       "kind": "transaction_retry",
+       "started_ms": 123
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 132
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 167,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 180,
+       "kind": "transaction_retry",
+       "started_ms": 166
+      },
+      {
+       "ended_ms": 194,
+       "kind": "transaction_retry",
+       "started_ms": 179
+      },
+      {
+       "ended_ms": 194,
+       "kind": "commit_attempt",
+       "started_ms": 190
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t9#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 59,
+       "kind": "commit_attempt",
+       "started_ms": 56
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t27#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 23,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 32,
+       "kind": "transaction_retry",
+       "started_ms": 22
+      },
+      {
+       "ended_ms": 44,
+       "kind": "transaction_retry",
+       "started_ms": 31
+      },
+      {
+       "ended_ms": 55,
+       "kind": "transaction_retry",
+       "started_ms": 43
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 54
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 89,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 100,
+       "kind": "transaction_retry",
+       "started_ms": 88
+      },
+      {
+       "ended_ms": 115,
+       "kind": "transaction_retry",
+       "started_ms": 99
+      },
+      {
+       "ended_ms": 115,
+       "kind": "commit_attempt",
+       "started_ms": 111
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t16#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 28,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 28,
+       "kind": "commit_attempt",
+       "started_ms": 25
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w3.t28#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 24,
+       "kind": "commit_attempt",
+       "started_ms": 21
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w6.t17#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 26,
+       "kind": "transaction_retry",
+       "started_ms": 14
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 25
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 57,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 66,
+       "kind": "transaction_retry",
+       "started_ms": 56
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 65
+      },
+      {
+       "ended_ms": 86,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 95,
+       "kind": "transaction_retry",
+       "started_ms": 85
+      },
+      {
+       "ended_ms": 107,
+       "kind": "transaction_retry",
+       "started_ms": 94
+      },
+      {
+       "ended_ms": 120,
+       "kind": "transaction_retry",
+       "started_ms": 106
+      },
+      {
+       "ended_ms": 130,
+       "kind": "transaction_retry",
+       "started_ms": 119
+      },
+      {
+       "ended_ms": 141,
+       "kind": "transaction_retry",
+       "started_ms": 129
+      },
+      {
+       "ended_ms": 152,
+       "kind": "transaction_retry",
+       "started_ms": 140
+      },
+      {
+       "ended_ms": 163,
+       "kind": "transaction_retry",
+       "started_ms": 151
+      },
+      {
+       "ended_ms": 176,
+       "kind": "transaction_retry",
+       "started_ms": 162
+      },
+      {
+       "ended_ms": 186,
+       "kind": "transaction_retry",
+       "started_ms": 175
+      },
+      {
+       "ended_ms": 198,
+       "kind": "transaction_retry",
+       "started_ms": 185
+      },
+      {
+       "ended_ms": 210,
+       "kind": "transaction_retry",
+       "started_ms": 197
+      },
+      {
+       "ended_ms": 222,
+       "kind": "transaction_retry",
+       "started_ms": 209
+      },
+      {
+       "ended_ms": 234,
+       "kind": "transaction_retry",
+       "started_ms": 221
+      },
+      {
+       "ended_ms": 245,
+       "kind": "transaction_retry",
+       "started_ms": 234
+      },
+      {
+       "ended_ms": 255,
+       "kind": "transaction_retry",
+       "started_ms": 244
+      },
+      {
+       "ended_ms": 267,
+       "kind": "transaction_retry",
+       "started_ms": 254
+      },
+      {
+       "ended_ms": 278,
+       "kind": "transaction_retry",
+       "started_ms": 266
+      },
+      {
+       "ended_ms": 288,
+       "kind": "transaction_retry",
+       "started_ms": 277
+      },
+      {
+       "ended_ms": 301,
+       "kind": "transaction_retry",
+       "started_ms": 287
+      },
+      {
+       "ended_ms": 312,
+       "kind": "transaction_retry",
+       "started_ms": 300
+      },
+      {
+       "ended_ms": 322,
+       "kind": "transaction_retry",
+       "started_ms": 311
+      },
+      {
+       "ended_ms": 332,
+       "kind": "transaction_retry",
+       "started_ms": 321
+      },
+      {
+       "ended_ms": 343,
+       "kind": "transaction_retry",
+       "started_ms": 331
+      },
+      {
+       "ended_ms": 354,
+       "kind": "transaction_retry",
+       "started_ms": 342
+      },
+      {
+       "ended_ms": 363,
+       "kind": "transaction_retry",
+       "started_ms": 353
+      },
+      {
+       "ended_ms": 375,
+       "kind": "transaction_retry",
+       "started_ms": 362
+      },
+      {
+       "ended_ms": 386,
+       "kind": "transaction_retry",
+       "started_ms": 374
+      },
+      {
+       "ended_ms": 397,
+       "kind": "transaction_retry",
+       "started_ms": 385
+      },
+      {
+       "ended_ms": 408,
+       "kind": "transaction_retry",
+       "started_ms": 396
+      },
+      {
+       "ended_ms": 417,
+       "kind": "transaction_retry",
+       "started_ms": 407
+      },
+      {
+       "ended_ms": 428,
+       "kind": "transaction_retry",
+       "started_ms": 416
+      },
+      {
+       "ended_ms": 440,
+       "kind": "transaction_retry",
+       "started_ms": 427
+      },
+      {
+       "ended_ms": 450,
+       "kind": "transaction_retry",
+       "started_ms": 439
+      },
+      {
+       "ended_ms": 458,
+       "kind": "transaction_retry",
+       "started_ms": 449
+      },
+      {
+       "ended_ms": 470,
+       "kind": "transaction_retry",
+       "started_ms": 457
+      },
+      {
+       "ended_ms": 480,
+       "kind": "transaction_retry",
+       "started_ms": 469
+      },
+      {
+       "ended_ms": 490,
+       "kind": "transaction_retry",
+       "started_ms": 479
+      },
+      {
+       "ended_ms": 502,
+       "kind": "transaction_retry",
+       "started_ms": 489
+      },
+      {
+       "ended_ms": 515,
+       "kind": "transaction_retry",
+       "started_ms": 501
+      },
+      {
+       "ended_ms": 525,
+       "kind": "transaction_retry",
+       "started_ms": 514
+      },
+      {
+       "ended_ms": 536,
+       "kind": "transaction_retry",
+       "started_ms": 524
+      },
+      {
+       "ended_ms": 547,
+       "kind": "transaction_retry",
+       "started_ms": 535
+      },
+      {
+       "ended_ms": 559,
+       "kind": "transaction_retry",
+       "started_ms": 546
+      },
+      {
+       "ended_ms": 570,
+       "kind": "transaction_retry",
+       "started_ms": 558
+      },
+      {
+       "ended_ms": 580,
+       "kind": "transaction_retry",
+       "started_ms": 569
+      },
+      {
+       "ended_ms": 587,
+       "kind": "transaction_retry",
+       "started_ms": 579
+      },
+      {
+       "ended_ms": 601,
+       "kind": "transaction_retry",
+       "started_ms": 586
+      },
+      {
+       "ended_ms": 601,
+       "kind": "commit_attempt",
+       "started_ms": 596
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w4.t21#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 24,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 35,
+       "kind": "transaction_retry",
+       "started_ms": 23
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 34
+      },
+      {
+       "ended_ms": 58,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 69,
+       "kind": "transaction_retry",
+       "started_ms": 57
+      },
+      {
+       "ended_ms": 80,
+       "kind": "transaction_retry",
+       "started_ms": 68
+      },
+      {
+       "ended_ms": 93,
+       "kind": "transaction_retry",
+       "started_ms": 79
+      },
+      {
+       "ended_ms": 103,
+       "kind": "transaction_retry",
+       "started_ms": 92
+      },
+      {
+       "ended_ms": 115,
+       "kind": "transaction_retry",
+       "started_ms": 102
+      },
+      {
+       "ended_ms": 126,
+       "kind": "transaction_retry",
+       "started_ms": 114
+      },
+      {
+       "ended_ms": 138,
+       "kind": "transaction_retry",
+       "started_ms": 125
+      },
+      {
+       "ended_ms": 150,
+       "kind": "transaction_retry",
+       "started_ms": 137
+      },
+      {
+       "ended_ms": 160,
+       "kind": "transaction_retry",
+       "started_ms": 149
+      },
+      {
+       "ended_ms": 171,
+       "kind": "transaction_retry",
+       "started_ms": 159
+      },
+      {
+       "ended_ms": 183,
+       "kind": "transaction_retry",
+       "started_ms": 170
+      },
+      {
+       "ended_ms": 192,
+       "kind": "transaction_retry",
+       "started_ms": 182
+      },
+      {
+       "ended_ms": 202,
+       "kind": "transaction_retry",
+       "started_ms": 191
+      },
+      {
+       "ended_ms": 212,
+       "kind": "transaction_retry",
+       "started_ms": 201
+      },
+      {
+       "ended_ms": 219,
+       "kind": "transaction_retry",
+       "started_ms": 211
+      },
+      {
+       "ended_ms": 227,
+       "kind": "transaction_retry",
+       "started_ms": 218
+      },
+      {
+       "ended_ms": 235,
+       "kind": "transaction_retry",
+       "started_ms": 226
+      },
+      {
+       "ended_ms": 235,
+       "kind": "commit_attempt",
+       "started_ms": 232
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w1.t20#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 22,
+       "kind": "transaction_retry",
+       "started_ms": 11
+      },
+      {
+       "ended_ms": 33,
+       "kind": "transaction_retry",
+       "started_ms": 21
+      },
+      {
+       "ended_ms": 43,
+       "kind": "transaction_retry",
+       "started_ms": 32
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 42
+      },
+      {
+       "ended_ms": 65,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 75,
+       "kind": "transaction_retry",
+       "started_ms": 64
+      },
+      {
+       "ended_ms": 84,
+       "kind": "transaction_retry",
+       "started_ms": 74
+      },
+      {
+       "ended_ms": 95,
+       "kind": "transaction_retry",
+       "started_ms": 83
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 94
+      },
+      {
+       "ended_ms": 109,
+       "kind": "transaction_retry",
+       "started_ms": 100
+      },
+      {
+       "ended_ms": 109,
+       "kind": "commit_attempt",
+       "started_ms": 106
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w2.t15#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 13
+      },
+      {
+       "ended_ms": 38,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 48,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 59,
+       "kind": "transaction_retry",
+       "started_ms": 47
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 58
+      },
+      {
+       "ended_ms": 76,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 85,
+       "kind": "transaction_retry",
+       "started_ms": 75
+      },
+      {
+       "ended_ms": 92,
+       "kind": "transaction_retry",
+       "started_ms": 84
+      },
+      {
+       "ended_ms": 101,
+       "kind": "transaction_retry",
+       "started_ms": 91
+      },
+      {
+       "ended_ms": 101,
+       "kind": "commit_attempt",
+       "started_ms": 97
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w0.t23#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 25,
+       "kind": "transaction_retry",
+       "started_ms": 12
+      },
+      {
+       "ended_ms": 36,
+       "kind": "transaction_retry",
+       "started_ms": 24
+      },
+      {
+       "ended_ms": 45,
+       "kind": "transaction_retry",
+       "started_ms": 35
+      },
+      {
+       "ended_ms": 54,
+       "kind": "transaction_retry",
+       "started_ms": 44
+      },
+      {
+       "ended_ms": 62,
+       "kind": "transaction_retry",
+       "started_ms": 53
+      },
+      {
+       "ended_ms": 67,
+       "kind": "transaction_retry",
+       "started_ms": 61
+      },
+      {
+       "ended_ms": 73,
+       "kind": "transaction_retry",
+       "started_ms": 66
+      },
+      {
+       "ended_ms": 78,
+       "kind": "transaction_retry",
+       "started_ms": 72
+      },
+      {
+       "ended_ms": 83,
+       "kind": "transaction_retry",
+       "started_ms": 77
+      },
+      {
+       "ended_ms": 88,
+       "kind": "transaction_retry",
+       "started_ms": 82
+      },
+      {
+       "ended_ms": 97,
+       "kind": "transaction_retry",
+       "started_ms": 87
+      },
+      {
+       "ended_ms": 97,
+       "kind": "commit_attempt",
+       "started_ms": 92
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w5.t10#1"
+    },
+    {
+     "attempts": [
+      {
+       "ended_ms": 27,
+       "kind": "transaction_retry",
+       "started_ms": 15
+      },
+      {
+       "ended_ms": 38,
+       "kind": "transaction_retry",
+       "started_ms": 26
+      },
+      {
+       "ended_ms": 49,
+       "kind": "transaction_retry",
+       "started_ms": 37
+      },
+      {
+       "ended_ms": 60,
+       "kind": "transaction_retry",
+       "started_ms": 48
+      },
+      {
+       "ended_ms": 71,
+       "kind": "transaction_retry",
+       "started_ms": 59
+      },
+      {
+       "ended_ms": 82,
+       "kind": "transaction_retry",
+       "started_ms": 70
+      },
+      {
+       "ended_ms": 92,
+       "kind": "transaction_retry",
+       "started_ms": 81
+      },
+      {
+       "ended_ms": 102,
+       "kind": "transaction_retry",
+       "started_ms": 91
+      },
+      {
+       "ended_ms": 113,
+       "kind": "transaction_retry",
+       "started_ms": 101
+      },
+      {
+       "ended_ms": 121,
+       "kind": "transaction_retry",
+       "started_ms": 112
+      },
+      {
+       "ended_ms": 131,
+       "kind": "transaction_retry",
+       "started_ms": 120
+      },
+      {
+       "ended_ms": 139,
+       "kind": "transaction_retry",
+       "started_ms": 130
+      },
+      {
+       "ended_ms": 145,
+       "kind": "transaction_retry",
+       "started_ms": 138
+      },
+      {
+       "ended_ms": 152,
+       "kind": "transaction_retry",
+       "started_ms": 144
+      },
+      {
+       "ended_ms": 157,
+       "kind": "transaction_retry",
+       "started_ms": 151
+      },
+      {
+       "ended_ms": 162,
+       "kind": "transaction_retry",
+       "started_ms": 156
+      },
+      {
+       "ended_ms": 165,
+       "kind": "transaction_retry",
+       "started_ms": 161
+      },
+      {
+       "ended_ms": 175,
+       "kind": "transaction_retry",
+       "started_ms": 164
+      },
+      {
+       "ended_ms": 175,
+       "kind": "commit_attempt",
+       "started_ms": 172
+      }
+     ],
+     "budget_ms": 5000,
+     "operation_id": "w7.t21#1"
+    }
+   ],
+   "statement_digest": "sha256:c9d8b173c8a523a49045b8adf4889ec124a23fdb8a6b4ebc1fd69aa856c73539"
+  }
+ ],
+ "producer": {
+  "id": "PLACEHOLDER G5-DRYRUN NOT-QUALIFICATION-EVIDENCE: l9-conformance CONF-G5-DRYRUN local dry run, Quantum-L9/l9-state 06724437 tests/test_state_budget_witness.py on a local single-node replica set; no deployment, no l9-deploy receipt",
+  "kind": "other_external_runtime"
+ },
+ "schema": "l9-conformance/runtime-evidence@1",
+ "subject": {
+  "node_artifact_manifest_digest": "sha256:29db32034deaa2a222c2e39dac25cf326b3c585e40f21a01eb81e9011ff3e2ea",
+  "product_ref": "l9.state",
+  "source_revision": "af7e1bd948aa12c048d16eb8f9e291a611c61dd3"
+ }
+}

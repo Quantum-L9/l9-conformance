@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -84,6 +85,30 @@ def _installed(venv: Path, cwd: Path, code: str) -> Any:
 
 def _sha(path: Path) -> str:
     return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _project_version() -> str:
+    """``[project] version`` of pyproject.toml, the release version authority."""
+    with (CHECKOUT / "pyproject.toml").open("rb") as handle:
+        version = tomllib.load(handle)["project"]["version"]
+    assert isinstance(version, str) and version, version
+    return version
+
+
+def test_runner_version_is_the_package_version() -> None:
+    """The receipt producer version is the package version (STN-L6, finding on #29)."""
+    assert _project_version() == pkg.RUNNER_VERSION
+
+
+def test_installed_wheel_metadata_carries_the_runner_version(venv: Path, elsewhere: Path) -> None:
+    code = (
+        "import json, importlib.metadata as m, l9_conformance as p; "
+        "print(json.dumps([m.version('l9-conformance'), p.RUNNER_VERSION]))"
+    )
+    metadata, runner_version = _installed(venv, elsewhere, code)
+    expected = _project_version()
+    assert metadata == expected
+    assert runner_version == expected
 
 
 def test_wheel_ships_only_the_package(wheel: Path) -> None:
@@ -178,6 +203,7 @@ def test_console_entry_runs_a_closure_in_the_current_directory(venv: Path, tmp_p
     receipt = _receipt(work)
     assert receipt["verification_basis"]["reproduction"] == runner.CLI_REPRODUCTION
     assert receipt["exact_subject_ref"]["product_ref"] == "l9.state"
+    assert receipt["producer_identity"]["version"] == _project_version()
 
 
 def test_console_entry_refuses_without_a_closure(venv: Path, elsewhere: Path) -> None:
