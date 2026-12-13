@@ -1,10 +1,12 @@
-"""The literal test-phase selection in Repo.mk covers the whole suite (lane L2).
+"""The two literal test selections in Repo.mk partition the suite (make-v2).
 
-``make test`` runs ``pytest $(REPO_TEST_FAST_PATHS)``: a literal list, so the Core PR
-expense guard judges it BOUNDED_FAST rather than REPO_TEST_FULL. The list must still be
-the entire suite. These tests fail when a test module under ``tests/`` is not covered
-by the list, when the list names a path that does not exist, or when the pytest recipe
-stops running the list.
+``make test-fast`` runs ``pytest $(REPO_TEST_FAST_PATHS)``: the bounded selection Core's
+required check runs on pull requests, which the Core PR expense guard judges
+BOUNDED_FAST. ``make test`` runs the whole suite, ``pytest tests``, nightly. Every test
+module must be classified: these tests fail when a module under ``tests/`` is in neither
+REPO_TEST_FAST_PATHS nor REPO_TEST_FULL_ONLY_PATHS, when it is in both, when a list
+names a path that does not exist, when the fast list stops being a strict subset of the
+suite, or when the recipes stop running what they declare.
 """
 
 from __future__ import annotations
@@ -14,7 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO_MK = ROOT / "Repo.mk"
-VARIABLE = "REPO_TEST_FAST_PATHS"
+FAST = "REPO_TEST_FAST_PATHS"
+FULL_ONLY = "REPO_TEST_FULL_ONLY_PATHS"
 
 
 def _logical_lines(text: str) -> list[str]:
@@ -32,10 +35,10 @@ def _logical_lines(text: str) -> list[str]:
     return lines
 
 
-def _listed(text: str) -> list[str]:
-    pattern = re.compile(rf"^{VARIABLE}\s*:?=\s*(.*)$")
+def _listed(text: str, variable: str) -> list[str]:
+    pattern = re.compile(rf"^{variable}\s*:?=\s*(.*)$")
     found = [m.group(1).split() for line in _logical_lines(text) if (m := pattern.match(line))]
-    assert len(found) == 1, f"{VARIABLE} must be assigned exactly once in Repo.mk"
+    assert len(found) == 1, f"{variable} must be assigned exactly once in Repo.mk"
     return found[0]
 
 
@@ -45,44 +48,60 @@ def _test_modules(root: Path) -> set[str]:
     return {p.relative_to(root).as_posix() for p in found if p.is_file()}
 
 
-def _uncovered(root: Path, listed: list[str]) -> list[str]:
-    def covered(module: str) -> bool:
-        return any(
-            module == entry or module.startswith(entry.rstrip("/") + "/") for entry in listed
-        )
+def _covered(module: str, listed: list[str]) -> bool:
+    return any(module == entry or module.startswith(entry.rstrip("/") + "/") for entry in listed)
 
-    return sorted(m for m in _test_modules(root) if not covered(m))
+
+def _uncovered(root: Path, listed: list[str]) -> list[str]:
+    return sorted(m for m in _test_modules(root) if not _covered(m, listed))
 
 
 def _missing(root: Path, listed: list[str]) -> list[str]:
     return sorted(entry for entry in listed if not (root / entry).exists())
 
 
-def test_every_test_module_is_listed() -> None:
-    listed = _listed(REPO_MK.read_text(encoding="utf-8"))
-    assert _uncovered(ROOT, listed) == []
+def _recipe(target: str) -> list[str]:
+    lines = _logical_lines(REPO_MK.read_text(encoding="utf-8"))
+    start = lines.index(next(line for line in lines if line.startswith(f"{target}:")))
+    return [line.strip() for line in lines[start + 1 :] if line.startswith("\t")][:1]
+
+
+def _lists() -> tuple[list[str], list[str]]:
+    text = REPO_MK.read_text(encoding="utf-8")
+    return _listed(text, FAST), _listed(text, FULL_ONLY)
+
+
+def test_every_test_module_is_classified() -> None:
+    fast, full_only = _lists()
+    assert _uncovered(ROOT, fast + full_only) == []
+
+
+def test_no_module_is_in_both_selections() -> None:
+    fast, full_only = _lists()
+    both = sorted(m for m in _test_modules(ROOT) if _covered(m, fast) and _covered(m, full_only))
+    assert both == []
 
 
 def test_every_listed_path_exists() -> None:
-    listed = _listed(REPO_MK.read_text(encoding="utf-8"))
-    assert _missing(ROOT, listed) == []
+    fast, full_only = _lists()
+    assert _missing(ROOT, fast + full_only) == []
 
 
-def test_listed_paths_are_literal_and_not_the_suite_root() -> None:
-    listed = _listed(REPO_MK.read_text(encoding="utf-8"))
-    assert listed, "the selection is empty"
-    assert len(listed) == len(set(listed)), "the selection lists a path twice"
-    for entry in listed:
-        assert "$" not in entry, entry
-        assert "*" not in entry, entry
-        assert entry.rstrip("/") not in {"", ".", "tests", "test"}, entry
+def test_fast_selection_is_a_literal_strict_subset() -> None:
+    fast, full_only = _lists()
+    assert fast, "the fast selection is empty"
+    assert full_only, "the fast selection must leave some of the suite to the nightly run"
+    for listed in (fast, full_only):
+        assert len(listed) == len(set(listed)), "a selection lists a path twice"
+        for entry in listed:
+            assert "$" not in entry, entry
+            assert "*" not in entry, entry
+            assert entry.rstrip("/") not in {"", ".", "tests", "test"}, entry
 
 
-def test_pytest_recipe_runs_the_listed_paths() -> None:
-    lines = _logical_lines(REPO_MK.read_text(encoding="utf-8"))
-    start = lines.index(next(line for line in lines if line.startswith("pytest:")))
-    recipe = [line.strip() for line in lines[start + 1 :] if line.startswith("\t")][:1]
-    assert recipe == [f"uv run python -m pytest $({VARIABLE})"]
+def test_recipes_run_what_they_declare() -> None:
+    assert _recipe("pytest-fast") == [f"uv run python -m pytest $({FAST})"]
+    assert _recipe("pytest") == ["uv run python -m pytest tests"]
 
 
 def test_an_unlisted_module_is_detected(tmp_path: Path) -> None:
@@ -103,5 +122,5 @@ def test_a_missing_listed_path_is_detected(tmp_path: Path) -> None:
 
 
 def test_continued_assignment_is_parsed() -> None:
-    text = f"X := 1\n{VARIABLE} := \\\n\ttests/a.py \\\n\ttests/b.py\n\npytest:\n\tx\n"
-    assert _listed(text) == ["tests/a.py", "tests/b.py"]
+    text = f"X := 1\n{FAST} := \\\n\ttests/a.py \\\n\ttests/b.py\n\npytest:\n\tx\n"
+    assert _listed(text, FAST) == ["tests/a.py", "tests/b.py"]
