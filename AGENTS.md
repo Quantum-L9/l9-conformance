@@ -9,7 +9,7 @@ law, never admits a subject, and never treats a receipt as authority.
 
 ## Commands
 
-The root `Makefile` is the generated `make-v1` facade (`.l9/repo-workflow.json`,
+The root `Makefile` is the generated `make-v2` facade (`.l9/repo-workflow.json`,
 `l9.repo-execution/v2`); never edit it. Repository targets live in `Repo.mk`.
 
 | Command | Purpose |
@@ -17,8 +17,9 @@ The root `Makefile` is the generated `make-v1` facade (`.l9/repo-workflow.json`,
 | `make setup` | install the locked environment (`uv.lock`) |
 | `make validate` | `uv lock --check` + catalog/profile integrity |
 | `make check` | ruff format check + ruff lint + pyright strict |
-| `make test` | pytest |
-| `make ci` | all four phases |
+| `make test-fast` | bounded pytest selection (pull requests; `REPO_TEST_FAST_PATHS`) |
+| `make test` | whole pytest suite (nightly) |
+| `make ci` | setup, validate, check and the whole suite |
 | `make check-law LAW_ROOT=<.github checkout>` | trace fixtures to pinned law |
 
 ## Rules for agents
