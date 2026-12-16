@@ -31,7 +31,12 @@ dev = [
     "pytest==9.1.1",
     "ruff==0.16.1",
     "pyright>=1.1.380",
-    "types-pyyaml>=6.0",
+    # Held below 6.0.12.20261122: from that release the stubs import
+    # _typeshed.FloatInt, which pyright 1.1.414's bundled typeshed lacks, so
+    # strict mode reports every yaml.safe_dump as partially unknown (#34).
+    # Remove the bound when a pyright release whose bundled typeshed has
+    # FloatInt is available.
+    "types-pyyaml>=6.0,<6.0.12.20261122",
     "types-jsonschema>=4.21",
     "types-defusedxml>=0.7",
 ]
