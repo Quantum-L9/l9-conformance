@@ -82,6 +82,12 @@ def test_profiles_record_unknowns_not_law() -> None:
         assert fixture_set["ref"] == "urn:l9:state:fixtures:OperationConformance:1.0"
         # The product-declared set is the law_index bytes the profile already binds.
         assert fixture_set["digest"] == profile["obligation_source"]["law_index"]["sha256"]
+        # ...read from the same product file at the same product revision (K3: both bind State's
+        # fixture-ir@2 set at one commit, so the law_index cannot drift from the declared set).
+        source = profile["obligation_source"]
+        assert source["repository"] == fixture_set["repository"] == "Quantum-L9/l9-state"
+        assert source["revision"] == fixture_set["revision"]
+        assert source["law_index"]["path"] == fixture_set["path"]
         assert profile["publication"]["admitted"] is False
 
 
