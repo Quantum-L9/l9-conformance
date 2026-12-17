@@ -20,10 +20,15 @@ Candidate read (read-only, `git fetch origin pull/<n>/head`):
 | Completed candidate | PR #356, head `1555bfbd83d6ebaf5f51fd5432294bc661c90c47`, the same bytes under `docs/candidates/304-fixture-context-idempotency/candidate/semantics/` |
 | Predicted subject | schemas `[fixture_ir_v2.schema.yaml]`; canonical_sources `[l9.source/ir-catalog@1]` |
 | Earlier candidate | PR #346, head `6b30f168…`, README sha256 `d3f76056…`. Its section 3.2 diff rebuilds the same bytes. |
-| Status | candidate, not admitted. Section 5.3 of the README names this repository's changes. |
+| Status | admitted in v3.57.0 (see below). Section 5.3 of the README names this repository's changes. |
 
-When Foundation admits it, the CTO relays the admitted subject and the v2 binding is re-pinned
-to it.
+Admission (re-pinned, CTO ASSIGN 2026-12-17): Foundation admitted v3.57.0 (ADR-048; packet
+`docs/semantic-foundation/v3.57.0/admission-decision.json`, `decision: admit`, candidate commit
+`34616cf4`, subject `sha256:6ffc2344b5af2bf1bf4a49f346949b6b646f24e59a026ac15e9f38bbb95b9c90`,
+owner comment 7651909924). It is on `Quantum-L9/.github` `main` at
+`f2e8d0a54562749d16c6aec70a062b09616b8951` (#391), `semantics/` tree `436f9c6a`. There
+`semantics/fixture_ir_v2.schema.yaml` is still blob `dd42f11e` (sha256 `e513d699…`), so the v2
+binding now cites the admitted commit and no byte or digest changed.
 
 ## Requirements
 
@@ -56,13 +61,13 @@ to it.
   and N3). It is optional (P2). v1 documents are not inspected, so they behave exactly as
   before.
 - v2 golden: `testdata/compiled-closures/l9-state-711da68-fixture-ir-v2` (an overlay on the
-  v1 compiler closure, with its PROVENANCE). It pins the v3.57.0 candidate's schema bytes,
-  byte-identical to #369 `semantics/fixture_ir_v2.schema.yaml` (blob `dd42f11e`, sha256
-  `e513d699…`).
+  v1 compiler closure, with its PROVENANCE). It pins the admitted v3.57.0 schema bytes,
+  byte-identical to `semantics/fixture_ir_v2.schema.yaml` at `.github` `main` `f2e8d0a` (blob
+  `dd42f11e`, sha256 `e513d699…`), the same bytes as the #369 candidate.
 - Evidence: the run over the v2 golden gives the same obligations and verdicts as the v1 run.
   The bound suite hands `idempotency_key` verbatim to `driver.interface_action`.
-- Re-pin on admission: the admitted schema bytes and the pinned digest. The CTO relays the
-  admitted subject.
+- Re-pinned on admission (v3.57.0, `f2e8d0a`): the admitted bytes equal the candidate bytes,
+  so the schema file and the pinned digest are unchanged.
 
 ## Finding (not changed here)
 
