@@ -14,11 +14,11 @@ that digest stale.
 
 | Item | Value |
 |---|---|
-| State fixture set (lane S1, canonical) | `Quantum-L9/l9-state#37`, head `996852acb4ed12d15985e56077835b0e07156803` (supersedes closed #36 at `cb1ac1f`; fixture bytes identical) |
+| State fixture set (lane S1, canonical) | `Quantum-L9/l9-state#37`, merged on main at `31715f0e058edb7a5f8263c97ad53c409b6c6f4a` (head was `996852acb4ed12d15985e56077835b0e07156803`; supersedes closed #36 at `cb1ac1f`; fixture bytes identical at all three) |
 | `fixtures/conformance/STATE_FIXTURE_CASES.yaml` at `996852a` (and at superseded `cb1ac1f`) | sha256 `e84efed35d297812a903516aaefdee6987c2b8876a7e8f3ee0cee136fb2e7b62`, equal to the CTO's provisional value |
 | State's own declaration at `996852a` | `product-topology.yaml` `conformance.fixture_case_refs`: `urn:l9:state:fixtures:OperationConformance:1.0`, digest `e84efed3…` |
 | `invariants.yaml` at `996852a` | sha256 `f6fc5abb…`, the same bytes the profiles already bind as `law_source` |
-| Fixture schema | `l9.fixture-ir/v2`, `.github#356` `1555bfbd`, candidate (K2: l9-conformance#25) |
+| Fixture schema | `l9.fixture-ir/v2`, admitted in semantic-foundation v3.57.0 (ADR-048, `.github` main `f2e8d0a`, #391); consumed by K2, l9-conformance#25 |
 
 Diff between the old set (`354a177`) and the new one: the header comment, `schema`, the case
 `state.create.transport_idempotency_key_must_match_operation` (now `executable`, with
@@ -30,10 +30,10 @@ it is.
 
 In each of `fixture-profile-authoritative-state-{core,capability,runtime,adapter}-1.yaml`:
 
-- `product_fixture_sets.sets[0]`: `revision` becomes `996852a…` and `digest` becomes
+- `product_fixture_sets.sets[0]`: `revision` becomes `31715f0…` (#37's merge commit) and `digest` becomes
   `e84efed3…`. `product_status` stays `candidate_pending_fixture_ir_admission`: State's status is
   recorded, not promoted.
-- `obligation_source`: `Quantum-L9/l9-wip@da3f4bcb` becomes `Quantum-L9/l9-state@996852a`, with
+- `obligation_source`: `Quantum-L9/l9-wip@da3f4bcb` becomes `Quantum-L9/l9-state@31715f0`, with
   paths `fixtures/conformance/STATE_FIXTURE_CASES.yaml` (`law_index`, `e84efed3…`) and
   `invariants.yaml` (`law_source`, unchanged `f6fc5abb…`). Decision: `test_catalog.py:84`
   requires the fixture set's digest to equal `law_index.sha256`, and the new bytes exist only in
@@ -50,41 +50,46 @@ added: `obligation_source` and the fixture set name the same repository, revisio
 Unchanged: `class_assignment` stays ruled out of scope (Route 1a, conformance#18); the `unresolved`
 lists stay empty; `publication.admitted: false`.
 
-## HELD
+## HELD (lifted)
 
-HELD until `l9.fixture-ir/v2` is admitted, Foundation's G8 apply runs, and S1 (l9-state#37)
-lands. If S1's bytes change, the CTO relays the new digest and this PR re-binds.
+This PR was held until `l9.fixture-ir/v2` was admitted and S1 (l9-state#37) landed. Both have
+happened: v3.57.0 is admitted (`.github` main `f2e8d0a`, #391), and #37 merged at `31715f0`.
+Foundation's G8 apply is Foundation's, not this PR's; `check` below is its pre-validation.
 
 ## Revision pin
 
-The profiles pin l9-state#37's head `996852a`. When #37 merges, the squash creates a new commit,
-and the revision is re-pinned once more to #37's merge commit on main, with the digest unchanged
-(CTO REMEDIATE). G8 pins the revision that is actually on main.
+The profiles pinned l9-state#37's head `996852a`. #37 merged as `31715f0` (CTO ASSIGN
+2026-12-17), so the revision is re-pinned to that merge commit on main. There
+`fixtures/conformance/STATE_FIXTURE_CASES.yaml` is still sha256 `e84efed3…`, `invariants.yaml` is
+still `f6fc5abb…`, and `product-topology.yaml` still declares `e84efed3…`, so only the revision
+moves. G8 pins the revision that is actually on main.
 
 ## Foundation `admit-profiles check` against this PR (B10 pre-validation)
 
-Run of Foundation's own tool, `ops/admit-profiles.py check` (merged in `.github#351`), at
-`Quantum-L9/.github` main `d7a7f02ca4a7347125e721fa7feee61992cc8e08`, which includes `.github#366`:
+Run of Foundation's own tool, `ops/admit-profiles.py check`, at `Quantum-L9/.github` main
+`56e0bb2570e32f45c9df3828348212e1e48f4dcd` (v3.57.0 admitted at `f2e8d0a` is an ancestor):
 
 | Input | Value |
 |---|---|
-| Tool | `ops/admit-profiles.py`, sha256 `f8a41c4ea1f124b2d96a9cb83f01efd90c6e3a25a8b7535319570894a9778b13`, run from a `git archive` of `.github` `d7a7f02` |
-| Catalog revision | `--catalog-revision 87bf5dc0358ffa1dd34026cdb8d3ec4839cd2cd4` (this PR's head; `git archive` at `$RUNNER_TEMP/admission/catalog`) |
+| Tool | `ops/admit-profiles.py`, sha256 `f8a41c4ea1f124b2d96a9cb83f01efd90c6e3a25a8b7535319570894a9778b13` (unchanged since the earlier run), run from a `git archive` of `.github` `56e0bb2` |
+| Catalog revision | `--catalog-revision 40d1b883bd7438933b9de56462992cdadb945a8d` (the re-pin commit; `git archive` at `$RUNNER_TEMP/admission/catalog`) |
 | Birth requirements | `l9-semantic-compiler-engine@c45df60` `docs/evidence/realization-fidelity-w4/STATE/rehearsal-354a177/closure/birth-requirements.json`, sha256 `dd31de5715f8d33a3ca47c0d04a7c7fb363fca9b7776b69af47b631ec6e9408c` (the input `g8-consolidated-admission` §1 uses) |
 
 **Verdict: exit 0, `status: admissible`, `product_ref: l9.state`, `gaps: []`, `present: []`, 4 admissible.**
 The catalog was read from `l9_conformance/catalog/INDEX.yaml`. The JSON report (stdout,
-sha256 `3e7c3ee2acbddb206e4dc824437c5ed0a50cbca573ec738950ce317d8dfc2065`) is not committed:
+sha256 `fb8db8b0c013a4ceee776adcde08a877259c42ecfb6b458b01e9bfcfca5017cc`) is not committed:
 it is outside this PR's footprint (ADR-0052). Its `admissible` entries are the four rows below,
 verbatim.
 
 | Profile | Class | Digest (`distribution_path` `l9_conformance/catalog/…`) |
 |---|---|---|
-| `l9.fixture-profile/authoritative-state-core@1` | core | `sha256:327bccd0646512af5c6627806bf6a2c4b3f77695d11c0ab84fa053fd82158f8b` |
-| `l9.fixture-profile/authoritative-state-capability@1` | capability | `sha256:4ece51cdc855de51f1cc0b6128f434cfacf6eaebf1d7bc9fa712b9e54d2817bc` |
-| `l9.fixture-profile/authoritative-state-runtime@1` | runtime | `sha256:ec3b9bfde5bc3b9a464018963ad52b87f050b76a2f2e9ef6913fdf70022ef6e5` |
-| `l9.fixture-profile/authoritative-state-adapter@1` | adapter | `sha256:75ad18cec063f7445f9ba32fa56f54b9dde0732e726f66b626af751bc6d05dbb` |
+| `l9.fixture-profile/authoritative-state-core@1` | core | `sha256:71ab9ff68ba58a85205e05342c9a5b678fac2e740a2591c04d1f2b86567b80ae` |
+| `l9.fixture-profile/authoritative-state-capability@1` | capability | `sha256:2d9baa1de59a041276a8b8f591fe994da7fda817062087c84e5e2ffe299f2c71` |
+| `l9.fixture-profile/authoritative-state-runtime@1` | runtime | `sha256:ad842e207e60048ae939155c7ceec4e416a1169e9c115192ca31f51042d17d4b` |
+| `l9.fixture-profile/authoritative-state-adapter@1` | adapter | `sha256:e60846c84105f6438e3a2911ea8c3fc62d23dc007c5df457011c48476ca5e35e` |
+
+Superseded run (pin `996852a`, `.github` `d7a7f02`, catalog `87bf5dc0`): admissible 4/4 with
+digests `327bccd0…`, `4ece51cd…`, `ec3b9bfd…`, `75ad18ce…`, report `3e7c3ee2…`.
 
 `check` is not admission: it decides nothing (the tool's own docstring). Admission is Foundation's
-`apply` and the owner's decision. The revision re-pin to #37's merge commit changes these four
-digests, so `check` is re-run then.
+`apply` and the owner's decision.
