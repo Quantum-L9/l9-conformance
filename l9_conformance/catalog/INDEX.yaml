@@ -16,7 +16,7 @@ profiles:
     lifecycle_stage: candidate
     conformance_class: core
     path: catalog/fixture-profile-authoritative-state-core-1.yaml
-    digest: sha256:327bccd0646512af5c6627806bf6a2c4b3f77695d11c0ab84fa053fd82158f8b
+    digest: sha256:71ab9ff68ba58a85205e05342c9a5b678fac2e740a2591c04d1f2b86567b80ae
     membership:
       - id: l9.fixture/authoritative-state-requires-core@1
         path: catalog/fixtures/authoritative-state-requires-core.yaml
@@ -26,7 +26,7 @@ profiles:
     lifecycle_stage: candidate
     conformance_class: capability
     path: catalog/fixture-profile-authoritative-state-capability-1.yaml
-    digest: sha256:4ece51cdc855de51f1cc0b6128f434cfacf6eaebf1d7bc9fa712b9e54d2817bc
+    digest: sha256:2d9baa1de59a041276a8b8f591fe994da7fda817062087c84e5e2ffe299f2c71
     membership:
       - id: l9.fixture/authoritative-state-requires-capability@1
         path: catalog/fixtures/authoritative-state-requires-capability.yaml
@@ -36,7 +36,7 @@ profiles:
     lifecycle_stage: candidate
     conformance_class: runtime
     path: catalog/fixture-profile-authoritative-state-runtime-1.yaml
-    digest: sha256:ec3b9bfde5bc3b9a464018963ad52b87f050b76a2f2e9ef6913fdf70022ef6e5
+    digest: sha256:ad842e207e60048ae939155c7ceec4e416a1169e9c115192ca31f51042d17d4b
     membership:
       - id: l9.fixture/authoritative-state-requires-runtime@1
         path: catalog/fixtures/authoritative-state-requires-runtime.yaml
@@ -46,7 +46,7 @@ profiles:
     lifecycle_stage: candidate
     conformance_class: adapter
     path: catalog/fixture-profile-authoritative-state-adapter-1.yaml
-    digest: sha256:75ad18cec063f7445f9ba32fa56f54b9dde0732e726f66b626af751bc6d05dbb
+    digest: sha256:e60846c84105f6438e3a2911ea8c3fc62d23dc007c5df457011c48476ca5e35e
     membership:
       - id: l9.fixture/authoritative-state-requires-adapter@1
         path: catalog/fixtures/authoritative-state-requires-adapter.yaml
