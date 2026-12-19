@@ -18,10 +18,10 @@ governing_refs:
 classification_rule_ref: catalog/INDEX.yaml#authoritative_state_classification
 obligation_source:
   repository: Quantum-L9/l9-state
-  revision: 31715f0e058edb7a5f8263c97ad53c409b6c6f4a
+  revision: b0da926f336e45747c9ecd8de116b5b6b3f1d734
   law_index:
     path: fixtures/conformance/STATE_FIXTURE_CASES.yaml
-    sha256: sha256:e84efed35d297812a903516aaefdee6987c2b8876a7e8f3ee0cee136fb2e7b62
+    sha256: sha256:c15f7c65137228cc8169a6ff3017b2f7ba6f803b80e612030d931005bd0b29a5
     selector: $.law_index
   law_source:
     path: invariants.yaml
@@ -118,11 +118,11 @@ product_fixture_sets:
   sets:
   - product_ref: l9.state
     repository: Quantum-L9/l9-state
-    revision: 31715f0e058edb7a5f8263c97ad53c409b6c6f4a
+    revision: b0da926f336e45747c9ecd8de116b5b6b3f1d734
     declared_at: product-topology.yaml conformance.fixture_case_refs
     ref: urn:l9:state:fixtures:OperationConformance:1.0
     path: fixtures/conformance/STATE_FIXTURE_CASES.yaml
-    digest: sha256:e84efed35d297812a903516aaefdee6987c2b8876a7e8f3ee0cee136fb2e7b62
+    digest: sha256:c15f7c65137228cc8169a6ff3017b2f7ba6f803b80e612030d931005bd0b29a5
     product_status: candidate_pending_fixture_ir_admission
 publication:
   canonical_identity: l9.fixture-profile/authoritative-state-runtime@1

@@ -93,3 +93,32 @@ digests `327bccd0…`, `4ece51cd…`, `ec3b9bfd…`, `75ad18ce…`, report `3e7c
 
 `check` is not admission: it decides nothing (the tool's own docstring). Admission is Foundation's
 `apply` and the owner's decision.
+
+## Second re-pin (2026-12-19): State main `b0da926`
+
+State's fixture set moved after `31715f0`: l9-state#70 (`b01a6c4`) and #72 (`0215ea2`) added four
+compiler-generated cases (74 to 78 `fixture_cases`). At l9-state main
+`b0da926f336e45747c9ecd8de116b5b6b3f1d734`:
+
+| Item | Value |
+|---|---|
+| `fixtures/conformance/STATE_FIXTURE_CASES.yaml` | sha256 `c15f7c65137228cc8169a6ff3017b2f7ba6f803b80e612030d931005bd0b29a5`, equal to `product-topology.yaml` `conformance.fixture_case_refs[0].digest` |
+| `law_index` | equal to the one at `31715f0` (31 laws; only `fixture_cases` differs) |
+| `invariants.yaml` | unchanged `f6fc5abb…` |
+
+So obligations, class assignment and law references stay as they are. In each of the four profiles
+only `obligation_source.revision`, `obligation_source.law_index.sha256`,
+`product_fixture_sets.sets[0].revision` and `.digest` move. `INDEX.yaml` and `SHA256SUMS` are
+re-recorded from `sha256sum` of the changed files:
+
+| Class | Old digest | New digest |
+|---|---|---|
+| core | `71ab9ff6…` | `fc94cd8e4eb7e2df70b76855b8e8f6618e65f16e7c086dcce68f9d6d1cf2f4bf` |
+| capability | `2d9baa1d…` | `b587bf15af621baaecc8e10be7efa58de781bafa36679a743287a05438a090e4` |
+| runtime | `ad842e20…` | `a9ef89c0ab5e645dd8b965e43f0de613893404a5f9b99615983dfba1857f557e` |
+| adapter | `e60846c8…` | `695340a81a5c5aeb86974140b1d0e87f76fde13147e20923215c12b0629d47a1` |
+
+The bodies are reissued under `@1` again: they are still unpublished and unadmitted
+(`publication.admitted: false`; Foundation's ledger lists only `l9.fixture-profile/core@1`).
+`scripts/check_catalog.py`: PASS. `tests/test_catalog.py`, `tests/test_qualifiers_static.py`,
+`tests/test_runner.py`: pass.
