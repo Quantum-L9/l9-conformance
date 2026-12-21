@@ -1,0 +1,10 @@
+state=90dfe8d9c0103acb89e7ce66c373be65be7ce136
+compiler=d3b87e5dc3159f83d8d020faba82e8a8220f739e
+birth_closure_exit=0
+conformance_run_exit=2
+closure_artifact_manifest_digest=sha256:b874cbba4da1b246b4c936c6727cc7631e5a11d316a210b1c694336d80399266
+qualify_command=l9-conformance-run --qualify --timeout 60 --runtime-evidence-digest sha256:770d5b82a6544fb5eb90a893daa897f3fa7154aff83b27af7cbae46419cd1ec0
+qualify_runtime_evidence_json_sha256=770d5b82a6544fb5eb90a893daa897f3fa7154aff83b27af7cbae46419cd1ec0
+qualify_exit=2
+qualify_output=REFUSED: conformance closure: fixture IR schema l9.fixture-ir/v2 is not the closure schema binding's l9.fixture-ir/v1
+receipt_written=no

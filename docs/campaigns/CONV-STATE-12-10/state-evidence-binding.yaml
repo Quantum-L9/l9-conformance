@@ -117,3 +117,34 @@ b7_run:
   subject: {product_ref: l9.state, source_revision: af7e1bd948aa12c048d16eb8f9e291a611c61dd3}
   qualifier_commit: 04cea05cb4dbbc24dc128921177518bd647511c7
   STATE-BUDGET-002: non-pass under every binding (unqualified when unbound; error for both #23 documents and for #18)
+# Lane STATE-G5-BIND: the first runtime-evidence@1 document from a deployed l9-state (l9-deploy fault
+# witness), judged by the unchanged G5 qualifier at State 90dfe8d9 (STATE-G5-BIND-RUN.md). Entries above
+# stay as recorded.
+state_g5_bind:
+  record: STATE-G5-BIND-RUN.md
+  evidence:
+    id: l9-deploy-fault-witness-50810424377
+    source: {repository: Quantum-L9/l9-deploy, workflow_run: 50810424377, head: 0e8ed26b0ace5ff66d89b5738e1cf0c3d02f3bfc, deployment_run: 50793791905}
+    kind: runtime_evidence_document
+    deployment: C2 production target, image ghcr.io/quantum-l9/l9-state@sha256:f18540a842accec70ef21b3db8010662651a1c34c219393583bf4c577d390a13
+    files:
+      - path: STATE-G5-BIND/receipts/runtime-evidence.fault-witness.json
+        sha256: sha256:770d5b82a6544fb5eb90a893daa897f3fa7154aff83b27af7cbae46419cd1ec0
+    declared_subject:
+      product_ref: l9.state
+      source_revision: 90dfe8d9c0103acb89e7ce66c373be65be7ce136
+      node_artifact_manifest_digest: sha256:25a661e330766a7ab831807f466fc01604eeeee9cdfc5fda156be07a10a40298
+    producer: {kind: other_external_runtime}
+    obligations: STATE-BUDGET-002
+  subject: {product_ref: l9.state, source_revision: 90dfe8d9c0103acb89e7ce66c373be65be7ce136, node_artifact_manifest_digest: sha256:b874cbba4da1b246b4c936c6727cc7631e5a11d316a210b1c694336d80399266}
+  qualifier_commit: 7115e2e743843178f2960d9e819123d96ed16fde
+  run_a_documented_path: {status: refused, detail: "conformance closure: fixture IR schema l9.fixture-ir/v2 is not the closure schema binding's l9.fixture-ir/v1", receipt: none}
+  run_b_driver:
+    identity: sha256:d4cc0e4a3898398218881d211e8e117085cae43ebb5fc2826a8e3a77de42a74a
+    STATE-BUDGET-002:
+      unbound: {status: unqualified, detail: no runtime evidence input is bound to the run}
+      bound_by_digest:
+        status: error
+        detail: "runtime evidence is about a different subject (node_artifact_manifest_digest)"
+        evidence_digest: sha256:4554974f2cb4e15c3426368b15cb6fd37f481de3357de506445e943686db662b
+  STATE-BUDGET-002: non-pass (no receipt from the documented path; error on manifest digest through the driver)

@@ -1,0 +1,34 @@
+{
+  "deployment_run_id": "50793791905",
+  "environment": "production",
+  "evidence": [
+    {
+      "name": "runtime-evidence.fault-witness.json",
+      "sha256": "sha256:770d5b82a6544fb5eb90a893daa897f3fa7154aff83b27af7cbae46419cd1ec0",
+      "subject": {
+        "node_artifact_manifest_digest": "sha256:25a661e330766a7ab831807f466fc01604eeeee9cdfc5fda156be07a10a40298",
+        "product_ref": "l9.state",
+        "source_revision": "90dfe8d9c0103acb89e7ce66c373be65be7ce136"
+      }
+    }
+  ],
+  "exit_code": 0,
+  "image_ref": "ghcr.io/quantum-l9/l9-state@sha256:f18540a842accec70ef21b3db8010662651a1c34c219393583bf4c577d390a13",
+  "log": "Looking in links: /witness-tools\nProcessing /witness-tools/pytest-9.1.1-py3-none-any.whl (from -r /witness-tools/requirements.txt (line 1))\nProcessing /witness-tools/pytest_asyncio-1.5.0-py3-none-any.whl (from -r /witness-tools/requirements.txt (line 2))\nProcessing /witness-tools/iniconfig-2.3.0-py3-none-any.whl (from -r /witness-tools/requirements.txt (line 3))\nProcessing /witness-tools/packaging-26.3-py3-none-any.whl (from -r /witness-tools/requirements.txt (line 4))\nProcessing /witness-tools/pluggy-1.6.0-py3-none-any.whl (from -r /witness-tools/requirements.txt (line 5))\nProcessing /witness-tools/pygments-2.20.0-py3-none-any.whl (from -r /witness-tools/requirements.txt (line 6))\nInstalling collected packages: pytest-asyncio, pytest, pygments, pluggy, packaging, iniconfig\nSuccessfully installed iniconfig-2.3.0 packaging-26.3 pluggy-1.6.0 pygments-2.20.0 pytest-9.1.1 pytest-asyncio-1.5.0\n============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-9.1.1, pluggy-1.6.0\nrootdir: /witness\nconfigfile: pytest.ini (WARNING: ignoring pytest config in pyproject.toml!)\nplugins: asyncio-1.5.0, anyio-4.14.2\nasyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function\ncollected 1 item\n\ntests/test_state_budget_witness.py .                                     [100%]\n\n==================================== PASSES ====================================\n_______________ test_fault_witness_observes_every_governed_kind ________________\n----------------------------- Captured stdout call -----------------------------\nL9_STATE_FAULT_WITNESS_SUMMARY {\"artifact\": \"runtime-evidence.fault-witness.json\", \"artifact_sha256\": \"770d5b82a6544fb5eb90a893daa897f3fa7154aff83b27af7cbae46419cd1ec0\", \"budget_ms\": 1000, \"fired_per_phase\": {\"provider_retry\": {\"fail_point_fires\": 2, \"observed\": 1}, \"reconciliation\": {\"fail_point_fires\": 1, \"observed\": 1}, \"transaction_retry\": {\"fail_point_fires\": 2, \"observed\": 271}}, \"governed_attempts\": {\"commit_attempt\": 194, \"provider_retry\": 1, \"reconciliation\": 2, \"transaction_retry\": 2237}, \"max_end_ms_by_kind\": {\"commit_attempt\": 402, \"provider_retry\": 169, \"reconciliation\": 901, \"transaction_retry\": 901}, \"observed_in_document\": {\"commit_attempt\": 194, \"provider_retry\": 1, \"reconciliation\": 2, \"transaction_retry\": 2237}, \"operations\": 192, \"overruns\": 0, \"placeholder_subject\": false, \"state_calls\": 245, \"subject\": {\"node_artifact_manifest_digest\": \"sha256:25a661e330766a7ab831807f466fc01604eeeee9cdfc5fda156be07a10a40298\", \"product_ref\": \"l9.state\", \"source_revision\": \"90dfe8d9c0103acb89e7ce66c373be65be7ce136\"}}\n=========================== short test summary info ============================\nPASSED tests/test_state_budget_witness.py::test_fault_witness_observes_every_governed_kind\n============================== 1 passed in 9.14s ===============================\n",
+  "mongo_image": "docker.io/library/mongo@sha256:0a914fea59146911ea5109112e93a7a2013d8f5c606aae12d86ad3c17b9df4ff",
+  "network": "l9-qual-a70163683d77",
+  "node_artifact_manifest_digest": "sha256:25a661e330766a7ab831807f466fc01604eeeee9cdfc5fda156be07a10a40298",
+  "node_id": "tests/test_state_budget_witness.py::test_fault_witness_observes_every_governed_kind",
+  "plan_digest": "sha256:e739796260985e892200d1466b3ce944e9eedcb1f92c9a3847272b88c36a0d5d",
+  "project_id": "l9-state",
+  "reasons": [],
+  "receipt_digest": "sha256:6c4a4b5f55a9cd384755d59434ceb47efc899d71db67e14828f7283cd0285451",
+  "request_id": "a70163683d77",
+  "schema": "l9.fault-witness-result/v1",
+  "source_commit_sha": "90dfe8d9c0103acb89e7ce66c373be65be7ce136",
+  "staged_digest": "sha256:9adf7b9a714d18372d084e3ee24d50dd442d0c944bba8fa0b2d053e1a116c37c",
+  "status": "PASS",
+  "stderr": "",
+  "teardown": "clean",
+  "witness": "state-budget-002-fault"
+}
