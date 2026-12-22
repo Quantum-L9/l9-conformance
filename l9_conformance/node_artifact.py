@@ -18,7 +18,9 @@ Two manifest formats are accepted:
     held outside the tree, its digest is its raw bytes, and it names the
     ``source_revision`` (``<repo>@<40-hex>``), the ``source_path`` the files were taken
     from, and the importable ``packages``. The tree must hold exactly the listed files,
-    every one inside a listed package.
+    every one inside a listed package. It is also the subject of a dependency closure
+    (``l9.conformance-closure/v2``, ADR-002): bound source on the import path, which is not
+    evidence that a built artifact installs.
 
 ``l9-conformance/synthetic-node-manifest@0`` (test-only)
     ``{files: [{path, sha256}]}`` held outside the tree; digest = raw file bytes.
@@ -61,6 +63,9 @@ class NodeArtifact:
     bound_source_digest: str | None
     compilation_receipt: dict[str, str] | None
     python_paths: tuple[str, ...]  # relative to the node root
+    # Source subject only: the manifest's own ``source_revision`` and importable packages.
+    source_revision: str | None = None
+    packages: tuple[str, ...] = ()
 
 
 def _contained(rel: str, where: str) -> str:
@@ -313,6 +318,8 @@ def _load_source_subject(artifact_dir: Path, manifest_path: Path, expected: str)
         bound_source_digest=file_set_digest(entries),
         compilation_receipt=None,
         python_paths=(".",),
+        source_revision=str(manifest["source_revision"]),
+        packages=tuple(packages),
     )
 
 

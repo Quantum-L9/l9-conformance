@@ -43,6 +43,17 @@ PYTEST_V2_FILES: Final = frozenset(
 )
 PYTEST_V2_TEST_MODULE: Final = "test_l9_conformance.py"
 PYTEST_V2_CASES_FILE: Final = "l9_conformance_cases.json"
+PYTEST_V2_LAYOUT: Final = "pytest/v2"
+
+# ``local-call/v2`` (ADR-002): the bound suite is one data file, the case table. The test
+# module is this runner's own packaged executor, laid beside the table for each case; every
+# case is its single test, selected by the exact case id in ``L9_CONFORMANCE_CASE``.
+LOCAL_CALL_LAYOUT: Final = "local-call/v2"
+LOCAL_CALL_CASES_FILE: Final = "l9_local_call_cases.json"
+LOCAL_CALL_FILES: Final = frozenset({LOCAL_CALL_CASES_FILE})
+LOCAL_CALL_EXECUTOR_FILE: Final = "test_l9_local_call.py"
+LOCAL_CALL_NODEID: Final = f"{LOCAL_CALL_EXECUTOR_FILE}::test_case"
+LOCAL_CALL_CASE_ENV: Final = "L9_CONFORMANCE_CASE"
 
 
 @dataclass(frozen=True)
@@ -53,6 +64,7 @@ class SuiteBinding:
     ir_ref: str
     fixture_ir_ref: str
     canonical_admitted: bool
+    layout: str = PYTEST_V2_LAYOUT
 
 
 def identifier(case_id: str) -> str:
@@ -166,7 +178,9 @@ def _unresolved_reasons(document: Mapping[str, Any]) -> dict[str, str]:
     return reasons
 
 
-def _executable_cases(o: Mapping[str, Any], where: str, witnesses: list[str]) -> list[ir.Case]:
+def _executable_cases(
+    o: Mapping[str, Any], where: str, witnesses: list[str], layout: str
+) -> list[ir.Case]:
     plan = _m(o.get("execution_plan"), f"{where}.execution_plan")
     if (
         plan.get("mode") != "fixture_replay"
@@ -177,6 +191,9 @@ def _executable_cases(o: Mapping[str, Any], where: str, witnesses: list[str]) ->
     plan_cases = [str(c) for c in _l(plan.get("cases"), f"{where}.execution_plan.cases")]
     if sorted(plan_cases) != sorted(witnesses):
         raise ir.IRInvalid(f"{where}.execution_plan.cases differ from witnessed_by")
+    if layout == LOCAL_CALL_LAYOUT:
+        # One runner-owned test for every case; the case id travels in the environment.
+        return [ir.Case(case_id=case_id, nodeid=LOCAL_CALL_NODEID) for case_id in plan_cases]
     return [
         ir.Case(
             case_id=case_id,
@@ -186,7 +203,9 @@ def _executable_cases(o: Mapping[str, Any], where: str, witnesses: list[str]) ->
     ]
 
 
-def _obligation(o: Mapping[str, Any], where: str, unresolved: Mapping[str, str]) -> ir.Obligation:
+def _obligation(
+    o: Mapping[str, Any], where: str, unresolved: Mapping[str, str], layout: str
+) -> ir.Obligation:
     oid = _s(o, "id", where)
     if o.get("subject_class") not in _SUBJECT_CLASSES:
         raise ir.IRInvalid(f"{where}.subject_class not in closed set")
@@ -206,7 +225,7 @@ def _obligation(o: Mapping[str, Any], where: str, unresolved: Mapping[str, str])
             raise ir.IRInvalid(f"{where}: executable requires fixture_replay and witnesses")
         if oid in unresolved:
             raise ir.IRInvalid(f"{where}: executable obligation listed as unresolved")
-        cases = _executable_cases(o, where, witnesses)
+        cases = _executable_cases(o, where, witnesses, layout)
     elif oid not in unresolved:
         raise ir.IRInvalid(f"{where}: unresolved obligation not listed in ir.unresolved")
     return ir.Obligation(
@@ -244,7 +263,7 @@ def parse(document: Mapping[str, Any], binding: SuiteBinding) -> ir.ConformanceI
     seen: set[str] = set()
     for i, raw in enumerate(_l(document.get("obligations"), "ir.obligations")):
         where = f"ir.obligations[{i}]"
-        obligation = _obligation(_m(raw, where), where, unresolved_reasons)
+        obligation = _obligation(_m(raw, where), where, unresolved_reasons, binding.layout)
         if obligation.obligation_id in seen:
             raise ir.IRInvalid(f"{where}.id {obligation.obligation_id!r} is duplicated")
         seen.add(obligation.obligation_id)
@@ -252,7 +271,8 @@ def parse(document: Mapping[str, Any], binding: SuiteBinding) -> ir.ConformanceI
     unknown_refs = set(unresolved_reasons) - seen
     if unknown_refs:
         raise ir.IRInvalid(f"ir.unresolved names unknown obligations: {sorted(unknown_refs)}")
-    _check_case_names(obligations)
+    if binding.layout != LOCAL_CALL_LAYOUT:
+        _check_case_names(obligations)
 
     return ir.ConformanceIR(
         schema=SCHEMA,
@@ -275,6 +295,7 @@ def parse(document: Mapping[str, Any], binding: SuiteBinding) -> ir.ConformanceI
         semantic_digest=sha256_canonical(document),
         outcome_source="outcome_record",
         closure_digest=_digest(subject, "closure_digest", _SUBJECT),
+        suite_layout=binding.layout,
     )
 
 
