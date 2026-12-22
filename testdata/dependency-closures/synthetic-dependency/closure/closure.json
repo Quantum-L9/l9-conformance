@@ -1,0 +1,54 @@
+{
+ "authority_revision": "Quantum-L9/.github@0000000000000000000000000000000000000000",
+ "authority_status": "candidate_not_admitted",
+ "compiler": {
+  "name": "l9-conformance-synthetic-golden",
+  "version": "0"
+ },
+ "fixture_case_sets": [
+  {
+   "fixture_case_digest": "sha256:31aa423048fd87364c7e1446f2f845daad204d56269267d6e12bda1758f1e90c",
+   "fixture_case_ref": "urn:l9:synthetic-dependency:fixtures:Summarize:1.0",
+   "profile_ref": "l9.fixture-profile/synthetic-dependency-core@0"
+  }
+ ],
+ "fixture_ir": "fixture-ir.json",
+ "fixture_ir_digest": "sha256:d4f70576d640fd5ecf89d82b85d28e7f680192f02277d13e65ca1220579fb508",
+ "ir": "conformance-ir.json",
+ "ir_digest": "sha256:72fe43029e643e90f3d3b3c79ed854ce5988cb3fcce276047c6cf9bc8f7fb973",
+ "product_manifest_closure_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+ "product_ref": "l9.synthetic-dependency",
+ "profile_refs": [
+  "l9.fixture-profile/synthetic-dependency-core@0"
+ ],
+ "schema": "l9.conformance-closure/v2",
+ "schema_binding": {
+  "authority_status": "candidate_not_admitted",
+  "binding_ref": "l9.binding/conformance-closure@1",
+  "schemas": {
+   "conformance_ir": {
+    "digest": "sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6",
+    "ref": "l9.conformance-ir/v1"
+   },
+   "fixture_ir": {
+    "digest": "sha256:8d9443ba1222171c06464af7279081e19f79be5e0ce2e172e22c08e18dff4a14",
+    "ref": "l9.fixture-ir/v1"
+   }
+  }
+ },
+ "source_revision": "synthetic/l9-synthetic-dependency@0000000000000000000000000000000000000000",
+ "subject": {
+  "dir": "subject",
+  "kind": "dependency",
+  "manifest": "subject-manifest.yaml",
+  "manifest_digest": "sha256:31bdd6bb20b5abebf579a38c76879886661c342a540dc62bb869faccf9300cb1"
+ },
+ "suite_binding": "local-call/v2",
+ "suite_dir": "suite",
+ "suite_files": [
+  {
+   "path": "l9_local_call_cases.json",
+   "sha256": "sha256:2fa7b48cc17d112b523fc695d004fd27fdc93482c809213fd73f8df92bf5172d"
+  }
+ ]
+}

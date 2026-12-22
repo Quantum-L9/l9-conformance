@@ -84,6 +84,7 @@ def test_a_closure_without_data_files_binds_none(compiled: tuple[Path, Path]) ->
     loaded = closure.load(closure_json)
 
     assert "data_files" not in _closure_doc(closure_json)["driver_factory"]
+    assert loaded.driver is not None
     assert loaded.driver.data_files == ()
     assert closure.harness_request(loaded, product).data_files == ()
 

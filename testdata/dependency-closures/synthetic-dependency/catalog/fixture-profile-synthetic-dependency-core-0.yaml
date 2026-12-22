@@ -1,0 +1,26 @@
+conformance_class: core
+id: l9.fixture-profile/synthetic-dependency-core@0
+lifecycle_stage: candidate
+obligations:
+- id: O-SYN-SYN-COUNT-001
+  law_ref: SYN-COUNT-001
+  statement: summarize reports the number of whitespace-separated words of the text.
+  verification_class: fixture_replay
+- id: O-SYN-SYN-IDEMP-001
+  law_ref: SYN-IDEMP-001
+  statement: Normalizing an already normalized text returns it unchanged.
+  verification_class: fixture_replay
+- id: O-SYN-SYN-REJECT-001
+  law_ref: SYN-REJECT-001
+  statement: A request without a text string is rejected as a result with reason text_missing;
+    nothing is raised.
+  verification_class: fixture_replay
+product_fixture_sets:
+  sets:
+  - digest: sha256:31aa423048fd87364c7e1446f2f845daad204d56269267d6e12bda1758f1e90c
+    product_ref: l9.synthetic-dependency
+    ref: urn:l9:synthetic-dependency:fixtures:Summarize:1.0
+schema: l9-conformance/fixture-profile@1
+statement: SYNTHETIC test profile for the Dependency golden closure. Not law.
+status: candidate
+synthetic: true

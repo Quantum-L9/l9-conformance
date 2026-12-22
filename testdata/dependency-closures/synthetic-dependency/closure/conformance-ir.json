@@ -1,0 +1,91 @@
+{
+ "authority": {
+  "authority_revision": "Quantum-L9/.github@0000000000000000000000000000000000000000",
+  "compilation_profile_ref": "l9.compilation/product-build@1",
+  "stage": "conformance"
+ },
+ "fixture_profile": {
+  "profile_refs": [
+   "l9.fixture-profile/synthetic-dependency-core@0"
+  ],
+  "status": "declared"
+ },
+ "obligations": [
+  {
+   "disposition": "executable",
+   "execution_plan": {
+    "cases": [
+     "summarize.counts_words"
+    ],
+    "isolation": "fresh_subject_per_case",
+    "mode": "fixture_replay",
+    "verdict_rule": "pass_only_when_every_witness_case_executes_and_every_assertion_holds"
+   },
+   "governing_refs": [
+    "SYN-COUNT-001"
+   ],
+   "id": "obl.SYN-COUNT-001",
+   "observable_semantics": "summarize reports the number of whitespace-separated words of the text.",
+   "subject_class": "product_invariant",
+   "verification_class": "fixture_replay",
+   "witnessed_by": [
+    "summarize.counts_words"
+   ]
+  },
+  {
+   "disposition": "executable",
+   "execution_plan": {
+    "cases": [
+     "summarize.normalizing_twice_changes_nothing"
+    ],
+    "isolation": "fresh_subject_per_case",
+    "mode": "fixture_replay",
+    "verdict_rule": "pass_only_when_every_witness_case_executes_and_every_assertion_holds"
+   },
+   "governing_refs": [
+    "SYN-IDEMP-001"
+   ],
+   "id": "obl.SYN-IDEMP-001",
+   "observable_semantics": "Normalizing an already normalized text returns it unchanged.",
+   "subject_class": "product_invariant",
+   "verification_class": "fixture_replay",
+   "witnessed_by": [
+    "summarize.normalizing_twice_changes_nothing"
+   ]
+  },
+  {
+   "disposition": "executable",
+   "execution_plan": {
+    "cases": [
+     "summarize.rejects_a_request_without_text"
+    ],
+    "isolation": "fresh_subject_per_case",
+    "mode": "fixture_replay",
+    "verdict_rule": "pass_only_when_every_witness_case_executes_and_every_assertion_holds"
+   },
+   "governing_refs": [
+    "SYN-REJECT-001"
+   ],
+   "id": "obl.SYN-REJECT-001",
+   "observable_semantics": "A request without a text string is rejected as a result with reason text_missing; nothing is raised.",
+   "subject_class": "product_invariant",
+   "verification_class": "fixture_replay",
+   "witnessed_by": [
+    "summarize.rejects_a_request_without_text"
+   ]
+  }
+ ],
+ "provenance": {
+  "closure_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "conformance_model_ref": "l9.conformance-model/global@1",
+  "fixture_ir_digest": "sha256:d4f70576d640fd5ecf89d82b85d28e7f680192f02277d13e65ca1220579fb508"
+ },
+ "schema": "l9.conformance-ir/v1",
+ "subject": {
+  "closure_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "fixture_ir_digest": "sha256:d4f70576d640fd5ecf89d82b85d28e7f680192f02277d13e65ca1220579fb508",
+  "product_ref": "l9.synthetic-dependency"
+ },
+ "unknowns": [],
+ "unresolved": []
+}
