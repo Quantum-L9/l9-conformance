@@ -1,6 +1,7 @@
 """The ``l9.fixture-ir/v2`` golden closure (lane K2, admitted in Quantum-L9/.github v3.57.0).
 
-No compiler emits ``l9.fixture-ir/v2`` yet (candidate section 5.2), so the v2 golden is derived
+When this golden was derived, no compiler emitted ``l9.fixture-ir/v2`` (candidate section
+5.2), so the v2 golden is derived
 from the real compiler closure ``testdata/compiled-closures/l9-state-711da68`` by one
 deterministic transformation, and only the files it changes are committed under
 ``testdata/compiled-closures/l9-state-711da68-fixture-ir-v2/overlay``. :func:`assemble` lays the

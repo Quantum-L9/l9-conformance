@@ -1,6 +1,7 @@
 # Golden closure: `l9.state @ 711da68` under `l9.fixture-ir/v2` (admitted v3.57.0)
 
-This is not compiler output. No compiler emits `l9.fixture-ir/v2` yet (#304 README section 5.2).
+This is not compiler output. When this golden was derived, no compiler emitted
+`l9.fixture-ir/v2` (#304 README section 5.2).
 The overlay is derived from the real compiler closure
 `../l9-state-711da68` by `tests/fixture_ir_v2_golden.py`, and `tests/test_closure.py`
 re-derives it and requires byte identity.
