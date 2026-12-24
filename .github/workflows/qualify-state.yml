@@ -1,0 +1,266 @@
+# Independent qualification of an L9 State revision (control STATE-BUDGET-002, evidence class
+# external_runtime_evidence), as one dispatchable run of the existing CLI. It automates the
+# hand procedure recorded in docs/campaigns/CONV-STATE-12-10/STATE-G5-BIND-RUN.md:
+#
+#   1. check out Quantum-L9/l9-state at the revision to qualify;
+#   2. check out Quantum-L9/.github at the authority revision that State revision locks
+#      (semantics.lock.yaml authority.baseline_revision);
+#   3. install the Semantic Compiler release State pins (State's own
+#      scripts/ci/install_pinned_compiler.sh, verified against config/semantic-compiler.json);
+#   4. `l9-semantic-compiler birth-closure` over the State checkout;
+#   5. lay out the runner's work directory (closure/, product/, optional runtime-evidence.json);
+#   6. `l9-conformance-run --qualify` from this repository at the dispatched ref;
+#   7. judge the receipt (scripts/qualify_state_verdict.py) and upload the records.
+#
+# Dispatch only. It reads three private repositories and writes nothing anywhere: no deploy, no
+# dispatch, no release, no commit. A receipt is evidence only: it is not admission and grants no
+# authority.
+#
+# SECRETS: GH_TOKEN (organization secret) is used for cross-repository READS only: the checkouts
+# of Quantum-L9/l9-state and Quantum-L9/.github, and the download of one Actions artifact from
+# Quantum-L9/l9-deploy. It is passed to those three steps and to no other, and no checkout
+# persists credentials, so State's code (the compiler installer, the package build, the
+# conformance cases) never sees it.
+#
+# INPUTS are validated in the first step, from environment variables. No `run:` block
+# interpolates an `inputs.*` expression (tests/test_qualify_state_workflow.py).
+
+name: Qualify L9 State
+
+on:
+  workflow_dispatch:
+    inputs:
+      state-revision:
+        description: Quantum-L9/l9-state commit to qualify (40 hex digits)
+        required: true
+        type: string
+      fault-witness-run-id:
+        description: >-
+          Optional. Quantum-L9/l9-deploy "Fault Witness" run id whose artifact
+          fault-witness-<run id> holds the runtime evidence
+        required: false
+        type: string
+        default: ""
+      runtime-evidence-digest:
+        description: >-
+          sha256:<64 hex> of that run's evidence/runtime-evidence.fault-witness.json.
+          Required exactly when a run id is given
+        required: false
+        type: string
+        default: ""
+      expect:
+        description: >-
+          qualified: the run must qualify. refused-or-error: a negative run, which must be
+          refused or leave STATE-BUDGET-002 error or unqualified
+        required: true
+        type: choice
+        default: qualified
+        options:
+          - qualified
+          - refused-or-error
+
+# No token permission by default; the job grants only what its checkout needs.
+permissions: {}
+
+concurrency:
+  group: qualify-state-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: Qualify L9 State (closure, static laws, runtime evidence)
+    # ubuntu-24.04 pins the runner's python3 to 3.12 (State and l9-conformance: >=3.12).
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      STATE_REVISION: ${{ inputs.state-revision }}
+      FAULT_WITNESS_RUN_ID: ${{ inputs.fault-witness-run-id }}
+      RUNTIME_EVIDENCE_DIGEST: ${{ inputs.runtime-evidence-digest }}
+      EXPECT: ${{ inputs.expect }}
+    steps:
+      - name: Validate the inputs
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          [[ "$STATE_REVISION" =~ ^[0-9a-f]{40}$ ]] || fail "state-revision must be 40 lowercase hex digits"
+          [[ "$EXPECT" == "qualified" || "$EXPECT" == "refused-or-error" ]] || fail "expect must be qualified or refused-or-error"
+          if [[ -n "$FAULT_WITNESS_RUN_ID" ]]; then
+            [[ "$FAULT_WITNESS_RUN_ID" =~ ^[0-9]{1,20}$ ]] || fail "fault-witness-run-id must be digits"
+            [[ "$RUNTIME_EVIDENCE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] \
+              || fail "runtime-evidence-digest (sha256:<64 hex>) is required with fault-witness-run-id"
+          else
+            [[ -z "$RUNTIME_EVIDENCE_DIGEST" ]] \
+              || fail "runtime-evidence-digest is given without fault-witness-run-id"
+            # A negative run with no evidence would pass trivially (STATE-BUDGET-002 is unqualified
+            # whenever nothing is bound), so it proves nothing: it needs evidence to refuse.
+            [[ "$EXPECT" == "qualified" ]] \
+              || fail "expect=refused-or-error needs fault-witness-run-id: a negative run must bind evidence"
+          fi
+          # WORK: the runner's work directory. OUT: the records uploaded at the end.
+          {
+            echo "WORK=$GITHUB_WORKSPACE/work"
+            echo "OUT=$RUNNER_TEMP/records"
+            echo "VENV=$RUNNER_TEMP/qualify-venv"
+          } >> "$GITHUB_ENV"
+      - name: Check out l9-conformance (this repository, the dispatched ref)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: conformance
+          persist-credentials: false
+      - name: Check out Quantum-L9/l9-state at the revision to qualify (read-only)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: Quantum-L9/l9-state
+          ref: ${{ inputs.state-revision }}
+          path: state
+          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
+      - name: Read the pins this State revision holds
+        id: pins
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          head="$(git -C state rev-parse HEAD)"
+          [[ "$head" == "$STATE_REVISION" ]] || fail "the State checkout is at $head, not $STATE_REVISION"
+          authority="$(awk '/^authority:/ {a=1; next} /^[^[:space:]]/ {a=0} a && $1 == "baseline_revision:" {print $2; exit}' state/semantics.lock.yaml)"
+          [[ "$authority" =~ ^[0-9a-f]{40}$ ]] \
+            || fail "semantics.lock.yaml authority.baseline_revision is not a 40-hex revision"
+          pin=state/config/semantic-compiler.json
+          [[ -x state/scripts/ci/install_pinned_compiler.sh && -f "$pin" ]] \
+            || fail "this State revision has no scripts/ci/install_pinned_compiler.sh or compiler pin"
+          compiler="$(jq -er '"\(.version) \(.sha)"' "$pin")"
+          [[ "$compiler" =~ ^[0-9]+\.[0-9]+\.[0-9]+\ [0-9a-f]{40}$ ]] || fail "the compiler pin is malformed"
+          pytest_pin="$(grep -E '^pytest==[0-9]+(\.[0-9]+)*$' state/requirements-ci.txt)" \
+            || fail "state/requirements-ci.txt pins no pytest"
+          {
+            echo "authority=$authority"
+            echo "compiler=$compiler"
+            echo "pytest=$pytest_pin"
+          } >> "$GITHUB_OUTPUT"
+      - name: Check out Quantum-L9/.github at the locked authority revision (read-only)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: Quantum-L9/.github
+          ref: ${{ steps.pins.outputs.authority }}
+          path: authority
+          token: ${{ secrets.GH_TOKEN }}
+          persist-credentials: false
+      - name: Install the compiler release State pins, verified against the pin
+        run: state/scripts/ci/install_pinned_compiler.sh "$RUNNER_TEMP/sce"
+      - name: Realize the closure (birth-closure)
+        # Before anything is installed from the State checkout, so no build byproduct sits in
+        # the tree the compiler attests.
+        working-directory: state
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/sce/venv/bin/l9-semantic-compiler" birth-closure \
+            --source-root . \
+            --source-revision "$STATE_REVISION" \
+            --output-dir "$RUNNER_TEMP/closure" \
+            --authority-root "$GITHUB_WORKSPACE/authority"
+          test -f "$RUNNER_TEMP/closure/conformance/closure.json"
+      - name: Lay out the runner's work directory
+        run: |
+          set -euo pipefail
+          mkdir -p "$WORK" "$OUT"
+          cp -a "$RUNNER_TEMP/closure/conformance" "$WORK/closure"
+          cp -a state "$WORK/product"
+      - name: Fetch the runtime evidence (l9-deploy Fault Witness artifact)
+        id: evidence
+        if: inputs.fault-witness-run-id != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error::$1"; exit 1; }
+          name="fault-witness-$FAULT_WITNESS_RUN_ID"
+          dir="$RUNNER_TEMP/fault-witness"
+          mkdir -p "$dir/files"
+          gh api "repos/Quantum-L9/l9-deploy/actions/runs/$FAULT_WITNESS_RUN_ID" \
+            --jq '"Fault Witness run: \(.html_url) path=\(.path) head_sha=\(.head_sha) conclusion=\(.conclusion)"'
+          ids="$(gh api --paginate "repos/Quantum-L9/l9-deploy/actions/runs/$FAULT_WITNESS_RUN_ID/artifacts" \
+            --jq ".artifacts[] | select(.name == \"$name\" and .expired == false) | .id")"
+          [[ "$ids" =~ ^[0-9]+$ ]] || fail "run $FAULT_WITNESS_RUN_ID has no single unexpired artifact $name"
+          gh api "repos/Quantum-L9/l9-deploy/actions/artifacts/$ids/zip" > "$dir/artifact.zip"
+          unzip -q "$dir/artifact.zip" -d "$dir/files"
+          evidence="$dir/files/evidence/runtime-evidence.fault-witness.json"
+          [[ -f "$evidence" && ! -L "$evidence" ]] \
+            || fail "artifact $name holds no evidence/runtime-evidence.fault-witness.json"
+          # Byte for byte. The digest is bound by the runner, not here: its refusal is the evidence.
+          cp --no-preserve=mode,ownership "$evidence" "$WORK/runtime-evidence.json"
+          cmp "$evidence" "$WORK/runtime-evidence.json"
+          actual="sha256:$(sha256sum "$WORK/runtime-evidence.json" | cut -d' ' -f1)"
+          echo "runtime evidence file: $actual"
+          echo "bound by the caller:   $RUNTIME_EVIDENCE_DIGEST"
+          echo "artifact zip:          sha256:$(sha256sum "$dir/artifact.zip" | cut -d' ' -f1)"
+      - name: Install l9-conformance and State's runtime dependencies
+        # After the product copy, so the build leaves nothing in work/product. pymongo comes
+        # from State's own `server` extra and pytest from State's requirements-ci.txt.
+        env:
+          PYTEST_PIN: ${{ steps.pins.outputs.pytest }}
+        run: |
+          set -euo pipefail
+          python3 -m venv "$VENV"
+          "$VENV/bin/python" -m pip install --quiet \
+            "$GITHUB_WORKSPACE/conformance" "$GITHUB_WORKSPACE/state[server]" "$PYTEST_PIN"
+          "$VENV/bin/python" -m pip freeze --exclude-editable > "$OUT/pip-freeze.txt"
+      - name: Run l9-conformance-run --qualify
+        id: run
+        working-directory: work
+        run: |
+          # The exit code is data here (1 with a receipt is the normal outcome); the next step judges it.
+          set +e -uo pipefail
+          args=(--qualify --timeout 60)
+          if [[ -n "$FAULT_WITNESS_RUN_ID" ]]; then
+            args+=(--runtime-evidence-digest "$RUNTIME_EVIDENCE_DIGEST")
+          fi
+          PATH="$VENV/bin:$PATH" "$VENV/bin/l9-conformance-run" "${args[@]}" > "$OUT/cli-output.txt" 2>&1
+          code=$?
+          cat "$OUT/cli-output.txt"
+          echo "l9-conformance-run exit code: $code (0 pass, 1 non-pass receipt, 2 refused)"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+      - name: Judge the run
+        env:
+          EXIT_CODE: ${{ steps.run.outputs.code }}
+          AUTHORITY_REVISION: ${{ steps.pins.outputs.authority }}
+          COMPILER_PIN: ${{ steps.pins.outputs.compiler }}
+          CONFORMANCE_REVISION: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$EXIT_CODE" =~ ^[0-9]+$ ]] || { echo "::error::the runner step recorded no exit code"; exit 1; }
+          "$VENV/bin/python" conformance/scripts/qualify_state_verdict.py \
+            --work "$WORK" \
+            --state-revision "$STATE_REVISION" \
+            --exit-code "$EXIT_CODE" \
+            --expect "$EXPECT" \
+            --evidence-digest "$RUNTIME_EVIDENCE_DIGEST" \
+            --cli-output "$OUT/cli-output.txt" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            --fact "l9-conformance revision=$CONFORMANCE_REVISION" \
+            --fact "Compiler pin (version, sha)=$COMPILER_PIN" \
+            --fact "Authority revision (semantics.lock.yaml)=$AUTHORITY_REVISION" \
+            --fact "Fault Witness run id=$FAULT_WITNESS_RUN_ID"
+      - name: Collect the records
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p "$OUT"
+          for file in receipt.json closure/closure.json runtime-evidence.json; do
+            if [[ -f "$WORK/$file" ]]; then cp "$WORK/$file" "$OUT/$(basename "$file")"; fi
+          done
+          cd "$OUT"
+          rm -f SHA256SUMS
+          find . -maxdepth 1 -type f -printf '%f\n' | LC_ALL=C sort \
+            | xargs -r sha256sum > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" SHA256SUMS
+          cat SHA256SUMS
+      - name: Upload the records
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: state-qualification-${{ github.run_id }}
+          path: ${{ runner.temp }}/records
+          if-no-files-found: warn
+          retention-days: 90

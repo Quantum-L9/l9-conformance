@@ -6,7 +6,14 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import qualify_state_cases
 from rehearse import PlanError, declared_harness_root, fetch_pinned, stage_source_subject
+
+# The qualify-state workflow and verdict cases (tests/qualify_state_cases.py) are collected
+# from this module until they can be listed in Repo.mk as a test module of their own.
+globals().update(
+    {name: case for name, case in vars(qualify_state_cases).items() if name.startswith("test_")}
+)
 
 
 def _git(cwd: Path, *args: str) -> str:
