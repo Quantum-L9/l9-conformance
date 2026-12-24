@@ -93,6 +93,10 @@ jobs:
           else
             [[ -z "$RUNTIME_EVIDENCE_DIGEST" ]] \
               || fail "runtime-evidence-digest is given without fault-witness-run-id"
+            # A negative run with no evidence would pass trivially (STATE-BUDGET-002 is unqualified
+            # whenever nothing is bound), so it proves nothing: it needs evidence to refuse.
+            [[ "$EXPECT" == "qualified" ]] \
+              || fail "expect=refused-or-error needs fault-witness-run-id: a negative run must bind evidence"
           fi
           # WORK: the runner's work directory. OUT: the records uploaded at the end.
           {
