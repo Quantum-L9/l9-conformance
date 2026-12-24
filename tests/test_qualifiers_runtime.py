@@ -338,6 +338,114 @@ def test_evidence_about_another_subject_is_an_error(
     assert "different subject" in _error_detail(closure_copy, monkeypatch, _bound(path))
 
 
+# A subject that is not the checked-in closure's: an earlier release of the same product.
+EARLIER_REVISION = "0" * 40
+EARLIER_MANIFEST_DIGEST = "sha256:" + "e" * 64
+OTHER_SUBJECT_VALUES = {
+    "product_ref": "l9.memory",
+    "source_revision": EARLIER_REVISION,
+    "node_artifact_manifest_digest": EARLIER_MANIFEST_DIGEST,
+}
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        ("node_artifact_manifest_digest",),
+        ("source_revision",),
+        ("product_ref",),
+        ("node_artifact_manifest_digest", "source_revision"),
+        ("node_artifact_manifest_digest", "product_ref", "source_revision"),
+    ],
+    ids=lambda fields: "+".join(fields),
+)
+def test_subject_mismatch_names_exactly_the_fields_that_differ(
+    closure_copy: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    fields: tuple[str, ...],
+) -> None:
+    """Each subject field is compared on its own: one wrong field is enough, and only it is named.
+
+    The node-digest-only row is the STATE-G5-BIND non-pass (#37): evidence for the right product
+    and revision, collected against another node artifact manifest.
+    """
+    document = _document(closure_copy)
+    for field in fields:
+        assert document["subject"][field] != OTHER_SUBJECT_VALUES[field]
+        document["subject"][field] = OTHER_SUBJECT_VALUES[field]
+    assert runtime_evidence.input_schema_errors(document) == []
+    path = _write(tmp_path, document)
+    receipt = _run(closure_copy, _bound(path), monkeypatch)
+    verify_receipt(receipt)
+    record = _budget_record(receipt)
+    expected = f"runtime evidence is about a different subject ({', '.join(fields)})"
+    assert record["status"] == "error", record
+    assert record["detail"] == expected
+    assert record["evidence"]["errors"] == [expected]
+    assert record["evidence"]["rules"] == [] and record["evidence"]["governed_attempts"] == 0
+    assert _gate_entry(receipt)["qualification"] == "error"
+    assert receipt["observation_or_outcome"]["birth_gate"]["birth_passable"] is False
+    assert _verdict(receipt) == "unresolved"
+
+
+def test_stale_evidence_from_an_earlier_release_is_refused(
+    closure_copy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Evidence that qualified an earlier release says nothing about this one.
+
+    The document is valid, within budget and correctly bound by digest; only its subject is the
+    earlier release (same product, older revision, older node manifest). A correct digest binds
+    the bytes, never the subject, so it does not rescue the evidence, and the receipt stays about
+    the verified closure subject rather than the one the evidence names.
+    """
+    current = _subject(closure_copy)
+    stale = _document(closure_copy)
+    stale["subject"]["source_revision"] = EARLIER_REVISION
+    stale["subject"]["node_artifact_manifest_digest"] = EARLIER_MANIFEST_DIGEST
+    assert runtime_evidence.input_schema_errors(stale) == []
+    path = _write(tmp_path, stale)
+    bound = _bound(path)
+
+    # The same bytes do qualify the release they were collected for.
+    (earlier,) = runtime_evidence.qualify_obligation(
+        {
+            "obligation_id": OID,
+            "governing_laws": [{"law_ref": LAW, "verification_class": "external_runtime_evidence"}],
+        },
+        product_ref="l9.state",
+        subject={"source_revision": EARLIER_REVISION, "manifest_digest": EARLIER_MANIFEST_DIGEST},
+        loaded=runtime_evidence.load_input(bound),
+        law_statements={LAW: STATEMENT},
+    )
+    assert earlier["status"] == "qualified", earlier["detail"]
+
+    receipt = _run(closure_copy, bound, monkeypatch)
+    verify_receipt(receipt)
+    record = _budget_record(receipt)
+    assert record["status"] == "error", record
+    assert record["detail"] == (
+        "runtime evidence is about a different subject "
+        "(node_artifact_manifest_digest, source_revision)"
+    )
+    # The digest binding held (the bytes are the bound bytes) and still nothing was judged.
+    coordinate = receipt["governing_coordinates"]["runtime_evidence"]
+    assert coordinate["digest"] == coordinate["bound_digest"] == bound.digest
+    assert record["evidence"]["input"] == coordinate
+    assert record["evidence"]["rules"] == [] and record["evidence"]["observed_operations"] == 0
+    assert _gate_entry(receipt)["qualification"] == "error"
+    assert receipt["observation_or_outcome"]["birth_gate"]["birth_passable"] is False
+    assert _verdict(receipt) == "unresolved"
+    # The receipt names the verified closure subject and never the one the evidence claims.
+    subject = receipt["exact_subject_ref"]
+    assert subject["product_ref"] == current["product_ref"]
+    assert subject["node_artifact"]["manifest_digest"] == current["node_artifact_manifest_digest"]
+    text = json.dumps(receipt)
+    assert current["source_revision"] in text
+    assert EARLIER_REVISION not in text
+    assert EARLIER_MANIFEST_DIGEST not in text
+
+
 def test_evidence_for_another_statement_is_an_error(
     closure_copy: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
