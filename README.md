@@ -36,6 +36,10 @@ python3 scripts/check_catalog.py                       # integrity
 python3 scripts/check_catalog.py --law-root <.github>  # plus trace to pinned law
 ```
 
+## Draft successor profile (not admitted)
+
+`l9.fixture-profile/core@2` is a catalog candidate for the same scope as `core@1` (issue #13, [ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md)). It is not in the Quantum-L9/.github `admitted_profiles` ledger. It carries two obligations that cite `semantics/product_kinds.yaml` (`implicit_gate_registration`, `installable_artifact`), neither provable by fixture replay, records what governing semantics do not decide as `unresolved`, and holds product behaviour only as digest-pinned `product_fixture_sets` (none pinned yet). `core@1` is unchanged.
+
 ## Conformance runner and receipts
 
 `scripts/run_conformance.py` verifies every bound digest (conformance IR, fixture IR, catalog profiles, rendered suite, node artifact), runs each case in a fresh temporary directory and process, and emits an `l9-conformance/conformance-receipt@1` receipt (`l9_conformance/schemas/conformance-receipt-1.schema.json`). A receipt is evidence only: it is not admission and grants no authority.
@@ -66,6 +70,18 @@ python3 scripts/run_conformance.py [--timeout SECONDS]   # writes work/receipt.j
 A receipt from an earlier run is removed first, so a refusal (exit 2) leaves none. Other input forms (synthetic IR, a v1 IR with a suite binding) are the Python API (`l9_conformance.runner.RunRequest`) and `scripts/rehearse.py`. Every case the IR plans must be a case of the suite's own case table before anything executes.
 
 Every binding comes from the closure and is verified before anything executes, failing closed on any mismatch or unknown schema/status: the closure fields and contained paths; the conformance IR raw digest and its coordinates (product, fixture IR and closure digests, authority revision, profile refs); the fixture IR semantic digest, subject and `law_index`; the `pytest/v2` suite file set byte-exact and its case table; the node artifact (manifest semantic digest, compilation receipt, exact file set including `birth.artifacts[]`). The product root supplies only the conformance driver harness, bound per ruling D5 (every file under the declared harness root, recorded in `governing_coordinates.harness`); the driver module must hold exactly the closure's `driver_factory.digest`. Cases then run exactly as for a v1 IR (one fresh directory and process per case, verdict from the suite's outcome record cross-checked with JUnit). The receipt records the closure in `governing_coordinates.conformance_closure`. Closures over the v3.40.0 candidate schemas are `candidate_not_admitted`, so the grade is at most `candidate_authority_rehearsal`.
+
+### Dependency closures (`l9.conformance-closure/v2`)
+
+A product consumed by local composition has no node artifact, no Gate action and no driver. Its closure is the successor `l9.conformance-closure/v2` ([ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md) fixes the exact contract): a `subject` of kind `dependency` bound by `l9-conformance/source-subject-manifest@0`, and the suite binding `local-call/v2`, whose bound suite is one case table. The runner's own executor calls each bound `module:callable` in-process with one mapping argument, in a fresh directory and process per case. The work directory needs only `closure/`; no `product/` is read.
+
+- Refused before anything executes: node artifact or driver fields, a node manifest, a Gate action in the fixture IR, a field outside the closed case shape, a surface outside the subject's packages, `--qualify`.
+- A raised exception, a result that is not plain JSON data, an unmet setup precondition or an absent relational path is `error`. An unresolved case is never called. Only a case whose every step ran and every assertion holds is `pass`.
+- The receipt is `l9-conformance/conformance-receipt@3`: `exact_subject_ref.subject`, the executor's bytes (`suite_executor`) and what each bound profile requires (`profile_coverage`). Bound source on the import path is not evidence that a built artifact installs.
+
+### Profile coverage
+
+Resolving a profile proves only that its bytes are the catalog's. On every run, each obligation a bound profile carries must be governed by a conformance IR obligation of the same verification class; otherwise the run refuses. For a dependency closure a profile that pins `product_fixture_sets` must pin exactly the set the closure declares, and a run whose bound profiles declare no obligation (none bound, or only `core@1`) is recorded but is not birth-passable.
 
 ### Birth gate (`observation_or_outcome.birth_gate`)
 

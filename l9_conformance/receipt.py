@@ -47,6 +47,11 @@ SCHEMA_PATH: Final = resource_path(RECEIPT_SCHEMA_RESOURCE)
 SCHEMA_ID_V2: Final = "l9-conformance/conformance-receipt@2"
 RECEIPT_SCHEMA_V2_RESOURCE: Final = "schemas/conformance-receipt-2.schema.json"
 SCHEMA_V2_PATH: Final = resource_path(RECEIPT_SCHEMA_V2_RESOURCE)
+# Successor @3 (ADR-002, issue #13): the receipt of a run over an l9.conformance-closure/v2
+# closure (a dependency subject, executed in-process). @1 and @2 bytes are unchanged.
+SCHEMA_ID_V3: Final = "l9-conformance/conformance-receipt@3"
+RECEIPT_SCHEMA_V3_RESOURCE: Final = "schemas/conformance-receipt-3.schema.json"
+SCHEMA_V3_PATH: Final = resource_path(RECEIPT_SCHEMA_V3_RESOURCE)
 
 Verdict = Literal["pass", "fail", "error", "unresolved"]
 VERDICTS: Final[tuple[Verdict, ...]] = ("pass", "fail", "error", "unresolved")
@@ -69,13 +74,21 @@ def load_schema_v2() -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(SCHEMA_V2_PATH.read_text(encoding="utf-8")))
 
 
+@cache
+def load_schema_v3() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(SCHEMA_V3_PATH.read_text(encoding="utf-8")))
+
+
 def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
-    schema = load_schema_v2() if schema_id == SCHEMA_ID_V2 else load_schema()
+    if schema_id == SCHEMA_ID_V3:
+        schema = load_schema_v3()
+    else:
+        schema = load_schema_v2() if schema_id == SCHEMA_ID_V2 else load_schema()
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 def schema_errors(receipt: Mapping[str, Any]) -> list[str]:
-    """Validate against the schema the receipt names (@2), else @1."""
+    """Validate against the schema the receipt names (@2 or @3), else @1."""
     validator = _validator(receipt.get("schema"))
     raw_errors: list[ValidationError] = list(
         validator.iter_errors(cast(Any, receipt))  # pyright: ignore[reportUnknownMemberType]
@@ -144,11 +157,29 @@ BIRTH_GATE_RULE_QUALIFIED: Final = (
 )
 
 
+# With profile coverage (receipt @3, ADR-002): the same rule, plus the bound profiles must
+# declare at least one obligation. A profile that declares none binds mechanically and proves
+# nothing about the subject, so a run bound only to such profiles is never birth-passable.
+BIRTH_GATE_RULE_COVERAGE: Final = (
+    BIRTH_GATE_RULE + "; and at least one bound profile declares an obligation "
+    "(governing_coordinates.profile_coverage), each of which a conformance IR obligation of "
+    "the same verification class governs"
+)
+NO_PROFILE_OBLIGATION: Final = (
+    "no bound profile declares an obligation: profile coverage proves nothing about the subject"
+)
+
+
 def birth_gate(
     obligations: Iterable[Mapping[str, Any]],
     qualifications: Iterable[Mapping[str, Any]] | None = None,
+    profile_coverage: Iterable[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Derive the birth gate from the recorded obligations (and qualifications) alone.
+
+    ``profile_coverage`` is None for a @1 or @2 receipt: the gate is then exactly the earlier
+    gate. For @3 it is ``governing_coordinates.profile_coverage`` and a run whose bound
+    profiles declare no obligation is not passable.
 
     ``qualifications`` is None for a run that did not qualify: the gate is then exactly the
     pre-qualification gate. Otherwise every open evidence obligation carries the aggregate
@@ -187,15 +218,22 @@ def birth_gate(
             open_obligations.append(entry)
     if not seen:
         reasons.append("no obligation was evaluated")
+    rule = BIRTH_GATE_RULE if statuses is None else BIRTH_GATE_RULE_QUALIFIED
+    if profile_coverage is not None:
+        rule = BIRTH_GATE_RULE_COVERAGE
+        if not any(entry["declared_obligations"] for entry in profile_coverage):
+            reasons.append(NO_PROFILE_OBLIGATION)
     return {
         "birth_passable": not reasons,
         "reasons": reasons,
         "open_evidence_obligations": open_obligations,
-        "rule": BIRTH_GATE_RULE if statuses is None else BIRTH_GATE_RULE_QUALIFIED,
+        "rule": rule,
     }
 
 
-def _verify_verdicts(outcome: Mapping[str, Any]) -> None:
+def _verify_verdicts(
+    outcome: Mapping[str, Any], coverage: list[Mapping[str, Any]] | None = None
+) -> None:
     """Re-derive every obligation verdict from its cases, and the overall verdict."""
     obligations = cast(list[Mapping[str, Any]], outcome["obligations"])
     for obligation in obligations:
@@ -219,8 +257,37 @@ def _verify_verdicts(outcome: Mapping[str, Any]) -> None:
             f"overall_verdict recorded {outcome['overall_verdict']}, derived {derived_overall}"
         )
     records = cast(list[Mapping[str, Any]] | None, outcome.get("qualifications"))
-    if "birth_gate" in outcome and outcome["birth_gate"] != birth_gate(obligations, records):
+    derived_gate = birth_gate(obligations, records, coverage)
+    if "birth_gate" in outcome and outcome["birth_gate"] != derived_gate:
         raise ReceiptInvalid("birth_gate is not derived from the recorded obligations")
+
+
+def _profile_coverage(receipt: Mapping[str, Any]) -> list[Mapping[str, Any]] | None:
+    """A @3 receipt's profile coverage, checked against its own profile list; else None."""
+    if receipt["schema"] != SCHEMA_ID_V3:
+        return None
+    coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
+    coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
+    profiles = cast(list[Mapping[str, Any]], coordinates["profiles"])
+    if [c["ref"] for c in coverage] != [p["ref"] for p in profiles]:
+        raise ReceiptInvalid("profile_coverage does not list exactly the bound profiles")
+    for entry in coverage:
+        if entry["declared_obligations"] != len(cast(list[str], entry["law_refs"])):
+            raise ReceiptInvalid(f"profile_coverage {entry['ref']}: count differs from law_refs")
+    governed = {
+        law["law_ref"]
+        for obligation in cast(
+            list[Mapping[str, Any]], receipt["observation_or_outcome"]["obligations"]
+        )
+        for law in cast(list[Mapping[str, Any]], obligation.get("governing_laws") or [])
+    }
+    for entry in coverage:
+        missing = sorted(set(cast(list[str], entry["law_refs"])) - governed)
+        if missing:
+            raise ReceiptInvalid(
+                f"profile_coverage {entry['ref']}: laws {missing} govern no recorded obligation"
+            )
+    return coverage
 
 
 def verify_receipt(receipt: Mapping[str, Any]) -> None:
@@ -235,14 +302,16 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
         )
     if receipt["receipt_identity"] != IDENTITY_PREFIX + digest:
         raise ReceiptInvalid("receipt_identity is not derived from receipt_digest")
-    _verify_verdicts(cast(Mapping[str, Any], receipt["observation_or_outcome"]))
+    _verify_verdicts(
+        cast(Mapping[str, Any], receipt["observation_or_outcome"]), _profile_coverage(receipt)
+    )
     if "qualifications" in receipt["observation_or_outcome"]:
         try:
             qualifiers.check_records(receipt)
         except qualifiers.QualificationInvalid as exc:
             raise ReceiptInvalid(f"qualification: {exc}") from exc
     coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
-    for block in ("rendered_suite", "harness"):
+    for block in ("rendered_suite", "harness", "suite_executor"):
         if block in coordinates:
             bound = cast(Mapping[str, Any], coordinates[block])
             files = cast(list[dict[str, str]], bound["files"])

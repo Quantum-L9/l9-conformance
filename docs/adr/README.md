@@ -6,3 +6,4 @@ Consequences and Evidence. Accepted ADRs are not rewritten; a later ADR supersed
 | ADR | Title | Status |
 |---|---|---|
 | [ADR-001](ADR-001-sole-receipt-issuer-and-runner-binding.md) | Sole issuer of realization receipts; runner input binding and isolation | Accepted |
+| [ADR-002](ADR-002-dependency-subject-and-in-process-suite-binding.md) | Dependency subject, in-process suite binding, and profile coverage | Proposed |

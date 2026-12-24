@@ -201,3 +201,119 @@ def test_law_trace_refuses_changed_law_bytes(tmp_path: Path) -> None:
     failures: list[str] = []
     _check_law(fixture, law, failures)
     assert any("differs from pinned" in f for f in failures)
+
+
+# ── l9.fixture-profile/core@2: a draft candidate that cites Foundation law directly ──────
+
+CORE_1_DIGEST = "sha256:3d2cb01a2b872215a3e2298b4e3b3d7ae99ecf867d6486f5730a3f98aba2bb2f"
+CORE_2 = "l9.fixture-profile/core@2"
+
+
+def _core_2() -> dict[str, Any]:
+    return yaml.safe_load(
+        (ROOT / "l9_conformance" / "catalog" / "fixture-profile-core-2.yaml").read_text()
+    )
+
+
+def test_core_1_is_unchanged_by_its_draft_successor() -> None:
+    path = ROOT / "l9_conformance" / "catalog" / "fixture-profile-core-1.yaml"
+    assert "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest() == CORE_1_DIGEST
+    index: dict[str, Any] = yaml.safe_load(
+        (ROOT / "l9_conformance" / "catalog" / "INDEX.yaml").read_text()
+    )
+    entries = {p["id"]: p for p in index["profiles"]}
+    assert entries["l9.fixture-profile/core@1"]["digest"] == CORE_1_DIGEST
+    assert entries["l9.fixture-profile/core@1"]["status"] == "published"
+
+
+def test_core_2_is_a_candidate_and_claims_no_admission() -> None:
+    profile = _core_2()
+    index: dict[str, Any] = yaml.safe_load(
+        (ROOT / "l9_conformance" / "catalog" / "INDEX.yaml").read_text()
+    )
+    entry = next(p for p in index["profiles"] if p["id"] == CORE_2)
+    assert entry["status"] == profile["status"] == "candidate"
+    assert profile["lifecycle_stage"] == "candidate"
+    assert profile["publication"]["admitted"] is False
+    assert profile["draft"]["status"] == "draft_not_admitted"
+    assert profile["successor_of"] == "l9.fixture-profile/core@1"
+    core_1 = yaml.safe_load(
+        (ROOT / "l9_conformance" / "catalog" / "fixture-profile-core-1.yaml").read_text()
+    )
+    assert profile["scope"] == core_1["scope"]
+
+
+def test_core_2_carries_no_product_law_and_records_its_unknowns() -> None:
+    profile = _core_2()
+    # Every obligation cites a pinned Quantum-L9/.github law file; none is fixture_replay,
+    # because product behaviour is product law and enters only as a pinned fixture set.
+    pinned = {f["path"] for f in profile["obligation_source"]["law_files"]}
+    assert profile["obligation_source"]["repository"] == "Quantum-L9/.github"
+    for ob in profile["obligations"]:
+        assert ob["law_source"]["path"] in pinned
+        assert ob["law_ref"].startswith("l9.product-kinds/global@1#kinds.dependency.")
+        assert ob["verification_class"] in ("static_inspection", "external_runtime_evidence")
+    assert profile["product_fixture_sets"]["sets"] == []
+    kinds = {u["kind"] for u in profile["unresolved"]}
+    assert kinds == {
+        "verification_class_assignment",
+        "kind_requirement_class_assignment",
+        "product_fixture_set",
+    }
+    for unknown in profile["unresolved"]:
+        assert unknown["resolution_requires"]
+
+
+def _core_2_law_root(tmp_path: Path, *, forbidden: list[str]) -> Path:
+    law = tmp_path / "law"
+    (law / "semantics").mkdir(parents=True)
+    kinds = {
+        "kinds": {
+            "dependency": {"requires": ["installable_artifact"], "forbidden": forbidden},
+        }
+    }
+    (law / "semantics" / "product_kinds.yaml").write_text(yaml.safe_dump(kinds))
+    for name in ("dependency_archetypes.yaml", "binding_catalog.yaml"):
+        (law / "semantics" / name).write_text("{}\n")
+    return law
+
+
+def _pin_core_2_law(root: Path, law: Path) -> None:
+    rel = "l9_conformance/catalog/fixture-profile-core-2.yaml"
+    profile = yaml.safe_load((root / rel).read_text())
+    for entry in profile["obligation_source"]["law_files"]:
+        entry["sha256"] = "sha256:" + hashlib.sha256((law / entry["path"]).read_bytes()).hexdigest()
+    (root / rel).write_text(yaml.safe_dump(profile, sort_keys=False))
+    _rebind(root, rel)
+
+
+def test_core_2_obligations_trace_to_pinned_law(copy_root: Path, tmp_path: Path) -> None:
+    law = _core_2_law_root(tmp_path, forbidden=["implicit_gate_registration"])
+    _pin_core_2_law(copy_root, law)
+    assert not [f for f in check(copy_root, law) if CORE_2 in f]
+
+
+def test_core_2_obligation_absent_from_law_fails_the_trace(copy_root: Path, tmp_path: Path) -> None:
+    law = _core_2_law_root(tmp_path, forbidden=[])
+    _pin_core_2_law(copy_root, law)
+    assert any(
+        "implicit_gate_registration is not in semantics/product_kinds.yaml" in f
+        for f in check(copy_root, law)
+    )
+
+
+def test_core_2_changed_law_bytes_fail_the_trace(copy_root: Path, tmp_path: Path) -> None:
+    law = _core_2_law_root(tmp_path, forbidden=["implicit_gate_registration"])
+    assert any(
+        f"{CORE_2}: law file semantics/product_kinds.yaml sha256 differs" in f
+        for f in check(copy_root, law)
+    )
+
+
+def test_core_2_obligation_outside_the_pinned_law_files_fails(copy_root: Path) -> None:
+    rel = "l9_conformance/catalog/fixture-profile-core-2.yaml"
+    profile = yaml.safe_load((copy_root / rel).read_text())
+    profile["obligations"][0]["law_source"]["path"] = "semantics/invented.yaml"
+    (copy_root / rel).write_text(yaml.safe_dump(profile, sort_keys=False))
+    _rebind(copy_root, rel)
+    assert any("is not a pinned law file" in f for f in check(copy_root))

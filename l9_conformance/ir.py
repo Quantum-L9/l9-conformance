@@ -101,6 +101,9 @@ class ConformanceIR:
     outcome_source: str = "junit"
     # v1 subject.closure_digest, cross-checked against the rendered suite's cases file.
     closure_digest: str | None = None
+    # The suite layout: ``pytest/v2`` (peer-rendered suite) or ``local-call/v2`` (a bound case
+    # table executed by this runner's own in-process executor; ADR-002). None: a synthetic suite.
+    suite_layout: str | None = None
 
 
 def checked_nodeid(nodeid: str) -> str:
