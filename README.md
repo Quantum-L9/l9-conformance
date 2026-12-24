@@ -95,3 +95,33 @@ Test data: `testdata/compiled-closures/` is real compiler output (`PROVENANCE.md
 ### Rehearsal (`scripts/rehearse.py`)
 
 The rehearsal driver takes no path arguments: it reads its plan from the fixed work directory `rehearsal/plan.yaml` (git-ignored) and writes the receipt to `rehearsal/receipt.json`. A plan carrying `out` is refused.
+
+### Qualifying a State revision (`.github/workflows/qualify-state.yml`)
+
+`Qualify L9 State` is the automated form of the hand procedure in `docs/campaigns/CONV-STATE-12-10/STATE-G5-BIND-RUN.md`. It is `workflow_dispatch` only and wraps the existing CLI: it checks out Quantum-L9/l9-state at the given revision and Quantum-L9/.github at the authority revision that State revision locks, installs the compiler State pins (State's `scripts/ci/install_pinned_compiler.sh`), runs `l9-semantic-compiler birth-closure`, lays out the work directory and runs `l9-conformance-run --qualify --timeout 60` from the dispatched ref of this repository. The replay runs on State's in-memory store; no MongoDB is started.
+
+```bash
+# closure and static laws only (STATE-BUDGET-002 stays unqualified: no runtime evidence bound)
+gh workflow run qualify-state.yml -f state-revision=<40-hex l9-state commit>
+# with the runtime evidence of an l9-deploy "Fault Witness" run
+gh workflow run qualify-state.yml -f state-revision=<commit> \
+  -f fault-witness-run-id=<run id> -f runtime-evidence-digest=sha256:<64 hex>
+# a negative run (for example a wrong digest): must be refused or left unqualified
+gh workflow run qualify-state.yml -f state-revision=<commit> \
+  -f fault-witness-run-id=<run id> -f runtime-evidence-digest=sha256:<64 hex> -f expect=refused-or-error
+```
+
+| Input | Meaning |
+|---|---|
+| `state-revision` | required; the l9-state commit to qualify (40 hex digits) |
+| `fault-witness-run-id` | optional; the l9-deploy Fault Witness run whose artifact `fault-witness-<run id>` holds `evidence/runtime-evidence.fault-witness.json`. The file is copied byte for byte to `work/runtime-evidence.json` |
+| `runtime-evidence-digest` | `sha256:<64 hex>` of that file; required exactly when a run id is given. The runner binds it; the workflow prints the file's own sha256 and rejects nothing itself |
+| `expect` | `qualified` (default) or `refused-or-error` |
+
+The job result is decided by `scripts/qualify_state_verdict.py`, which re-verifies the written receipt (`verify_receipt_inputs`, `verify_qualifications`) before reading it. The runner's exit code 1 with a receipt is the normal outcome: `overall_verdict` stays `unresolved` while static and runtime-evidence laws are open.
+
+- `expect=qualified` succeeds when a receipt exists and verifies; its subject is product `l9.state`, the given revision and the closure's `artifact_manifest_digest`; `birth_passable` is true; no obligation is `fail` or `error`; and every qualification is `qualified`. Without a run id, STATE-BUDGET-002 `unqualified` is accepted and the summary says **RUNTIME EVIDENCE NOT BOUND**: that run qualifies the closure and the static laws only. With a run id, STATE-BUDGET-002 must be `qualified` and the receipt must record the given evidence digest.
+- `expect=refused-or-error` succeeds only when the runner refused (exit 2, no receipt) or a verified receipt records STATE-BUDGET-002 as `error` or `unqualified`. `qualified` and `failed` fail the job.
+- A missing or unparseable receipt, a missing field, an unknown verdict or status, or an unexpected exit code fails the job (except the expected refusal).
+
+The step summary lists the inputs, pins, digests, verdict counts and one row per qualification. The artifact `state-qualification-<run id>` holds `receipt.json` (if any), `closure.json`, `runtime-evidence.json` (if any), `cli-output.txt`, `pip-freeze.txt` and `SHA256SUMS`. The workflow needs the organization secret `GH_TOKEN` with read access to l9-state, `.github` and l9-deploy (contents, and Actions artifacts on l9-deploy); it uses it for those reads only and writes nowhere. The result is evidence only: not admission, and it grants no authority.
