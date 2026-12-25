@@ -148,3 +148,25 @@ state_g5_bind:
         detail: "runtime evidence is about a different subject (node_artifact_manifest_digest)"
         evidence_digest: sha256:4554974f2cb4e15c3426368b15cb6fd37f481de3357de506445e943686db662b
   STATE-BUDGET-002: non-pass (no receipt from the documented path; error on manifest digest through the driver)
+# Lane STATE-G5-CLOSE: the first runtime-evidence@1 document whose subject is the closure's own node,
+# judged by the same qualifier code as above (STATE-G5-CLOSE-RUN.md). Entries above stay as recorded.
+state_g5_close:
+  record: STATE-G5-CLOSE-RUN.md
+  evidence:
+    id: l9-deploy-fault-witness-51704898802
+    source: {repository: Quantum-L9/l9-deploy, workflow_run: 51704898802, deployment_run: 51704286195}
+    kind: runtime_evidence_document
+    deployment: C2 production target, image ghcr.io/quantum-l9/l9-state@sha256:3df3731327417e9115c9847d6d2906f025513baf4f60439ad5c8f3bdab22ae75
+    files:
+      - path: STATE-G5-CLOSE/receipts/runtime-evidence.fault-witness.json
+        sha256: sha256:350ba94e98c267daa1547cdcb167cb0519d4f8cb536bd1bc8454b4a1a82922ce
+    declared_subject:
+      product_ref: l9.state
+      source_revision: 884c0750abdf09f0cc01e886ca66ac94c28e41fd
+      node_artifact_manifest_digest: sha256:1a84a4c2bbf6c52c5b7880007e60e7ea309ebfd7003dfc2ed479be12757de0c3
+    producer: {kind: other_external_runtime}
+    obligations: STATE-BUDGET-002
+  subject: {product_ref: l9.state, source_revision: 884c0750abdf09f0cc01e886ca66ac94c28e41fd, node_artifact_manifest_digest: sha256:1a84a4c2bbf6c52c5b7880007e60e7ea309ebfd7003dfc2ed479be12757de0c3}
+  qualifier_commit: 2f51afc8cffebaac904d0f3b55ef88c83e779cb6
+  qualification_run: {repository: Quantum-L9/l9-conformance, workflow_run: 51705102499, receipt: sha256:9fe1325f48f8003c73880bd3c201f2f4b808982b8d5eff8889d5ac1f6a331b00}
+  STATE-BUDGET-002: qualified

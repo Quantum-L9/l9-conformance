@@ -1,0 +1,1 @@
+REFUSED: conformance closure: fixture IR schema l9.fixture-ir/v2 is not the closure schema binding's l9.fixture-ir/v1
