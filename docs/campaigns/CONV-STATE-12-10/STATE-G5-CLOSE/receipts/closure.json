@@ -1,0 +1,97 @@
+{
+ "artifact_dir": "node",
+ "artifact_manifest": "node/evidence/artifact-manifest.yaml",
+ "artifact_manifest_digest": "sha256:1a84a4c2bbf6c52c5b7880007e60e7ea309ebfd7003dfc2ed479be12757de0c3",
+ "authority_revision": "Quantum-L9/.github@218057b03a76f7af51cf51f5cc647831b1de772e",
+ "authority_status": "candidate_not_admitted",
+ "compiler": {
+  "name": "l9-semantic-compiler",
+  "version": "0.24.0"
+ },
+ "driver_factory": {
+  "data_files": [
+   {
+    "path": "contracts/STATE_HARNESS_CONTRACTS.yaml",
+    "sha256": "sha256:6c5323fa4bfad4fe8561edd13b75ffeccf0b6472adf3e7b5bbcc96cbdf36a39f"
+   },
+   {
+    "path": "contracts/STATE_HARNESS_SURFACE.yaml",
+    "sha256": "sha256:445cb49b351d949c72da3e4f08f49a551affba6a5155a8775b678c562133f968"
+   },
+   {
+    "path": "product-topology.yaml",
+    "sha256": "sha256:99a2ce051fbf210ebba382ef085efb122e151d43e949308fb4fa01e1b68df184"
+   }
+  ],
+  "digest": "sha256:632400b81586faaa0659da9191c5550ca93db4f4aede2d3a92d821b80ff08e1e",
+  "driver": "l9_state_conformance_harness.driver:create_driver",
+  "harness_root": "src/l9_state_conformance_harness",
+  "import_root": "src",
+  "module_path": "src/l9_state_conformance_harness/driver.py"
+ },
+ "fixture_ir": "fixture-ir.json",
+ "fixture_ir_digest": "sha256:2d0ac9dd8e3fd9794d67e92aedf0ce808f9fd76f9c16393caf5df78af9fefd0a",
+ "ir": "conformance-ir.json",
+ "ir_digest": "sha256:9e74259fac8e3d23e0a473220d5e2764076cf212ea422f60b59937a32652c1bc",
+ "product_manifest_closure_digest": "sha256:10c885a0609ba20fb9e6ee5378f1327679e35f1f9f0cbcc9081352fc507ec311",
+ "product_ref": "l9.state",
+ "profile_refs": [],
+ "schema": "l9.conformance-closure/v1",
+ "schema_binding": {
+  "authority_status": "candidate_not_admitted",
+  "binding_ref": "l9.binding/conformance-closure@2",
+  "schemas": {
+   "conformance_ir": {
+    "digest": "sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6",
+    "ref": "l9.conformance-ir/v1"
+   },
+   "fixture_ir": {
+    "digest": "sha256:e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f",
+    "ref": "l9.fixture-ir/v2"
+   },
+   "harness_surface": {
+    "digest": "sha256:e7182acefd2d28b25bf057b70a3c034c3be5bff22c86bc0ca919d5737a0efe7b",
+    "ref": "l9.harness-surface/v1"
+   },
+   "harness_surface_v2": {
+    "authority_status": "admitted",
+    "digest": "sha256:7d9cf953db203507eac51fd4af47baae570ba89727f56a9de37e7e2e3b3b5750",
+    "ref": "l9.harness-surface/v2",
+    "source": {
+     "release": "v3.55.0",
+     "release_status": "ADMITTED ADDITIVE SUCCESSOR",
+     "repository": "Quantum-L9/.github",
+     "revision": "88f6f96c2c1d7b61d7be3ede05df603f2174110b"
+    }
+   }
+  },
+  "source": {
+   "release": "v3.40.0",
+   "release_status": "ADDITIVE SUCCESSOR CANDIDATE",
+   "repository": "Quantum-L9/.github",
+   "revision": "41df652bdbe6071feed06e8c21fdf1f4230bf38e"
+  },
+  "successor_of": "l9.binding/conformance-closure@1"
+ },
+ "source_revision": "884c0750abdf09f0cc01e886ca66ac94c28e41fd",
+ "suite_binding": "pytest/v2",
+ "suite_dir": "suite",
+ "suite_files": [
+  {
+   "path": "conftest.py",
+   "sha256": "sha256:0ad9b58e216f9972b43fe27219bf39f795a105f70175c8f6a299f84266428544"
+  },
+  {
+   "path": "l9_conformance_cases.json",
+   "sha256": "sha256:169ead767f75a14c5b5402c895af6754c914432ea94cd08beaf8ef98bc4fa264"
+  },
+  {
+   "path": "l9_conformance_eval.py",
+   "sha256": "sha256:004baaf7e72427fecf351770f59eb34310f83a918a0b573c7a5adebdf82f819f"
+  },
+  {
+   "path": "test_l9_conformance.py",
+   "sha256": "sha256:9f7200f6645522899ffc43c497dd82d49464a3f24ae3d898f04590a0fcc878ec"
+  }
+ ]
+}
