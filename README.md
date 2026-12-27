@@ -93,6 +93,21 @@ l9-conformance-run --qualify --runtime-evidence-digest <printed digest>
 - `authority_status: admitted` is accepted only for a release in `l9_conformance/foundation/foundation-releases.yaml`, which `scripts/pin_foundation_release.py` derives from a Quantum-L9/.github checkout and re-checks.
 - A `local-witness/v1` suite runs the product's own witnesses against its reference ports. Every port stays `unresolved` in the receipt: no provider runs here.
 
+### Websites (`l9.conformance-closure/v4`)
+
+[ADR-004](docs/adr/ADR-004-website-subjects.md) fixes the contract. A website has no case to call, so its closure binds the compiled package and profiles and no suite. Its source is inspected, and two builds of its recorded files are observed outside the run and judged inside it. The receipt is `l9-conformance/conformance-receipt@5`; every obligation stays `unresolved` and carries its qualification.
+
+```bash
+# needs node and npm; the probe runs the site's own build
+python scripts/build_site_closure.py <compiled package> closure \
+  --archetype-ref l9.website-archetype/static-client-site@1 --source-revision <repo>@<revision>
+python -m l9_conformance.site.build_probe closure/closure.json <package-lock.json> runtime-evidence.json   # prints its digest
+l9-conformance-run --qualify --runtime-evidence-digest <printed digest>
+```
+
+- `l9.fixture-profile/core@3` is the website core profile. It is a catalog candidate that no Foundation release admits, so no website receipt is `canonical` yet.
+- Only the site that is built is judged. A deployed origin and visual, accessibility, performance or content quality are not.
+
 ### Profile coverage
 
 Resolving a profile proves only that its bytes are the catalog's. On every run, each obligation a bound profile carries must be governed by a conformance IR obligation of the same verification class; otherwise the run refuses. For a dependency closure a profile that pins `product_fixture_sets` must pin exactly the set the closure declares, and a run whose bound profiles declare no obligation (none bound, or only `core@1`) is recorded but is not birth-passable.

@@ -156,15 +156,19 @@ def check_records(receipt: Mapping[str, Any]) -> None:
     a qualified class must carry exactly one record per governing law (one law-less record
     when it has none), and no other obligation may carry any.
     """
-    from l9_conformance.qualifiers import installation, runtime_evidence, static_inspection
+    from l9_conformance.qualifiers import installation, runtime_evidence, site, static_inspection
 
-    by_kind = "subject" in cast(Mapping[str, Any], receipt["exact_subject_ref"])
+    exact = cast(Mapping[str, Any], receipt["exact_subject_ref"])
+    by_kind = "subject" in exact
+    website = by_kind and cast(Mapping[str, Any], exact["subject"])["kind"] == "website"
     checkers = {
         "static_inspection": static_inspection.check_record,
         "external_runtime_evidence": (
             installation.check_record if by_kind else runtime_evidence.check_record
         ),
     }
+    if website:
+        checkers = dict.fromkeys(checkers, site.check_record)
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     records = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
     obligations = {

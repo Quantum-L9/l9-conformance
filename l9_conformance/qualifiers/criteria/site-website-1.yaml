@@ -1,0 +1,96 @@
+# Criteria for ProductKind website, archetype static-client-site (candidate, ADR-004).
+#
+# Owner: l9-conformance. Kind-level: they apply to every product of the kind and name none.
+# Basis: Quantum-L9/.github v3.64.0 (bd9cf664) semantics/product_kinds.yaml kinds.website and
+# semantics/website_archetypes.yaml l9.website-archetype/static-client-site@1.
+#
+# What is expected is never in the evidence: the files, routes and digests are the ones the
+# receipt binds. Path patterns are shell patterns over the whole path; `*` crosses directories.
+# Text patterns ignore case. Immutable once a receipt cites it: a change is a new @N file.
+schema: l9-conformance/site-criteria@1
+id: l9-conformance/site-criteria/website@1
+owner: l9-conformance
+status: candidate
+product_kind: website
+limitations:
+  - A qualified outcome attests two builds on the recorded toolchain, from the recorded lockfile. The
+    lockfile is the caller's; the package binds only its direct dependencies.
+  - It evidences the site that is built, not the site that is served. Nothing here looks at a deployed
+    origin, a domain or a hosting account.
+  - Static rules read text, comments included, so a mention can be a finding. A module named at run time
+    is a finding in itself. What a third-party dependency does inside the build is not inspected.
+  - The law names no visual, accessibility, performance or content criterion, so none is judged. Those
+    verdicts are the product's own release policy.
+  - The evidence is bound by digest, not signed. It is as trustworthy as the caller who ran the probe.
+laws:
+  - law_ref: l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact
+    statement: A website is a publishable site artifact (kinds.website.requires publishable_site_artifact).
+    verification_class: external_runtime_evidence
+    rules:
+      - id: both-builds-complete
+        kind: builds_complete
+      - id: both-builds-are-identical
+        kind: builds_are_identical
+      - id: the-output-is-static-files
+        kind: output_is_static_files
+  - law_ref: l9.product-kinds/global@1#kinds.website.requires.declared_public_origin
+    statement: A website has a declared public origin (kinds.website.requires declared_public_origin).
+    verification_class: external_runtime_evidence
+    rules:
+      - id: every-page-states-its-address-at-one-origin
+        kind: every_page_states_its_address_at_one_origin
+        # The page a host serves for an address that does not exist has no address of its own.
+        pages_without_an_address: [/404]
+  - law_ref: l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration
+    statement: A website does not register with the Gate implicitly (kinds.website.forbidden implicit_gate_registration).
+    verification_class: static_inspection
+    rules:
+      - id: gate-sdk-package
+        kind: forbidden_package
+        packages: ['*gate-sdk*', '*gate_sdk*', '*node-sdk*', '*node_sdk*', '*constellation-gate*']
+      - id: gate-sdk-import
+        kind: forbidden_pattern
+        include: ['*']
+        pattern: '(?:from|import|require)\s*\(?\s*["''][^"'']*(?:gate[-_]?sdk|node[-_]?sdk|constellation[-_]gate)'
+      - id: gate-registration-name
+        kind: forbidden_pattern
+        include: ['*']
+        pattern: '(?:register[-_]?node|node[-_]?registration|gate[-_]?registration|gate[-_]?client|transport[-_]?packet|create[-_]?node[-_]?app)\b'
+      - id: opaque-import
+        kind: forbidden_pattern
+        include: ['*.astro', '*.ts', '*.tsx', '*.mts', '*.cts', '*.js', '*.jsx', '*.mjs', '*.cjs', '*.vue', '*.svelte']
+        pattern: '\b(?:import|require)\s*\(\s*(?!["''])[^)\s]'
+  - law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes
+    statement: The public routes of a static client site are the declared ones (l9.website-archetype/static-client-site@1
+      properties declared_public_routes).
+    verification_class: external_runtime_evidence
+    rules:
+      - id: every-route-is-served-once
+        kind: every_route_is_served_once
+      - id: every-published-file-is-declared
+        kind: every_published_file_is_declared
+        # Where the site builder puts the scripts, styles and pictures its pages load.
+        asset_directories: [_astro/]
+  - law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution
+    statement: No code runs on a server when a page of a static client site is requested (l9.website-archetype/static-client-site@1
+      forbidden request_time_server_execution).
+    verification_class: static_inspection
+    rules:
+      - id: server-adapter-package
+        kind: forbidden_package
+        packages: ['@astrojs/node', '@astrojs/vercel', '@astrojs/netlify', '@astrojs/cloudflare', '*astro*adapter*']
+      - id: server-output
+        kind: forbidden_pattern
+        include: ['astro.config.*']
+        pattern: '\boutput\s*:\s*(?!["'']static["''])\S|\badapter\s*:'
+      - id: page-rendered-on-request
+        kind: forbidden_pattern
+        include: ['src/*']
+        pattern: '\bprerender\s*=\s*false\b|\bserver:defer\b'
+      - id: server-function-file
+        kind: forbidden_path
+        paths: ['api/*', 'functions/*', 'netlify/*', 'edge-functions/*', 'middleware.*', 'src/middleware*', 'src/actions*', '*_worker.js']
+      - id: server-function-configuration
+        kind: forbidden_key
+        file: vercel.json
+        keys: [functions, builds, crons, routes]

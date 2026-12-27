@@ -23,6 +23,16 @@ profiles:
       - id: l9.fixture/semantic-subsystem-requires-core@1
         path: catalog/fixtures/semantic-subsystem-requires-core.yaml
         digest: sha256:17146b0bf953145ad66e93c3f404eaebbfc2b3fb652ce874b4dbc5a5dcb388bb
+  - id: l9.fixture-profile/core@3
+    status: candidate
+    lifecycle_stage: candidate
+    conformance_class: core
+    path: catalog/fixture-profile-core-3.yaml
+    digest: sha256:e19dbb8f855edcadc4969b15d075f821b569462f196bd46ac462f174345e4ca9
+    membership:
+      - id: l9.fixture/static-client-site-requires-core@1
+        path: catalog/fixtures/static-client-site-requires-core.yaml
+        digest: sha256:49329bf7a4e4a393a4ea425da0492b978aff55fe6d315895ed9f36b0a4cf5427
   - id: l9.fixture-profile/authoritative-state-core@1
     status: candidate
     lifecycle_stage: candidate

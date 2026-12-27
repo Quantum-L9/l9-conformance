@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/site-build-evidence@1",
+  "title": "l9-conformance website build evidence v1",
+  "description": "What was observed when the recorded files of one compiled website were built twice, each time in a new directory (ADR-004). Produced outside the runner by l9_conformance.site.build_probe, supplied to the runner as a file whose sha256 the caller binds. Observation only: it carries no verdict, states no expected result and grants no authority. The website qualifier judges it against the package the receipt binds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "subject", "producer", "toolchain", "observation"],
+  "properties": {
+    "schema": { "const": "l9-conformance/site-build-evidence@1" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_ref", "package_manifest_digest"],
+      "properties": {
+        "product_ref": { "$ref": "#/$defs/nonEmpty" },
+        "package_manifest_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "code_digest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "code_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "toolchain": {
+      "description": "What built the site, the lockfile its dependencies came from included. Recorded, not judged.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/nonEmpty" },
+      "required": ["lockfile_sha256"]
+    },
+    "observation": { "$ref": "#/$defs/observation" }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["builds", "pages"],
+      "properties": {
+        "builds": {
+          "description": "Each build, in order, and every entry it left in its output directory. A link has no digest and is recorded as `link`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["exit_code", "detail", "files"],
+            "properties": {
+              "exit_code": { "type": "integer" },
+              "detail": { "type": "string" },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "sha256"],
+                  "properties": {
+                    "path": { "$ref": "#/$defs/nonEmpty" },
+                    "sha256": { "type": "string", "pattern": "^(link|sha256:[0-9a-f]{64})$" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pages": {
+          "description": "Each HTML file of the first build and every canonical address it states for itself.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "canonical_urls"],
+            "properties": {
+              "path": { "$ref": "#/$defs/nonEmpty" },
+              "canonical_urls": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    }
+  }
+}

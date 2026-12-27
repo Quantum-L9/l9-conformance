@@ -1,0 +1,1013 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/conformance-receipt@5",
+  "title": "l9-conformance conformance receipt v5",
+  "description": "Immutable evidence binding an exact compiled website and its exact conformance closure to what was observed about it. Specializes receipt family l9.receipt/conformance@1 (Quantum-L9/.github semantics/receipt_catalog.yaml). Evidence only: it is not admission, not authorization, and carries no mutable currentness status; currentness is derived by evaluating governing_coordinates. Successor @5 (ADR-004): emitted only by a run over an l9.conformance-closure/v4 closure. A website has no callable surface, so no obligation is replayed and none is ever a pass; each is qualified by inspection of the compiled source or by the recorded observation of two builds. @1 to @4 are unchanged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_type",
+    "receipt_identity",
+    "receipt_digest",
+    "exact_subject_ref",
+    "claim",
+    "governing_coordinates",
+    "observation_or_outcome",
+    "verification_basis",
+    "producer_identity",
+    "evidence_grade",
+    "authority",
+    "emitted_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "l9-conformance/conformance-receipt@5"
+    },
+    "receipt_type": {
+      "const": "l9.receipt/conformance@1"
+    },
+    "receipt_identity": {
+      "type": "string",
+      "pattern": "^l9-conformance/receipt:sha256:[0-9a-f]{64}$"
+    },
+    "receipt_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "exact_subject_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_ref",
+        "subject",
+        "implementation",
+        "package"
+      ],
+      "properties": {
+        "product_ref": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "subject": {
+          "description": "The site's own files, as the compiler emitted them. The package's evidence files are bound by package.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "archetype_ref",
+            "files",
+            "routes",
+            "semantic_inputs",
+            "site_realization_contract"
+          ],
+          "properties": {
+            "kind": {
+              "const": "website"
+            },
+            "archetype_ref": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "files": {
+              "$ref": "#/$defs/fileDigests"
+            },
+            "routes": {
+              "description": "The public routes the compiler declares, each with the source file that yields it.",
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "path",
+                  "output"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "pattern": "^/"
+                  },
+                  "output": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                }
+              }
+            },
+            "semantic_inputs": {
+              "description": "What the site was compiled from, as the compiler recorded it.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ref",
+                  "path",
+                  "digest",
+                  "revision",
+                  "semantic_owner"
+                ],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "path": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "digest": {
+                    "$ref": "#/$defs/digest"
+                  },
+                  "revision": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "semantic_owner": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                }
+              }
+            },
+            "site_realization_contract": {
+              "$ref": "#/$defs/refDigest"
+            }
+          }
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_revision",
+            "source_revision_basis",
+            "bound_source_digest"
+          ],
+          "properties": {
+            "source_revision": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "bound_source_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "source_revision_basis": {
+              "const": "caller_supplied",
+              "description": "No compiler or conformance input attests the product source revision; it is recorded as supplied by the caller. Bound source identity is bound_source_digest."
+            }
+          }
+        },
+        "package": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "product_ref",
+            "manifest_schema",
+            "manifest_digest",
+            "compilation_receipt",
+            "target_binding",
+            "binding_admission",
+            "residual_obligations"
+          ],
+          "properties": {
+            "product_ref": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "manifest_schema": {
+              "const": "l9.semantic-compiler.package-artifact-manifest/v1"
+            },
+            "manifest_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "compilation_receipt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "receipt_identity",
+                "receipt_digest"
+              ],
+              "properties": {
+                "receipt_identity": {
+                  "type": "string",
+                  "pattern": "^l9\\.receipt-instance/[0-9a-f]{64}$"
+                },
+                "receipt_digest": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            },
+            "target_binding": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "binding_admission": {
+              "enum": [
+                "admitted",
+                "pending_admission"
+              ]
+            },
+            "residual_obligations": {
+              "description": "What the compiler states it did not realize, counted and bound. Not evidenced here.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "document_digest",
+                "total"
+              ],
+              "properties": {
+                "document_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim": {
+      "const": "The exact compiled website was judged against the exact obligations of the bound profiles and produced the recorded per-obligation evidence. This receipt does not admit, authorize, or publish the subject."
+    },
+    "governing_coordinates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_authority",
+        "profiles",
+        "conformance_closure",
+        "profile_coverage",
+        "required_conformance_classes",
+        "site_build_evidence"
+      ],
+      "properties": {
+        "canonical_authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "revision",
+            "admitted",
+            "release"
+          ],
+          "properties": {
+            "repository": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "admitted": {
+              "type": "boolean"
+            },
+            "release": {
+              "description": "The recorded admitted Foundation release that proves admitted; null exactly when admitted is false.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "release",
+                    "decision_digest",
+                    "hashes_digest"
+                  ],
+                  "properties": {
+                    "release": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "decision_digest": {
+                      "$ref": "#/$defs/digest"
+                    },
+                    "hashes_digest": {
+                      "$ref": "#/$defs/digest"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/refDigest"
+          }
+        },
+        "conformance_closure": {
+          "description": "The closure the run consumed (l9.conformance-closure/v4), bound by the raw bytes of closure.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "digest",
+            "authority_status",
+            "compiler"
+          ],
+          "properties": {
+            "schema": {
+              "const": "l9.conformance-closure/v4"
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "authority_status": {
+              "enum": [
+                "admitted",
+                "candidate_not_admitted"
+              ]
+            },
+            "compiler": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "version"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                "version": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              }
+            }
+          }
+        },
+        "profile_coverage": {
+          "description": "One entry per bound profile, in governing_coordinates.profiles order: the laws its obligations carry. Every obligation of the receipt is one of these.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "declared_obligations",
+              "law_refs",
+              "conformance_class"
+            ],
+            "properties": {
+              "ref": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "declared_obligations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "law_refs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              },
+              "conformance_class": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "required_conformance_classes": {
+          "description": "The conformance classes the subject's archetype requires at the authority revision, from the recorded admitted release; null when that revision is not recorded or its archetype states none.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "site_build_evidence": {
+          "description": "The build evidence input the run bound; null when none was supplied.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/evidenceInput"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "observation_or_outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligations",
+        "overall_verdict",
+        "birth_gate",
+        "site_build",
+        "qualifications"
+      ],
+      "properties": {
+        "obligations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "obligation_id",
+              "verification_class",
+              "required",
+              "verdict",
+              "reason",
+              "cases",
+              "governing_laws"
+            ],
+            "properties": {
+              "obligation_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "verification_class": {
+                "enum": [
+                  "static_inspection",
+                  "external_runtime_evidence"
+                ]
+              },
+              "required": {
+                "const": true
+              },
+              "verdict": {
+                "const": "unresolved"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "cases": {
+                "type": "array",
+                "maxItems": 0
+              },
+              "governing_laws": {
+                "description": "The profile law the obligation carries.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "law_ref",
+                    "verification_class"
+                  ],
+                  "properties": {
+                    "law_ref": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "verification_class": {
+                      "enum": [
+                        "static_inspection",
+                        "external_runtime_evidence"
+                      ]
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "overall_verdict": {
+          "const": "unresolved"
+        },
+        "birth_gate": {
+          "description": "Derived from this receipt alone and re-derived on verification (ADR-004). Evidence classification only: not admission, grants no authority, and never rewrites an unresolved verdict.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "birth_passable",
+            "reasons",
+            "open_evidence_obligations",
+            "rule"
+          ],
+          "properties": {
+            "birth_passable": {
+              "type": "boolean"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "open_evidence_obligations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "obligation_id",
+                  "law_refs",
+                  "verification_classes",
+                  "qualification"
+                ],
+                "properties": {
+                  "obligation_id": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "law_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/nonEmpty"
+                    }
+                  },
+                  "verification_classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "enum": [
+                        "static_inspection",
+                        "external_runtime_evidence"
+                      ]
+                    }
+                  },
+                  "qualification": {
+                    "$ref": "#/$defs/qualificationStatus"
+                  }
+                }
+              }
+            },
+            "rule": {
+              "const": "birth_passable iff every obligation of the bound profiles is qualified, at least one is declared, evidence_grade is canonical, and every conformance class the subject's archetype requires has a bound profile of that class that declares an obligation; every obligation remains unresolved, because no obligation of a website is proven by fixture replay"
+            }
+          }
+        },
+        "site_build": {
+          "description": "What the bound evidence says was observed, copied from it; null when no evidence was read. The external obligations are judged from it again on verification.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "producer",
+                "toolchain",
+                "observation"
+              ],
+              "properties": {
+                "producer": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "code_digest"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "code_digest": {
+                      "$ref": "#/$defs/digest"
+                    }
+                  }
+                },
+                "toolchain": {
+                  "description": "What built the site, the lockfile its dependencies came from included. Recorded, not judged.",
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "required": [
+                    "lockfile_sha256"
+                  ]
+                },
+                "observation": {
+                  "$ref": "#/$defs/observation"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "qualifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualification"
+          }
+        }
+      }
+    },
+    "verification_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "limitations",
+        "reproduction"
+      ],
+      "properties": {
+        "method": {
+          "const": "source_inspection_and_bound_build_observation"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reproduction": {
+          "$ref": "#/$defs/nonEmpty"
+        }
+      }
+    },
+    "producer_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runner",
+        "version",
+        "code_digest",
+        "receipt_schema_digest",
+        "site_code_digest"
+      ],
+      "properties": {
+        "runner": {
+          "const": "l9-conformance/runner"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "code_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "receipt_schema_digest": {
+          "description": "sha256 of this schema file's bytes as the producer shipped it.",
+          "$ref": "#/$defs/digest"
+        },
+        "site_code_digest": {
+          "description": "Digest of l9_conformance/site and the Foundation release record it recognizes admission by.",
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "evidence_grade": {
+      "enum": [
+        "canonical",
+        "candidate_authority_rehearsal"
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_semantic_authority",
+        "grants_execution_authority",
+        "is_admission"
+      ],
+      "properties": {
+        "grants_semantic_authority": {
+          "const": false
+        },
+        "grants_execution_authority": {
+          "const": false
+        },
+        "is_admission": {
+          "const": false
+        }
+      }
+    },
+    "emitted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "refDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "fileDigests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "sha256": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      }
+    },
+    "qualificationStatus": {
+      "enum": [
+        "qualified",
+        "failed",
+        "error",
+        "unqualified"
+      ]
+    },
+    "qualification": {
+      "description": "Independent qualification evidence for a website obligation (l9_conformance.qualifiers). Separate from the obligation verdict, which it never rewrites; status is derived from the evidence alone and re-checked on verification. Not admission; grants no authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "law_ref",
+        "verification_class",
+        "qualifier",
+        "status",
+        "detail",
+        "evidence",
+        "evidence_digest"
+      ],
+      "properties": {
+        "obligation_id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "law_ref": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "verification_class": {
+          "enum": [
+            "static_inspection",
+            "external_runtime_evidence"
+          ]
+        },
+        "qualifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "code_digest",
+            "criteria_ref",
+            "criteria_digest"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "code_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "criteria_ref": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "criteria_digest": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/qualificationStatus"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/siteEvidence"
+        },
+        "evidence_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "siteEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_digest",
+        "input",
+        "inspected_files",
+        "rules",
+        "findings",
+        "errors"
+      ],
+      "properties": {
+        "statement_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "input": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/evidenceInput"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "inspected_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "sha256": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "kind": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "detail"
+            ],
+            "properties": {
+              "rule_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "detail": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidenceInput": {
+      "description": "A build evidence input as the run bound it: the input schema (ref and packaged digest), the caller-bound sha256 (null when unbound), and the sha256 of the bytes read (null when not read).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_ref",
+        "schema_digest",
+        "bound_digest",
+        "digest"
+      ],
+      "properties": {
+        "schema_ref": {
+          "const": "l9-conformance/site-build-evidence@1"
+        },
+        "schema_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "bound_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "builds",
+        "pages"
+      ],
+      "properties": {
+        "builds": {
+          "description": "Each build, in order, and every entry it left in its output directory. A link has no digest and is recorded as `link`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "exit_code",
+              "detail",
+              "files"
+            ],
+            "properties": {
+              "exit_code": {
+                "type": "integer"
+              },
+              "detail": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "path",
+                    "sha256"
+                  ],
+                  "properties": {
+                    "path": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "pattern": "^(link|sha256:[0-9a-f]{64})$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "pages": {
+          "description": "Each HTML file of the first build and every canonical address it states for itself.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "canonical_urls"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "canonical_urls": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

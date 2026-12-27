@@ -1,0 +1,126 @@
+schema: l9-conformance/fixture-profile@1
+id: l9.fixture-profile/core@3
+status: candidate
+lifecycle_stage: candidate
+conformance_class: core
+successor_of: l9.fixture-profile/core@2
+scope:
+  product_kind: website
+  archetype_ref: l9.website-archetype/static-client-site@1
+owner: l9-conformance
+membership:
+- l9.fixture/static-client-site-requires-core@1
+membership_digests:
+  l9.fixture/static-client-site-requires-core@1: sha256:49329bf7a4e4a393a4ea425da0492b978aff55fe6d315895ed9f36b0a4cf5427
+governing_refs:
+- l9.product-kinds/global@1
+- l9.website-archetypes/global@1
+- l9.conformance-model/global@1
+- l9.contract/conformance-resolution@1
+draft:
+  status: draft_not_admitted
+  statement: Draft core profile for websites (ADR-004). It is a catalog candidate only. It is not in the Quantum-L9/.github
+    admitted_profiles ledger and no admission has been requested or granted. Its bytes may be re-pinned while it is a
+    candidate; once published they are immutable and a change is core@4.
+  relation_to_core_2: l9.fixture-profile/core@2 is the core profile of a dependency and is unchanged. One profile has
+    one scope, so the website profile is the next version of the same class, not an amendment.
+obligation_source:
+  repository: Quantum-L9/.github
+  revision: bd9cf6641f8cd11837c5abce220381539e862227
+  law_files:
+  - path: semantics/product_kinds.yaml
+    artifact_id: l9.product-kinds/global@1
+    sha256: sha256:d4ff8bd06935210519a0e5bc1afd451f801efc3f92a30a952b20b94b6c87510a
+  - path: semantics/website_archetypes.yaml
+    artifact_id: l9.website-archetypes/global@1
+    sha256: sha256:58077e6ff3fb6af8ee343c481a07dfa61c97c174375bdc2fdf1eab1d0e9d0df6
+obligations:
+- id: O-SITE-CORE-PUBLISHABLE-ARTIFACT
+  law_ref: l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.website.requires
+    member: publishable_site_artifact
+  statement: A website is a publishable site artifact (kinds.website.requires publishable_site_artifact).
+  verification_class: external_runtime_evidence
+- id: O-SITE-CORE-DECLARED-ORIGIN
+  law_ref: l9.product-kinds/global@1#kinds.website.requires.declared_public_origin
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.website.requires
+    member: declared_public_origin
+  statement: A website has a declared public origin (kinds.website.requires declared_public_origin).
+  verification_class: external_runtime_evidence
+- id: O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION
+  law_ref: l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.website.forbidden
+    member: implicit_gate_registration
+  statement: A website does not register with the Gate implicitly (kinds.website.forbidden implicit_gate_registration).
+  verification_class: static_inspection
+- id: O-SITE-CORE-DECLARED-ROUTES
+  law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes
+  law_source:
+    path: semantics/website_archetypes.yaml
+    selector:
+    - archetypes
+    - id: l9.website-archetype/static-client-site@1
+    - properties
+    member: declared_public_routes
+  statement: The public routes of a static client site are the declared ones (l9.website-archetype/static-client-site@1
+    properties declared_public_routes).
+  verification_class: external_runtime_evidence
+- id: O-SITE-CORE-NO-REQUEST-TIME-EXECUTION
+  law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution
+  law_source:
+    path: semantics/website_archetypes.yaml
+    selector:
+    - archetypes
+    - id: l9.website-archetype/static-client-site@1
+    - forbidden
+    member: request_time_server_execution
+  statement: No code runs on a server when a page of a static client site is requested (l9.website-archetype/static-client-site@1
+    forbidden request_time_server_execution).
+  verification_class: static_inspection
+unresolved: []
+verification_class_ruling:
+  resolves: U-SITE-CORE-1
+  statement: Governing semantics state the five laws above and assign none a verification class. l9-conformance owns
+    executable conformance (semantics/conformance_model.yaml l9_conformance_owns) and assigns them. What the compiled
+    source must not contain is decided by static_inspection. Whether the source builds, what it builds into, and which
+    routes and addresses the built pages have are observed outside the fixture harness, so they are external_runtime_evidence.
+    A website has no callable surface, so none is fixture replay. All five stay unresolved in every receipt and are qualified,
+    never passed, by l9-conformance/site-criteria/website@1.
+  ruled_by: l9-conformance (ADR-004; in force when the owner accepts it)
+kind_requirements_scope:
+  resolves: U-SITE-CORE-2
+  ruling: out_of_class_profile_scope
+  statement: The requirements below are either identity law, which the product topology and admission decide, or need
+    evidence a compiled site and its build do not contain. This profile carries none of them as an obligation. They remain
+    requirements of the kind and the archetype; this profile neither verifies nor waives them.
+  ruled_by: l9-conformance (ADR-004; in force when the owner accepts it)
+  unassigned_requirements:
+    kinds.website.requires:
+    - no_independent_constellation_runtime_identity
+    - actor_identity_when_consequential_authorship_exists
+    - surface_identity_when_local_surface_affects_governance_or_projection
+    kinds.website.forbidden:
+    - independent_constellation_identity_as_website
+    - inter_product_capability_invocation_as_canonical_consumption
+    - provider_identity_as_product_identity
+    l9.website-archetype/static-client-site@1.properties:
+    - declared_client_subject
+    - static_delivery
+    - independent_release_identity
+    l9.website-archetype/static-client-site@1.forbidden:
+    - provider_becomes_semantic_owner
+publication:
+  canonical_identity: l9.fixture-profile/core@3
+  immutable_prior_versions: true
+  admitted: false
+does_not_own:
+- global_constitutional_law
+- website_content_or_claims
+- website_quality_release_policy
+- product_release_admission

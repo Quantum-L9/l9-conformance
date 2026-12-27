@@ -58,6 +58,11 @@ SCHEMA_V3_PATH: Final = resource_path(RECEIPT_SCHEMA_V3_RESOURCE)
 SCHEMA_ID_V4: Final = "l9-conformance/conformance-receipt@4"
 RECEIPT_SCHEMA_V4_RESOURCE: Final = "schemas/conformance-receipt-4.schema.json"
 SCHEMA_V4_PATH: Final = resource_path(RECEIPT_SCHEMA_V4_RESOURCE)
+# Successor @5 (ADR-004): the receipt of a run over an l9.conformance-closure/v4 closure (a
+# compiled website). @1 to @4 bytes are unchanged. l9_conformance.site builds and verifies it.
+SCHEMA_ID_V5: Final = "l9-conformance/conformance-receipt@5"
+RECEIPT_SCHEMA_V5_RESOURCE: Final = "schemas/conformance-receipt-5.schema.json"
+SCHEMA_V5_PATH: Final = resource_path(RECEIPT_SCHEMA_V5_RESOURCE)
 
 Verdict = Literal["pass", "fail", "error", "unresolved"]
 VERDICTS: Final[tuple[Verdict, ...]] = ("pass", "fail", "error", "unresolved")
@@ -90,8 +95,15 @@ def load_schema_v4() -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(SCHEMA_V4_PATH.read_text(encoding="utf-8")))
 
 
+@cache
+def load_schema_v5() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(SCHEMA_V5_PATH.read_text(encoding="utf-8")))
+
+
 def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
-    if schema_id in (SCHEMA_ID_V3, SCHEMA_ID_V4):
+    if schema_id == SCHEMA_ID_V5:
+        schema = load_schema_v5()
+    elif schema_id in (SCHEMA_ID_V3, SCHEMA_ID_V4):
         schema = load_schema_v3() if schema_id == SCHEMA_ID_V3 else load_schema_v4()
     else:
         schema = load_schema_v2() if schema_id == SCHEMA_ID_V2 else load_schema()
@@ -99,7 +111,7 @@ def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
 
 
 def schema_errors(receipt: Mapping[str, Any]) -> list[str]:
-    """Validate against the schema the receipt names (@2, @3 or @4), else @1."""
+    """Validate against the schema the receipt names (@2 to @5), else @1."""
     validator = _validator(receipt.get("schema"))
     raw_errors: list[ValidationError] = list(
         validator.iter_errors(cast(Any, receipt))  # pyright: ignore[reportUnknownMemberType]
@@ -601,6 +613,11 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
         )
     if receipt["receipt_identity"] != IDENTITY_PREFIX + digest:
         raise ReceiptInvalid("receipt_identity is not derived from receipt_digest")
+    if receipt["schema"] == SCHEMA_ID_V5:
+        from l9_conformance.site.receipt import verify_body
+
+        verify_body(receipt)
+        return
     coverage = _profile_coverage(receipt)
     composed = receipt["schema"] == SCHEMA_ID_V4
     if coverage is not None:

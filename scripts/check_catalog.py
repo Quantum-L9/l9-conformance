@@ -96,14 +96,28 @@ def _check_law(fixture: Mapping[str, Any], law_root: Path, failures: list[str]) 
 VERIFICATION_CLASSES = ("fixture_replay", "static_inspection", "external_runtime_evidence")
 
 
-def _selected(document: Any, selector: str) -> Any:
-    """The value at a dotted selector of a law file, or None when a segment is absent."""
+def _selected(document: Any, selector: Any) -> Any:
+    """The value at a selector of a law file, or None when a segment is absent. A selector is a
+    dotted path, or a list of keys and ``{id: <id>}`` entries for a file that holds a list."""
+    parts = cast(list[Any], selector) if isinstance(selector, list) else str(selector).split(".")
     current = document
-    for part in selector.split("."):
-        if not isinstance(current, Mapping) or part not in current:
+    for part in parts:
+        if isinstance(part, dict):
+            wanted = cast(dict[str, Any], part).get("id")
+            entries = cast(list[Any], current) if isinstance(current, list) else []
+            found = [e for e in entries if _entry_id(e) == wanted]
+            if len(found) != 1:
+                return None
+            current = found[0]
+        elif isinstance(current, Mapping) and part in current:
+            current = cast(Mapping[str, Any], current)[str(part)]
+        else:
             return None
-        current = cast(Mapping[str, Any], current)[part]
     return current
+
+
+def _entry_id(entry: Any) -> Any:
+    return cast(Mapping[str, Any], entry).get("id") if isinstance(entry, Mapping) else None
 
 
 def _check_profile_law(
@@ -145,7 +159,7 @@ def _check_profile_law(
             or _sha(law_root / rel) != pinned[rel]
         ):
             continue
-        members = _selected(_yaml(law_root / rel), str(law.get("selector")))
+        members = _selected(_yaml(law_root / rel), law.get("selector"))
         member, selector = law.get("member"), law.get("selector")
         if not isinstance(members, list) or member not in cast(list[Any], members):
             failures.append(f"{pid}: obligation {oid}: {member} is not in {rel} {selector}")

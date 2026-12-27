@@ -48,7 +48,8 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_receipt_schema.py \
 	tests/test_rehearse.py \
 	tests/test_repo_test_paths.py \
-	tests/test_runner.py
+	tests/test_runner.py \
+	tests/test_site.py
 
 REPO_TEST_FULL_ONLY_PATHS := \
 	tests/test_closure.py \
