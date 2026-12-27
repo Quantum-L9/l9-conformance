@@ -24,9 +24,15 @@ from test_composed_closure import (
     ledger,  # pyright: ignore[reportUnusedImport]  # noqa: F401
 )
 
+from l9_conformance.closure import FIXTURE_IR_SCHEMAS
 from l9_conformance.composed import authority
 from l9_conformance.qualifiers import installation
-from l9_conformance.receipt import ReceiptInvalid, composed_birth_gate, verify_receipt
+from l9_conformance.receipt import (
+    FIXTURE_IR_REFS,
+    ReceiptInvalid,
+    composed_birth_gate,
+    verify_receipt,
+)
 
 Ledger = Callable[..., None]
 
@@ -296,3 +302,30 @@ def test_reading_package_data_is_not_an_opaque_import(
         q for q in _outcome(receipt)["qualifications"] if q["qualifier"]["id"].count("static")
     )
     assert record["status"] == status
+
+
+@pytest.mark.parametrize("schema", ["l9.fixture-ir/v1", "l9.fixture-ir/v2"])
+def test_an_admitted_core_may_bind_either_fixture_ir(
+    tmp_path: Path,
+    ledger: Ledger,  # noqa: F811
+    schema: str,
+) -> None:
+    """0.4.0 refused its own receipt for an admitted package with a v2 fixture IR."""
+    receipt = _qualified_core(tmp_path, ledger, Spec(profile=True, fixture_ir=schema))
+    assert receipt["evidence_grade"] == "canonical"
+    assert _outcome(receipt)["birth_gate"]["birth_passable"] is True
+
+
+def test_every_fixture_ir_a_closure_may_bind_is_known_to_the_receipt() -> None:
+    assert FIXTURE_IR_REFS == FIXTURE_IR_SCHEMAS
+
+
+def test_an_admitted_authority_without_a_fixture_ir_is_invalid(
+    tmp_path: Path,
+    ledger: Ledger,  # noqa: F811
+) -> None:
+    def drop(changed: Doc) -> None:
+        sources = changed["governing_coordinates"]["semantic_source_digests"]
+        sources[:] = [s for s in sources if not s["ref"].startswith("l9.fixture-ir/")]
+
+    _invalid(_qualified_core(tmp_path, ledger), drop, "an admitted authority binds the schemas")

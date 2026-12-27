@@ -1,0 +1,130 @@
+{
+ "archetype_ref": "l9.dependency-archetype/semantic-subsystem@1",
+ "birth_class": {
+  "basis": null,
+  "unknown": {
+   "field": "repository.birth_class",
+   "kind": "birth_class_undeclared",
+   "reason": "product kind 'dependency' has no birth class rule; declare repository.birth_class"
+  },
+  "value": null
+ },
+ "compiler": {
+  "name": "l9-semantic-compiler",
+  "version": "0.24.0"
+ },
+ "conformance": {
+  "admission_candidates": [
+   {
+    "bound_in_profile_refs": true,
+    "conformance_class": "core",
+    "profile_ref": "l9.fixture-profile/core@2",
+    "profile_source": "product-topology: unknowns.non_material[ADS-CONFORMANCE-PROFILE].decided_profile_identities.by_class",
+    "scope": {
+     "archetype_ref": "l9.dependency-archetype/semantic-subsystem@1",
+     "product_kind": "dependency"
+    },
+    "unknown": null
+   }
+  ],
+  "basis": "product-topology: conformance.final_conformance_required",
+  "birth_package": {
+   "artifacts": [
+    {
+     "digest": "sha256:d1c82d7b17af500e544694aa1c678f555e9323af22e338d83c81a7679d9df1a5",
+     "path": ".l9/architecture.yaml"
+    },
+    {
+     "digest": "sha256:3ada50ea11c6f305b1e1a897d8da6ab2f3b339602242de6db50af5515eee9dc4",
+     "path": ".l9/ci.json"
+    },
+    {
+     "digest": "sha256:610e08d9d66da05476b4b457de3f8be1b4fd3b023e9ad9c04a9ceceff775a07c",
+     "path": ".l9/ownership.yaml"
+    },
+    {
+     "digest": "sha256:f42a284a2fdbe7cb8fcca642af7a05a4a8eb580684c2afd5ed7aaeb7dad741e0",
+     "path": ".l9/repo-contracts.json"
+    },
+    {
+     "digest": "sha256:1f263a4f0ebe19769fa8bb9a8b527d89cbb28a8f3fa7c28f80c3dafc88ee560c",
+     "path": "AGENTS.md"
+    },
+    {
+     "digest": "sha256:b86ef71ad4591c8b1f9c53b07fe3c8a1f8a344763a77df4945bd89845d02a1ec",
+     "path": "ARCHITECTURE.md"
+    },
+    {
+     "digest": "sha256:36d18f678897a7421d1357bf7f9f2789306e7e174d618d1932b7c2f35f46eec3",
+     "path": "README.md"
+    },
+    {
+     "digest": "sha256:ca172791bccf2f145dc6f5ac06d21634d2a098b29343c4ff0157e854860844b0",
+     "path": "llm.txt"
+    }
+   ],
+   "unknowns": [
+    {
+     "blocks": "Repo.mk",
+     "field": "commands.validate",
+     "reason": "no validation command is declared"
+    },
+    {
+     "blocks": "CLAUDE.md",
+     "field": "commands.validate",
+     "reason": "the RepositorySpec declares no validation command"
+    },
+    {
+     "blocks": ".l9/repo-contracts.json tooling_profile",
+     "field": "distribution.artifact_forms",
+     "reason": "the ProductTopology declares no distribution.artifact_forms"
+    },
+    {
+     "blocks": ".l9/architecture.yaml identity.description",
+     "field": "mission.summary",
+     "reason": "the RepositorySpec declares no mission summary"
+    },
+    {
+     "blocks": ".l9/architecture.yaml metadata.role, identity.role",
+     "field": "repository.role",
+     "reason": "no admitted record determines a repository role for product kind 'dependency'"
+    }
+   ]
+  },
+  "closure": "conformance/closure.json",
+  "declared_witnesses": {
+   "carried": {},
+   "declared": 0,
+   "malformed": [],
+   "source": "workflow-spec: validation.witnesses",
+   "unresolved": []
+  },
+  "package": {
+   "manifest_digest": "sha256:bde6a8d7a0332236fddf38a094ea68521ad8dea2a40deb4ed924a18933113d16",
+   "path": "conformance/package"
+  },
+  "profile_refs": [
+   "l9.fixture-profile/core@2"
+  ],
+  "required": true,
+  "required_classes": [
+   "core"
+  ],
+  "subject_evidence": {
+   "digest": "sha256:63ca39b5c986e673e9967b18798516e1bdca2fdd1d6c2099c94486068704f1a1",
+   "path": "conformance/subject-evidence.json"
+  },
+  "suite_binding": "local-call/v2",
+  "unknowns": [
+   {
+    "code": "fixture_ir_states_no_programmatic_surface",
+    "detail": "l9.schema/fixture-ir requires at least one interface action and admits no other case operation; this fixture IR carries none and its case operations are the product's public programmatic surface ids",
+    "field": "fixture_ir.interface_surface.actions",
+    "owner": "Quantum-L9/.github"
+   }
+  ]
+ },
+ "product_kind": "dependency",
+ "product_ref": "l9.advertising-bot",
+ "schema": "l9.semantic-compiler.birth-requirements/v1"
+}

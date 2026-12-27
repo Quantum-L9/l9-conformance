@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: a receipt for an admitted package that binds `l9.fixture-ir/v2` was refused as invalid, so the
+  run ended without one. 0.4.0 accepted `l9.fixture-ir/v1` only.
 - Website subjects (ADR-004, campaign WB-SCE-CANONICAL-REALIZATION-01). Closures v1 to v3, receipts
   @1 to @4 and profiles core@1 and core@2 are unchanged.
   - Successor closure `l9.conformance-closure/v4` for a subject of kind `website`: it binds the
