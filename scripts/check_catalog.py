@@ -7,8 +7,9 @@ Always checked (offline):
   * profile id/class/membership in the file match the INDEX entry;
   * profile membership_digests (when present) match the fixture bytes;
   * each fixture's conformance_class equals its profile's class, is listed in
-    observable.required_conformance_classes, and is the expected result.
-
+    observable.required_conformance_classes, and is the expected result;
+  * every product fixture set the index pins names a profile that defers to the index and
+    has exact coordinates, one set per product;
   * for a profile whose ``obligation_source`` pins ``law_files`` (obligations that cite
     Quantum-L9/.github law directly): every obligation has a unique id, a ``law_ref``, a
     known ``verification_class`` and a ``law_source`` naming one of the pinned files.
@@ -25,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import re
 import sys
 from collections.abc import Mapping
 from pathlib import Path
@@ -149,6 +151,36 @@ def _check_profile_law(
             failures.append(f"{pid}: obligation {oid}: {member} is not in {rel} {selector}")
 
 
+FIXTURE_SET_KEYS = (
+    *("product_ref", "repository", "revision", "declared_at"),
+    *("ref", "path", "digest", "product_status"),
+)
+
+
+def _check_fixture_sets(
+    index: Mapping[str, Any], profiles: Mapping[str, Mapping[str, Any]], failures: list[str]
+) -> None:
+    """Product fixture sets the index pins: a known profile that defers to the index, a whole
+    entry with exact coordinates, and one set per product."""
+    pinned = cast(Mapping[str, Any], index.get("product_fixture_sets") or {})
+    for pid, sets in pinned.items():
+        block = cast(Mapping[str, Any], (profiles.get(pid) or {}).get("product_fixture_sets") or {})
+        if block.get("pinned_in") != "catalog_index" or "sets" in block:
+            failures.append(f"product_fixture_sets: {pid} does not defer to the catalog index")
+        seen: set[str] = set()
+        for entry in cast(list[Mapping[str, Any]], sets or []):
+            product = str(entry.get("product_ref"))
+            if set(entry) != set(FIXTURE_SET_KEYS) or not all(entry.values()):
+                failures.append(f"{pid}: fixture set of {product} is not {list(FIXTURE_SET_KEYS)}")
+            if product in seen:
+                failures.append(f"{pid}: {product} has more than one fixture set")
+            seen.add(product)
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", str(entry.get("digest"))):
+                failures.append(f"{pid}: fixture set of {product} has no sha256 digest")
+            if not re.fullmatch(r"[0-9a-f]{40}", str(entry.get("revision"))):
+                failures.append(f"{pid}: fixture set of {product} has no exact revision")
+
+
 def check(root: Path, law_root: Path | None = None) -> list[str]:
     failures: list[str] = []
     # INDEX entry paths are relative to the package directory; SHA256SUMS paths to the root.
@@ -156,6 +188,7 @@ def check(root: Path, law_root: Path | None = None) -> list[str]:
     index = _yaml(package / "catalog" / "INDEX.yaml")
     sums = _sums(root)
     listed: set[str] = set()
+    profiles: dict[str, Mapping[str, Any]] = {}
 
     def bound(index_rel: str, digest: str, what: str) -> bool:
         rel = f"{PACKAGE}/{index_rel}"
@@ -176,6 +209,7 @@ def check(root: Path, law_root: Path | None = None) -> list[str]:
         if not bound(str(entry["path"]), str(entry["digest"]), pid):
             continue
         profile = _yaml(package / str(entry["path"]))
+        profiles[pid] = profile
         if profile.get("id") != pid:
             failures.append(f"{pid}: file id {profile.get('id')} differs")
         if profile.get("conformance_class") != entry.get("conformance_class"):
@@ -210,6 +244,7 @@ def check(root: Path, law_root: Path | None = None) -> list[str]:
                 failures.append(f"{fid}: expected result is not class {cls}")
             if law_root is not None:
                 _check_law(fixture, law_root, failures)
+    _check_fixture_sets(index, profiles, failures)
     for rel in sorted(set(sums) - listed):
         failures.append(f"SHA256SUMS lists {rel}, which no INDEX entry binds")
     return failures

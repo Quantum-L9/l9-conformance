@@ -19,26 +19,26 @@ governing_refs:
 - l9.contract/conformance-resolution@1
 draft:
   status: draft_not_admitted
-  statement: 'Draft successor of l9.fixture-profile/core@1 for issue #13 (ADR-002). It is a catalog candidate only.
-    It is not in the Quantum-L9/.github admitted_profiles ledger, no admission has been requested or granted, and
-    it carries unresolved entries, so it is not admissible as written. Its bytes may be re-pinned while it is a
-    candidate; once published they are immutable and a change is core@3.'
+  statement: 'Draft successor of l9.fixture-profile/core@1 for issue #13 (ADR-002, completed by ADR-003). It is
+    a catalog candidate only. It is not in the Quantum-L9/.github admitted_profiles ledger and no admission has
+    been requested or granted. Its bytes may be re-pinned while it is a candidate; once published they are
+    immutable and a change is core@3.'
   relation_to_core_1: l9.fixture-profile/core@1 stays published, resolvable and byte-identical. It carries no obligation,
     so a run bound only to it proves nothing about a subject; the runner records that and does not count such a
-    run birth-passable (receipt @3 profile_coverage).
+    run birth-passable (receipt @3 and @4 profile_coverage).
 obligation_source:
   repository: Quantum-L9/.github
-  revision: 1eeddcc0544e926acde7c81e6c2cc8c0c8ee4a3e
+  revision: bd9cf6641f8cd11837c5abce220381539e862227
   law_files:
   - path: semantics/product_kinds.yaml
     artifact_id: l9.product-kinds/global@1
-    sha256: sha256:294ae7a47b93619bd655619874d962b244e5c027eb6dd31ea508c53d129ace13
+    sha256: sha256:d4ff8bd06935210519a0e5bc1afd451f801efc3f92a30a952b20b94b6c87510a
   - path: semantics/dependency_archetypes.yaml
     artifact_id: l9.dependency-archetypes/global@1
     sha256: sha256:31d846c51c4f83c87c3ce697e720e73921d108a1946ed81e121f7bfa61e0a8d7
   - path: semantics/binding_catalog.yaml
     artifact_id: l9.binding-catalog/global@1
-    sha256: sha256:e5e19b38cf3e11c6cec350b340c5bbbf30dcebad07a6b6d13e6c320b01f55bbc
+    sha256: sha256:39c4219d47ecac9ca48cb3923738af1bcc2e300044e4573bb4c169795060f66c
 obligations:
 - id: O-DEP-CORE-NO-IMPLICIT-GATE-REGISTRATION
   law_ref: l9.product-kinds/global@1#kinds.dependency.forbidden.implicit_gate_registration
@@ -48,7 +48,7 @@ obligations:
     member: implicit_gate_registration
   statement: A dependency does not register with the Gate implicitly (kinds.dependency.forbidden implicit_gate_registration;
     also forbidden by l9.dependency-archetype/semantic-subsystem@1).
-  routed_to_conformance_by: 'semantics/binding_catalog.yaml l9.binding/python-dependency-package@1 selection.gate_exposure:
+  routed_to_conformance_by: 'semantics/binding_catalog.yaml l9.binding/python-dependency-package@2 selection.gate_exposure:
     the dependency kind''s forbidden implicit_gate_registration stays in force on every outcome that is not refused,
     as an unresolved realization requirement that only realization conformance discharges.'
   verification_class: static_inspection
@@ -59,26 +59,31 @@ obligations:
     selector: kinds.dependency.requires
     member: installable_artifact
   statement: A dependency is an installable artifact (kinds.dependency.requires installable_artifact).
-  routed_to_conformance_by: 'semantics/binding_catalog.yaml l9.binding/python-dependency-package@1 rules: installable_artifact
+  routed_to_conformance_by: 'semantics/binding_catalog.yaml l9.binding/python-dependency-package@2 rules: installable_artifact
     is realized only through exactly l9.binding/repository-operations-pyproject@1, otherwise it is an unresolved
     realization; final conformance is required before generated artifacts count as realized.'
   not_evidenced_by_this_runner: The runner executes a dependency as bound source on the import path (l9-conformance/source-subject-manifest@0).
-    That is not evidence that a built artifact installs.
+    That is not evidence that a built artifact installs; an l9-conformance/installation-evidence@1 document is.
   verification_class: external_runtime_evidence
-unresolved:
-- id: U-DEP-CORE-1
-  kind: verification_class_assignment
+unresolved: []
+verification_class_ruling:
+  resolves: U-DEP-CORE-1
   statement: Governing semantics state the two obligations above and route them to realization conformance, but
-    assign neither a verification class. static_inspection and external_runtime_evidence are this draft's assignment.
-    Neither class is executed by fixture replay, so both stay unresolved open evidence in every receipt until a
-    qualifier with pinned criteria exists; none exists for a dependency subject.
-  resolution_requires: A recorded l9-conformance owner ruling on the verification class of each obligation, or governing
-    semantics that assign one.
-- id: U-DEP-CORE-2
-  kind: kind_requirement_class_assignment
+    assign neither a verification class. l9-conformance owns executable conformance (semantics/conformance_model.yaml
+    l9_conformance_owns) and assigns them. What bound source does not contain is decided by static_inspection;
+    whether a built artifact installs is observed outside the fixture harness, so it is external_runtime_evidence.
+    Neither is executed by fixture replay. Both stay unresolved in every receipt and are qualified, never passed,
+    by l9-conformance/static-inspection-criteria/dependency@1 and l9-conformance/installation-criteria/dependency@1.
+  ruled_by: l9-conformance (ADR-003; in force when the owner accepts it)
+kind_requirements_scope:
+  resolves: U-DEP-CORE-2
+  ruling: out_of_class_profile_scope
   statement: Governing semantics name the conformance class the archetype requires (core) but assign none of the
-    requirements below to it, state no verification class for them, and route none of them to conformance. This
-    draft carries none of them as an obligation; it neither verifies nor waives them.
+    requirements below to it, state no verification class for them, and route none of them to conformance, so this
+    class profile carries none of them as an obligation. They remain requirements of the kind and the archetype;
+    this profile neither verifies nor waives them. The route is that of l9.fixture-profile/authoritative-state-core@1
+    U-AS-CORE-2.
+  ruled_by: l9-conformance (ADR-003; in force when the owner accepts it)
   unassigned_requirements:
     kinds.dependency.requires:
     - public_programmatic_contract
@@ -93,32 +98,14 @@ unresolved:
     l9.dependency-archetype/semantic-subsystem@1.forbidden:
     - consumer_semantic_ownership_capture
     - provider_becomes_semantic_owner
-  resolution_requires: Governing semantics that assign each requirement to a conformance class with a verification
-    class, or a recorded owner scope ruling (the route by which l9.fixture-profile/authoritative-state-core@1 U-AS-CORE-2
-    was resolved as out_of_class_profile_scope).
-- id: U-DEP-CORE-3
-  kind: product_fixture_set
-  statement: No product fixture set is pinned. Behaviour through a product's public programmatic contract is product
-    law, never law of this profile; it enters only as a product-declared, digest-bound fixture set below. Until
-    a product's set is pinned, the runner refuses to run that product under this profile.
-  resolution_requires: The product declares its fixture set (topology conformance.fixture_case_refs) and l9-conformance
-    pins its repository, revision, path and raw sha256 under product_fixture_sets.sets.
 product_fixture_sets:
-  statement: One entry per product of this scope. An entry binds the product-declared fixture document the product's
-    behavioural cases are lowered from, by raw sha256. The runner requires the closure of a product run under this
-    profile to declare exactly the pinned ref and digest (closure fixture_case_sets). Binding a set does not admit
-    it; its status is the product's. The system under test never defines an expected result here, and this profile
-    authors no product case.
-  entry_shape:
-  - product_ref
-  - repository
-  - revision
-  - declared_at
-  - ref
-  - path
-  - digest
-  - product_status
-  sets: []
+  pinned_in: catalog_index
+  statement: Behaviour through a product's public programmatic contract is product law, never law of this profile.
+    It enters only as the product-declared, digest-bound fixture document its behavioural cases are lowered from.
+    l9-conformance pins one document per product in its catalog index (catalog/INDEX.yaml product_fixture_sets),
+    not here, so a product is added without changing this profile. The runner refuses a product with no pinned set,
+    and requires the closure to declare exactly the pinned ref and digest. Pinning admits nothing; its status is
+    the product's.
 publication:
   canonical_identity: l9.fixture-profile/core@2
   immutable_prior_versions: true
