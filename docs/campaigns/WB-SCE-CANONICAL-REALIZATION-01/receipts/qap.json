@@ -1,0 +1,1272 @@
+{
+  "authority": {
+    "grants_execution_authority": false,
+    "grants_semantic_authority": false,
+    "is_admission": false
+  },
+  "claim": "The exact compiled website was judged against the exact obligations of the bound profiles and produced the recorded per-obligation evidence. This receipt does not admit, authorize, or publish the subject.",
+  "emitted_at": "2026-12-27T07:36:23Z",
+  "evidence_grade": "candidate_authority_rehearsal",
+  "exact_subject_ref": {
+    "implementation": {
+      "bound_source_digest": "sha256:bcae6b08e5491840c0b2e6c06a123bc67c9f0770e7df1f356458e5d92763aa8e",
+      "source_revision": "Quantum-L9/website-bot@0fa95775",
+      "source_revision_basis": "caller_supplied"
+    },
+    "package": {
+      "binding_admission": "pending_admission",
+      "compilation_receipt": {
+        "receipt_digest": "sha256:f4c1f6466149668e432d2aa1745f9bf35247a8463d1c50f0c5cd22c7770999dc",
+        "receipt_identity": "l9.receipt-instance/8edecd8f18ec677c83df12cce341e304b5b54adbc3a9523eb8b51f90ad28f989"
+      },
+      "manifest_digest": "sha256:b66ed4b248252703e50e65ecae3f2c4de55fd7c189116be51ffe26b3d1f57f8a",
+      "manifest_schema": "l9.semantic-compiler.package-artifact-manifest/v1",
+      "product_ref": "website-bot.site/quantumaipartners_com",
+      "residual_obligations": {
+        "document_digest": "sha256:099469e4f5cdcb2f66c2f768ed325f87e82f94405e10dbfd8a30904f4d9d26dc",
+        "total": 23
+      },
+      "target_binding": "l9.binding/astro-static-website@2"
+    },
+    "product_ref": "website-bot.site/quantumaipartners_com",
+    "subject": {
+      "archetype_ref": "l9.website-archetype/static-client-site@1",
+      "files": [
+        {
+          "path": "astro.config.mjs",
+          "sha256": "sha256:a629894f5b2d519126f9a9476631a2ff33372218c22bfc6434db228bf83fb798"
+        },
+        {
+          "path": "package.json",
+          "sha256": "sha256:7e51cb85417ef3e5f810b48a291ff84da224e3c4f75895fa594f975d39a54fa4"
+        },
+        {
+          "path": "public/fonts/OFL-inter.txt",
+          "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+        },
+        {
+          "path": "public/fonts/OFL-source-serif-4.txt",
+          "sha256": "sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+        },
+        {
+          "path": "public/fonts/OFL-space-grotesk.txt",
+          "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+        },
+        {
+          "path": "public/fonts/inter-latin-wght.woff2",
+          "sha256": "sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "path": "public/fonts/source-serif-4-latin-wght.woff2",
+          "sha256": "sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a"
+        },
+        {
+          "path": "public/fonts/space-grotesk-latin-wght.woff2",
+          "sha256": "sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+        },
+        {
+          "path": "public/images/locked-quantum-logo-160w.webp",
+          "sha256": "sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef"
+        },
+        {
+          "path": "public/images/locked-quantum-logo-320w.webp",
+          "sha256": "sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289"
+        },
+        {
+          "path": "public/images/locked-quantum-logo-640w.webp",
+          "sha256": "sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599"
+        },
+        {
+          "path": "public/images/locked-quantum-logo.jpg",
+          "sha256": "sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02"
+        },
+        {
+          "path": "src/components/ContextualText.astro",
+          "sha256": "sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f"
+        },
+        {
+          "path": "src/components/Figure.astro",
+          "sha256": "sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0"
+        },
+        {
+          "path": "src/components/Image.astro",
+          "sha256": "sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898"
+        },
+        {
+          "path": "src/components/LeadForm.astro",
+          "sha256": "sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11"
+        },
+        {
+          "path": "src/components/ListItem.astro",
+          "sha256": "sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b"
+        },
+        {
+          "path": "src/components/Mark.astro",
+          "sha256": "sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4"
+        },
+        {
+          "path": "src/components/Network.astro",
+          "sha256": "sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980"
+        },
+        {
+          "path": "src/components/RelatedLinks.astro",
+          "sha256": "sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8"
+        },
+        {
+          "path": "src/components/Section.astro",
+          "sha256": "sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692"
+        },
+        {
+          "path": "src/components/capabilities/ConstellationIllustration.astro",
+          "sha256": "sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee"
+        },
+        {
+          "path": "src/components/capabilities/LayeredParallax.astro",
+          "sha256": "sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5"
+        },
+        {
+          "path": "src/components/capabilities/RelationshipGraphIllustration.astro",
+          "sha256": "sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33"
+        },
+        {
+          "path": "src/data/site.ts",
+          "sha256": "sha256:369b45f48d0f4891db08286896fc1a18ad269d6d69b59b2271fee70f908324da"
+        },
+        {
+          "path": "src/layouts/BaseLayout.astro",
+          "sha256": "sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b"
+        },
+        {
+          "path": "src/lib/presentation.ts",
+          "sha256": "sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423"
+        },
+        {
+          "path": "src/lib/siteConfig.ts",
+          "sha256": "sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349"
+        },
+        {
+          "path": "src/lib/tones.ts",
+          "sha256": "sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16"
+        },
+        {
+          "path": "src/lib/types.ts",
+          "sha256": "sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f"
+        },
+        {
+          "path": "src/pages/404.astro",
+          "sha256": "sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22"
+        },
+        {
+          "path": "src/pages/contact/index.astro",
+          "sha256": "sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635"
+        },
+        {
+          "path": "src/pages/crm-transformation/index.astro",
+          "sha256": "sha256:fbb20cf2c15158cbb3b00f1bb1bfae5319ae17859ade32dc1769f1792033ded1"
+        },
+        {
+          "path": "src/pages/how-it-works/index.astro",
+          "sha256": "sha256:77bdec23d81a44677ad2c2427c10459642744b1d91df4024c3d606e51fb70ad4"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "sha256": "sha256:25cb7b8c9c7d59142687d20f8433de2dc7f205588e140ee6f4347855ef4251bf"
+        },
+        {
+          "path": "src/pages/revops/index.astro",
+          "sha256": "sha256:1616219915dbe690e883e1315936921b9858594f9e755ae2cf87acd6b647569f"
+        },
+        {
+          "path": "src/pages/robots.txt.ts",
+          "sha256": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+        },
+        {
+          "path": "src/pages/sitemap-0.xml.ts",
+          "sha256": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+        },
+        {
+          "path": "src/pages/sitemap-index.xml.ts",
+          "sha256": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+        },
+        {
+          "path": "src/pages/theme.css.ts",
+          "sha256": "sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44"
+        },
+        {
+          "path": "src/styles/global.css",
+          "sha256": "sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53"
+        },
+        {
+          "path": "src/styles/tokens.css",
+          "sha256": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+        },
+        {
+          "path": "vercel.json",
+          "sha256": "sha256:fa6603d93d8cb874fc13bab55360e6e468e2fe9521494535307ce96d68bc054a"
+        }
+      ],
+      "kind": "website",
+      "routes": [
+        {
+          "output": "src/pages/index.astro",
+          "path": "/"
+        },
+        {
+          "output": "src/pages/404.astro",
+          "path": "/404"
+        },
+        {
+          "output": "src/pages/contact/index.astro",
+          "path": "/contact"
+        },
+        {
+          "output": "src/pages/crm-transformation/index.astro",
+          "path": "/crm-transformation"
+        },
+        {
+          "output": "src/pages/how-it-works/index.astro",
+          "path": "/how-it-works"
+        },
+        {
+          "output": "src/pages/revops/index.astro",
+          "path": "/revops"
+        },
+        {
+          "output": "src/pages/robots.txt.ts",
+          "path": "/robots.txt"
+        },
+        {
+          "output": "src/pages/sitemap-0.xml.ts",
+          "path": "/sitemap-0.xml"
+        },
+        {
+          "output": "src/pages/sitemap-index.xml.ts",
+          "path": "/sitemap-index.xml"
+        },
+        {
+          "output": "src/pages/theme.css.ts",
+          "path": "/theme.css"
+        }
+      ],
+      "semantic_inputs": [
+        {
+          "digest": "sha256:dcfe7df98274da24fd23f7cf60b62445f5efd33cefcce5683af51d8ec0c688ed",
+          "path": "fixtures/replay-qap/seo-bot/04-structured-content.json",
+          "ref": "seo-bot.structured-content-package/quantumaipartners_com",
+          "revision": "seo-bot@35cdf1f/qap-replay",
+          "semantic_owner": "Quantum-L9/SEO-Bot"
+        },
+        {
+          "digest": "sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4",
+          "path": "semantic/sce-gdr-02/quantumaipartners_com.delivered-images.json",
+          "ref": "website-bot.delivered-images/quantumaipartners_com",
+          "revision": "sha256:67d43bae4115668803738e88fabda08fc04ede5e335eaa6a4782e4e8a425a1a4",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:1c56ad6632065404ee2e0b46aab442c901c20d49fc67a69110ed1f4c83b3abc9",
+          "path": "semantic/quantumaipartners_com.semantic-spec.yaml",
+          "ref": "website-bot.domain-spec/quantumaipartners_com",
+          "revision": "sha256:9a6f6b4d3f6980dc6bd45a78039ebfb3d052ac22152667155fa37cc4e9fd7bc5",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:3d84a7e84f1e8ce2f44fc0a2dae12ea360830f23fe3b906536c6ddf7fe5df178",
+          "path": "semantic/sce-gdr-02/quantumaipartners_com.lead-capture.json",
+          "ref": "website-bot.lead-capture/quantumaipartners_com",
+          "revision": "sha256:3d84a7e84f1e8ce2f44fc0a2dae12ea360830f23fe3b906536c6ddf7fe5df178",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:9a400afac00b42f39bceacc981536da3998ae001ae5f1c00795812e157f08e2e",
+          "path": "semantic/sce-gdr-02/presentation/quantumaipartners_com.v3.semantic-spec.yaml",
+          "ref": "website-bot.presentation-spec/quantumaipartners_com.v3",
+          "revision": "sha256:5fd70f8d918e434f33695a8cc6710bc6ba5f0c1263f4ddc2046ae876fc541b3a",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:5fe05321e78fd69bd64eaf77a4ca9343a3cc788cedd278f1ff349593060ae68c",
+          "path": "semantic/sce-gdr-02/quantumaipartners_com.redirects.json",
+          "ref": "website-bot.redirects/quantumaipartners_com",
+          "revision": "sha256:5fe05321e78fd69bd64eaf77a4ca9343a3cc788cedd278f1ff349593060ae68c",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:a9c911a2263316b2a48304775d0d187a4d8279dc8c3132cbe2f9b78d999c4612",
+          "path": "semantic/sce-gdr-02/quantumaipartners_com.shell-policy.json",
+          "ref": "website-bot.shell-policy/quantumaipartners_com",
+          "revision": "sha256:a9c911a2263316b2a48304775d0d187a4d8279dc8c3132cbe2f9b78d999c4612",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:c699012dc6857674434ff5af664000aeed46384f29267ce6e1a8b63bc85d6ed0",
+          "path": "semantic/sce-gdr-02/quantumaipartners_com.structured-data.json",
+          "ref": "website-bot.structured-data/quantumaipartners_com",
+          "revision": "sha256:c699012dc6857674434ff5af664000aeed46384f29267ce6e1a8b63bc85d6ed0",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        }
+      ],
+      "site_realization_contract": {
+        "digest": "sha256:516985a97cf24f39244eb795321b5a089943d1b995c946399078e9c273f5ac2d",
+        "ref": "website-bot.site/quantumaipartners_com.contract/site-realization@1"
+      }
+    }
+  },
+  "governing_coordinates": {
+    "canonical_authority": {
+      "admitted": false,
+      "release": null,
+      "repository": "Quantum-L9/.github",
+      "revision": "36d2c7605abbff234730d7cd4df91f7b94bdce4a"
+    },
+    "conformance_closure": {
+      "authority_status": "candidate_not_admitted",
+      "compiler": {
+        "name": "l9-conformance/scripts/build_site_closure.py",
+        "version": "1"
+      },
+      "digest": "sha256:224adc0e34dee59b17a94d1eea2827ee019d5b2f2fbb09cb2f0a722c82581277",
+      "schema": "l9.conformance-closure/v4"
+    },
+    "profile_coverage": [
+      {
+        "conformance_class": "core",
+        "declared_obligations": 5,
+        "law_refs": [
+          "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
+          "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
+          "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
+          "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
+          "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution"
+        ],
+        "ref": "l9.fixture-profile/core@3"
+      }
+    ],
+    "profiles": [
+      {
+        "digest": "sha256:e19dbb8f855edcadc4969b15d075f821b569462f196bd46ac462f174345e4ca9",
+        "ref": "l9.fixture-profile/core@3"
+      }
+    ],
+    "required_conformance_classes": null,
+    "site_build_evidence": {
+      "bound_digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+      "digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+      "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+      "schema_ref": "l9-conformance/site-build-evidence@1"
+    }
+  },
+  "observation_or_outcome": {
+    "birth_gate": {
+      "birth_passable": false,
+      "open_evidence_obligations": [
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact"
+          ],
+          "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin"
+          ],
+          "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration"
+          ],
+          "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes"
+          ],
+          "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution"
+          ],
+          "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        }
+      ],
+      "reasons": [
+        "evidence grade is candidate_authority_rehearsal, not canonical",
+        "the conformance classes the archetype requires are not known"
+      ],
+      "rule": "birth_passable iff every obligation of the bound profiles is qualified, at least one is declared, evidence_grade is canonical, and every conformance class the subject's archetype requires has a bound profile of that class that declares an obligation; every obligation remains unresolved, because no obligation of a website is proven by fixture replay"
+    },
+    "obligations": [
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
+        "reason": "proven by observed builds, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
+        "reason": "proven by observed builds, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
+        "reason": "proven by inspection of the compiled source, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
+        "reason": "proven by observed builds, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
+        "reason": "proven by inspection of the compiled source, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      }
+    ],
+    "overall_verdict": "unresolved",
+    "qualifications": [
+      {
+        "detail": "3 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+            "digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+            "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+            "schema_ref": "l9-conformance/site-build-evidence@1"
+          },
+          "inspected_files": [],
+          "rules": [
+            {
+              "id": "both-builds-complete",
+              "kind": "builds_complete"
+            },
+            {
+              "id": "both-builds-are-identical",
+              "kind": "builds_are_identical"
+            },
+            {
+              "id": "the-output-is-static-files",
+              "kind": "output_is_static_files"
+            }
+          ],
+          "statement_digest": "sha256:cc06c89b97569b2af3939da613de16a208bc064317c4df8251daeb4b137fccdb"
+        },
+        "evidence_digest": "sha256:a71478a1630c2334b49bec39bf8fc007c80b85f061d899668965e0e319e1d3f5",
+        "law_ref": "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
+        "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "detail": "1 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+            "digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+            "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+            "schema_ref": "l9-conformance/site-build-evidence@1"
+          },
+          "inspected_files": [],
+          "rules": [
+            {
+              "id": "every-page-states-its-address-at-one-origin",
+              "kind": "every_page_states_its_address_at_one_origin"
+            }
+          ],
+          "statement_digest": "sha256:0bf4024db658ebedf2360f66d4eb735afe9b83c70def27e11ad760db010da80e"
+        },
+        "evidence_digest": "sha256:e2248596f774732143d161a030fd7c01bfb157d6bce0b628e440699294f79ee6",
+        "law_ref": "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
+        "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "detail": "7 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": null,
+          "inspected_files": [
+            {
+              "path": "astro.config.mjs",
+              "sha256": "sha256:a629894f5b2d519126f9a9476631a2ff33372218c22bfc6434db228bf83fb798"
+            },
+            {
+              "path": "package.json",
+              "sha256": "sha256:7e51cb85417ef3e5f810b48a291ff84da224e3c4f75895fa594f975d39a54fa4"
+            },
+            {
+              "path": "public/fonts/OFL-inter.txt",
+              "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+            },
+            {
+              "path": "public/fonts/OFL-source-serif-4.txt",
+              "sha256": "sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+            },
+            {
+              "path": "public/fonts/OFL-space-grotesk.txt",
+              "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+            },
+            {
+              "path": "src/components/ContextualText.astro",
+              "sha256": "sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f"
+            },
+            {
+              "path": "src/components/Figure.astro",
+              "sha256": "sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0"
+            },
+            {
+              "path": "src/components/Image.astro",
+              "sha256": "sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898"
+            },
+            {
+              "path": "src/components/LeadForm.astro",
+              "sha256": "sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11"
+            },
+            {
+              "path": "src/components/ListItem.astro",
+              "sha256": "sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b"
+            },
+            {
+              "path": "src/components/Mark.astro",
+              "sha256": "sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4"
+            },
+            {
+              "path": "src/components/Network.astro",
+              "sha256": "sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980"
+            },
+            {
+              "path": "src/components/RelatedLinks.astro",
+              "sha256": "sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8"
+            },
+            {
+              "path": "src/components/Section.astro",
+              "sha256": "sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692"
+            },
+            {
+              "path": "src/components/capabilities/ConstellationIllustration.astro",
+              "sha256": "sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee"
+            },
+            {
+              "path": "src/components/capabilities/LayeredParallax.astro",
+              "sha256": "sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5"
+            },
+            {
+              "path": "src/components/capabilities/RelationshipGraphIllustration.astro",
+              "sha256": "sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33"
+            },
+            {
+              "path": "src/data/site.ts",
+              "sha256": "sha256:369b45f48d0f4891db08286896fc1a18ad269d6d69b59b2271fee70f908324da"
+            },
+            {
+              "path": "src/layouts/BaseLayout.astro",
+              "sha256": "sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b"
+            },
+            {
+              "path": "src/lib/presentation.ts",
+              "sha256": "sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423"
+            },
+            {
+              "path": "src/lib/siteConfig.ts",
+              "sha256": "sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349"
+            },
+            {
+              "path": "src/lib/tones.ts",
+              "sha256": "sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16"
+            },
+            {
+              "path": "src/lib/types.ts",
+              "sha256": "sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f"
+            },
+            {
+              "path": "src/pages/404.astro",
+              "sha256": "sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22"
+            },
+            {
+              "path": "src/pages/contact/index.astro",
+              "sha256": "sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635"
+            },
+            {
+              "path": "src/pages/crm-transformation/index.astro",
+              "sha256": "sha256:fbb20cf2c15158cbb3b00f1bb1bfae5319ae17859ade32dc1769f1792033ded1"
+            },
+            {
+              "path": "src/pages/how-it-works/index.astro",
+              "sha256": "sha256:77bdec23d81a44677ad2c2427c10459642744b1d91df4024c3d606e51fb70ad4"
+            },
+            {
+              "path": "src/pages/index.astro",
+              "sha256": "sha256:25cb7b8c9c7d59142687d20f8433de2dc7f205588e140ee6f4347855ef4251bf"
+            },
+            {
+              "path": "src/pages/revops/index.astro",
+              "sha256": "sha256:1616219915dbe690e883e1315936921b9858594f9e755ae2cf87acd6b647569f"
+            },
+            {
+              "path": "src/pages/robots.txt.ts",
+              "sha256": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+            },
+            {
+              "path": "src/pages/sitemap-0.xml.ts",
+              "sha256": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+            },
+            {
+              "path": "src/pages/sitemap-index.xml.ts",
+              "sha256": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+            },
+            {
+              "path": "src/pages/theme.css.ts",
+              "sha256": "sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44"
+            },
+            {
+              "path": "src/styles/global.css",
+              "sha256": "sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53"
+            },
+            {
+              "path": "src/styles/tokens.css",
+              "sha256": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+            },
+            {
+              "path": "tsconfig.json",
+              "sha256": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+            },
+            {
+              "path": "vercel.json",
+              "sha256": "sha256:fa6603d93d8cb874fc13bab55360e6e468e2fe9521494535307ce96d68bc054a"
+            }
+          ],
+          "rules": [
+            {
+              "id": "only-files-that-can-be-judged",
+              "kind": "allowed_path"
+            },
+            {
+              "id": "gate-sdk-package",
+              "kind": "forbidden_package"
+            },
+            {
+              "id": "dependency-from-the-package-index",
+              "kind": "registry_package"
+            },
+            {
+              "id": "gate-sdk-import",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "gate-registration-name",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "opaque-import",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "opaque-import-in-a-page",
+              "kind": "forbidden_pattern"
+            }
+          ],
+          "statement_digest": "sha256:1e26649a94ac3d8965da7c061047161eb8e6d488a08e2ef12bb45bf57a6a5fb4"
+        },
+        "evidence_digest": "sha256:20cd8c46e9e1467f401a6969993d199c1fcc0b14a49c6c9c7b7953e3915a61eb",
+        "law_ref": "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
+        "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      },
+      {
+        "detail": "2 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+            "digest": "sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227",
+            "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+            "schema_ref": "l9-conformance/site-build-evidence@1"
+          },
+          "inspected_files": [],
+          "rules": [
+            {
+              "id": "every-route-is-served-once",
+              "kind": "every_route_is_served_once"
+            },
+            {
+              "id": "every-published-file-is-declared",
+              "kind": "every_published_file_is_declared"
+            }
+          ],
+          "statement_digest": "sha256:3b0d52425cbb4145620991bde483d1ee614ed557cd06432cd5141c38f1d17424"
+        },
+        "evidence_digest": "sha256:2eb8e2bcd4356b1ad4a229104636ceea281a6ca7ff25155d55f904b1b94da573",
+        "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
+        "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "detail": "9 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": null,
+          "inspected_files": [
+            {
+              "path": "astro.config.mjs",
+              "sha256": "sha256:a629894f5b2d519126f9a9476631a2ff33372218c22bfc6434db228bf83fb798"
+            },
+            {
+              "path": "package.json",
+              "sha256": "sha256:7e51cb85417ef3e5f810b48a291ff84da224e3c4f75895fa594f975d39a54fa4"
+            },
+            {
+              "path": "public/fonts/OFL-inter.txt",
+              "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+            },
+            {
+              "path": "public/fonts/OFL-source-serif-4.txt",
+              "sha256": "sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+            },
+            {
+              "path": "public/fonts/OFL-space-grotesk.txt",
+              "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+            },
+            {
+              "path": "src/components/ContextualText.astro",
+              "sha256": "sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f"
+            },
+            {
+              "path": "src/components/Figure.astro",
+              "sha256": "sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0"
+            },
+            {
+              "path": "src/components/Image.astro",
+              "sha256": "sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898"
+            },
+            {
+              "path": "src/components/LeadForm.astro",
+              "sha256": "sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11"
+            },
+            {
+              "path": "src/components/ListItem.astro",
+              "sha256": "sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b"
+            },
+            {
+              "path": "src/components/Mark.astro",
+              "sha256": "sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4"
+            },
+            {
+              "path": "src/components/Network.astro",
+              "sha256": "sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980"
+            },
+            {
+              "path": "src/components/RelatedLinks.astro",
+              "sha256": "sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8"
+            },
+            {
+              "path": "src/components/Section.astro",
+              "sha256": "sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692"
+            },
+            {
+              "path": "src/components/capabilities/ConstellationIllustration.astro",
+              "sha256": "sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee"
+            },
+            {
+              "path": "src/components/capabilities/LayeredParallax.astro",
+              "sha256": "sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5"
+            },
+            {
+              "path": "src/components/capabilities/RelationshipGraphIllustration.astro",
+              "sha256": "sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33"
+            },
+            {
+              "path": "src/data/site.ts",
+              "sha256": "sha256:369b45f48d0f4891db08286896fc1a18ad269d6d69b59b2271fee70f908324da"
+            },
+            {
+              "path": "src/layouts/BaseLayout.astro",
+              "sha256": "sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b"
+            },
+            {
+              "path": "src/lib/presentation.ts",
+              "sha256": "sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423"
+            },
+            {
+              "path": "src/lib/siteConfig.ts",
+              "sha256": "sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349"
+            },
+            {
+              "path": "src/lib/tones.ts",
+              "sha256": "sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16"
+            },
+            {
+              "path": "src/lib/types.ts",
+              "sha256": "sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f"
+            },
+            {
+              "path": "src/pages/404.astro",
+              "sha256": "sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22"
+            },
+            {
+              "path": "src/pages/contact/index.astro",
+              "sha256": "sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635"
+            },
+            {
+              "path": "src/pages/crm-transformation/index.astro",
+              "sha256": "sha256:fbb20cf2c15158cbb3b00f1bb1bfae5319ae17859ade32dc1769f1792033ded1"
+            },
+            {
+              "path": "src/pages/how-it-works/index.astro",
+              "sha256": "sha256:77bdec23d81a44677ad2c2427c10459642744b1d91df4024c3d606e51fb70ad4"
+            },
+            {
+              "path": "src/pages/index.astro",
+              "sha256": "sha256:25cb7b8c9c7d59142687d20f8433de2dc7f205588e140ee6f4347855ef4251bf"
+            },
+            {
+              "path": "src/pages/revops/index.astro",
+              "sha256": "sha256:1616219915dbe690e883e1315936921b9858594f9e755ae2cf87acd6b647569f"
+            },
+            {
+              "path": "src/pages/robots.txt.ts",
+              "sha256": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+            },
+            {
+              "path": "src/pages/sitemap-0.xml.ts",
+              "sha256": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+            },
+            {
+              "path": "src/pages/sitemap-index.xml.ts",
+              "sha256": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+            },
+            {
+              "path": "src/pages/theme.css.ts",
+              "sha256": "sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44"
+            },
+            {
+              "path": "src/styles/global.css",
+              "sha256": "sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53"
+            },
+            {
+              "path": "src/styles/tokens.css",
+              "sha256": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+            },
+            {
+              "path": "tsconfig.json",
+              "sha256": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+            },
+            {
+              "path": "vercel.json",
+              "sha256": "sha256:fa6603d93d8cb874fc13bab55360e6e468e2fe9521494535307ce96d68bc054a"
+            }
+          ],
+          "rules": [
+            {
+              "id": "only-files-a-static-site-is-made-of",
+              "kind": "allowed_path"
+            },
+            {
+              "id": "server-function-file",
+              "kind": "forbidden_path"
+            },
+            {
+              "id": "server-adapter-package",
+              "kind": "forbidden_package"
+            },
+            {
+              "id": "known-build-command",
+              "kind": "known_script"
+            },
+            {
+              "id": "known-host-settings",
+              "kind": "known_settings"
+            },
+            {
+              "id": "configured-output-is-static",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "configured-server-or-directory",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "configuration-read-from-elsewhere",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "page-rendered-on-request",
+              "kind": "forbidden_pattern"
+            }
+          ],
+          "statement_digest": "sha256:57d4532aedc4d6188042d1f3a3016703666ebae039a5430013feb581a6ca8301"
+        },
+        "evidence_digest": "sha256:a3f83bbba1979ed04d5c72c8c40831a549d8d6eb156a071c2539279fbe3794f0",
+        "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution",
+        "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      }
+    ],
+    "site_build": {
+      "observation": {
+        "builds": [
+          {
+            "detail": "built",
+            "exit_code": 0,
+            "files": [
+              {
+                "path": "404.html",
+                "sha256": "sha256:dc3372343246ce83dfca906822b803e56145e78d161df2dad3a3808c67b90dda"
+              },
+              {
+                "path": "_astro/BaseLayout.CwhYAXBf.css",
+                "sha256": "sha256:a23b6591885c1a51c78965702cc12fb4766ab49ef08af3c1022e71b094bce835"
+              },
+              {
+                "path": "contact/index.html",
+                "sha256": "sha256:9380eda18235ea75ae907012b0a99a4e1b9891aa4d631a857f4c2ff2178b8cb2"
+              },
+              {
+                "path": "crm-transformation/index.html",
+                "sha256": "sha256:8ddb5c2b41e9ece5346fcc1311780cfa8cabf469e536166045bc741e12adf3c0"
+              },
+              {
+                "path": "fonts/OFL-inter.txt",
+                "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+              },
+              {
+                "path": "fonts/OFL-source-serif-4.txt",
+                "sha256": "sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+              },
+              {
+                "path": "fonts/OFL-space-grotesk.txt",
+                "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+              },
+              {
+                "path": "fonts/inter-latin-wght.woff2",
+                "sha256": "sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+              },
+              {
+                "path": "fonts/source-serif-4-latin-wght.woff2",
+                "sha256": "sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a"
+              },
+              {
+                "path": "fonts/space-grotesk-latin-wght.woff2",
+                "sha256": "sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+              },
+              {
+                "path": "how-it-works/index.html",
+                "sha256": "sha256:2906cea536521375835fb56e5f1baf54cde7b9c0829f06cf19ae5d4df8e5a253"
+              },
+              {
+                "path": "images/locked-quantum-logo-160w.webp",
+                "sha256": "sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef"
+              },
+              {
+                "path": "images/locked-quantum-logo-320w.webp",
+                "sha256": "sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289"
+              },
+              {
+                "path": "images/locked-quantum-logo-640w.webp",
+                "sha256": "sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599"
+              },
+              {
+                "path": "images/locked-quantum-logo.jpg",
+                "sha256": "sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02"
+              },
+              {
+                "path": "index.html",
+                "sha256": "sha256:f0d63a5485708995929470f4c82097b02c8f06f0e9c1429653bdbbdf9a9a3ab2"
+              },
+              {
+                "path": "revops/index.html",
+                "sha256": "sha256:ce4c536fe9512f80d39b187812663e8b2dfaf6a1454b49e8d571bca8a11f8da6"
+              },
+              {
+                "path": "robots.txt",
+                "sha256": "sha256:8e1c2a0ac049aa40df96dad092dace760eaaf86c3f827c5fb4a2d2049427ec5b"
+              },
+              {
+                "path": "sitemap-0.xml",
+                "sha256": "sha256:9536c6881b451ec2acf410a981dd8e63038d0f294751a17f41a145225b6a202b"
+              },
+              {
+                "path": "sitemap-index.xml",
+                "sha256": "sha256:6201332aab8cc394fbcbaffe3f4b35d7ba7cd55da612e504819745e32c107940"
+              },
+              {
+                "path": "theme.css",
+                "sha256": "sha256:71245e75f60d566ea31ca18378d270c7c6f88f0cf43d81ea60520267043adfa0"
+              }
+            ]
+          },
+          {
+            "detail": "built",
+            "exit_code": 0,
+            "files": [
+              {
+                "path": "404.html",
+                "sha256": "sha256:dc3372343246ce83dfca906822b803e56145e78d161df2dad3a3808c67b90dda"
+              },
+              {
+                "path": "_astro/BaseLayout.CwhYAXBf.css",
+                "sha256": "sha256:a23b6591885c1a51c78965702cc12fb4766ab49ef08af3c1022e71b094bce835"
+              },
+              {
+                "path": "contact/index.html",
+                "sha256": "sha256:9380eda18235ea75ae907012b0a99a4e1b9891aa4d631a857f4c2ff2178b8cb2"
+              },
+              {
+                "path": "crm-transformation/index.html",
+                "sha256": "sha256:8ddb5c2b41e9ece5346fcc1311780cfa8cabf469e536166045bc741e12adf3c0"
+              },
+              {
+                "path": "fonts/OFL-inter.txt",
+                "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+              },
+              {
+                "path": "fonts/OFL-source-serif-4.txt",
+                "sha256": "sha256:18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3"
+              },
+              {
+                "path": "fonts/OFL-space-grotesk.txt",
+                "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+              },
+              {
+                "path": "fonts/inter-latin-wght.woff2",
+                "sha256": "sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+              },
+              {
+                "path": "fonts/source-serif-4-latin-wght.woff2",
+                "sha256": "sha256:382475f38242c52d42a3e5ff8dc69b5d73f10d0d21e4550b5fe232984688779a"
+              },
+              {
+                "path": "fonts/space-grotesk-latin-wght.woff2",
+                "sha256": "sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+              },
+              {
+                "path": "how-it-works/index.html",
+                "sha256": "sha256:2906cea536521375835fb56e5f1baf54cde7b9c0829f06cf19ae5d4df8e5a253"
+              },
+              {
+                "path": "images/locked-quantum-logo-160w.webp",
+                "sha256": "sha256:33add03b7072317057c58f20beaa2f0482bea0a07a935f48d227a267c8f8f4ef"
+              },
+              {
+                "path": "images/locked-quantum-logo-320w.webp",
+                "sha256": "sha256:39741deee2e40cd24d9485dc95a8fac2efc071f4cbbdf5de021b8bffad727289"
+              },
+              {
+                "path": "images/locked-quantum-logo-640w.webp",
+                "sha256": "sha256:33746560605e05b8b91415606a10329ffbb63048cd80f38276da89f70a29d599"
+              },
+              {
+                "path": "images/locked-quantum-logo.jpg",
+                "sha256": "sha256:0da4b5b16334950e2fc9bd955ca695b43644c15068761f76bb4e9baa51f89b02"
+              },
+              {
+                "path": "index.html",
+                "sha256": "sha256:f0d63a5485708995929470f4c82097b02c8f06f0e9c1429653bdbbdf9a9a3ab2"
+              },
+              {
+                "path": "revops/index.html",
+                "sha256": "sha256:ce4c536fe9512f80d39b187812663e8b2dfaf6a1454b49e8d571bca8a11f8da6"
+              },
+              {
+                "path": "robots.txt",
+                "sha256": "sha256:8e1c2a0ac049aa40df96dad092dace760eaaf86c3f827c5fb4a2d2049427ec5b"
+              },
+              {
+                "path": "sitemap-0.xml",
+                "sha256": "sha256:9536c6881b451ec2acf410a981dd8e63038d0f294751a17f41a145225b6a202b"
+              },
+              {
+                "path": "sitemap-index.xml",
+                "sha256": "sha256:6201332aab8cc394fbcbaffe3f4b35d7ba7cd55da612e504819745e32c107940"
+              },
+              {
+                "path": "theme.css",
+                "sha256": "sha256:71245e75f60d566ea31ca18378d270c7c6f88f0cf43d81ea60520267043adfa0"
+              }
+            ]
+          }
+        ],
+        "pages": [
+          {
+            "canonical_urls": [],
+            "path": "404.html"
+          },
+          {
+            "canonical_urls": [
+              "https://www.quantumaipartners.com/contact/"
+            ],
+            "path": "contact/index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://www.quantumaipartners.com/crm-transformation/"
+            ],
+            "path": "crm-transformation/index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://www.quantumaipartners.com/how-it-works/"
+            ],
+            "path": "how-it-works/index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://www.quantumaipartners.com/"
+            ],
+            "path": "index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://www.quantumaipartners.com/revops/"
+            ],
+            "path": "revops/index.html"
+          }
+        ]
+      },
+      "producer": {
+        "code_digest": "sha256:da21f840956db2d337652decf983494788af2c09c416fb4335f0e4b68c0ef071",
+        "id": "l9-conformance/site-build-probe@1"
+      },
+      "subject": {
+        "package_manifest_digest": "sha256:b66ed4b248252703e50e65ecae3f2c4de55fd7c189116be51ffe26b3d1f57f8a",
+        "product_ref": "website-bot.site/quantumaipartners_com"
+      },
+      "toolchain": {
+        "lockfile_sha256": "sha256:fa445c94414b5d8823fe46cec33d2f4efc048fc433bb084cc29fca6078f5e941",
+        "node": "v22.24.0",
+        "npm": "10.9.9",
+        "platform": "linux"
+      }
+    }
+  },
+  "producer_identity": {
+    "code_digest": "sha256:9c68b0b542e9921a79e8c2e2e15584e0c1873f5fb4d866c00a07b459ec99000a",
+    "receipt_schema_digest": "sha256:cd9d5bcf885e2964a6327c2cb960769d93d81f1777df0f1b9c9f472a4d44fd96",
+    "runner": "l9-conformance/runner",
+    "site_code_digest": "sha256:ab11180c240bbcc5f0ada107a54b24ee4880f27b8c6d0ba230572e7570ed674e",
+    "version": "0.4.0"
+  },
+  "receipt_digest": "sha256:7ba04dfe303b11e37cb38369e3b5ec8e2d17b8476ce24eaef875d00d554ff3d1",
+  "receipt_identity": "l9-conformance/receipt:sha256:7ba04dfe303b11e37cb38369e3b5ec8e2d17b8476ce24eaef875d00d554ff3d1",
+  "receipt_type": "l9.receipt/conformance@1",
+  "schema": "l9-conformance/conformance-receipt@5",
+  "verification_basis": {
+    "limitations": [
+      "the builds were observed outside this run and are bound by digest, not signed",
+      "the site that is built was judged; no deployed site, domain or hosting account was looked at",
+      "no visual, accessibility, performance or content quality was judged"
+    ],
+    "method": "source_inspection_and_bound_build_observation",
+    "reproduction": "l9-conformance-run  # in the work dir: closure/closure.json, product --qualify --runtime-evidence-digest sha256:d8aea15c9f5b56da10bd052a783c88f7d8baa3eece9334bf4ff98770fbf07227"
+  }
+}

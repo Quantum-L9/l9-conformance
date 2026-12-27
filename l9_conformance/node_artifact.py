@@ -131,7 +131,7 @@ def _check_exact(root: Path, expected: Mapping[str, str | None]) -> list[dict[st
     return out
 
 
-def _load_yaml_mapping(path: Path, label: str) -> Mapping[str, Any]:
+def load_yaml_mapping(path: Path, label: str) -> Mapping[str, Any]:
     if not path.is_file():
         raise ArtifactRefused(f"{label}: {path} is missing")
     try:
@@ -220,13 +220,13 @@ def _manifest_files(manifest: Mapping[str, Any]) -> dict[str, str | None]:
 def _load_compiler(artifact_dir: Path, manifest_path: Path, expected: str) -> NodeArtifact:
     if manifest_path.resolve() != (artifact_dir / MANIFEST_REL).resolve():
         raise ArtifactRefused(f"compiler manifest must be the node tree's {MANIFEST_REL}")
-    manifest = _load_yaml_mapping(manifest_path, "artifact manifest")
+    manifest = load_yaml_mapping(manifest_path, "artifact manifest")
     digest = sha256_canonical(manifest)
     if digest != expected:
         raise ArtifactRefused(
             f"artifact manifest digest mismatch: bound {expected}, actual {digest}"
         )
-    receipt = _load_yaml_mapping(artifact_dir / COMPILATION_RECEIPT_REL, "compilation receipt")
+    receipt = load_yaml_mapping(artifact_dir / COMPILATION_RECEIPT_REL, "compilation receipt")
     receipt_binding = verify_compiler_receipt(receipt, digest)
     product_ref = manifest.get("product_ref")
     if not isinstance(product_ref, str) or not product_ref:
@@ -259,7 +259,7 @@ def _load_synthetic(artifact_dir: Path, manifest_path: Path, expected: str) -> N
         raise ArtifactRefused(
             f"artifact manifest digest mismatch: bound {expected}, actual {digest}"
         )
-    manifest = _load_yaml_mapping(manifest_path, "artifact manifest")
+    manifest = load_yaml_mapping(manifest_path, "artifact manifest")
     entries = _entries(manifest.get("files"), "artifact manifest files", "sha256")
     if not entries:
         raise ArtifactRefused("artifact manifest: files must be a non-empty list")
@@ -310,7 +310,7 @@ def _load_source_subject(artifact_dir: Path, manifest_path: Path, expected: str)
         raise ArtifactRefused(
             f"artifact manifest digest mismatch: bound {expected}, actual {digest}"
         )
-    manifest = _load_yaml_mapping(manifest_path, "artifact manifest")
+    manifest = load_yaml_mapping(manifest_path, "artifact manifest")
     _check_source_coordinates(manifest)
     packages = _source_packages(manifest)
     entries = _entries(manifest.get("files"), "artifact manifest files", "sha256")
@@ -337,7 +337,7 @@ def _load_source_subject(artifact_dir: Path, manifest_path: Path, expected: str)
 
 
 def load(artifact_dir: Path, manifest_path: Path, expected_digest: str) -> NodeArtifact:
-    manifest = _load_yaml_mapping(manifest_path, "artifact manifest")
+    manifest = load_yaml_mapping(manifest_path, "artifact manifest")
     schema = manifest.get("schema")
     if schema == COMPILER_MANIFEST_SCHEMA:
         return _load_compiler(artifact_dir, manifest_path, expected_digest)
@@ -372,7 +372,7 @@ class PackageArtifact:
     consumed_packages: tuple[Mapping[str, Any], ...]
 
 
-def _text(mapping: Mapping[str, Any], *keys: str) -> str:
+def text_field(mapping: Mapping[str, Any], *keys: str) -> str:
     value: Any = mapping
     for key in keys:
         value = cast(Mapping[str, Any], value).get(key) if isinstance(value, Mapping) else None
@@ -381,7 +381,7 @@ def _text(mapping: Mapping[str, Any], *keys: str) -> str:
     return value
 
 
-def _records(mapping: Mapping[str, Any], key: str) -> list[Mapping[str, Any]]:
+def record_list(mapping: Mapping[str, Any], key: str) -> list[Mapping[str, Any]]:
     value = mapping.get(key)
     if value is None:
         return []
@@ -391,27 +391,40 @@ def _records(mapping: Mapping[str, Any], key: str) -> list[Mapping[str, Any]]:
 
 
 def _package_surfaces(emission: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
-    generated = {_text(g, "surface"): g for g in _records(emission, "generated_behavior")}
+    generated = {text_field(g, "surface"): g for g in record_list(emission, "generated_behavior")}
     surfaces: dict[str, Mapping[str, Any]] = {}
-    for public in _records(emission, "public_programmatic_surfaces"):
-        surface = _text(public, "id")
+    for public in record_list(emission, "public_programmatic_surfaces"):
+        surface = text_field(public, "id")
         if surface in surfaces:
             raise ArtifactRefused(f"package manifest: surface {surface} is offered twice")
         behavior = generated.get(surface) or {}
         surfaces[surface] = {
             "surface": surface,
-            "contract_ref": _text(public, "contract_ref"),
+            "contract_ref": text_field(public, "contract_ref"),
             "behavior_contract_ref": behavior.get("behavior_contract_ref"),
             "behavior_contract_digest": behavior.get("behavior_contract_digest"),
             "exported_as": behavior.get("exported_as"),
-            "capability_ref": _text(public, "capability_ref"),
+            "capability_ref": text_field(public, "capability_ref"),
         }
     return surfaces
 
 
-def load_package(directory: Path, expected_digest: str) -> PackageArtifact:
-    """Verify a compiled package tree against the semantic digest that binds its manifest."""
-    manifest = _load_yaml_mapping(directory / MANIFEST_REL, "package manifest")
+@dataclass(frozen=True)
+class OpenedPackage:
+    """What every compiled package tree states and binds, whatever its target."""
+
+    manifest: Mapping[str, Any]
+    manifest_digest: str
+    emission: Mapping[str, Any]
+    receipt: Mapping[str, Any]
+    receipt_binding: Mapping[str, str]
+    product_ref: str
+    files: list[dict[str, str]]
+
+
+def open_package(directory: Path, expected_digest: str) -> OpenedPackage:
+    """Verify a compiled package tree: manifest digest, compilation receipt, exact files."""
+    manifest = load_yaml_mapping(directory / MANIFEST_REL, "package manifest")
     if manifest.get("schema") != PACKAGE_MANIFEST_SCHEMA:
         raise ArtifactRefused(
             f"package manifest schema {manifest.get('schema')!r} is not {PACKAGE_MANIFEST_SCHEMA}"
@@ -421,9 +434,9 @@ def load_package(directory: Path, expected_digest: str) -> PackageArtifact:
         raise ArtifactRefused(
             f"package manifest digest mismatch: bound {expected_digest}, actual {digest}"
         )
-    receipt = _load_yaml_mapping(directory / COMPILATION_RECEIPT_REL, "compilation receipt")
+    receipt = load_yaml_mapping(directory / COMPILATION_RECEIPT_REL, "compilation receipt")
     receipt_binding = verify_compiler_receipt(receipt, digest)
-    product_ref = _text(manifest, "product_ref")
+    product_ref = text_field(manifest, "product_ref")
     if receipt.get("exact_subject_ref") != product_ref:
         raise ArtifactRefused("compilation receipt: exact_subject_ref is not the package product")
     raw_emission = manifest.get("emission")
@@ -436,10 +449,24 @@ def load_package(directory: Path, expected_digest: str) -> PackageArtifact:
         raise ArtifactRefused("package manifest: emission.artifacts is empty or repeats a path")
     expected[MANIFEST_REL] = None
     expected[COMPILATION_RECEIPT_REL] = None
-    files = _check_exact(directory, expected)
-    import_package = _text(emission, "import_package")
+    return OpenedPackage(
+        manifest=manifest,
+        manifest_digest=digest,
+        emission=emission,
+        receipt=receipt,
+        receipt_binding=receipt_binding,
+        product_ref=product_ref,
+        files=_check_exact(directory, expected),
+    )
+
+
+def load_package(directory: Path, expected_digest: str) -> PackageArtifact:
+    """Verify a compiled Python package tree against the digest that binds its manifest."""
+    opened = open_package(directory, expected_digest)
+    manifest, emission, files = opened.manifest, opened.emission, opened.files
+    import_package = text_field(emission, "import_package")
     layout = cast(Mapping[str, Any], emission.get("package_layout") or {})
-    import_root = _contained(_text(layout, "package_dir", ""), "package_layout.package_dir")
+    import_root = _contained(text_field(layout, "package_dir", ""), "package_layout.package_dir")
     prefix = f"{import_root}/"
     modules = [
         {"path": f["path"].removeprefix(prefix), "sha256": f["sha256"]}
@@ -450,27 +477,27 @@ def load_package(directory: Path, expected_digest: str) -> PackageArtifact:
         raise ArtifactRefused(f"package manifest: {import_package} has no __init__.py")
     fields = ("installable_artifact", "fields")
     ports = {
-        _text(port, "port_ref")
-        for behavior in _records(emission, "generated_behavior")
-        for port in _records(behavior, "ports")
+        text_field(port, "port_ref")
+        for behavior in record_list(emission, "generated_behavior")
+        for port in record_list(behavior, "ports")
     }
     return PackageArtifact(
         manifest_schema=PACKAGE_MANIFEST_SCHEMA,
-        manifest_digest=digest,
-        compilation_receipt=receipt_binding,
+        manifest_digest=opened.manifest_digest,
+        compilation_receipt=opened.receipt_binding,
         files=files,
-        product_ref=product_ref,
-        authority_revision=_text(manifest, "authority_revision"),
-        binding_admission=_text(manifest, "binding_admission"),
-        target_binding=_text(manifest, "target_binding"),
-        distribution=_text(emission, *fields, "package_identity", "value"),
-        version=_text(emission, *fields, "version_declaration", "value"),
+        product_ref=opened.product_ref,
+        authority_revision=text_field(manifest, "authority_revision"),
+        binding_admission=text_field(manifest, "binding_admission"),
+        target_binding=text_field(manifest, "target_binding"),
+        distribution=text_field(emission, *fields, "package_identity", "value"),
+        version=text_field(emission, *fields, "version_declaration", "value"),
         import_package=import_package,
         import_root=import_root,
         modules=modules,
         surfaces=_package_surfaces(emission),
         ports=tuple(sorted(ports)),
-        consumed_packages=tuple(_records(manifest, "consumed_packages")),
+        consumed_packages=tuple(record_list(manifest, "consumed_packages")),
     )
 
 

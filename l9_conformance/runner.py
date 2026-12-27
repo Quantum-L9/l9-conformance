@@ -19,7 +19,8 @@ exactly one collected test with no failure, error, or skip and a zero exit statu
 A dependency subject (``l9.conformance-closure/v2``, ADR-002) follows the same order. Its
 suite is a bound case table that the runner's own ``local-call/v2`` executor runs in-process,
 its subject is bound source, and it has no harness. A v3 closure (ADR-003) also binds the
-compiled package and the packages it consumes (:mod:`l9_conformance.composed.composition`). For
+compiled package and the packages it consumes (:mod:`l9_conformance.composed.composition`). A
+website closure (v4, ADR-004) has no case to execute: :mod:`l9_conformance.site.run` runs it. For
 every run, an obligation a bound profile carries must be governed by the conformance IR (step 3), or
 the run refuses.
 """
@@ -82,6 +83,7 @@ from l9_conformance.receipt import (
     finalize,
     overall_from_obligations,
 )
+from l9_conformance.site.subject import is_site_closure
 
 CATALOG_INDEX: Final = resource_path(CATALOG_INDEX_RESOURCE)
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
@@ -158,7 +160,7 @@ class RunRequest:
 
 @dataclass(frozen=True)
 class ClosureRunRequest:
-    """Run a compiler closure (``birth-closure`` output): conformance closure v1, v2 or v3."""
+    """Run a compiler closure (``birth-closure`` output, v1 to v3) or a website closure (v4)."""
 
     closure_path: Path
     product_root: Path
@@ -664,6 +666,10 @@ def verify_closure(request: ClosureRunRequest) -> RunRequest:
 
 def run_closure(request: ClosureRunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     """Verify and run a compiler closure; the receipt schema follows the closure's."""
+    if is_site_closure(request.closure_path):
+        from l9_conformance.site.run import run_site
+
+        return run_site(request, runner_code_digest=_producer_digest(), now=now)
     return run(verify_closure(request), now=now)
 
 

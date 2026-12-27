@@ -8,3 +8,4 @@ Consequences and Evidence. Accepted ADRs are not rewritten; a later ADR supersed
 | [ADR-001](ADR-001-sole-receipt-issuer-and-runner-binding.md) | Sole issuer of realization receipts; runner input binding and isolation | Accepted |
 | [ADR-002](ADR-002-dependency-subject-and-in-process-suite-binding.md) | Dependency subject, in-process suite binding, and profile coverage | Proposed |
 | [ADR-003](ADR-003-compiled-and-composed-subjects.md) | Compiled and composed subjects, recognized admission, and receipt @4 | Proposed |
+| [ADR-004](ADR-004-website-subjects.md) | Website subjects, website criteria, and receipt @5 | Proposed |

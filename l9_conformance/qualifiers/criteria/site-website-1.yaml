@@ -1,0 +1,131 @@
+# Criteria for ProductKind website, archetype static-client-site (candidate, ADR-004).
+#
+# Owner: l9-conformance. Kind-level: they apply to every product of the kind and name none.
+# Basis: Quantum-L9/.github v3.64.0 (bd9cf664) semantics/product_kinds.yaml kinds.website and
+# semantics/website_archetypes.yaml l9.website-archetype/static-client-site@1.
+#
+# What is expected is never in the evidence: the files, routes and digests are the ones the
+# receipt binds. Path patterns are shell patterns over the whole path; `*` crosses directories.
+# Text patterns ignore case. Immutable once a receipt cites it: a change is a new @N file.
+schema: l9-conformance/site-criteria@1
+id: l9-conformance/site-criteria/website@1
+owner: l9-conformance
+status: candidate
+product_kind: website
+limitations:
+  - A qualified outcome attests two builds on the recorded toolchain, from the recorded lockfile. The
+    lockfile is the caller's; the package binds only its direct dependencies.
+  - It evidences the site that is built, not the site that is served. Nothing here looks at a deployed
+    origin, a domain or a hosting account.
+  - Static rules read text, comments included, so a mention can be a finding, and so is any file, host
+    setting, dependency source or build command they do not name. A module named at run time is a finding. What a third-party dependency does inside the build is not inspected.
+  - The law names no visual, accessibility, performance or content criterion, so none is judged. Those
+    verdicts are the product's own release policy.
+  - The evidence is bound by digest, not signed. It is as trustworthy as the caller who ran the probe.
+laws:
+  - law_ref: l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact
+    statement: A website is a publishable site artifact (kinds.website.requires publishable_site_artifact).
+    verification_class: external_runtime_evidence
+    rules:
+      - id: both-builds-complete
+        kind: builds_complete
+      - id: both-builds-are-identical
+        kind: builds_are_identical
+      - id: the-output-is-static-files
+        kind: output_is_static_files
+  - law_ref: l9.product-kinds/global@1#kinds.website.requires.declared_public_origin
+    statement: A website has a declared public origin (kinds.website.requires declared_public_origin).
+    verification_class: external_runtime_evidence
+    rules:
+      - id: every-page-states-its-address-at-one-origin
+        kind: every_page_states_its_address_at_one_origin
+        # The page a host serves for an address that does not exist has no address of its own.
+        pages_without_an_address: [/404]
+  - law_ref: l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration
+    statement: A website does not register with the Gate implicitly (kinds.website.forbidden implicit_gate_registration).
+    verification_class: static_inspection
+    rules:
+      - id: only-files-that-can-be-judged
+        # Directory to the names (root) or suffixes (elsewhere) it may hold. Any other could hold code nobody read.
+        kind: allowed_path
+        paths: &static_site_files
+          '': [package.json, tsconfig.json, astro.config.mjs, astro.config.js, astro.config.ts, astro.config.mts, vercel.json]
+          src/: [.astro, .ts, .tsx, .mts, .js, .jsx, .mjs, .vue, .svelte, .json, .html, .css, .svg, .md, .mdx, .yaml, .yml,
+            .toml, .xml, .txt, .jpg, .jpeg, .png, .webp, .avif, .gif, .ico, .woff, .woff2, .ttf, .otf]
+          public/: [.html, .htm, .css, .js, .mjs, .json, .svg, .xml, .txt, .webmanifest, .jpg, .jpeg, .png, .webp, .avif, .gif,
+            .ico, .woff, .woff2, .ttf, .otf, .pdf, .mp4, .webm]
+      - id: gate-sdk-package
+        kind: forbidden_package
+        packages: ['*gate-sdk*', '*gate_sdk*', '*l9*node-sdk*', '*constellation?gate*', '*constellation?node*']
+      - id: dependency-from-the-package-index
+        kind: registry_package
+      - id: gate-sdk-import
+        kind: forbidden_pattern
+        include: ['*']
+        pattern: '(?:from|import|require)\s*\(?\s*["''][^"'']*(?:gate[-_]?sdk|constellation[-_.](?:gate|node))'
+      - id: gate-registration-name
+        kind: forbidden_pattern
+        include: ['*']
+        pattern: '(?<![a-z])(?:register[-_]?node|node[-_]?registration|gate[-_]?registration|gate[-_]?client|transport[-_]?packet|create[-_]?node[-_]?app)\b'
+      - id: opaque-import
+        kind: forbidden_pattern
+        include: ['*.ts', '*.tsx', '*.mts', '*.cts', '*.js', '*.jsx', '*.mjs', '*.cjs']
+        pattern: '\b(?:import|require)\s*\(\s*(?!["''])[^)\s]'
+      - id: opaque-import-in-a-page
+        # Page copy may say "import (and export)", so a page is searched for the form code has.
+        kind: forbidden_pattern
+        include: ['*.astro', '*.vue', '*.svelte', '*.mdx', '*.html', '*.htm']
+        pattern: '\b(?:import|require)\(\s*(?!["''])[^)\s]'
+  - law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes
+    statement: The public routes of a static client site are the declared ones (l9.website-archetype/static-client-site@1
+      properties declared_public_routes).
+    verification_class: external_runtime_evidence
+    rules:
+      - id: every-route-is-served-once
+        kind: every_route_is_served_once
+      - id: every-published-file-is-declared
+        kind: every_published_file_is_declared
+        # Where the site builder puts the scripts, styles and pictures its pages load.
+        asset_directories: [_astro/]
+  - law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution
+    statement: No code runs on a server when a page of a static client site is requested (l9.website-archetype/static-client-site@1
+      forbidden request_time_server_execution).
+    verification_class: static_inspection
+    rules:
+      - id: only-files-a-static-site-is-made-of
+        # A host may run any other file.
+        kind: allowed_path
+        paths: *static_site_files
+      - id: server-function-file
+        kind: forbidden_path
+        paths: ['src/middleware*', 'src/actions*', 'public/_worker.js*', 'public/_routes.json']
+      - id: server-adapter-package
+        kind: forbidden_package
+        packages: ['*@astrojs/node*', '*@astrojs/vercel*', '*@astrojs/netlify*', '*@astrojs/cloudflare*', '*astro*adapter*',
+          '*adapter*astro*']
+      - id: known-build-command
+        kind: known_script
+        build: [astro build, astro check && astro build]
+        absent: [prebuild, postbuild]
+      - id: known-host-settings
+        kind: known_settings
+        file: vercel.json
+        keys: [$schema, framework, git, redirects, headers, cleanUrls, trailingSlash]
+        values: {buildCommand: [npm run build, astro build], outputDirectory: [dist]}
+      - id: configured-output-is-static
+        # `output: {` is the bundler's own setting, not the site's.
+        kind: forbidden_pattern
+        include: ['astro.config.*']
+        pattern: '\boutput\b(?!["'']?\s*:\s*(?:["'']static["'']|\{))'
+      - id: configured-server-or-directory
+        kind: forbidden_pattern
+        include: ['astro.config.*']
+        pattern: '\b(?:adapter|srcDir|outDir|publicDir|middleware)\b|\.\.\.|[{,]\s*\['
+      - id: configuration-read-from-elsewhere
+        kind: forbidden_pattern
+        include: ['astro.config.*']
+        pattern: '\b(?:from|import|require)\s*\(?\s*["''](?!astro/config["'']|@astrojs/(?:sitemap|mdx|check)["''])[^"'']*'
+      - id: page-rendered-on-request
+        kind: forbidden_pattern
+        include: ['src/*']
+        pattern: '\bprerender\b\s*(?::\s*\w+\s*)?=(?!\s*true\b)|\bas\s+prerender\b|\bserver:defer\b'

@@ -1,0 +1,24 @@
+schema: l9-conformance/fixture@1
+id: l9.fixture/static-client-site-requires-core@1
+kind: normative_fixture
+conformance_class: core
+governing_refs:
+  - l9.website-archetype/static-client-site@1
+  - l9.website-archetypes/global@1
+  - l9.conformance-model/global@1
+  - l9.contract/conformance-resolution@1
+source_law:
+  repository: Quantum-L9/.github
+  path: semantics/website_archetypes.yaml
+  sha256: sha256:58077e6ff3fb6af8ee343c481a07dfa61c97c174375bdc2fdf1eab1d0e9d0df6
+  statement: >
+    l9.website-archetype/static-client-site@1 requires conformance class core.
+observable:
+  archetype_id: l9.website-archetype/static-client-site@1
+  required_conformance_classes:
+    - core
+expected:
+  conformance_class_present: core
+rules:
+  - fixture_traces_to_existing_global_law
+  - fixture_does_not_create_law

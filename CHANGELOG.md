@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Website subjects (ADR-004, campaign WB-SCE-CANONICAL-REALIZATION-01). Closures v1 to v3, receipts
+  @1 to @4 and profiles core@1 and core@2 are unchanged.
+  - Successor closure `l9.conformance-closure/v4` for a subject of kind `website`: it binds the
+    compiled package and has no suite. `scripts/build_site_closure.py` derives one from a package.
+  - Catalog: `l9.fixture-profile/core@3`, a candidate core profile for
+    `l9.website-archetype/static-client-site@1` with five obligations. It is not admitted.
+  - Website qualifier with pinned criteria `l9-conformance/site-criteria/website@1`, and a build
+    probe (`python -m l9_conformance.site.build_probe`) that writes
+    `l9-conformance/site-build-evidence@1`.
+  - Successor receipt `l9-conformance/conformance-receipt@5`: the site's files and routes, the
+    observed builds, and one qualification per obligation. No obligation of a website is a pass.
+
 ## 0.4.0 - 2026-12-27
 
 - Compiled and composed subjects (ADR-003, campaign CONF-COMPOSED-PRODUCT-01, compiler blockers
