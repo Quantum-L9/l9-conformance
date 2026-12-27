@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-27
 
 - Compiled and composed subjects (ADR-003, campaign CONF-COMPOSED-PRODUCT-01, compiler blockers
   SCE-FPR-B09 and SCE-FPR-B19). Closures v1 and v2 and receipts @1, @2 and @3 are unchanged.
@@ -18,8 +18,7 @@
   - Catalog: `l9.fixture-profile/core@2` is completed as a candidate and still not admitted.
     Product fixture sets are pinned in `catalog/INDEX.yaml`.
   - `scripts/build_composed_closure.py` derives a rehearsal v3 closure from today's compiler output.
-- Dependency qualification (issue #13, ADR-002, campaign COG-SEMANTIC-REBIRTH-01 lane CONF). No
-  release is cut by this change.
+- Dependency qualification (issue #13, ADR-002, campaign COG-SEMANTIC-REBIRTH-01 lane CONF).
   - Successor closure `l9.conformance-closure/v2`: a closed field set and an explicit
     `subject` of kind `dependency`, bound by `l9-conformance/source-subject-manifest@0` (bound
     source on the import path). It carries no node artifact and no driver factory; either one, a
