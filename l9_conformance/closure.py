@@ -32,6 +32,12 @@ executor) and the product fixture-case sets it was lowered from. It carries no n
 and no driver factory; either one, a Gate action in its fixture IR, or a field outside the
 closed v2 set refuses. ``l9.conformance-closure/v1`` is read exactly as before.
 
+Successor ``l9.conformance-closure/v3`` (ADR-003) is v2 plus what v2 cannot say: a subject of
+kind ``dependency`` or ``service`` with its archetype, the compiled ``package`` the subject is
+built from, and the ``consumed_packages`` it was compiled against, each bound to the bytes
+composed with it at run time. Its suite is ``local-call/v2`` or ``local-witness/v1``. An
+``admitted`` authority status (v2 and v3) is verified by :mod:`l9_conformance.composed.authority`.
+
 Nothing here admits, authorizes or reconciles: an unknown schema, status or field refuses.
 """
 
@@ -39,12 +45,14 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, cast
 
 from l9_conformance import harness, ir, ir_v1, node_artifact
+from l9_conformance.composed import authority
 from l9_conformance.digests import sha256_bytes, sha256_file
 
 CLOSURE_SCHEMA: Final = "l9.conformance-closure/v1"
@@ -68,6 +76,13 @@ LOCAL_CALL_BINDING: Final = ir_v1.LOCAL_CALL_LAYOUT
 LOCAL_CALL_CONVENTION: Final = "single_mapping_argument"
 SUBJECT_NODE: Final = "node"
 SUBJECT_DEPENDENCY: Final = "dependency"
+# Successor closure (ADR-003): the compiled package and the packages it consumes are bound too.
+CLOSURE_SCHEMA_V3: Final = "l9.conformance-closure/v3"
+LOCAL_WITNESS_BINDING: Final = ir_v1.LOCAL_WITNESS_LAYOUT
+SUBJECT_SERVICE: Final = "service"
+SUBJECT_KINDS_V3: Final = (SUBJECT_DEPENDENCY, SUBJECT_SERVICE)
+# The only port evidence a local-witness/v1 suite can carry: no provider runs here.
+REFERENCE_PORTS: Final = "reference_ports"
 _V2_KEYS: Final = frozenset(
     {
         "schema",
@@ -98,6 +113,23 @@ _NODE_ONLY_KEYS: Final = (
     "driver_factory",
 )
 _SUBJECT_KEYS: Final = frozenset({"kind", "dir", "manifest", "manifest_digest"})
+_V3_KEYS: Final = _V2_KEYS | {"package", "consumed_packages"}
+_V3_SUBJECT_KEYS: Final = _SUBJECT_KEYS | {"archetype_ref"}
+_PACKAGE_KEYS: Final = frozenset({"dir", "manifest_digest"})
+_CONSUMED_KEYS: Final = frozenset(
+    {
+        "product_ref",
+        "manifest_schema",
+        "manifest_digest",
+        "distribution",
+        "import_package",
+        "capabilities",
+    }
+)
+_WITNESS_INDEX_KEYS: Final = frozenset(
+    {"binding", "product_ref", "closure_digest", "module", "registry", "port_evidence", "cases"}
+)
+_WITNESS_CASE_KEYS: Final = frozenset({"id", "disposition", "witness", "blocked_by"})
 _SET_REQUIRED: Final = ("profile_ref", "fixture_case_ref", "fixture_case_digest")
 # The compiler's per-set record (its ADR-0008) may carry these too; they are not read here.
 _SET_KEYS: Final = frozenset(
@@ -169,6 +201,22 @@ class FixtureCaseSet:
 
 
 @dataclass(frozen=True)
+class BoundPackage:
+    """A compiled package tree and the semantic digest of the manifest inside it."""
+
+    directory: Path
+    manifest_digest: str
+
+
+@dataclass(frozen=True)
+class ConsumedPackage:
+    """A consumed package: the compiler's own record of it, and the tree it is composed from."""
+
+    record: Mapping[str, Any]
+    directory: Path
+
+
+@dataclass(frozen=True)
 class Closure:
     path: Path
     digest: str  # raw bytes of closure.json
@@ -197,6 +245,17 @@ class Closure:
     subject_kind: str = SUBJECT_NODE
     suite_binding: str = SUITE_BINDING
     fixture_case_sets: tuple[FixtureCaseSet, ...] = ()
+    # The recorded release that proves an ``admitted`` status; None for a candidate one.
+    release: authority.Release | None = None
+    # v3 only.
+    archetype_ref: str | None = None
+    package: BoundPackage | None = None
+    consumed_packages: tuple[ConsumedPackage, ...] = ()
+
+    @property
+    def in_process(self) -> bool:
+        """A subject this runner calls in-process (v2, v3): no Gate, no driver, no harness."""
+        return self.subject_kind != SUBJECT_NODE
 
 
 def _mapping(value: Any, where: str) -> Mapping[str, Any]:
@@ -362,12 +421,12 @@ def _fixture_ir_binding(document: Mapping[str, Any]) -> str:
 def load(closure_path: Path) -> Closure:
     """Parse and structurally verify ``closure.json``; file bytes are checked later."""
     document = _mapping(_json(closure_path, _CLOSURE), _CLOSURE)
-    if document.get("schema") == CLOSURE_SCHEMA_V2:
-        return _load_v2(closure_path, document)
+    if document.get("schema") in (CLOSURE_SCHEMA_V2, CLOSURE_SCHEMA_V3):
+        return _load_in_process(closure_path, document)
     if document.get("schema") != CLOSURE_SCHEMA:
         raise ClosureRefused(
-            f"closure.schema {document.get('schema')!r} is not {CLOSURE_SCHEMA} "
-            f"or {CLOSURE_SCHEMA_V2}"
+            f"closure.schema {document.get('schema')!r} is not {CLOSURE_SCHEMA}, "
+            f"{CLOSURE_SCHEMA_V2} or {CLOSURE_SCHEMA_V3}"
         )
     if _str(document, "suite_binding", _CLOSURE) != SUITE_BINDING:
         raise ClosureRefused(f"closure.suite_binding is not {SUITE_BINDING}")
@@ -436,37 +495,102 @@ def _fixture_case_sets(
     return tuple(sets)
 
 
-def _load_v2(closure_path: Path, document: Mapping[str, Any]) -> Closure:
-    """``l9.conformance-closure/v2``: a closed field set and an explicit, non-node subject."""
+def _package(document: Mapping[str, Any], base: Path) -> BoundPackage:
+    where = "closure.package"
+    entry = _mapping(document.get("package"), where)
+    unknown = sorted(set(entry) - _PACKAGE_KEYS)
+    if unknown:
+        raise ClosureRefused(f"{where}: unknown fields {unknown}")
+    return BoundPackage(
+        directory=_inside(base, _str(entry, "dir", where), f"{where}.dir"),
+        manifest_digest=_digest(entry, "manifest_digest", where),
+    )
+
+
+def _consumed_packages(document: Mapping[str, Any], base: Path) -> tuple[ConsumedPackage, ...]:
+    """Each entry is the compiler's consumed-package record, verbatim, plus ``dir``. Two entries
+    that name one product, distribution or import package are ambiguous and refuse."""
+    where = "closure.consumed_packages"
+    out: list[ConsumedPackage] = []
+    seen: set[tuple[str, str]] = set()
+    for i, raw in enumerate(_list(document.get("consumed_packages"), where)):
+        at = f"{where}[{i}]"
+        entry = _mapping(raw, at)
+        if set(entry) != set(_CONSUMED_KEYS | {"dir"}):
+            raise ClosureRefused(
+                f"{at}: fields must be exactly {sorted(_CONSUMED_KEYS | {'dir'})}, "
+                f"got {sorted(entry)}"
+            )
+        distribution = _mapping(entry["distribution"], f"{at}.distribution")
+        _str(distribution, "version", f"{at}.distribution")
+        _digest(entry, "manifest_digest", at)
+        identities = (
+            ("product_ref", _str(entry, "product_ref", at)),
+            (
+                "distribution",
+                node_artifact.distribution_key(_str(distribution, "name", f"{at}.distribution")),
+            ),
+            ("import_package", _str(entry, "import_package", at)),
+        )
+        for identity in identities:
+            if identity in seen:
+                raise ClosureRefused(
+                    f"{at}: ambiguous composition: {identity[0]} {identity[1]!r} is bound twice"
+                )
+            seen.add(identity)
+        out.append(
+            ConsumedPackage(
+                record={k: v for k, v in entry.items() if k != "dir"},
+                directory=_inside(base, _str(entry, "dir", at), f"{at}.dir"),
+            )
+        )
+    return tuple(out)
+
+
+def _load_in_process(closure_path: Path, document: Mapping[str, Any]) -> Closure:
+    """``l9.conformance-closure/v2`` and ``/v3``: a closed field set and an explicit, non-node
+    subject. v2 is exactly as before; v3 adds the compiled package and what it consumes."""
+    v3 = document.get("schema") == CLOSURE_SCHEMA_V3
+    schema = CLOSURE_SCHEMA_V3 if v3 else CLOSURE_SCHEMA_V2
+    kinds = SUBJECT_KINDS_V3 if v3 else (SUBJECT_DEPENDENCY,)
     for key in _NODE_ONLY_KEYS:
         if key in document:
             raise ClosureRefused(
                 f"closure.{key}: Node artifact and Gate driver evidence is not evidence about "
-                f"a {SUBJECT_DEPENDENCY} subject ({CLOSURE_SCHEMA_V2} carries neither)"
+                f"a {' or '.join(kinds)} subject ({schema} carries neither)"
             )
-    unknown = sorted(set(document) - _V2_KEYS)
+    unknown = sorted(set(document) - (_V3_KEYS if v3 else _V2_KEYS))
     if unknown:
-        raise ClosureRefused(f"closure: unknown fields {unknown} in {CLOSURE_SCHEMA_V2}")
-    if _str(document, "suite_binding", _CLOSURE) != LOCAL_CALL_BINDING:
-        raise ClosureRefused(
-            f"closure.suite_binding is not {LOCAL_CALL_BINDING} ({CLOSURE_SCHEMA_V2})"
-        )
+        raise ClosureRefused(f"closure: unknown fields {unknown} in {schema}")
+    bindings = (LOCAL_CALL_BINDING, LOCAL_WITNESS_BINDING) if v3 else (LOCAL_CALL_BINDING,)
+    binding = _str(document, "suite_binding", _CLOSURE)
+    if binding not in bindings:
+        raise ClosureRefused(f"closure.suite_binding is not {' or '.join(bindings)} ({schema})")
     status = _str(document, "authority_status", _CLOSURE)
-    if status not in AUTHORITY_STATUS:
+    if status not in authority.STATUSES:
         raise ClosureRefused(f"closure.authority_status {status!r} is not interpretable")
     where = "closure.subject"
     subject = _mapping(document.get("subject"), where)
-    unknown = sorted(set(subject) - _SUBJECT_KEYS)
+    unknown = sorted(set(subject) - (_V3_SUBJECT_KEYS if v3 else _SUBJECT_KEYS))
     if unknown:
         raise ClosureRefused(f"{where}: unknown fields {unknown}")
-    if _str(subject, "kind", where) != SUBJECT_DEPENDENCY:
+    kind = _str(subject, "kind", where)
+    if kind not in kinds:
         raise ClosureRefused(
-            f"{where}.kind {subject.get('kind')!r} is not {SUBJECT_DEPENDENCY}; "
+            f"{where}.kind {kind!r} is not {' or '.join(kinds)}; "
             f"a node is bound by {CLOSURE_SCHEMA}"
         )
     compiler = _mapping(document.get("compiler"), _COMPILER)
     base = closure_path.parent
     profile_refs = _profile_refs(document)
+    authority_revision = _str(document, "authority_revision", _CLOSURE)
+    schema_sources = _schema_sources(document, status)
+    try:
+        release = authority.recognize(
+            status, authority_revision, [(s.ref, s.digest) for s in schema_sources]
+        )
+    except authority.AuthorityUnverified as exc:
+        raise ClosureRefused(f"closure.authority_status: {exc}") from exc
 
     def path(key: str) -> Path:
         return _inside(base, _str(document, key, _CLOSURE), f"closure.{key}")
@@ -487,21 +611,25 @@ def _load_v2(closure_path: Path, document: Mapping[str, Any]) -> Closure:
         source_revision=_str(document, "source_revision", _CLOSURE),
         driver=None,
         profile_refs=profile_refs,
-        authority_revision=_str(document, "authority_revision", _CLOSURE),
+        authority_revision=authority_revision,
         authority_status=status,
         product_manifest_closure_digest=_digest(
             document, "product_manifest_closure_digest", _CLOSURE
         ),
-        schema_sources=_schema_sources(document, status),
+        schema_sources=schema_sources,
         fixture_ir_schema_ref=_fixture_ir_binding(document),
         compiler={
             "name": _str(compiler, "name", _COMPILER),
             "version": _str(compiler, "version", _COMPILER),
         },
-        schema=CLOSURE_SCHEMA_V2,
-        subject_kind=SUBJECT_DEPENDENCY,
-        suite_binding=LOCAL_CALL_BINDING,
+        schema=schema,
+        subject_kind=kind,
+        suite_binding=binding,
         fixture_case_sets=_fixture_case_sets(document, profile_refs),
+        release=release,
+        archetype_ref=_str(subject, "archetype_ref", where) if v3 else None,
+        package=_package(document, base) if v3 else None,
+        consumed_packages=_consumed_packages(document, base) if v3 else (),
     )
 
 
@@ -662,11 +790,12 @@ def check_source_revision(closure: Closure, supplied: str | None) -> None:
 
 def suite_binding(closure: Closure) -> ir_v1.SuiteBinding:
     """The closure's suite as the runner's v1 suite binding (same checks apply): the pytest/v2
-    rendering, or for a v2 closure the one-file local-call/v2 case table."""
+    rendering, the one-file local-call/v2 case table, or a local-witness/v1 index and the
+    witness modules beside it (:func:`check_witness_index`)."""
     names = {f.path for f in closure.suite_files}
     local = closure.suite_binding == LOCAL_CALL_BINDING
     expected = ir_v1.LOCAL_CALL_FILES if local else ir_v1.PYTEST_V2_FILES
-    if names != set(expected):
+    if closure.suite_binding != LOCAL_WITNESS_BINDING and names != set(expected):
         raise ClosureRefused(
             f"closure suite_files must be exactly {sorted(expected)}, got {sorted(names)}"
         )
@@ -674,7 +803,11 @@ def suite_binding(closure: Closure) -> ir_v1.SuiteBinding:
         files=closure.suite_files,
         ir_ref=ir_v1.SCHEMA,
         fixture_ir_ref=fixture_ir_schema(closure),
-        canonical_admitted=AUTHORITY_STATUS[closure.authority_status],
+        canonical_admitted=(
+            closure.release is not None
+            if closure.in_process
+            else AUTHORITY_STATUS[closure.authority_status]
+        ),
         layout=closure.suite_binding,
     )
 
@@ -935,17 +1068,17 @@ def check_no_gate_surface(closure: Closure) -> None:
     if actions is not None and _list(actions, "fixture IR interface_surface.actions"):
         raise ClosureRefused(
             f"fixture IR interface_surface.actions declares Gate actions for a "
-            f"{SUBJECT_DEPENDENCY} subject"
+            f"{closure.subject_kind} subject"
         )
 
 
 def check_dependency_subject(closure: Closure, artifact: node_artifact.NodeArtifact) -> None:
-    """The verified subject of a v2 closure is a source subject at the closure's revision,
-    and every surface the case table binds is a callable of one of its packages."""
+    """The verified subject of a v2 or v3 closure is a source subject at the closure's
+    revision, and every surface a case table binds is a callable of one of its packages."""
     if artifact.manifest_schema != node_artifact.SOURCE_SUBJECT_SCHEMA:
         raise ClosureRefused(
             f"subject manifest {artifact.manifest_schema} is not "
-            f"{node_artifact.SOURCE_SUBJECT_SCHEMA}: a {SUBJECT_DEPENDENCY} subject is bound "
+            f"{node_artifact.SOURCE_SUBJECT_SCHEMA}: a {closure.subject_kind} subject is bound "
             "source, never a node artifact"
         )
     if artifact.source_revision != closure.source_revision:
@@ -953,6 +1086,8 @@ def check_dependency_subject(closure: Closure, artifact: node_artifact.NodeArtif
             f"subject manifest source_revision {artifact.source_revision} is not the "
             f"closure's {closure.source_revision}"
         )
+    if closure.suite_binding != LOCAL_CALL_BINDING:
+        return
     for surface, target in _table_surfaces(_local_call_table(closure)).items():
         package = target.partition(":")[0].split(".")[0]
         if package not in artifact.packages:
@@ -960,3 +1095,198 @@ def check_dependency_subject(closure: Closure, artifact: node_artifact.NodeArtif
                 f"case table surfaces[{surface!r}] {target} is outside the bound subject "
                 f"packages {sorted(artifact.packages)}"
             )
+
+
+# ── local-witness/v1 and the composed subject (ADR-003) ──────────────────────
+
+
+def check_witness_index(closure: Closure) -> None:
+    """The bound ``local-witness/v1`` index: closed shape, this product and closure, a witness
+    module of the bound suite, and every case the IR plans. The runner's own files are laid
+    beside the suite, so a suite file that would take the place of one refuses."""
+    names = {f.path for f in closure.suite_files}
+    taken = sorted(names & ir_v1.RUNNER_SUITE_FILES)
+    if taken:
+        raise ClosureRefused(f"suite files {taken} would replace the runner's own")
+    reserved = sys.stdlib_module_names | {"pytest", "_pytest", "pluggy", "iniconfig"}
+    shadowing = sorted(n for n in names if n.partition("/")[0].partition(".")[0] in reserved)
+    if shadowing:
+        raise ClosureRefused(f"suite files {shadowing} would shadow a module the runner needs")
+    if ir_v1.LOCAL_WITNESS_INDEX_FILE not in names:
+        raise ClosureRefused(f"closure.suite_files lacks {ir_v1.LOCAL_WITNESS_INDEX_FILE}")
+    where = "witness index"
+    index = _mapping(_json(closure.suite_dir / ir_v1.LOCAL_WITNESS_INDEX_FILE, where), where)
+    if set(index) != set(_WITNESS_INDEX_KEYS):
+        raise ClosureRefused(f"{where}: fields must be exactly {sorted(_WITNESS_INDEX_KEYS)}")
+    if index["binding"] != LOCAL_WITNESS_BINDING:
+        raise ClosureRefused(f"{where}.binding is not {LOCAL_WITNESS_BINDING}")
+    if index["product_ref"] != closure.product_ref:
+        raise ClosureRefused(f"{where}.product_ref is not the closure product")
+    if index["closure_digest"] != closure.product_manifest_closure_digest:
+        raise ClosureRefused(f"{where}.closure_digest is not the closure's")
+    if index["port_evidence"] != REFERENCE_PORTS:
+        raise ClosureRefused(
+            f"{where}.port_evidence {index['port_evidence']!r} is not {REFERENCE_PORTS}: this "
+            "runner starts no provider, so a witness is never evidence about one"
+        )
+    module, registry = _str(index, "module", where), _str(index, "registry", where)
+    if not module.isidentifier() or not registry.isidentifier() or f"{module}.py" not in names:
+        raise ClosureRefused(f"{where}: {module}:{registry} is not a module of the bound suite")
+    declared: set[str] = set()
+    for i, raw in enumerate(_list(index["cases"], f"{where}.cases")):
+        at = f"{where}.cases[{i}]"
+        case = _mapping(raw, at)
+        case_id = _str(case, "id", at)
+        if case_id in declared:
+            raise ClosureRefused(f"{at}.id {case_id!r} is declared twice")
+        declared.add(case_id)
+        if set(case) - _WITNESS_CASE_KEYS:
+            raise ClosureRefused(f"{at}: unknown fields {sorted(set(case) - _WITNESS_CASE_KEYS)}")
+        if case.get("disposition") == "unresolved" and "witness" not in case:
+            blocked = _list(case.get("blocked_by"), f"{at}.blocked_by")
+            if not blocked or not all(isinstance(b, str) and b for b in blocked):
+                raise ClosureRefused(f"{at}.blocked_by: an unresolved case names why")
+        elif case.get("disposition") != "executable" or "blocked_by" in case:
+            raise ClosureRefused(f"{at}.disposition is not executable or unresolved")
+        else:
+            _str(case, "witness", at)
+    if not declared:
+        raise ClosureRefused(f"{where}.cases: must not be empty")
+    _check_planned_cases(closure, declared)
+
+
+def _check_compiled_from(package: node_artifact.PackageArtifact, revision: str, where: str) -> None:
+    if package.authority_revision != revision:
+        raise ClosureRefused(
+            f"{where} was compiled at {package.authority_revision}, the closure's authority is "
+            f"{revision}"
+        )
+    if package.binding_admission != authority.ADMITTED:
+        raise ClosureRefused(f"{where} binding_admission is {package.binding_admission!r}")
+
+
+def _module_name(path: str) -> str:
+    """The dotted module a file is imported as; a file no import reaches keeps its own path."""
+    parent, _, name = path.rpartition("/")
+    stem, _, suffix = name.partition(".")
+    if suffix.rpartition(".")[2] not in ("py", "pyc", "so", "pyd"):
+        return path
+    return parent if stem == "__init__" else f"{parent}/{stem}".lstrip("/")
+
+
+def check_package(
+    closure: Closure, subject: node_artifact.NodeArtifact, package: node_artifact.PackageArtifact
+) -> tuple[str, ...]:
+    """The compiled package is this product's, of the stated kind, and the subject executes its
+    bytes: every module it ships is in the subject byte for byte. Returns the subject files the
+    compiler did not emit (product-authored), which the receipt names."""
+    where = "closure.package"
+    if package.product_ref != closure.product_ref:
+        raise ClosureRefused(f"{where}: manifest product {package.product_ref} is not the subject")
+    _check_compiled_from(package, closure.authority_revision, where)
+    release = authority.release_at(closure.authority_revision)
+    bound_kind = release.target_bindings.get(package.target_binding) if release else None
+    if bound_kind is not None and bound_kind != closure.subject_kind:
+        raise ClosureRefused(
+            f"{where}: {package.target_binding} realizes product kind {bound_kind}, the subject "
+            f"is stated to be a {closure.subject_kind}"
+        )
+    if release is not None and closure.release is not None and bound_kind is None:
+        raise ClosureRefused(
+            f"{where}: {package.target_binding} is not a target binding {release.version} admits"
+        )
+    archetype = release.archetypes.get(str(closure.archetype_ref)) if release else None
+    if release is not None and archetype is None:
+        raise ClosureRefused(
+            f"closure.subject.archetype_ref {closure.archetype_ref} is not in {release.version}"
+        )
+    if archetype is not None and archetype.product_kind != closure.subject_kind:
+        raise ClosureRefused(
+            f"closure.subject.archetype_ref {closure.archetype_ref} is a "
+            f"{archetype.product_kind} archetype, the subject is a {closure.subject_kind}"
+        )
+    held = {f["path"]: f["sha256"] for f in subject.files}
+    built = {_module_name(m["path"]): m["path"] for m in package.modules}
+    for path in sorted(set(held) - set(built.values())):
+        if _module_name(path) in built:
+            raise ClosureRefused(
+                f"{where}: subject file {path} would take the place of the compiled "
+                f"{built[_module_name(path)]}"
+            )
+    for module in package.modules:
+        if held.get(module["path"]) != module["sha256"]:
+            raise ClosureRefused(
+                f"{where}: subject file {module['path']} is not the compiled package's bytes"
+            )
+    return tuple(sorted(set(held) - {m["path"] for m in package.modules}))
+
+
+def check_consumed(
+    closure: Closure,
+    package: node_artifact.PackageArtifact,
+    consumed: list[node_artifact.PackageArtifact],
+) -> None:
+    """The packages composed at run time are exactly the ones the subject was compiled against.
+
+    The subject's own manifest holds the compiler's record of each consumed package. The
+    closure must repeat those records exactly, and each bound tree must be the package its
+    record names: same product, manifest, distribution, import package and authority, and
+    every surface under the recorded capability and contracts at the recorded digest.
+    """
+    where = "closure.consumed_packages"
+    records = [dict(c.record) for c in closure.consumed_packages]
+    if records != [dict(r) for r in package.consumed_packages]:
+        raise ClosureRefused(
+            f"{where} are not the packages the subject was compiled against "
+            f"({[r.get('product_ref') for r in package.consumed_packages]})"
+        )
+    for record, provider in zip(records, consumed, strict=True):
+        at = f"{where} {record['product_ref']}"
+        if provider.product_ref != record["product_ref"]:
+            raise ClosureRefused(f"{at}: the bound tree is {provider.product_ref}")
+        _check_compiled_from(provider, closure.authority_revision, at)
+        for name, actual in (
+            ("manifest_schema", provider.manifest_schema),
+            ("import_package", provider.import_package),
+            ("distribution", {"name": provider.distribution, "version": provider.version}),
+        ):
+            if record[name] != actual:
+                raise ClosureRefused(f"{at}: {name} is {actual}, recorded {record[name]}")
+        if provider.import_package == package.import_package:
+            raise ClosureRefused(f"{at}: ambiguous composition: it shares the subject's package")
+        if node_artifact.distribution_key(provider.distribution) == (
+            node_artifact.distribution_key(package.distribution)
+        ):
+            raise ClosureRefused(f"{at}: ambiguous composition: it shares the subject's name")
+        for needed in provider.consumed_packages:
+            if dict(needed) not in records:
+                raise ClosureRefused(
+                    f"{at} was compiled against {needed.get('product_ref')} at "
+                    f"{needed.get('manifest_digest')}, which this closure does not bind"
+                )
+        _check_surfaces(record, provider, at)
+
+
+def _check_surfaces(
+    record: Mapping[str, Any], provider: node_artifact.PackageArtifact, at: str
+) -> None:
+    capabilities = _list(record["capabilities"], f"{at}.capabilities")
+    if not capabilities:
+        raise ClosureRefused(f"{at}: consumes no capability")
+    for raw in capabilities:
+        capability = _mapping(raw, f"{at}.capabilities")
+        ref = _str(capability, "capability_ref", at)
+        surfaces = _list(capability.get("surfaces"), f"{at}.{ref}.surfaces")
+        if not surfaces:
+            raise ClosureRefused(f"{at}: capability {ref} names no surface")
+        for item in surfaces:
+            surface = _mapping(item, f"{at}.{ref}.surfaces")
+            offered = provider.surfaces.get(_str(surface, "surface", at))
+            if offered is None or dict(surface) != {
+                k: v for k, v in offered.items() if k != "capability_ref"
+            }:
+                raise ClosureRefused(
+                    f"{at}: surface {surface['surface']} is not offered under the recorded contract"
+                )
+            if offered["capability_ref"] != ref:
+                raise ClosureRefused(f"{at}: surface {surface['surface']} is not of {ref}")

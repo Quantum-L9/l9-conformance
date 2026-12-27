@@ -25,6 +25,7 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 from l9_conformance import RECEIPT_SCHEMA_RESOURCE, qualifiers, resource_path
+from l9_conformance.composed import authority
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical
 from l9_conformance.qualifiers import law_index, static_inspection
 
@@ -52,6 +53,11 @@ SCHEMA_V2_PATH: Final = resource_path(RECEIPT_SCHEMA_V2_RESOURCE)
 SCHEMA_ID_V3: Final = "l9-conformance/conformance-receipt@3"
 RECEIPT_SCHEMA_V3_RESOURCE: Final = "schemas/conformance-receipt-3.schema.json"
 SCHEMA_V3_PATH: Final = resource_path(RECEIPT_SCHEMA_V3_RESOURCE)
+# Successor @4 (ADR-003): the receipt of a run over an l9.conformance-closure/v3 closure (a
+# compiled subject and the packages it consumes). @1, @2 and @3 bytes are unchanged.
+SCHEMA_ID_V4: Final = "l9-conformance/conformance-receipt@4"
+RECEIPT_SCHEMA_V4_RESOURCE: Final = "schemas/conformance-receipt-4.schema.json"
+SCHEMA_V4_PATH: Final = resource_path(RECEIPT_SCHEMA_V4_RESOURCE)
 
 Verdict = Literal["pass", "fail", "error", "unresolved"]
 VERDICTS: Final[tuple[Verdict, ...]] = ("pass", "fail", "error", "unresolved")
@@ -79,16 +85,21 @@ def load_schema_v3() -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(SCHEMA_V3_PATH.read_text(encoding="utf-8")))
 
 
+@cache
+def load_schema_v4() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(SCHEMA_V4_PATH.read_text(encoding="utf-8")))
+
+
 def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
-    if schema_id == SCHEMA_ID_V3:
-        schema = load_schema_v3()
+    if schema_id in (SCHEMA_ID_V3, SCHEMA_ID_V4):
+        schema = load_schema_v3() if schema_id == SCHEMA_ID_V3 else load_schema_v4()
     else:
         schema = load_schema_v2() if schema_id == SCHEMA_ID_V2 else load_schema()
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
 def schema_errors(receipt: Mapping[str, Any]) -> list[str]:
-    """Validate against the schema the receipt names (@2 or @3), else @1."""
+    """Validate against the schema the receipt names (@2, @3 or @4), else @1."""
     validator = _validator(receipt.get("schema"))
     raw_errors: list[ValidationError] = list(
         validator.iter_errors(cast(Any, receipt))  # pyright: ignore[reportUnknownMemberType]
@@ -231,8 +242,295 @@ def birth_gate(
     }
 
 
+# ── @4: a compiled subject and what it consumes (ADR-003) ────────────────────
+
+# Stricter than @3 because more is bound: the subject's own package, the packages it consumes,
+# and an authority status that is verified. Each clause names one thing nothing else proves.
+BIRTH_GATE_RULE_COMPOSED: Final = (
+    BIRTH_GATE_RULE_COVERAGE + "; and evidence_grade is canonical; and every conformance class "
+    "the subject's archetype requires has a bound profile of that class that declares an "
+    "obligation; and every open evidence obligation a bound profile declares is qualified; and "
+    "every consumed package was imported from its bound bytes and has its own birth-passable "
+    "receipt; and every port of a service subject has runtime evidence"
+)
+REFERENCE_PORTS: Final = "reference_ports"
+SCHEMA_REFS: Final = frozenset({"l9.conformance-ir/v1", "l9.fixture-ir/v1"})
+
+
+def _block(mapping: Mapping[str, Any], *keys: str) -> Any:
+    value: Any = mapping
+    for key in keys:
+        value = value[key]
+    return value
+
+
+def composition_outcome(
+    body: Mapping[str, Any], receipts: Mapping[str, Mapping[str, Any]]
+) -> dict[str, Any]:
+    """The composition and runtime blocks, derived from the case records of ``body``.
+
+    ``receipts`` maps a consumed product to the summary of its own receipt. Composition is
+    ``not_applicable`` without a consumed package, ``unresolved`` while one was never imported.
+    A port is ``unresolved`` always: this runner starts no provider.
+    """
+    records = cast(list[Mapping[str, Any]], _block(body, "verification_basis", "case_records"))
+    subject = cast(Mapping[str, Any], body["exact_subject_ref"])
+    consumed: list[dict[str, Any]] = []
+    for package in cast(list[Mapping[str, Any]], subject["consumed_packages"]):
+        ref = str(package["product_ref"])
+        # A case composes them only when it imported the subject's compiled code as well.
+        wanted = {ref, str(subject["product_ref"])}
+        cases = len(
+            {r["case_id"] for r in records if wanted <= set(cast(list[str], r["loaded_packages"]))}
+        )
+        consumed.append(
+            {
+                "product_ref": ref,
+                "manifest_digest": package["manifest_digest"],
+                "imported_in_cases": cases,
+                "verdict": "pass" if cases else "unresolved",
+                "receipt": dict(receipts[ref]) if ref in receipts else None,
+            }
+        )
+    verdicts: list[Verdict] = [cast(Verdict, c["verdict"]) for c in consumed]
+    witnessed = (
+        _block(body, "governing_coordinates", "conformance_closure", "suite_binding")
+        == "local-witness/v1"
+    )
+    return {
+        "composition": {
+            "verdict": aggregate(verdicts) if consumed else "not_applicable",
+            "consumed_packages": consumed,
+        },
+        "runtime": {
+            "ports": [
+                {
+                    "port_ref": port,
+                    "exercised_by": REFERENCE_PORTS if witnessed else "none",
+                    "runtime_verdict": "unresolved",
+                }
+                for port in cast(list[str], _block(subject, "package", "ports"))
+            ]
+        },
+    }
+
+
+def composed_birth_gate(body: Mapping[str, Any]) -> dict[str, Any]:
+    """The @4 birth gate, derived from the receipt body alone."""
+    outcome = cast(Mapping[str, Any], body["observation_or_outcome"])
+    coordinates = cast(Mapping[str, Any], body["governing_coordinates"])
+    coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
+    gate = birth_gate(outcome["obligations"], outcome.get("qualifications") or [], coverage)
+    reasons = cast(list[str], gate["reasons"])
+    if body["evidence_grade"] != "canonical":
+        reasons.append(f"evidence grade is {body['evidence_grade']}, not canonical")
+    if not any(
+        o["verdict"] == "pass" for o in cast(list[Mapping[str, Any]], outcome["obligations"])
+    ):
+        reasons.append("no behaviour of the subject was executed and passed")
+    classes = cast(list[str] | None, coordinates["required_conformance_classes"])
+    if classes is None:
+        reasons.append("the conformance classes the archetype requires are not known")
+    covered = {c["conformance_class"] for c in coverage if c["declared_obligations"]}
+    for missing in [c for c in classes or [] if c not in covered]:
+        reasons.append(f"required conformance class {missing} has no profile with an obligation")
+    declared = {ref for entry in coverage for ref in cast(list[str], entry["law_refs"])}
+    for entry in cast(list[Mapping[str, Any]], gate["open_evidence_obligations"]):
+        if entry["qualification"] == "unqualified" and declared & set(entry["law_refs"]):
+            reasons.append(f"{entry['obligation_id']}: declared by a bound profile, unqualified")
+    for package in cast(
+        list[Mapping[str, Any]], _block(outcome, "composition", "consumed_packages")
+    ):
+        ref, receipt = package["product_ref"], package["receipt"]
+        if package["verdict"] != "pass":
+            reasons.append(f"consumed package {ref}: never imported by a case")
+        if receipt is None:
+            reasons.append(f"consumed package {ref}: no receipt of its own is bound")
+        elif not receipt["birth_passable"]:
+            reasons.append(f"consumed package {ref}: its own receipt is not birth-passable")
+    if _block(body, "exact_subject_ref", "subject", "kind") == "service":
+        for port in cast(list[Mapping[str, Any]], _block(outcome, "runtime", "ports")):
+            reasons.append(f"port {port['port_ref']}: no runtime evidence")
+    return {**gate, "birth_passable": not reasons, "rule": BIRTH_GATE_RULE_COMPOSED}
+
+
+def consumed_receipt_summary(receipt: Mapping[str, Any]) -> dict[str, Any]:
+    """What a composed receipt records about a consumed package's own receipt."""
+    if receipt.get("schema") != SCHEMA_ID_V4:
+        raise ReceiptInvalid(f"only {SCHEMA_ID_V4} names the compiled package it is about")
+    outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
+    canonical = cast(
+        Mapping[str, Any], _block(receipt, "governing_coordinates", "canonical_authority")
+    )
+    package = cast(Mapping[str, Any], _block(receipt, "exact_subject_ref", "package"))
+    return {
+        "receipt_identity": receipt["receipt_identity"],
+        "product_ref": package["product_ref"],
+        "manifest_digest": package["manifest_digest"],
+        "authority_revision": f"{canonical['repository']}@{canonical['revision']}",
+        "overall_verdict": outcome["overall_verdict"],
+        "evidence_grade": receipt["evidence_grade"],
+        "birth_passable": _block(outcome, "birth_gate", "birth_passable"),
+    }
+
+
+def _verify_authority(receipt: Mapping[str, Any]) -> None:
+    """@3 and @4: an admitted authority and a canonical grade hold against the release record."""
+    coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
+    canonical = cast(Mapping[str, Any], coordinates["canonical_authority"])
+    status = str(_block(coordinates, "conformance_closure", "authority_status"))
+    sources = cast(list[Mapping[str, str]], coordinates["semantic_source_digests"])
+    try:
+        release = authority.recognize(
+            status,
+            f"{canonical['repository']}@{canonical['revision']}",
+            [(s["ref"], s["digest"]) for s in sources],
+        )
+    except authority.AuthorityUnverified as exc:
+        raise ReceiptInvalid(f"canonical_authority: {exc}") from exc
+    if canonical["admitted"] != (release is not None):
+        raise ReceiptInvalid("canonical_authority.admitted is not derived from authority_status")
+    if receipt["schema"] == SCHEMA_ID_V4 and canonical["release"] != (
+        release.basis() if release else None
+    ):
+        raise ReceiptInvalid("canonical_authority.release is not the recorded release")
+    if release and not {s["ref"] for s in sources} >= SCHEMA_REFS:
+        raise ReceiptInvalid(f"an admitted authority binds the schemas {sorted(SCHEMA_REFS)}")
+    profiles = cast(list[Mapping[str, str]], coordinates["profiles"])
+    coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
+    for profile, entry in zip(profiles, coverage, strict=True):
+        _verify_profile(receipt, profile, entry)
+    if receipt["evidence_grade"] == "canonical" and not (
+        release
+        and authority.profiles_admitted(
+            release,
+            [(p["ref"], p["digest"]) for p in profiles],
+            [int(c["declared_obligations"]) for c in coverage],
+        )
+    ):
+        raise ReceiptInvalid("canonical evidence_grade requires admitted profiles with obligations")
+
+
+def _laws_of(obligation: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    return cast(list[Mapping[str, Any]], obligation.get("governing_laws") or [])
+
+
+def _verify_profile(
+    receipt: Mapping[str, Any], profile: Mapping[str, str], entry: Mapping[str, Any]
+) -> None:
+    """What the receipt says a profile requires is what the profile's own bytes require. A
+    profile the packaged catalog does not hold at that digest can support no canonical grade."""
+    ref = profile["ref"]
+    held = authority.catalog_profile(ref, profile["digest"])
+    if held is None:
+        if receipt["evidence_grade"] == "canonical":
+            raise ReceiptInvalid(f"canonical evidence_grade: {ref} is not in the catalog as bound")
+        return
+    if list(entry["law_refs"]) != [law for law, _ in held.laws]:
+        raise ReceiptInvalid(f"profile_coverage {ref}: law_refs are not the profile's obligations")
+    obligations = cast(
+        list[Mapping[str, Any]], _block(receipt, "observation_or_outcome", "obligations")
+    )
+    for law_ref, vclass in held.laws:
+        if not any(
+            o["verification_class"] == vclass and law_ref in {law["law_ref"] for law in _laws_of(o)}
+            for o in obligations
+        ):
+            raise ReceiptInvalid(
+                f"profile {ref} verifies {law_ref} by {vclass}; no obligation does"
+            )
+    if receipt["schema"] != SCHEMA_ID_V4:
+        return
+    if entry["conformance_class"] != held.conformance_class:
+        raise ReceiptInvalid(f"profile_coverage {ref}: conformance_class is not the profile's")
+    subject = cast(Mapping[str, Any], _block(receipt, "exact_subject_ref", "subject"))
+    problem = authority.scope_mismatch(held.scope, subject["kind"], subject["archetype_ref"])
+    if problem:
+        raise ReceiptInvalid(f"profile {ref} does not apply: {problem}")
+
+
+def _verify_composed(receipt: Mapping[str, Any]) -> None:
+    subject = cast(Mapping[str, Any], receipt["exact_subject_ref"])
+    package = cast(Mapping[str, Any], subject["package"])
+    source = cast(Mapping[str, Any], subject["subject"])
+    if package["product_ref"] != subject["product_ref"]:
+        raise ReceiptInvalid("package.product_ref is not the subject product")
+    held = {f["path"]: f["sha256"] for f in cast(list[Mapping[str, str]], source["files"])}
+    built = {m["path"]: m["sha256"] for m in cast(list[Mapping[str, str]], package["modules"])}
+    if any(held.get(path) != digest for path, digest in built.items()):
+        raise ReceiptInvalid("the subject files are not the bytes of the compiled package")
+    if source["uncompiled_files"] != sorted(set(held) - set(built)):
+        raise ReceiptInvalid("subject.uncompiled_files is not derived from the package modules")
+    release = authority.release_at(
+        "{repository}@{revision}".format(
+            **_block(receipt, "governing_coordinates", "canonical_authority")
+        )
+    )
+    archetype = release.archetypes.get(str(source["archetype_ref"])) if release else None
+    classes = archetype.conformance_classes if archetype else None
+    recorded = _block(receipt, "governing_coordinates", "required_conformance_classes")
+    if recorded != (None if classes is None else list(classes)):
+        raise ReceiptInvalid("required_conformance_classes is not what the archetype requires")
+    outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
+    consumed = cast(list[Mapping[str, Any]], _block(outcome, "composition", "consumed_packages"))
+    receipts = {str(c["product_ref"]): c["receipt"] for c in consumed if c["receipt"] is not None}
+    derived = composition_outcome(receipt, receipts)
+    if any(outcome[key] != derived[key] for key in derived):
+        raise ReceiptInvalid("composition or runtime is not derived from the case records")
+    for entry in consumed:
+        own = cast(Mapping[str, Any] | None, entry["receipt"])
+        if own is not None and (own["product_ref"], own["manifest_digest"]) != (
+            entry["product_ref"],
+            entry["manifest_digest"],
+        ):
+            raise ReceiptInvalid(f"the receipt bound for {entry['product_ref']} is about another")
+        if own is not None and own["authority_revision"] != (
+            "{repository}@{revision}".format(
+                **_block(receipt, "governing_coordinates", "canonical_authority")
+            )
+        ):
+            raise ReceiptInvalid(f"the receipt bound for {entry['product_ref']}: other authority")
+        if (
+            own is not None
+            and own["birth_passable"]
+            and (
+                own["evidence_grade"] != "canonical"
+                or own["overall_verdict"] not in ("pass", "unresolved")
+            )
+        ):
+            raise ReceiptInvalid(f"the receipt bound for {entry['product_ref']} contradicts itself")
+    for obligation in cast(list[Mapping[str, Any]], outcome["obligations"]):
+        classes = {law["verification_class"] for law in _laws_of(obligation)}
+        if classes - {None, obligation["verification_class"]}:
+            raise ReceiptInvalid(
+                f"obligation {obligation['obligation_id']}: verification class is not its laws'"
+            )
+
+
+def verify_consumed_receipts(
+    receipt: Mapping[str, Any], consumed: Iterable[Mapping[str, Any]]
+) -> None:
+    """Verify a @4 receipt together with the consumed packages' receipts it names: exactly
+    those receipts, each verifying, each saying what the composed receipt records."""
+    verify_receipt(receipt)
+    supplied: dict[str, dict[str, Any]] = {}
+    for own in consumed:
+        verify_receipt(own)
+        summary = consumed_receipt_summary(own)
+        supplied[str(summary["product_ref"])] = summary
+    recorded = {
+        str(c["product_ref"]): c["receipt"]
+        for c in _block(receipt, "observation_or_outcome", "composition", "consumed_packages")
+        if c["receipt"] is not None
+    }
+    if supplied != recorded:
+        raise ReceiptInvalid("the supplied receipts are not the ones the composed receipt records")
+
+
 def _verify_verdicts(
-    outcome: Mapping[str, Any], coverage: list[Mapping[str, Any]] | None = None
+    outcome: Mapping[str, Any],
+    coverage: list[Mapping[str, Any]] | None = None,
+    derived_gate: Mapping[str, Any] | None = None,
 ) -> None:
     """Re-derive every obligation verdict from its cases, and the overall verdict."""
     obligations = cast(list[Mapping[str, Any]], outcome["obligations"])
@@ -257,14 +555,15 @@ def _verify_verdicts(
             f"overall_verdict recorded {outcome['overall_verdict']}, derived {derived_overall}"
         )
     records = cast(list[Mapping[str, Any]] | None, outcome.get("qualifications"))
-    derived_gate = birth_gate(obligations, records, coverage)
+    if derived_gate is None:
+        derived_gate = birth_gate(obligations, records, coverage)
     if "birth_gate" in outcome and outcome["birth_gate"] != derived_gate:
         raise ReceiptInvalid("birth_gate is not derived from the recorded obligations")
 
 
 def _profile_coverage(receipt: Mapping[str, Any]) -> list[Mapping[str, Any]] | None:
-    """A @3 receipt's profile coverage, checked against its own profile list; else None."""
-    if receipt["schema"] != SCHEMA_ID_V3:
+    """A @3 or @4 receipt's profile coverage, checked against its own profile list; else None."""
+    if receipt["schema"] not in (SCHEMA_ID_V3, SCHEMA_ID_V4):
         return None
     coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
     coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
@@ -302,8 +601,16 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
         )
     if receipt["receipt_identity"] != IDENTITY_PREFIX + digest:
         raise ReceiptInvalid("receipt_identity is not derived from receipt_digest")
+    coverage = _profile_coverage(receipt)
+    composed = receipt["schema"] == SCHEMA_ID_V4
+    if coverage is not None:
+        _verify_authority(receipt)
+    if composed:
+        _verify_composed(receipt)
     _verify_verdicts(
-        cast(Mapping[str, Any], receipt["observation_or_outcome"]), _profile_coverage(receipt)
+        cast(Mapping[str, Any], receipt["observation_or_outcome"]),
+        coverage,
+        composed_birth_gate(receipt) if composed else None,
     )
     if "qualifications" in receipt["observation_or_outcome"]:
         try:
@@ -317,8 +624,8 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
             files = cast(list[dict[str, str]], bound["files"])
             if file_set_digest(files) != bound["digest"]:
                 raise ReceiptInvalid(f"{block}.digest is not the digest of its file list")
-    authority = cast(Mapping[str, Any], coordinates["canonical_authority"])
-    if receipt["evidence_grade"] == "canonical" and not authority["admitted"]:
+    canonical = cast(Mapping[str, Any], coordinates["canonical_authority"])
+    if receipt["evidence_grade"] == "canonical" and not canonical["admitted"]:
         raise ReceiptInvalid("canonical evidence_grade requires admitted canonical authority")
 
 

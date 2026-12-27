@@ -1,0 +1,31 @@
+# Installation criteria for ProductKind dependency (candidate, ADR-003).
+#
+# Owner: l9-conformance. Kind-level: they apply to every product of the kind and name none.
+# Basis: Quantum-L9/.github v3.64.0 (bd9cf664) semantics/product_kinds.yaml
+# kinds.dependency.requires installable_artifact, realized through
+# l9.binding/repository-operations-pyproject@1 (semantics/binding_catalog.yaml).
+#
+# What is expected is never in the evidence: the packages, their bytes, versions and public
+# surfaces are the ones the receipt binds. Immutable once a receipt cites it.
+schema: l9-conformance/installation-criteria@1
+id: l9-conformance/installation-criteria/dependency@1
+owner: l9-conformance
+status: candidate
+product_kind: dependency
+limitations:
+  - A qualified outcome attests one build and installation, on the recorded toolchain, without a package
+    index. It says nothing about another Python version or platform.
+  - It evidences the compiled package. Subject files the compiler did not emit are not installed.
+  - The evidence is bound by digest, not signed. It is as trustworthy as the caller who ran the probe.
+laws:
+  - law_ref: l9.product-kinds/global@1#kinds.dependency.requires.installable_artifact
+    statement: A dependency is an installable artifact (kinds.dependency.requires installable_artifact).
+    rules:
+      - id: installation-completes
+        kind: installation_completes
+      - id: exactly-the-bound-distributions
+        kind: exactly_the_bound_distributions
+      - id: installed-bytes-are-the-bound-bytes
+        kind: installed_bytes_are_the_bound_bytes
+      - id: every-public-surface-is-callable
+        kind: every_public_surface_is_callable

@@ -52,8 +52,24 @@ LOCAL_CALL_LAYOUT: Final = "local-call/v2"
 LOCAL_CALL_CASES_FILE: Final = "l9_local_call_cases.json"
 LOCAL_CALL_FILES: Final = frozenset({LOCAL_CALL_CASES_FILE})
 LOCAL_CALL_EXECUTOR_FILE: Final = "test_l9_local_call.py"
-LOCAL_CALL_NODEID: Final = f"{LOCAL_CALL_EXECUTOR_FILE}::test_case"
 LOCAL_CALL_CASE_ENV: Final = "L9_CONFORMANCE_CASE"
+
+# ``local-witness/v1`` (ADR-003): the bound suite is an index and the witness modules it names,
+# run by this runner's own executor, one witness per process. A witness brings its own
+# reference ports, so its verdict is never evidence about a runtime provider.
+LOCAL_WITNESS_LAYOUT: Final = "local-witness/v1"
+LOCAL_WITNESS_INDEX_FILE: Final = "l9_witness_index.json"
+LOCAL_WITNESS_EXECUTOR_FILE: Final = "test_l9_witness.py"
+# Laid beside the suite of every v3 run: records where each imported module came from.
+COMPOSITION_GUARD_FILE: Final = "conftest.py"
+RUNNER_SUITE_FILES: Final = frozenset(
+    {LOCAL_CALL_EXECUTOR_FILE, LOCAL_WITNESS_EXECUTOR_FILE, COMPOSITION_GUARD_FILE}
+)
+# Layouts whose one test per case is a runner-owned executor file.
+EXECUTOR_FILES: Final[Mapping[str, str]] = {
+    LOCAL_CALL_LAYOUT: LOCAL_CALL_EXECUTOR_FILE,
+    LOCAL_WITNESS_LAYOUT: LOCAL_WITNESS_EXECUTOR_FILE,
+}
 
 
 @dataclass(frozen=True)
@@ -191,9 +207,10 @@ def _executable_cases(
     plan_cases = [str(c) for c in _l(plan.get("cases"), f"{where}.execution_plan.cases")]
     if sorted(plan_cases) != sorted(witnesses):
         raise ir.IRInvalid(f"{where}.execution_plan.cases differ from witnessed_by")
-    if layout == LOCAL_CALL_LAYOUT:
+    if layout in EXECUTOR_FILES:
         # One runner-owned test for every case; the case id travels in the environment.
-        return [ir.Case(case_id=case_id, nodeid=LOCAL_CALL_NODEID) for case_id in plan_cases]
+        nodeid = f"{EXECUTOR_FILES[layout]}::test_case"
+        return [ir.Case(case_id=case_id, nodeid=nodeid) for case_id in plan_cases]
     return [
         ir.Case(
             case_id=case_id,
@@ -271,7 +288,7 @@ def parse(document: Mapping[str, Any], binding: SuiteBinding) -> ir.ConformanceI
     unknown_refs = set(unresolved_reasons) - seen
     if unknown_refs:
         raise ir.IRInvalid(f"ir.unresolved names unknown obligations: {sorted(unknown_refs)}")
-    if binding.layout != LOCAL_CALL_LAYOUT:
+    if binding.layout not in EXECUTOR_FILES:
         _check_case_names(obligations)
 
     return ir.ConformanceIR(

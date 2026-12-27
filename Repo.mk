@@ -38,6 +38,9 @@ typecheck: ## pyright strict
 REPO_TEST_FAST_PATHS := \
 	tests/test_audit_l1_producer_labels.py \
 	tests/test_catalog.py \
+	tests/test_composed_closure.py \
+	tests/test_composed_review.py \
+	tests/test_composed_tools.py \
 	tests/test_dependency_closure.py \
 	tests/test_harness.py \
 	tests/test_ir_v1.py \

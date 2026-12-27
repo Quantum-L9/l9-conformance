@@ -1,0 +1,70 @@
+# Static-inspection criteria for ProductKind dependency (candidate, ADR-003).
+#
+# Owner: l9-conformance. Kind-level: they apply to every product of the kind and name none.
+# Basis: Quantum-L9/.github v3.64.0 (bd9cf664) semantics/product_kinds.yaml
+# kinds.dependency.forbidden implicit_gate_registration, and semantics/binding_catalog.yaml
+# l9.binding/python-dependency-package@2 rule
+# emits_no_gate_sdk_transport_gate_registration_or_constellation_runtime_identity.
+#
+# Each law entry binds the exact statement the profile gives the law; another statement is an
+# error, never reinterpreted. Immutable once a receipt cites it: a change is a new @N file.
+schema: l9-conformance/static-inspection-criteria@1
+id: l9-conformance/static-inspection-criteria/dependency@1
+owner: l9-conformance
+status: candidate
+product_kind: dependency
+limitations:
+  - The criteria inspect Python source by syntax tree (identifiers, imports, attribute names, keyword
+    names, and non-docstring string literals). Comments and docstrings are not inspected.
+  - A module imported under a name computed at run time is not resolved, so the import machinery itself
+    is a finding. Reading package data is allowed as `import importlib.resources` or
+    `importlib.metadata`; `from importlib import resources` names only `importlib` and is a finding.
+    Code run through eval or exec is not resolved and not a finding.
+  - A qualified outcome attests only that no rule below matched inside the bound bytes. It is never a
+    pass of the obligation.
+laws:
+  - law_ref: l9.product-kinds/global@1#kinds.dependency.forbidden.implicit_gate_registration
+    statement: A dependency does not register with the Gate implicitly (kinds.dependency.forbidden implicit_gate_registration;
+      also forbidden by l9.dependency-archetype/semantic-subsystem@1).
+    scope:
+      description: Every Python module of the bound subject.
+      include:
+        - '**/*.py'
+      exclude: []
+    rules:
+      - id: gate-sdk-import
+        kind: forbidden_imports
+        description: No import of the Gate SDK, the only transport and registration path to the Gate.
+        modules:
+          - constellation_node_sdk
+          - constellation_gate
+          - gate_sdk
+        terms:
+          - [gate, sdk]
+          - [node, sdk]
+      - id: opaque-import
+        kind: forbidden_imports
+        description: No use of the import machinery, which would hide an import from this inspection.
+        modules:
+          - importlib
+          - runpy
+          - pkgutil
+        except_modules:
+          - importlib.resources
+          - importlib.metadata
+        terms: []
+      - id: gate-registration-name
+        kind: forbidden_name_components
+        description: No identifier, attribute, keyword, or non-docstring string literal whose word
+          components name Gate registration, its SDK entry points, a transport packet, or an import
+          by computed name.
+        terms:
+          - [gate, registration]
+          - [register, node]
+          - [node, registration]
+          - [register, handler]
+          - [register, from, env]
+          - [create, node, app]
+          - [gate, client]
+          - [transport, packet]
+          - [import, module]

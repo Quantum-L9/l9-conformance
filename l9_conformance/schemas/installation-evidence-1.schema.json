@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/installation-evidence@1",
+  "title": "l9-conformance installation evidence v1",
+  "description": "What was observed when a compiled package, and every package it consumes, was built into a wheel and installed into an empty environment without a package index (ADR-003). Produced outside the fixture harness by l9_conformance.composed.install_probe, supplied to the runner as a file whose sha256 the caller binds. Observation only: it carries no verdict, states no expected result and grants no authority. The installation qualifier judges it against the packages the receipt binds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "subject", "producer", "toolchain", "observation"],
+  "properties": {
+    "schema": { "const": "l9-conformance/installation-evidence@1" },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_ref", "package_manifest_digest"],
+      "properties": {
+        "product_ref": { "$ref": "#/$defs/nonEmpty" },
+        "package_manifest_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "code_digest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/nonEmpty" },
+        "code_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "toolchain": {
+      "description": "What built and installed the packages. Recorded, not judged.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/nonEmpty" },
+      "minProperties": 1
+    },
+    "observation": { "$ref": "#/$defs/observation" }
+  },
+  "$defs": {
+    "nonEmpty": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["install_exit_code", "install_detail", "distributions", "packages", "surfaces"],
+      "properties": {
+        "install_exit_code": { "type": "integer" },
+        "install_detail": { "type": "string" },
+        "distributions": {
+          "description": "Every distribution present in the environment after the installation.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": {
+              "name": { "$ref": "#/$defs/nonEmpty" },
+              "version": { "$ref": "#/$defs/nonEmpty" }
+            }
+          }
+        },
+        "packages": {
+          "description": "One entry per package built: the wheel, and the files installed under its import package.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["product_ref", "package_manifest_digest", "wheel_sha256", "installed_files"],
+            "properties": {
+              "product_ref": { "$ref": "#/$defs/nonEmpty" },
+              "package_manifest_digest": { "$ref": "#/$defs/digest" },
+              "wheel_sha256": { "$ref": "#/$defs/digest" },
+              "installed_files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "sha256"],
+                  "properties": {
+                    "path": { "$ref": "#/$defs/nonEmpty" },
+                    "sha256": { "$ref": "#/$defs/digest" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "surfaces": {
+          "description": "Each public surface of the subject, imported in the environment by its exported name.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["exported_as", "outcome"],
+            "properties": {
+              "exported_as": { "$ref": "#/$defs/nonEmpty" },
+              "outcome": { "enum": ["callable", "not_callable", "import_failed"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

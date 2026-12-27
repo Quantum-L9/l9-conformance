@@ -1,0 +1,91 @@
+# Admitted Quantum-L9/.github Foundation releases this runner recognizes (ADR-003).
+# Derived evidence, never authority: Quantum-L9/.github admits, this file records which
+# admitted bytes were verified. Written and re-checked only by
+# scripts/pin_foundation_release.py; its digest is pinned in l9_conformance/composed/authority.py.
+schema: l9-conformance/foundation-releases@1
+releases:
+- version: v3.64.0
+  repository: Quantum-L9/.github
+  revision: bd9cf6641f8cd11837c5abce220381539e862227
+  candidate_revision: 17df77b27919668f9e0a000743f8ff99e7324e63
+  subject_digest: sha256:987c6845ebf448200c79807bbc9bc1ad2d93f454f203153bee64a6f8f002fc4f
+  decision:
+    path: docs/semantic-foundation/v3.64.0/admission-decision.json
+    sha256: sha256:5b50996ba7d959b2e80ad36807c6a342939ca8ecc6874b154a6707e4f063c9fd
+  hashes:
+    path: docs/semantic-foundation/v3.64.0/HASHES.sha256
+    sha256: sha256:05931db839a2a91c0eeb3690c08535724c5226f5e599ebd710afb12c6bccf7ec
+  admission_evidence:
+    path: docs/semantic-foundation/admission-evidence/v3.64.0.json
+    sha256: sha256:70aad539db7a3e1eac67abdac58e50897499ce9f4a8b39d12960d1c5442e6927
+  schemas:
+    l9.conformance-ir/v1: sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6
+    l9.fixture-ir/v1: sha256:8d9443ba1222171c06464af7279081e19f79be5e0ce2e172e22c08e18dff4a14
+    l9.fixture-ir/v2: sha256:e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f
+  product_kinds:
+  - node
+  - dependency
+  - website
+  - service
+  archetypes:
+    l9.node-archetype/semantic-capability@1:
+      product_kind: node
+      conformance_classes:
+      - core
+      - capability
+      - runtime
+    l9.node-archetype/worker@1:
+      product_kind: node
+      conformance_classes: null
+    l9.node-archetype/orchestrator@1:
+      product_kind: node
+      conformance_classes: null
+    l9.node-archetype/authoritative-state@1:
+      product_kind: node
+      conformance_classes:
+      - core
+      - capability
+      - runtime
+      - adapter
+    l9.dependency-archetype/semantic-subsystem@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.dependency-archetype/infrastructure@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.dependency-archetype/adapter-package@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+      - adapter
+    l9.dependency-archetype/contract-package@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.dependency-archetype/chassis@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.website-archetype/static-client-site@1:
+      product_kind: website
+      conformance_classes:
+      - core
+    l9.service-archetype/standalone-service@1:
+      product_kind: service
+      conformance_classes:
+      - core
+      - runtime
+  target_bindings:
+    l9.binding/python-gate-node@1: node
+    l9.binding/python-dependency-package@1: dependency
+    l9.binding/python-gate-node@2: node
+    l9.binding/python-dependency-package@2: dependency
+    l9.binding/astro-static-website@1: website
+  conformance_profiles:
+    l9.fixture-profile/core@1: sha256:3d2cb01a2b872215a3e2298b4e3b3d7ae99ecf867d6486f5730a3f98aba2bb2f
+    l9.fixture-profile/authoritative-state-core@1: sha256:fc94cd8e4eb7e2df70b76855b8e8f6618e65f16e7c086dcce68f9d6d1cf2f4bf
+    l9.fixture-profile/authoritative-state-capability@1: sha256:b587bf15af621baaecc8e10be7efa58de781bafa36679a743287a05438a090e4
+    l9.fixture-profile/authoritative-state-runtime@1: sha256:a9ef89c0ab5e645dd8b965e43f0de613893404a5f9b99615983dfba1857f557e
+    l9.fixture-profile/authoritative-state-adapter@1: sha256:695340a81a5c5aeb86974140b1d0e87f76fde13147e20923215c12b0629d47a1

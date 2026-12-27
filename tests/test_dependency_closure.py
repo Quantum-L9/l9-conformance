@@ -321,9 +321,11 @@ def test_subject_kind_must_be_dependency(tmp_path: Path) -> None:
         (_override("subject", None), r"closure\.subject: expected mapping"),
         (_override("fixture_case_sets", None), r"closure\.fixture_case_sets: expected list"),
         (_override("unexpected", 1), r"unknown fields \['unexpected'\]"),
-        (_override("schema", "l9.conformance-closure/v3"), "is not l9.conformance-closure/v1"),
+        (_override("schema", "l9.conformance-closure/v9"), "is not l9.conformance-closure/v1"),
         (_override("source_revision", "other/repo@" + "1" * 40), "source_revision"),
-        (_override("authority_status", "admitted"), "is not interpretable"),
+        (_override("authority_status", "approved"), "is not interpretable"),
+        # ADR-003: ``admitted`` is a claim the recorded releases have to support.
+        (_override("authority_status", "admitted"), "schema_binding.authority_status differs"),
     ],
 )
 def test_closure_field_tampering_refuses(tmp_path: Path, mutate: Mutate, match: str) -> None:

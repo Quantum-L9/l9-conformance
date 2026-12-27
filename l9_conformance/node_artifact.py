@@ -22,6 +22,12 @@ Two manifest formats are accepted:
     (``l9.conformance-closure/v2``, ADR-002): bound source on the import path, which is not
     evidence that a built artifact installs.
 
+``l9.semantic-compiler.package-artifact-manifest/v1`` (:func:`load_package`)
+    A compiled Python package a v3 closure binds (ADR-003): the subject's own, or one it
+    consumes. Verified exactly as a node tree is (semantic manifest digest, self-verifying
+    compilation receipt, exact file set at raw sha256). It is never executed as a subject by
+    this module; the runner composes its modules.
+
 ``l9-conformance/synthetic-node-manifest@0`` (test-only)
     ``{files: [{path, sha256}]}`` held outside the tree; digest = raw file bytes.
 
@@ -31,6 +37,7 @@ Anything unverifiable raises :class:`ArtifactRefused`.
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -43,6 +50,7 @@ from l9_conformance.digests import file_set_digest, sha256_canonical, sha256_fil
 COMPILER_MANIFEST_SCHEMA: Final = "l9.semantic-compiler.node-artifact-manifest/v1"
 SYNTHETIC_MANIFEST_SCHEMA: Final = "l9-conformance/synthetic-node-manifest@0"
 SOURCE_SUBJECT_SCHEMA: Final = "l9-conformance/source-subject-manifest@0"
+PACKAGE_MANIFEST_SCHEMA: Final = "l9.semantic-compiler.package-artifact-manifest/v1"
 COMPILER_RECEIPT_SCHEMA: Final = "l9.compiler-receipt/v1"
 COMPILER_RECEIPT_TYPE: Final = "l9.receipt/compilation@1"
 COMPILER_IDENTITY_PREFIX: Final = "l9.receipt-instance/"
@@ -133,6 +141,11 @@ def _load_yaml_mapping(path: Path, label: str) -> Mapping[str, Any]:
     if not isinstance(data, Mapping):
         raise ArtifactRefused(f"{label}: expected mapping")
     return cast(Mapping[str, Any], data)
+
+
+def distribution_key(name: str) -> str:
+    """The normalized distribution name: two spellings of one name are one distribution."""
+    return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def verify_compiler_receipt(receipt: Mapping[str, Any], manifest_digest: str) -> dict[str, str]:
@@ -333,6 +346,132 @@ def load(artifact_dir: Path, manifest_path: Path, expected_digest: str) -> NodeA
     if schema == SYNTHETIC_MANIFEST_SCHEMA:
         return _load_synthetic(artifact_dir, manifest_path, expected_digest)
     raise ArtifactRefused(f"artifact manifest schema {schema!r} is not supported")
+
+
+@dataclass(frozen=True)
+class PackageArtifact:
+    """A verified compiled package. ``modules`` are its importable files, relative to the
+    import root ``import_root`` inside the tree; ``files`` are every file of the tree."""
+
+    manifest_schema: str
+    manifest_digest: str
+    compilation_receipt: Mapping[str, str]
+    files: list[dict[str, str]]
+    product_ref: str
+    authority_revision: str
+    binding_admission: str
+    target_binding: str
+    distribution: str
+    version: str
+    import_package: str
+    import_root: str
+    modules: list[dict[str, str]]
+    # surface id -> the compiler's consumed-surface fields plus its capability_ref
+    surfaces: Mapping[str, Mapping[str, Any]]
+    ports: tuple[str, ...]  # every port the generated behaviour needs from its consumer
+    consumed_packages: tuple[Mapping[str, Any], ...]
+
+
+def _text(mapping: Mapping[str, Any], *keys: str) -> str:
+    value: Any = mapping
+    for key in keys:
+        value = cast(Mapping[str, Any], value).get(key) if isinstance(value, Mapping) else None
+    if not isinstance(value, str) or not value:
+        raise ArtifactRefused(f"package manifest: {'.'.join(keys)} is not a non-empty string")
+    return value
+
+
+def _records(mapping: Mapping[str, Any], key: str) -> list[Mapping[str, Any]]:
+    value = mapping.get(key)
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(v, Mapping) for v in value):  # pyright: ignore[reportUnknownVariableType]
+        raise ArtifactRefused(f"package manifest: {key} is not a list of mappings")
+    return cast(list[Mapping[str, Any]], value)
+
+
+def _package_surfaces(emission: Mapping[str, Any]) -> dict[str, Mapping[str, Any]]:
+    generated = {_text(g, "surface"): g for g in _records(emission, "generated_behavior")}
+    surfaces: dict[str, Mapping[str, Any]] = {}
+    for public in _records(emission, "public_programmatic_surfaces"):
+        surface = _text(public, "id")
+        if surface in surfaces:
+            raise ArtifactRefused(f"package manifest: surface {surface} is offered twice")
+        behavior = generated.get(surface) or {}
+        surfaces[surface] = {
+            "surface": surface,
+            "contract_ref": _text(public, "contract_ref"),
+            "behavior_contract_ref": behavior.get("behavior_contract_ref"),
+            "behavior_contract_digest": behavior.get("behavior_contract_digest"),
+            "exported_as": behavior.get("exported_as"),
+            "capability_ref": _text(public, "capability_ref"),
+        }
+    return surfaces
+
+
+def load_package(directory: Path, expected_digest: str) -> PackageArtifact:
+    """Verify a compiled package tree against the semantic digest that binds its manifest."""
+    manifest = _load_yaml_mapping(directory / MANIFEST_REL, "package manifest")
+    if manifest.get("schema") != PACKAGE_MANIFEST_SCHEMA:
+        raise ArtifactRefused(
+            f"package manifest schema {manifest.get('schema')!r} is not {PACKAGE_MANIFEST_SCHEMA}"
+        )
+    digest = sha256_canonical(manifest)
+    if digest != expected_digest:
+        raise ArtifactRefused(
+            f"package manifest digest mismatch: bound {expected_digest}, actual {digest}"
+        )
+    receipt = _load_yaml_mapping(directory / COMPILATION_RECEIPT_REL, "compilation receipt")
+    receipt_binding = verify_compiler_receipt(receipt, digest)
+    product_ref = _text(manifest, "product_ref")
+    if receipt.get("exact_subject_ref") != product_ref:
+        raise ArtifactRefused("compilation receipt: exact_subject_ref is not the package product")
+    raw_emission = manifest.get("emission")
+    if not isinstance(raw_emission, Mapping):
+        raise ArtifactRefused("package manifest: emission is not a mapping")
+    emission = cast(Mapping[str, Any], raw_emission)
+    entries = _entries(emission.get("artifacts"), "emission.artifacts", "digest")
+    expected: dict[str, str | None] = {e["path"]: e["sha256"] for e in entries}
+    if not entries or len(expected) != len(entries):
+        raise ArtifactRefused("package manifest: emission.artifacts is empty or repeats a path")
+    expected[MANIFEST_REL] = None
+    expected[COMPILATION_RECEIPT_REL] = None
+    files = _check_exact(directory, expected)
+    import_package = _text(emission, "import_package")
+    layout = cast(Mapping[str, Any], emission.get("package_layout") or {})
+    import_root = _contained(_text(layout, "package_dir", ""), "package_layout.package_dir")
+    prefix = f"{import_root}/"
+    modules = [
+        {"path": f["path"].removeprefix(prefix), "sha256": f["sha256"]}
+        for f in files
+        if f["path"].startswith(prefix)
+    ]
+    if f"{import_package}/__init__.py" not in {m["path"] for m in modules}:
+        raise ArtifactRefused(f"package manifest: {import_package} has no __init__.py")
+    fields = ("installable_artifact", "fields")
+    ports = {
+        _text(port, "port_ref")
+        for behavior in _records(emission, "generated_behavior")
+        for port in _records(behavior, "ports")
+    }
+    return PackageArtifact(
+        manifest_schema=PACKAGE_MANIFEST_SCHEMA,
+        manifest_digest=digest,
+        compilation_receipt=receipt_binding,
+        files=files,
+        product_ref=product_ref,
+        authority_revision=_text(manifest, "authority_revision"),
+        binding_admission=_text(manifest, "binding_admission"),
+        target_binding=_text(manifest, "target_binding"),
+        distribution=_text(emission, *fields, "package_identity", "value"),
+        version=_text(emission, *fields, "version_declaration", "value"),
+        import_package=import_package,
+        import_root=import_root,
+        modules=modules,
+        surfaces=_package_surfaces(emission),
+        ports=tuple(sorted(ports)),
+        consumed_packages=tuple(_records(manifest, "consumed_packages")),
+    )
 
 
 def python_path(artifact: NodeArtifact, root: Path) -> str:

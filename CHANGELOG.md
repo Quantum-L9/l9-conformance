@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Compiled and composed subjects (ADR-003, campaign CONF-COMPOSED-PRODUCT-01, compiler blockers
+  SCE-FPR-B09 and SCE-FPR-B19). Closures v1 and v2 and receipts @1, @2 and @3 are unchanged.
+  - Successor closure `l9.conformance-closure/v3`: binds the compiled package, its archetype and
+    the exact packages it consumes, for a subject of kind `dependency` or `service`. A substituted,
+    stale, incompatible, missing or ambiguous package refuses. Every case's imports are compared
+    with the bound bytes.
+  - Suite binding `local-witness/v1` for a product's own witness modules over reference ports.
+  - Successor receipt `l9-conformance/conformance-receipt@4`: separate core, composition and
+    runtime evidence, and a stricter birth gate. It can bind the consumed packages' own receipts.
+  - `authority_status: admitted` in a v2 or v3 closure is accepted only for a Quantum-L9/.github
+    release in the pinned record (`scripts/pin_foundation_release.py`); v3.64.0 is recorded.
+  - Qualifiers for `kind: dependency`: static-inspection criteria, and the installation qualifier
+    with its probe (`python -m l9_conformance.composed.install_probe`).
+  - Catalog: `l9.fixture-profile/core@2` is completed as a candidate and still not admitted.
+    Product fixture sets are pinned in `catalog/INDEX.yaml`.
+  - `scripts/build_composed_closure.py` derives a rehearsal v3 closure from today's compiler output.
 - Dependency qualification (issue #13, ADR-002, campaign COG-SEMANTIC-REBIRTH-01 lane CONF). No
   release is cut by this change.
   - Successor closure `l9.conformance-closure/v2`: a closed field set and an explicit
