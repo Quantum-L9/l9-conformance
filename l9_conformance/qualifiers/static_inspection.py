@@ -46,13 +46,21 @@ RULE_KINDS: Final = frozenset(
 )
 MATCH_LIMIT: Final = 160
 
-# product_ref -> (criteria ref, package-relative path, pinned sha256 of the file bytes).
+# Key of the criteria that apply to every product of a kind (a v3 closure's subject).
+KIND_KEY: Final = "kind:"
+# product_ref, or kind:<product kind> -> (criteria ref, package-relative path, pinned sha256 of
+# the file bytes).
 # A criteria file is immutable once a receipt cites it; change means a new @N entry.
 CRITERIA: Final[Mapping[str, tuple[str, str, str]]] = {
     "l9.state": (
         "l9-conformance/static-inspection-criteria/authoritative-state@1",
         "criteria/static-inspection-authoritative-state-1.yaml",
         "sha256:6a17b49ad77e9dfe61d4809a9b8c366d01126e4e6a17c3dbe145d5d8bb798b70",
+    ),
+    "kind:dependency": (
+        "l9-conformance/static-inspection-criteria/dependency@1",
+        "criteria/static-inspection-dependency-1.yaml",
+        "sha256:c44226cef6dd59b396d740ce14f70737c89c215fcfba17fa2964800eb1dcb6b0",
     ),
 }
 
@@ -69,9 +77,9 @@ class Criteria:
 
 
 @cache
-def load_criteria(product_ref: str) -> Criteria | None:
-    """The pinned criteria for ``product_ref``; None when l9-conformance publishes none."""
-    entry = CRITERIA.get(product_ref)
+def load_criteria(key: str) -> Criteria | None:
+    """The pinned criteria under ``key``; None when l9-conformance publishes none."""
+    entry = CRITERIA.get(key)
     if entry is None:
         return None
     ref, rel, pinned = entry
@@ -88,8 +96,11 @@ def load_criteria(product_ref: str) -> Criteria | None:
     doc = cast(Mapping[str, Any], document)
     if doc.get("schema") != CRITERIA_SCHEMA or doc.get("id") != ref:
         raise CriteriaInvalid(f"criteria {ref}: schema/id mismatch")
-    if doc.get("product_ref") != product_ref:
-        raise CriteriaInvalid(f"criteria {ref}: product_ref is not {product_ref}")
+    field, wanted = ("product_ref", key)
+    if key.startswith(KIND_KEY):
+        field, wanted = ("product_kind", key.removeprefix(KIND_KEY))
+    if doc.get(field) != wanted:
+        raise CriteriaInvalid(f"criteria {ref}: {field} is not {wanted}")
     laws: dict[str, Mapping[str, Any]] = {}
     for raw in cast(list[Any], doc.get("laws") or []):
         law = _check_law_entry(ref, raw)
@@ -307,7 +318,10 @@ def _apply(
                 found.append((rid, path, line, _clip(text)))
     elif kind == "forbidden_imports":
         modules = [str(m) for m in cast(list[Any], rule.get("modules") or [])]
+        allowed = [str(m) for m in cast(list[Any], rule.get("except_modules") or [])]
         for line, module in facts.imports:
+            if any(module == m or module.startswith(m + ".") for m in allowed):
+                continue
             components = [w for part in module.split(".") if part for w in words(part)]
             if any(module == m or module.startswith(m + ".") for m in modules) or any(
                 _contains(components, t) for t in _terms(rule)
@@ -426,6 +440,7 @@ def qualify_obligation(
     artifact_dir: Path,
     artifact_files: list[dict[str, str]],
     law_statements: Mapping[str, str],
+    product_kind: str | None = None,
 ) -> list[dict[str, Any]]:
     oid = str(obligation["obligation_id"])
     laws = cast(list[Mapping[str, Any]], obligation.get("governing_laws") or [])
@@ -439,8 +454,9 @@ def qualify_obligation(
                 "obligation is not mapped to a law of the law index; nothing to inspect",
             )
         ]
+    criteria_key = product_ref if product_kind is None else KIND_KEY + product_kind
     try:
-        criteria = load_criteria(product_ref)
+        criteria = load_criteria(criteria_key)
     except CriteriaInvalid as exc:
         return [
             _record(oid, str(law["law_ref"]), None, empty_evidence(None, [str(exc)]), str(exc))
@@ -457,7 +473,7 @@ def qualify_obligation(
                     ref,
                     None,
                     empty_evidence(statement),
-                    f"l9-conformance publishes no static-inspection criteria for {product_ref}",
+                    f"l9-conformance publishes no static-inspection criteria for {criteria_key}",
                 )
             )
             continue
@@ -488,6 +504,14 @@ def qualify_obligation(
     return out
 
 
+def criteria_key_of(subject: Mapping[str, Any]) -> str:
+    """The criteria key of a receipt's ``exact_subject_ref``: the product of a node, the kind of
+    a subject stated by kind."""
+    if "subject" in subject:
+        return KIND_KEY + str(cast(Mapping[str, Any], subject["subject"])["kind"])
+    return str(subject["product_ref"])
+
+
 # ── verification ───────────────────────────────────────────────────────────
 
 
@@ -513,9 +537,8 @@ def check_record(
     if not any(law["law_ref"] == law_ref for law in laws):
         raise QualificationInvalid(f"{oid}: {law_ref} is not a governing law of the obligation")
     subject = cast(Mapping[str, Any], receipt["exact_subject_ref"])
-    product_ref = str(subject["product_ref"])
     try:
-        criteria = load_criteria(product_ref)
+        criteria = load_criteria(criteria_key_of(subject))
     except CriteriaInvalid as exc:
         if qualifier["criteria_ref"] is None and record["status"] == "error":
             return
@@ -546,7 +569,7 @@ def check_record(
     scope = scope_of(entry)
     if evidence["scope"] != scope:
         raise QualificationInvalid(f"{oid}: inspection scope is not the criteria's scope")
-    artifact = cast(Mapping[str, Any], subject["node_artifact"])
+    artifact = cast(Mapping[str, Any], subject.get("node_artifact") or subject["subject"])
     expected_files = select(scope, cast(list[dict[str, str]], artifact["files"]))
     if evidence["inspected_files"] != expected_files:
         raise QualificationInvalid(

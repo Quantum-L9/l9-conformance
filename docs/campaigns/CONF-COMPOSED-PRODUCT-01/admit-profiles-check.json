@@ -1,0 +1,16 @@
+{
+  "admissible": [
+    {
+      "conformance_class": "core",
+      "digest": "sha256:4a8bd5aaf45dad4c6edbda665ab196c2ae4e7ef8a1c435d6f55c0d0baceb68e3",
+      "distribution_path": "l9_conformance/catalog/fixture-profile-core-2.yaml",
+      "distribution_repository": "Quantum-L9/l9-conformance",
+      "id": "l9.fixture-profile/core@2"
+    }
+  ],
+  "catalog_index": "l9_conformance/catalog/INDEX.yaml",
+  "gaps": [],
+  "present": [],
+  "product_ref": "l9.advertising-bot",
+  "status": "admissible"
+}

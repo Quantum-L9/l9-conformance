@@ -1,0 +1,2717 @@
+{
+  "authority": {
+    "grants_execution_authority": false,
+    "grants_semantic_authority": false,
+    "is_admission": false
+  },
+  "claim": "The exact subject was executed against the exact bound conformance closure and produced the recorded per-obligation outcomes. This receipt does not admit, authorize, or publish the subject.",
+  "emitted_at": "2026-12-27T05:01:20Z",
+  "evidence_grade": "candidate_authority_rehearsal",
+  "exact_subject_ref": {
+    "consumed_packages": [],
+    "implementation": {
+      "bound_source_digest": "sha256:bfb114a75e50ad8679c699a5455814ec7150c7d3ce77a68b62e4e8705c213099",
+      "source_revision": "Quantum-L9/Advertising-Bot@df1ada9e74c5fad261486a9f7d0c63c9f8275912",
+      "source_revision_basis": "caller_supplied"
+    },
+    "package": {
+      "compilation_receipt": {
+        "receipt_digest": "sha256:ee024d32a24950894b9b14aa66686a4a303247cff50ab1af063d38b2aa33708c",
+        "receipt_identity": "l9.receipt-instance/167e79d23da69d7e0d491003f631bbf6655532ac49bf2e7b8139793e03d86a9b"
+      },
+      "distribution": {
+        "name": "advertising-bot",
+        "version": "0.2.0"
+      },
+      "import_package": "advertising_bot",
+      "manifest_digest": "sha256:bde6a8d7a0332236fddf38a094ea68521ad8dea2a40deb4ed924a18933113d16",
+      "manifest_schema": "l9.semantic-compiler.package-artifact-manifest/v1",
+      "modules": [
+        {
+          "path": "advertising_bot/__init__.py",
+          "sha256": "sha256:602707a780e9ab1a928971fe09948c0e90b224b5333b969f93f71c6088ca9cf7"
+        },
+        {
+          "path": "advertising_bot/behavior_advance_effect.py",
+          "sha256": "sha256:2e4734322d3d4a20eaeb0e7d8a575e0358c759cc8ad38d8fdeb8c1c2e49b7037"
+        },
+        {
+          "path": "advertising_bot/behavior_authorize_launch.py",
+          "sha256": "sha256:f4cceeeb04c712ce75ace82223cad56ce20e684cd580f2eda621b89dc641b1e1"
+        },
+        {
+          "path": "advertising_bot/behavior_change_settings.py",
+          "sha256": "sha256:53759966c7dc7de604a0da80bc1834b57a635e7444980053a14d17ad6cc032a8"
+        },
+        {
+          "path": "advertising_bot/behavior_derive_signals.py",
+          "sha256": "sha256:02be2f61f3093a5e4cf8cdc5eb75911192da02468277f00c0a1f4057a6851cea"
+        },
+        {
+          "path": "advertising_bot/behavior_draft_campaign.py",
+          "sha256": "sha256:9f44246d58e629d00ad6603e50e621d44627eb5a79acdf0f4d0e4fae992e8c41"
+        },
+        {
+          "path": "advertising_bot/behavior_judge_limits.py",
+          "sha256": "sha256:8fcd2330f23521a7a916fee11e5b82d748bb84274f8da3d80787fc596147d7b0"
+        },
+        {
+          "path": "advertising_bot/behavior_judge_reading.py",
+          "sha256": "sha256:0f56f714b5d79ae752cd246f4566f8b283c48dc5e56a02d0cf9798bffc2f2d02"
+        }
+      ],
+      "ports": [],
+      "product_ref": "l9.advertising-bot",
+      "public_surfaces": [
+        "advertising_bot:advance_effect",
+        "advertising_bot:authorize_launch",
+        "advertising_bot:change_settings",
+        "advertising_bot:derive_signals",
+        "advertising_bot:draft_campaign",
+        "advertising_bot:judge_limits",
+        "advertising_bot:judge_reading"
+      ],
+      "target_binding": "l9.binding/python-dependency-package@2"
+    },
+    "product_ref": "l9.advertising-bot",
+    "subject": {
+      "archetype_ref": "l9.dependency-archetype/semantic-subsystem@1",
+      "files": [
+        {
+          "path": "advertising_bot/__init__.py",
+          "sha256": "sha256:602707a780e9ab1a928971fe09948c0e90b224b5333b969f93f71c6088ca9cf7"
+        },
+        {
+          "path": "advertising_bot/api.py",
+          "sha256": "sha256:822f03de04309730fcda1cf586b9bde40ca12d6772a54834d978da5a98ef5d23"
+        },
+        {
+          "path": "advertising_bot/behavior_advance_effect.py",
+          "sha256": "sha256:2e4734322d3d4a20eaeb0e7d8a575e0358c759cc8ad38d8fdeb8c1c2e49b7037"
+        },
+        {
+          "path": "advertising_bot/behavior_authorize_launch.py",
+          "sha256": "sha256:f4cceeeb04c712ce75ace82223cad56ce20e684cd580f2eda621b89dc641b1e1"
+        },
+        {
+          "path": "advertising_bot/behavior_change_settings.py",
+          "sha256": "sha256:53759966c7dc7de604a0da80bc1834b57a635e7444980053a14d17ad6cc032a8"
+        },
+        {
+          "path": "advertising_bot/behavior_derive_signals.py",
+          "sha256": "sha256:02be2f61f3093a5e4cf8cdc5eb75911192da02468277f00c0a1f4057a6851cea"
+        },
+        {
+          "path": "advertising_bot/behavior_draft_campaign.py",
+          "sha256": "sha256:9f44246d58e629d00ad6603e50e621d44627eb5a79acdf0f4d0e4fae992e8c41"
+        },
+        {
+          "path": "advertising_bot/behavior_judge_limits.py",
+          "sha256": "sha256:8fcd2330f23521a7a916fee11e5b82d748bb84274f8da3d80787fc596147d7b0"
+        },
+        {
+          "path": "advertising_bot/behavior_judge_reading.py",
+          "sha256": "sha256:0f56f714b5d79ae752cd246f4566f8b283c48dc5e56a02d0cf9798bffc2f2d02"
+        }
+      ],
+      "kind": "dependency",
+      "manifest_digest": "sha256:d0b8fe2d00a1106f47ad30aac18d08c5e4a9c286015db926bcd4a8eb2b6d3933",
+      "manifest_schema": "l9-conformance/source-subject-manifest@0",
+      "packages": [
+        "advertising_bot"
+      ],
+      "uncompiled_files": [
+        "advertising_bot/api.py"
+      ]
+    }
+  },
+  "governing_coordinates": {
+    "canonical_authority": {
+      "admitted": true,
+      "release": {
+        "decision_digest": "sha256:5b50996ba7d959b2e80ad36807c6a342939ca8ecc6874b154a6707e4f063c9fd",
+        "hashes_digest": "sha256:05931db839a2a91c0eeb3690c08535724c5226f5e599ebd710afb12c6bccf7ec",
+        "release": "v3.64.0"
+      },
+      "repository": "Quantum-L9/.github",
+      "revision": "bd9cf6641f8cd11837c5abce220381539e862227"
+    },
+    "conformance_closure": {
+      "authority_status": "admitted",
+      "compiler": {
+        "name": "l9-conformance/rehearsal-closure-builder",
+        "version": "1"
+      },
+      "digest": "sha256:1bfaf45c0b0851cd58890aa05e5d3b140418276d4ec5f1881a083b7fb1e1552a",
+      "product_manifest_closure_digest": "sha256:e6eb0e262d3b81688ca1299f8b0ba421bf72e53809fdb877ed09a58f111bf354",
+      "schema": "l9.conformance-closure/v3",
+      "suite_binding": "local-call/v2"
+    },
+    "conformance_ir": {
+      "digest": "sha256:bd4efe3cef6cefa77765ffb28c9e328a6fc7d9a3039696ab03076057f906d9b2",
+      "ref": "l9.conformance-ir/v1",
+      "semantic_digest": "sha256:b886e5a3323f96f1e9fbd74159c4c802788b410d9882454043a1eb1674595fac"
+    },
+    "fixture_ir": {
+      "digest": "sha256:fc6ea0efd852e489062107756ee2553249e5a5ce9de40784903fa016389d3cbf",
+      "ref": "l9.fixture-ir/v1",
+      "semantic_digest": "sha256:ea8d6afa6eb370c735c905404735abf6b30f058b8727f7fe7055e8c3ae9fa5cb"
+    },
+    "profile_coverage": [
+      {
+        "conformance_class": "core",
+        "declared_obligations": 2,
+        "law_refs": [
+          "l9.product-kinds/global@1#kinds.dependency.forbidden.implicit_gate_registration",
+          "l9.product-kinds/global@1#kinds.dependency.requires.installable_artifact"
+        ],
+        "product_fixture_set": {
+          "digest": "sha256:d6041e85ead44707c7f68b79cf168ad124929af0064c1861a5c603c80a81d9be",
+          "ref": "urn:l9:advertising-bot:fixtures:2.0"
+        },
+        "ref": "l9.fixture-profile/core@2"
+      }
+    ],
+    "profiles": [
+      {
+        "digest": "sha256:4a8bd5aaf45dad4c6edbda665ab196c2ae4e7ef8a1c435d6f55c0d0baceb68e3",
+        "ref": "l9.fixture-profile/core@2"
+      }
+    ],
+    "rendered_suite": {
+      "digest": "sha256:efc1034b32928fd0a73b8c61c0ae01c71e31ade17f73b5100206d79d2e61d8b3",
+      "files": [
+        {
+          "path": "l9_local_call_cases.json",
+          "sha256": "sha256:cd27dd17ee4f51af5e85c9b46c1af170200a9cfe6e2b4baedd1b882e47ac988b"
+        }
+      ]
+    },
+    "required_conformance_classes": [
+      "core"
+    ],
+    "runtime_evidence": {
+      "bound_digest": "sha256:b3ec964b882ccc776451b2bc2c97ece4895a06b5c075e213664bf94a9e56cddb",
+      "digest": "sha256:b3ec964b882ccc776451b2bc2c97ece4895a06b5c075e213664bf94a9e56cddb",
+      "schema_digest": "sha256:2b71aaf2650db1deb6f31ef199c06578313ae3fff141e0240595f59e265fe6ba",
+      "schema_ref": "l9-conformance/installation-evidence@1"
+    },
+    "semantic_source_digests": [
+      {
+        "digest": "sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6",
+        "ref": "l9.conformance-ir/v1"
+      },
+      {
+        "digest": "sha256:8d9443ba1222171c06464af7279081e19f79be5e0ce2e172e22c08e18dff4a14",
+        "ref": "l9.fixture-ir/v1"
+      }
+    ],
+    "suite_executor": {
+      "binding": "local-call/v2",
+      "digest": "sha256:d51df64ec2b20942b8fa1bbf5ae44ef0221cfd8bb51c8adfc8b81ca71a5fb5c2",
+      "files": [
+        {
+          "path": "test_l9_local_call.py",
+          "sha256": "sha256:f008ab3aa88bf8b5d24d98db4d84fc3d413502ded297a9c2a133301710375342"
+        },
+        {
+          "path": "conftest.py",
+          "sha256": "sha256:138665f464081027d632cd18ecaceb27810a5b50e0cf32b9f7ed8c21c4400947"
+        }
+      ]
+    }
+  },
+  "observation_or_outcome": {
+    "birth_gate": {
+      "birth_passable": false,
+      "open_evidence_obligations": [
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.dependency.forbidden.implicit_gate_registration"
+          ],
+          "obligation_id": "obl.l9.product-kinds-global-1-kinds.dependency.forbidden.implicit_gate_registration",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.dependency.requires.installable_artifact"
+          ],
+          "obligation_id": "obl.l9.product-kinds-global-1-kinds.dependency.requires.installable_artifact",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        }
+      ],
+      "reasons": [
+        "evidence grade is candidate_authority_rehearsal, not canonical"
+      ],
+      "rule": "birth_passable iff no obligation is fail or error and every unresolved obligation is governed only by laws whose law_index verification_class is static_inspection or external_runtime_evidence; those remain unresolved and are open evidence obligations; and at least one bound profile declares an obligation (governing_coordinates.profile_coverage), each of which a conformance IR obligation of the same verification class governs; and evidence_grade is canonical; and every conformance class the subject's archetype requires has a bound profile of that class that declares an obligation; and every open evidence obligation a bound profile declares is qualified; and every consumed package was imported from its bound bytes and has its own birth-passable receipt; and every port of a service subject has runtime evidence"
+    },
+    "composition": {
+      "consumed_packages": [],
+      "verdict": "not_applicable"
+    },
+    "obligations": [
+      {
+        "cases": [
+          {
+            "case_id": "value.change_settings.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:bae641b833984147c67c048ccadd81093cac982531eccf23afba8b551455675b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.change_settings.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8cb0a1124c1775114a4211b7c7fda945b018dd4911d6d02b01b118bc0ec490ef",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.change_settings.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:1c78231b23de27ccde222628ad9454f22aa5c0fdd129e972e62e0827291ce42f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.change_settings.an_optional_record_is_whole_or_absent",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:455160a29febe97560efe9373bcf761ae7fede068b5a621053e3e29ef8af12c4",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.draft_campaign.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:dc2fe514d4b5441d0cdaf5d7da12aeae864245afec824ee31d52fce750182ed5",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.draft_campaign.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d2e7a68e57b01d94d9769bf09c556c0ef8e748af150abb356475ab62956ab912",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.draft_campaign.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:14e60a57563dd1beb38371068aecd937024811434cc03698f9f8c9b415a9d65c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.draft_campaign.an_optional_record_is_whole_or_absent",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c3925df0a5657baf692211b0c752e9c45cd9c84eee5834285449423474958f48",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.authorize_launch.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9e62d1c2c9ad968df48edba01a6493be3375590fc062b4b28777d4b6cd784e04",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.authorize_launch.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:61797becb61079759500cea0468d9368b6e070c602ccd72505399d5b9276c7ae",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.authorize_launch.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f47a24571d72d20b0e8947f79e4b004c0b3a97766b992a0bdc51e59895412c18",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.authorize_launch.an_optional_record_is_whole_or_absent",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:63398a9e05b00c3633f5be880156624e6e0b4fc2006b5abe1e34c7ed392d4c4c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.advance_effect.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:26ec2188b4c154018661886e03bede3beb4234eb10ce8cb584c3fa579996bb3a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.advance_effect.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:1232122fe84a7c16ecf2a80c6b6d0bbca908fd81f4d633d3e39e74d30318294a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.advance_effect.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:5d569d1bdab88d2d1a34dd21299beea5c90f247ddb95f2b0d2907e38cc0bad19",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.derive_signals.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d9c150962535bd0502b63d7b91e78168a531fd00af45a1a81cbc7c40e30cb44c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.derive_signals.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:dcadcc5371051bec1784a67543a5f9846fe5eba925b09517a703d0f5f46113f3",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.derive_signals.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0b5d0cf91366143ef1121d3ca539d039e8575a187e3e2a5210782168d6fb2b22",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.derive_signals.an_optional_record_is_whole_or_absent",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:77cd40fe0f4b79e7fbdcd15665faaea628ec677e0ff7a40ee8c02ecd5236d6fd",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_reading.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e8deca9553fc15bddf75df1b003668f1b1e1a46cea456fd3e61a55cb44f1ae5c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_reading.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:cee8659c8335c833a7f21bcf57777a356bc12d8eb389a5bb34345af225a263b4",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_reading.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f080c538e07e952fe0225b13ef1daabf73ee340f31fb57db145cac4476beaa7c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_limits.every_member_is_required",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:cdad4b337b1223b6fae4ab25d21219c075aa197be5d261a837f4dfa4e8fedc4a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_limits.every_member_has_its_type",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:20906e2aa57b0b8d8598110de8714b31c6200cce07c0da18de3d8dc8981d50ea",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_limits.every_member_is_in_range",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:3394baa7095c1f35711a2efc4495d6c6ab81f89c2b23b92bc51ea480e49f5750",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.judge_limits.an_optional_record_is_whole_or_absent",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:3cce0d598ed9a7afa361b31c8400584e73535c869642640a559e9743a4de4041",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.draft",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:43128c344931eb70317cdec484bedfd9c17efd128f671a0f53e3f310eb7fa287",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.launch",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0bb1a033d7850f975d3f76c4bb1152a234e7a2688531b101dff0382a46739923",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.effect",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:34318f990563df587600fd52ef81adda50000fa05cab6272e68a14cdb27f2ef6",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.signals",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f5fca28a45374bdfdfa2f68c1166626a9f37c579ed8d2b4155633b04cdb19b1b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.settings",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c603c4e984ead5419a82bc91e0706dd194eddb6eb6ed6c089f07c9c6e3b38bb1",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.unknown_members_reach_nothing",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f54cb169fbc6e5533def8302d4fd907db823fc1b2c8e0c3393d992f65cdee26a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.that_contradicts_itself",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:7d68de094638fec9c8a9f0e29b8a03e8bbe5b06114a4f966f9d0bb907987a6af",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "value.limits",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b2db02b0dbc7c237e785ab3318a7f984d5423faf88c1fc321481a8d0559c38a6",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-VALUE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-VALUE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "settings.first_reason_wins",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:72868f756c11e3e63423172e4fec2002cb0375886d3f4c5692a8d8969bb95a67",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "draft.first_reason_wins",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0959da00d9df1d68cc2078638948d2750f7c9f2b14ada61086245468090bdedd",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.first_reason_wins",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:08fb321dbe80d7e60c194af12f97a04d613fe27931bc68ce0092e79278ca68f1",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "signal.first_reason_wins",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:bc6c07ee4084b3d6287d4b6aa09da090ef8f8dc136aed82e2bbdb01912741d8b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "limits.first_reason_wins",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:bb302b827af396d9df75f331dbff6d02e7d34be4140b3f2ae3f5a7c4f94b8959",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-REASON-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-REASON-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.same_plan_same_hash",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c35bd5f0c88e1de9ef0463321a798b7f816c8545274962c5c966f0e46fc40107",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "draft.any_change_is_another_hash",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4cf34b55fbf01bc7004eb4ae3fcc44a4a7b0db0a83fce6f3cbb99d2541b822cb",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-HASH-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-HASH-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.start_has_passed",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d4b2c4e1fd2f268ef0ac2739d57164f550598fd0da9cb3f7e8e00c3ba199b527",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-START-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-START-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.landing",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e767517892f93c51e7c857fc5ff31b74eb669ae77f6841535f3d075581c4f45c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.landing_and_creative_are_checked_again",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b8bd29b022e3209279516597d0a8c20efac24ef5191da441430d5593e9e15e91",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-LANDING-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-LANDING-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.creative",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4dff468bed062cc3a87eddbb38e25561d3d4d1e3d76d9533d351641d07003d0a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.creative_is_checked_again",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8f6b8334d938587ebe08a147a6186f1479b804e61455a2bee494faac83dd9f24",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-CREATIVE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-CREATIVE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.expired_signal",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d6a79b9214ac0210f92362ecb4edf4e32b3285b234e64015e3387985f8ecf5b0",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-FRESH-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-FRESH-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.platform_cannot_hold_it",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:991380c8cde63c1036930de9b2232cf075eb92e552253ea5195e4f8dec42253b",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-PLATFORM-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-PLATFORM-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.the_least_of_everything",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:eea1575918edb67e018bcbbffd0d9a51c17563bd42ec8b331c39e39f94407598",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "draft.most_the_platform_can_charge",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ca840c1216df09ce770f11f2c9ab26a746456c942174090d54ea72ebf0323b8e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "draft.one_second_beyond_the_days_charged",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a21602aa63765f642afef1985fbe4709a73c1032b69dd89fe68e87dbe50a959c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.one_second_beyond_the_days_charged",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:792ed60f9954bab336e926f80acf08649f1b5d1d6e82115ea51c6b694876dade",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "draft.every_length_is_multiplied_exactly",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:104d90ded8fee2bcbf9911b1a951732134ccd9bb9cfea7391924e148d5e523ee",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.every_length_is_multiplied_exactly",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:05aeaef399a04c45d75869855f469416721080cbc0a15158c1e1ee03895bb31e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.total_budget_counts_whole_every_day",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f5910f908b5bdf29ee2414972587b67db7c455fa2ace584fb1d832bc73d2209e",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-BOUND-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-BOUND-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.charges_were_read_lately",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:98f654491b490ffa54b67ca54614d065838b6ac89f5ba587c5ac2d9462a283e8",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-CHARGES-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-CHARGES-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.judged_again_under_its_own_revision",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b5db3857fba6ada18156e29b620871861cd7ee90c91a65989977ff83c50f09dc",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-RESERVED-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-RESERVED-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "draft.other_tenant",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c2a0be82a966f28477dc028489a358bac24576e479ed97bdcfc520c42509c5f7",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.other_tenant",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8a516ce2e8751c44299ce033cb560c4832e88b4f0265f5c864f13daffadcf376",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "signal.other_tenant",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4fec63e36ccbb4fa057694ee3998b4be969730817981188683c84140cde05a0f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "limits.other_tenant",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b13ef556641536a96ab3e081b7d310b64e1110142685b93ebf0c9636723d3e21",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-TENANT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-TENANT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "settings.each_tenant_gets_its_own_grant",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:3ac259d4b0f922a1e223ce7e64bdcddefa887d095f8a9f73ed5e1ee3429c0f8b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "settings.the_least_of_everything",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d3f67441e158c6732390862ee909af949050974bbc3b883693a543e7c525ec7c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "settings.modes_are_ordered",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f60b9e78cf69286e96c2b73700c3d3b4d5d8337a0fd904c855182ee51567cc1e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "settings.lower_mode_is_fine",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:483c7699c60b9a0fe6362a65ed08ddc5e28c24844691608f33b481b777e84a17",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "settings.a_stop_is_never_held_back",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d17b8c9d98bc2b997638beca4d3d0a9ca1cce3bc941b31f91d885c97f174dfc5",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "settings.refused",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:aca8ab4bc9430a77e5a53768a32a6f02df3f0586262637fe62bafee3871d68b5",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-SETTINGS-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-SETTINGS-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "settings.account_changes_only_between_periods",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f7c72fba01d75b5b3b6217e0c8226f577bea222834ed833450f88aef1e128cfc",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-ACCOUNT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-ACCOUNT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "tenant.other_limits_other_answers",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:de671ecf2d4823fb83c925924b31ca79656451c130431ee05ffb3f3a8720c1ed",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "tenant.other_minimum_other_answers",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:0ec639c54b6e78ecb61fae66e8996a039efe0093b55b0bc3622e32894f40f55a",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-VARIABLE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-VARIABLE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.stop_is_active",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:51debee8b317a506f50c0ccff7d51569dcc91699ca248fc101eba9c2701de690",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-LATCH-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-LATCH-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.other_modes",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:59c8bbf4b171a350f06ae818e77a0f7759112a5d5c1d1701964ed89ec3976c98",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-MODE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-MODE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.grant_for_another_account",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:6156f23bc52fe8aa3a54c2c54beebf3ba965787c47ed330c85142af947f49992",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-MONEY-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-MONEY-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.grant_current_from_its_first_second",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:41a6507b959a90af76f894e7128f68a5e0ce50d090ac03073db54cf13b0e1eb3",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.grant_not_current",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:87079f1f7a35bcbd913c11d4aba9c52cae7541071097e08896b77f727b214010",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-GRANT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-GRANT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.approved_by_an_agent",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:6ba44f3010580cbc42484de8870fd0952ad83d0590ae2880aff6bf8071c0b082",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.approved_by_someone_not_named",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:01666aab1326d3b573edae01df5421c50fbabb6aa6ea34d3661f80b313bc2d4d",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.approval_for_something_else",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8d5520097e49efabe19ae74098b1858c1e4db87a85eb2fbc9c070353d25ed2c3",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.approval_not_current",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ec668738f8db8385362445e62f976ceef650045dd94662a4b609c73b63724bc4",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-APPROVAL-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-APPROVAL-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "launch.exactly_at_both_caps",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:eae2a23eb96b8a8fe1ce993ef8a6f0c094e9c578a901359e0255e980e532c6ea",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.one_unit_over_a_cap",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:19d4e18efb3647455771bb43868d1f59a3adfbef87fef74cb068c548b916e47b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "launch.the_least_of_everything",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ac1e209f3add46acfbc695c4aa838e367a1bd09627476cf59b62600cf24226d5",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-CAP-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-CAP-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "effect.reserved",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:398e7effc58b807afe8c67fa38af00dc820611d6496fc5c6f21e2068def6f1f2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.submitting",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:c1131d1e49d868606172be029ce0f5263faecbda6b3907693892cec49a1661f1",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.effect_unknown",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ef6265e453f0e7c370dc3c911e0c81eac9fa997803ec72b5c393d23b2f65fb02",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.submitted",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:09f8992f6ff04f04e085bb8d30cd3aee342d2f178ff1f1fff1bb282cad598df2",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.verified",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:a603ee7bd9a88801148af3244f18f2cc7a32221f0655479d7719ea7813f575a4",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.applied",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:205afe990c87f2830083b72d66b820de5a3d35bb61ca6944c81c5a2fc921860f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.stopping_unproven",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:2f923a0a0868483b936ca8938fd1d88582081ee337688a4062972deca99e3e87",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.stopping",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:53d6953449ad0afc771fbd310fc7424cc890f182049ac032770a5f25a1065c96",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.stopped",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:16186e52dd8afcd03ed44ba62aa976318f070fe2a044189ac8f97a8ef086d3a4",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.settled",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:bfb113f25eb3b7b2d357016accf4e1949b86c21b199d9300b53e52eee806c00f",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.not_applied",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:9e07fcfd872ea319402289f8d2a2bfdc6636a9fa4e1e217fe2896bc264495e99",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.closed",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:fdb45c9b43bd788a27a9648adaeb7b9906ce45809e28afa880e513b9e1cdc8bd",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.closed_without_effect",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:df4f0e0f488bf6416b1bf73307e02ce27c5e90cbf630401a73465d75ab5d5f02",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "effect.the_least_of_everything",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:328d4c851335cdf29677ac57bfd23bac483a9c156f7534ded996386f2f3ef580",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-TABLE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-TABLE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "effect.submit_and_switch_on_are_told_once",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8867fcda8cea52e2a6cf5d5edc8e3b15d60591e0c5211f66bf93eafa7aae13e4",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-ONCE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-ONCE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "effect.seen_is_never_released",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:6cda36b374fdcb2980b0713caabb6a386aa37ae813dd097e558daf23d9359636",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-SEEN-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-SEEN-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "effect.stop_works_until_the_watch_ends",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:085e90c9bb2d23de74dbe99653a15defbbd49a9f51545bb437cae5fdd1f50c8b",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-STOP-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-STOP-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "effect.reopened_by_late_evidence",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:2f254be4ee15dec9a06d53e61e07e9a18780a1059bd3094beee6b014a9e2d096",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-REOPEN-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-REOPEN-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "reading.reserved",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:33662832de66cc899039df90f385b07c6717884f7c276aa1e01a4fd9a647099c",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.submitting",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:68de3ee0466217e434729da1493d5a1514dfa608974dd7505a29912bc340d703",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.effect_unknown",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:f44fb85923dd705f19299e2d19b1e6f1fc0ee2743152ac421ada31c00d0fde9e",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.submitted",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:59c171f3e52bd298025fbe56b8ea5cc849c7e2627ccdfa20fa196f5868dd3764",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.verified",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:09be6af5706805711416b7c1bb0f80375d1a50be6a8a659fc7f263ff1fa571de",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.applied",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:1e906db1fb0bdc5d2e570fad3f4d21b7c6f43e6b317532968873ee49ff2e7c0b",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.stopping_unproven",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:36d8c49f5daee20d82a178bdbad2d3ab1d0f7b3e1ac7e4622b1d333493d1389a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.stopping",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:adce73d462b32436c4f6146795b02d674d9576159084312eec8d1d6771c71924",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.stopped",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:8a8990e38283d5cd0163f2a02aaa5165c8cddc1cb648efa5ee348d64d8c85b37",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.settled",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:2e49c9f0f84158fd6b31d2b225120bdd69a2986be9627a106f0f12f7ac20788a",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.not_applied",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:b2029e9b8cf769613af036deb4508c3395a170494322410366e2a33a38ec6acb",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.closed",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:251d00d79ae10e4ee874a43a0e7f97255994980268b7a96fa2d71ad64ccde922",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.closed_without_effect",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ad85c07cb2711651b7bbf8a31dd482712c077efb719c6cde6321e6fe5e836e15",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "reading.the_least_of_everything",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ad5b4bbd60db894a70cb18408736081f72ba1cd603ba2f72ba8f8519badd5278",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-READING-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-READING-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "limits.a_campaign_inside_every_limit_goes_on",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:4e6f7b71945b02afae7cb2397a3e09a2769226972169744aeea7729666ab9ea7",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "limits.each_reason_stops_it",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d82269bfb3383f68236a7fe9808bc4cf7085a6c90fd80b8fca2b85bf90b39d24",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "limits.only_what_may_spend_is_stopped",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:96bbf161197c0e3cfe95678e616cd41176773609642ca57fcd7a3d6515efe498",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-LIMIT-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-LIMIT-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "signal.belongs_to_its_campaign",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:ac591ee0ad46d103eba22284359846855e597e5bf04eaab55376c78352790ad6",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-ATTRIBUTION-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-ATTRIBUTION-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "signal.platform_says_so",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d3ec39dbd8ea285a94f50eb9e721fa8958473d6f4d29ea007c20408a821b1b31",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "signal.kinds_of_evidence_are_never_added_up",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:e469d1f496d2dcf85f91124e8d013d97617122e422b51d2f8ce6acde01fd18fa",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-VERIFIED-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-VERIFIED-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "signal.one_click_short",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:2060c23225a1011c64bbb7d5abe2d6d233ae1314753ef1319df0b0bb15b56ebf",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "signal.the_least_of_everything",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:d0b54d0c3b698b63b69ffb40be6b7819b37d6ff8b23a568cab9f6b64fe334495",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-SAMPLE-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-SAMPLE-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [
+          {
+            "case_id": "signal.complete_and_the_same_again",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:670d61c67e1a43e15b5f29777497a2405213e70c326dcaabb80085190d704d38",
+            "verdict": "pass"
+          },
+          {
+            "case_id": "signal.totals_are_added_up",
+            "detail": "outcome record: pass",
+            "record_digest": "sha256:7ff6d9d7418b39ae6b40887f4aac7947fe9a3d37e1eb4bb3991635fc2c935487",
+            "verdict": "pass"
+          }
+        ],
+        "governing_laws": [
+          {
+            "law_ref": "ADS-SIGNAL-001",
+            "verification_class": "fixture_replay"
+          }
+        ],
+        "obligation_id": "obl.ADS-SIGNAL-001",
+        "required": true,
+        "verdict": "pass",
+        "verification_class": "fixture_replay"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.dependency.forbidden.implicit_gate_registration",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "obl.l9.product-kinds-global-1-kinds.dependency.forbidden.implicit_gate_registration",
+        "reason": "IR disposition unresolved (unresolved: verification class static_inspection is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.dependency.requires.installable_artifact",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "obl.l9.product-kinds-global-1-kinds.dependency.requires.installable_artifact",
+        "reason": "IR disposition unresolved (unresolved: verification class external_runtime_evidence is never proven by fixture replay)",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      }
+    ],
+    "overall_verdict": "unresolved",
+    "qualifications": [
+      {
+        "detail": "3 rule(s) executed over 9 bound file(s); no finding",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "inspected_files": [
+            {
+              "path": "advertising_bot/__init__.py",
+              "sha256": "sha256:602707a780e9ab1a928971fe09948c0e90b224b5333b969f93f71c6088ca9cf7"
+            },
+            {
+              "path": "advertising_bot/api.py",
+              "sha256": "sha256:822f03de04309730fcda1cf586b9bde40ca12d6772a54834d978da5a98ef5d23"
+            },
+            {
+              "path": "advertising_bot/behavior_advance_effect.py",
+              "sha256": "sha256:2e4734322d3d4a20eaeb0e7d8a575e0358c759cc8ad38d8fdeb8c1c2e49b7037"
+            },
+            {
+              "path": "advertising_bot/behavior_authorize_launch.py",
+              "sha256": "sha256:f4cceeeb04c712ce75ace82223cad56ce20e684cd580f2eda621b89dc641b1e1"
+            },
+            {
+              "path": "advertising_bot/behavior_change_settings.py",
+              "sha256": "sha256:53759966c7dc7de604a0da80bc1834b57a635e7444980053a14d17ad6cc032a8"
+            },
+            {
+              "path": "advertising_bot/behavior_derive_signals.py",
+              "sha256": "sha256:02be2f61f3093a5e4cf8cdc5eb75911192da02468277f00c0a1f4057a6851cea"
+            },
+            {
+              "path": "advertising_bot/behavior_draft_campaign.py",
+              "sha256": "sha256:9f44246d58e629d00ad6603e50e621d44627eb5a79acdf0f4d0e4fae992e8c41"
+            },
+            {
+              "path": "advertising_bot/behavior_judge_limits.py",
+              "sha256": "sha256:8fcd2330f23521a7a916fee11e5b82d748bb84274f8da3d80787fc596147d7b0"
+            },
+            {
+              "path": "advertising_bot/behavior_judge_reading.py",
+              "sha256": "sha256:0f56f714b5d79ae752cd246f4566f8b283c48dc5e56a02d0cf9798bffc2f2d02"
+            }
+          ],
+          "rules": [
+            {
+              "id": "gate-sdk-import",
+              "kind": "forbidden_imports"
+            },
+            {
+              "id": "opaque-import",
+              "kind": "forbidden_imports"
+            },
+            {
+              "id": "gate-registration-name",
+              "kind": "forbidden_name_components"
+            }
+          ],
+          "scope": {
+            "exclude": [],
+            "include": [
+              "**/*.py"
+            ]
+          },
+          "statement_digest": "sha256:883ae7daa30d10800328eec68eebee56e6c004f0d31671ff3a3f6c43ec4bbfc0"
+        },
+        "evidence_digest": "sha256:e6664db144359f36cd2a3c6c34d67d4c86df32db4e62fc67837ef1687c37e033",
+        "law_ref": "l9.product-kinds/global@1#kinds.dependency.forbidden.implicit_gate_registration",
+        "obligation_id": "obl.l9.product-kinds-global-1-kinds.dependency.forbidden.implicit_gate_registration",
+        "qualifier": {
+          "code_digest": "sha256:8296375a2e684c519dbf13f84aa748ad50c3e521a187e99c557f910468225993",
+          "criteria_digest": "sha256:c44226cef6dd59b396d740ce14f70737c89c215fcfba17fa2964800eb1dcb6b0",
+          "criteria_ref": "l9-conformance/static-inspection-criteria/dependency@1",
+          "id": "l9-conformance/qualifier/static-inspection@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      },
+      {
+        "detail": "4 rule(s) judged; no finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:b3ec964b882ccc776451b2bc2c97ece4895a06b5c075e213664bf94a9e56cddb",
+            "digest": "sha256:b3ec964b882ccc776451b2bc2c97ece4895a06b5c075e213664bf94a9e56cddb",
+            "schema_digest": "sha256:2b71aaf2650db1deb6f31ef199c06578313ae3fff141e0240595f59e265fe6ba",
+            "schema_ref": "l9-conformance/installation-evidence@1"
+          },
+          "observation": {
+            "distributions": [
+              {
+                "name": "advertising-bot",
+                "version": "0.2.0"
+              }
+            ],
+            "install_detail": "installed",
+            "install_exit_code": 0,
+            "packages": [
+              {
+                "installed_files": [
+                  {
+                    "path": "advertising_bot/__init__.py",
+                    "sha256": "sha256:602707a780e9ab1a928971fe09948c0e90b224b5333b969f93f71c6088ca9cf7"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_advance_effect.py",
+                    "sha256": "sha256:2e4734322d3d4a20eaeb0e7d8a575e0358c759cc8ad38d8fdeb8c1c2e49b7037"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_authorize_launch.py",
+                    "sha256": "sha256:f4cceeeb04c712ce75ace82223cad56ce20e684cd580f2eda621b89dc641b1e1"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_change_settings.py",
+                    "sha256": "sha256:53759966c7dc7de604a0da80bc1834b57a635e7444980053a14d17ad6cc032a8"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_derive_signals.py",
+                    "sha256": "sha256:02be2f61f3093a5e4cf8cdc5eb75911192da02468277f00c0a1f4057a6851cea"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_draft_campaign.py",
+                    "sha256": "sha256:9f44246d58e629d00ad6603e50e621d44627eb5a79acdf0f4d0e4fae992e8c41"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_judge_limits.py",
+                    "sha256": "sha256:8fcd2330f23521a7a916fee11e5b82d748bb84274f8da3d80787fc596147d7b0"
+                  },
+                  {
+                    "path": "advertising_bot/behavior_judge_reading.py",
+                    "sha256": "sha256:0f56f714b5d79ae752cd246f4566f8b283c48dc5e56a02d0cf9798bffc2f2d02"
+                  }
+                ],
+                "package_manifest_digest": "sha256:bde6a8d7a0332236fddf38a094ea68521ad8dea2a40deb4ed924a18933113d16",
+                "product_ref": "l9.advertising-bot",
+                "wheel_sha256": "sha256:1cd6231c0c42955ac1be1451179259a696ef6a512ff45cb2a3f9f89f23f2b6a9"
+              }
+            ],
+            "surfaces": [
+              {
+                "exported_as": "advertising_bot:advance_effect",
+                "outcome": "callable"
+              },
+              {
+                "exported_as": "advertising_bot:authorize_launch",
+                "outcome": "callable"
+              },
+              {
+                "exported_as": "advertising_bot:change_settings",
+                "outcome": "callable"
+              },
+              {
+                "exported_as": "advertising_bot:derive_signals",
+                "outcome": "callable"
+              },
+              {
+                "exported_as": "advertising_bot:draft_campaign",
+                "outcome": "callable"
+              },
+              {
+                "exported_as": "advertising_bot:judge_limits",
+                "outcome": "callable"
+              },
+              {
+                "exported_as": "advertising_bot:judge_reading",
+                "outcome": "callable"
+              }
+            ]
+          },
+          "producer": {
+            "code_digest": "sha256:1666d1e48b013e1227f0477898697035ce108839e3fdd2d59117563bccf1006e",
+            "id": "l9-conformance/install-probe@1"
+          },
+          "rules": [
+            {
+              "id": "installation-completes",
+              "kind": "installation_completes"
+            },
+            {
+              "id": "exactly-the-bound-distributions",
+              "kind": "exactly_the_bound_distributions"
+            },
+            {
+              "id": "installed-bytes-are-the-bound-bytes",
+              "kind": "installed_bytes_are_the_bound_bytes"
+            },
+            {
+              "id": "every-public-surface-is-callable",
+              "kind": "every_public_surface_is_callable"
+            }
+          ],
+          "statement_digest": "sha256:869abdb7188f5e8459030f2cbcf21a121982ce9047668cff73410ddcc5c9f532",
+          "toolchain": {
+            "pip": "26.3.1",
+            "platform": "linux",
+            "python": "3.12.16",
+            "setuptools": "84.2.1"
+          }
+        },
+        "evidence_digest": "sha256:49dbe7f32c1bc9823601038c6d3724dedcf4c85ddf9e94dc5bc0ad7ba54908c6",
+        "law_ref": "l9.product-kinds/global@1#kinds.dependency.requires.installable_artifact",
+        "obligation_id": "obl.l9.product-kinds-global-1-kinds.dependency.requires.installable_artifact",
+        "qualifier": {
+          "code_digest": "sha256:8296375a2e684c519dbf13f84aa748ad50c3e521a187e99c557f910468225993",
+          "criteria_digest": "sha256:916023769b9bc31aecf5df4f858d01f7d42583acffea28d152ed6e70e4dbc7b6",
+          "criteria_ref": "l9-conformance/installation-criteria/dependency@1",
+          "id": "l9-conformance/qualifier/installation@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      }
+    ],
+    "runtime": {
+      "ports": []
+    }
+  },
+  "producer_identity": {
+    "code_digest": "sha256:fbecab3eccb255e97c22e1f5237ff1ddf7518ab851db98620aff5407524d56d5",
+    "composed_code_digest": "sha256:f393b2a7381e6ac028a9e5a20f4b4bc595c5a0fc3e7e7a0a4dea080031c63766",
+    "receipt_schema_digest": "sha256:800f5a9dc1158f0bb76b6273d97e413cb1c41406725a972f758a103cd98b6acd",
+    "runner": "l9-conformance/runner",
+    "version": "0.4.0"
+  },
+  "receipt_digest": "sha256:b2c6c7c03c0e5cf6da39f59ab207ff6bd7acbf29993eb1a85ca7e2bfb99a25b1",
+  "receipt_identity": "l9-conformance/receipt:sha256:b2c6c7c03c0e5cf6da39f59ab207ff6bd7acbf29993eb1a85ca7e2bfb99a25b1",
+  "receipt_type": "l9.receipt/conformance@1",
+  "schema": "l9-conformance/conformance-receipt@4",
+  "verification_basis": {
+    "case_records": [
+      {
+        "case_id": "value.change_settings.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:bae641b833984147c67c048ccadd81093cac982531eccf23afba8b551455675b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.change_settings.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:8cb0a1124c1775114a4211b7c7fda945b018dd4911d6d02b01b118bc0ec490ef",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.change_settings.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:1c78231b23de27ccde222628ad9454f22aa5c0fdd129e972e62e0827291ce42f",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.change_settings.an_optional_record_is_whole_or_absent",
+        "exit_code": 0,
+        "junit_digest": "sha256:455160a29febe97560efe9373bcf761ae7fede068b5a621053e3e29ef8af12c4",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.draft_campaign.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:dc2fe514d4b5441d0cdaf5d7da12aeae864245afec824ee31d52fce750182ed5",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.draft_campaign.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:d2e7a68e57b01d94d9769bf09c556c0ef8e748af150abb356475ab62956ab912",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.draft_campaign.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:14e60a57563dd1beb38371068aecd937024811434cc03698f9f8c9b415a9d65c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.draft_campaign.an_optional_record_is_whole_or_absent",
+        "exit_code": 0,
+        "junit_digest": "sha256:c3925df0a5657baf692211b0c752e9c45cd9c84eee5834285449423474958f48",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.authorize_launch.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:9e62d1c2c9ad968df48edba01a6493be3375590fc062b4b28777d4b6cd784e04",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.authorize_launch.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:61797becb61079759500cea0468d9368b6e070c602ccd72505399d5b9276c7ae",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.authorize_launch.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:f47a24571d72d20b0e8947f79e4b004c0b3a97766b992a0bdc51e59895412c18",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.authorize_launch.an_optional_record_is_whole_or_absent",
+        "exit_code": 0,
+        "junit_digest": "sha256:63398a9e05b00c3633f5be880156624e6e0b4fc2006b5abe1e34c7ed392d4c4c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.advance_effect.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:26ec2188b4c154018661886e03bede3beb4234eb10ce8cb584c3fa579996bb3a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.advance_effect.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:1232122fe84a7c16ecf2a80c6b6d0bbca908fd81f4d633d3e39e74d30318294a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.advance_effect.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:5d569d1bdab88d2d1a34dd21299beea5c90f247ddb95f2b0d2907e38cc0bad19",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.derive_signals.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:d9c150962535bd0502b63d7b91e78168a531fd00af45a1a81cbc7c40e30cb44c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.derive_signals.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:dcadcc5371051bec1784a67543a5f9846fe5eba925b09517a703d0f5f46113f3",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.derive_signals.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:0b5d0cf91366143ef1121d3ca539d039e8575a187e3e2a5210782168d6fb2b22",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.derive_signals.an_optional_record_is_whole_or_absent",
+        "exit_code": 0,
+        "junit_digest": "sha256:77cd40fe0f4b79e7fbdcd15665faaea628ec677e0ff7a40ee8c02ecd5236d6fd",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_reading.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:e8deca9553fc15bddf75df1b003668f1b1e1a46cea456fd3e61a55cb44f1ae5c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_reading.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:cee8659c8335c833a7f21bcf57777a356bc12d8eb389a5bb34345af225a263b4",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_reading.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:f080c538e07e952fe0225b13ef1daabf73ee340f31fb57db145cac4476beaa7c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_limits.every_member_is_required",
+        "exit_code": 0,
+        "junit_digest": "sha256:cdad4b337b1223b6fae4ab25d21219c075aa197be5d261a837f4dfa4e8fedc4a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_limits.every_member_has_its_type",
+        "exit_code": 0,
+        "junit_digest": "sha256:20906e2aa57b0b8d8598110de8714b31c6200cce07c0da18de3d8dc8981d50ea",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_limits.every_member_is_in_range",
+        "exit_code": 0,
+        "junit_digest": "sha256:3394baa7095c1f35711a2efc4495d6c6ab81f89c2b23b92bc51ea480e49f5750",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.judge_limits.an_optional_record_is_whole_or_absent",
+        "exit_code": 0,
+        "junit_digest": "sha256:3cce0d598ed9a7afa361b31c8400584e73535c869642640a559e9743a4de4041",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.draft",
+        "exit_code": 0,
+        "junit_digest": "sha256:43128c344931eb70317cdec484bedfd9c17efd128f671a0f53e3f310eb7fa287",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.launch",
+        "exit_code": 0,
+        "junit_digest": "sha256:0bb1a033d7850f975d3f76c4bb1152a234e7a2688531b101dff0382a46739923",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.effect",
+        "exit_code": 0,
+        "junit_digest": "sha256:34318f990563df587600fd52ef81adda50000fa05cab6272e68a14cdb27f2ef6",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.signals",
+        "exit_code": 0,
+        "junit_digest": "sha256:f5fca28a45374bdfdfa2f68c1166626a9f37c579ed8d2b4155633b04cdb19b1b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.settings",
+        "exit_code": 0,
+        "junit_digest": "sha256:c603c4e984ead5419a82bc91e0706dd194eddb6eb6ed6c089f07c9c6e3b38bb1",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.unknown_members_reach_nothing",
+        "exit_code": 0,
+        "junit_digest": "sha256:f54cb169fbc6e5533def8302d4fd907db823fc1b2c8e0c3393d992f65cdee26a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.that_contradicts_itself",
+        "exit_code": 0,
+        "junit_digest": "sha256:7d68de094638fec9c8a9f0e29b8a03e8bbe5b06114a4f966f9d0bb907987a6af",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "value.limits",
+        "exit_code": 0,
+        "junit_digest": "sha256:b2db02b0dbc7c237e785ab3318a7f984d5423faf88c1fc321481a8d0559c38a6",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.first_reason_wins",
+        "exit_code": 0,
+        "junit_digest": "sha256:72868f756c11e3e63423172e4fec2002cb0375886d3f4c5692a8d8969bb95a67",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.first_reason_wins",
+        "exit_code": 0,
+        "junit_digest": "sha256:0959da00d9df1d68cc2078638948d2750f7c9f2b14ada61086245468090bdedd",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.first_reason_wins",
+        "exit_code": 0,
+        "junit_digest": "sha256:08fb321dbe80d7e60c194af12f97a04d613fe27931bc68ce0092e79278ca68f1",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.first_reason_wins",
+        "exit_code": 0,
+        "junit_digest": "sha256:bc6c07ee4084b3d6287d4b6aa09da090ef8f8dc136aed82e2bbdb01912741d8b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "limits.first_reason_wins",
+        "exit_code": 0,
+        "junit_digest": "sha256:bb302b827af396d9df75f331dbff6d02e7d34be4140b3f2ae3f5a7c4f94b8959",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.same_plan_same_hash",
+        "exit_code": 0,
+        "junit_digest": "sha256:c35bd5f0c88e1de9ef0463321a798b7f816c8545274962c5c966f0e46fc40107",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.any_change_is_another_hash",
+        "exit_code": 0,
+        "junit_digest": "sha256:4cf34b55fbf01bc7004eb4ae3fcc44a4a7b0db0a83fce6f3cbb99d2541b822cb",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.start_has_passed",
+        "exit_code": 0,
+        "junit_digest": "sha256:d4b2c4e1fd2f268ef0ac2739d57164f550598fd0da9cb3f7e8e00c3ba199b527",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.landing",
+        "exit_code": 0,
+        "junit_digest": "sha256:e767517892f93c51e7c857fc5ff31b74eb669ae77f6841535f3d075581c4f45c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.landing_and_creative_are_checked_again",
+        "exit_code": 0,
+        "junit_digest": "sha256:b8bd29b022e3209279516597d0a8c20efac24ef5191da441430d5593e9e15e91",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.creative",
+        "exit_code": 0,
+        "junit_digest": "sha256:4dff468bed062cc3a87eddbb38e25561d3d4d1e3d76d9533d351641d07003d0a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.creative_is_checked_again",
+        "exit_code": 0,
+        "junit_digest": "sha256:8f6b8334d938587ebe08a147a6186f1479b804e61455a2bee494faac83dd9f24",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.expired_signal",
+        "exit_code": 0,
+        "junit_digest": "sha256:d6a79b9214ac0210f92362ecb4edf4e32b3285b234e64015e3387985f8ecf5b0",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.platform_cannot_hold_it",
+        "exit_code": 0,
+        "junit_digest": "sha256:991380c8cde63c1036930de9b2232cf075eb92e552253ea5195e4f8dec42253b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.the_least_of_everything",
+        "exit_code": 0,
+        "junit_digest": "sha256:eea1575918edb67e018bcbbffd0d9a51c17563bd42ec8b331c39e39f94407598",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.most_the_platform_can_charge",
+        "exit_code": 0,
+        "junit_digest": "sha256:ca840c1216df09ce770f11f2c9ab26a746456c942174090d54ea72ebf0323b8e",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.one_second_beyond_the_days_charged",
+        "exit_code": 0,
+        "junit_digest": "sha256:a21602aa63765f642afef1985fbe4709a73c1032b69dd89fe68e87dbe50a959c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.one_second_beyond_the_days_charged",
+        "exit_code": 0,
+        "junit_digest": "sha256:792ed60f9954bab336e926f80acf08649f1b5d1d6e82115ea51c6b694876dade",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.every_length_is_multiplied_exactly",
+        "exit_code": 0,
+        "junit_digest": "sha256:104d90ded8fee2bcbf9911b1a951732134ccd9bb9cfea7391924e148d5e523ee",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.every_length_is_multiplied_exactly",
+        "exit_code": 0,
+        "junit_digest": "sha256:05aeaef399a04c45d75869855f469416721080cbc0a15158c1e1ee03895bb31e",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.total_budget_counts_whole_every_day",
+        "exit_code": 0,
+        "junit_digest": "sha256:f5910f908b5bdf29ee2414972587b67db7c455fa2ace584fb1d832bc73d2209e",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.charges_were_read_lately",
+        "exit_code": 0,
+        "junit_digest": "sha256:98f654491b490ffa54b67ca54614d065838b6ac89f5ba587c5ac2d9462a283e8",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.judged_again_under_its_own_revision",
+        "exit_code": 0,
+        "junit_digest": "sha256:b5db3857fba6ada18156e29b620871861cd7ee90c91a65989977ff83c50f09dc",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "draft.other_tenant",
+        "exit_code": 0,
+        "junit_digest": "sha256:c2a0be82a966f28477dc028489a358bac24576e479ed97bdcfc520c42509c5f7",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.other_tenant",
+        "exit_code": 0,
+        "junit_digest": "sha256:8a516ce2e8751c44299ce033cb560c4832e88b4f0265f5c864f13daffadcf376",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.other_tenant",
+        "exit_code": 0,
+        "junit_digest": "sha256:4fec63e36ccbb4fa057694ee3998b4be969730817981188683c84140cde05a0f",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "limits.other_tenant",
+        "exit_code": 0,
+        "junit_digest": "sha256:b13ef556641536a96ab3e081b7d310b64e1110142685b93ebf0c9636723d3e21",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.each_tenant_gets_its_own_grant",
+        "exit_code": 0,
+        "junit_digest": "sha256:3ac259d4b0f922a1e223ce7e64bdcddefa887d095f8a9f73ed5e1ee3429c0f8b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.the_least_of_everything",
+        "exit_code": 0,
+        "junit_digest": "sha256:d3f67441e158c6732390862ee909af949050974bbc3b883693a543e7c525ec7c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.modes_are_ordered",
+        "exit_code": 0,
+        "junit_digest": "sha256:f60b9e78cf69286e96c2b73700c3d3b4d5d8337a0fd904c855182ee51567cc1e",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.lower_mode_is_fine",
+        "exit_code": 0,
+        "junit_digest": "sha256:483c7699c60b9a0fe6362a65ed08ddc5e28c24844691608f33b481b777e84a17",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.a_stop_is_never_held_back",
+        "exit_code": 0,
+        "junit_digest": "sha256:d17b8c9d98bc2b997638beca4d3d0a9ca1cce3bc941b31f91d885c97f174dfc5",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.refused",
+        "exit_code": 0,
+        "junit_digest": "sha256:aca8ab4bc9430a77e5a53768a32a6f02df3f0586262637fe62bafee3871d68b5",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "settings.account_changes_only_between_periods",
+        "exit_code": 0,
+        "junit_digest": "sha256:f7c72fba01d75b5b3b6217e0c8226f577bea222834ed833450f88aef1e128cfc",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "tenant.other_limits_other_answers",
+        "exit_code": 0,
+        "junit_digest": "sha256:de671ecf2d4823fb83c925924b31ca79656451c130431ee05ffb3f3a8720c1ed",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "tenant.other_minimum_other_answers",
+        "exit_code": 0,
+        "junit_digest": "sha256:0ec639c54b6e78ecb61fae66e8996a039efe0093b55b0bc3622e32894f40f55a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.stop_is_active",
+        "exit_code": 0,
+        "junit_digest": "sha256:51debee8b317a506f50c0ccff7d51569dcc91699ca248fc101eba9c2701de690",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.other_modes",
+        "exit_code": 0,
+        "junit_digest": "sha256:59c8bbf4b171a350f06ae818e77a0f7759112a5d5c1d1701964ed89ec3976c98",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.grant_for_another_account",
+        "exit_code": 0,
+        "junit_digest": "sha256:6156f23bc52fe8aa3a54c2c54beebf3ba965787c47ed330c85142af947f49992",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.grant_current_from_its_first_second",
+        "exit_code": 0,
+        "junit_digest": "sha256:41a6507b959a90af76f894e7128f68a5e0ce50d090ac03073db54cf13b0e1eb3",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.grant_not_current",
+        "exit_code": 0,
+        "junit_digest": "sha256:87079f1f7a35bcbd913c11d4aba9c52cae7541071097e08896b77f727b214010",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.approved_by_an_agent",
+        "exit_code": 0,
+        "junit_digest": "sha256:6ba44f3010580cbc42484de8870fd0952ad83d0590ae2880aff6bf8071c0b082",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.approved_by_someone_not_named",
+        "exit_code": 0,
+        "junit_digest": "sha256:01666aab1326d3b573edae01df5421c50fbabb6aa6ea34d3661f80b313bc2d4d",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.approval_for_something_else",
+        "exit_code": 0,
+        "junit_digest": "sha256:8d5520097e49efabe19ae74098b1858c1e4db87a85eb2fbc9c070353d25ed2c3",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.approval_not_current",
+        "exit_code": 0,
+        "junit_digest": "sha256:ec668738f8db8385362445e62f976ceef650045dd94662a4b609c73b63724bc4",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.exactly_at_both_caps",
+        "exit_code": 0,
+        "junit_digest": "sha256:eae2a23eb96b8a8fe1ce993ef8a6f0c094e9c578a901359e0255e980e532c6ea",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.one_unit_over_a_cap",
+        "exit_code": 0,
+        "junit_digest": "sha256:19d4e18efb3647455771bb43868d1f59a3adfbef87fef74cb068c548b916e47b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "launch.the_least_of_everything",
+        "exit_code": 0,
+        "junit_digest": "sha256:ac1e209f3add46acfbc695c4aa838e367a1bd09627476cf59b62600cf24226d5",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.reserved",
+        "exit_code": 0,
+        "junit_digest": "sha256:398e7effc58b807afe8c67fa38af00dc820611d6496fc5c6f21e2068def6f1f2",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.submitting",
+        "exit_code": 0,
+        "junit_digest": "sha256:c1131d1e49d868606172be029ce0f5263faecbda6b3907693892cec49a1661f1",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.effect_unknown",
+        "exit_code": 0,
+        "junit_digest": "sha256:ef6265e453f0e7c370dc3c911e0c81eac9fa997803ec72b5c393d23b2f65fb02",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.submitted",
+        "exit_code": 0,
+        "junit_digest": "sha256:09f8992f6ff04f04e085bb8d30cd3aee342d2f178ff1f1fff1bb282cad598df2",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.verified",
+        "exit_code": 0,
+        "junit_digest": "sha256:a603ee7bd9a88801148af3244f18f2cc7a32221f0655479d7719ea7813f575a4",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.applied",
+        "exit_code": 0,
+        "junit_digest": "sha256:205afe990c87f2830083b72d66b820de5a3d35bb61ca6944c81c5a2fc921860f",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.stopping_unproven",
+        "exit_code": 0,
+        "junit_digest": "sha256:2f923a0a0868483b936ca8938fd1d88582081ee337688a4062972deca99e3e87",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.stopping",
+        "exit_code": 0,
+        "junit_digest": "sha256:53d6953449ad0afc771fbd310fc7424cc890f182049ac032770a5f25a1065c96",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.stopped",
+        "exit_code": 0,
+        "junit_digest": "sha256:16186e52dd8afcd03ed44ba62aa976318f070fe2a044189ac8f97a8ef086d3a4",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.settled",
+        "exit_code": 0,
+        "junit_digest": "sha256:bfb113f25eb3b7b2d357016accf4e1949b86c21b199d9300b53e52eee806c00f",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.not_applied",
+        "exit_code": 0,
+        "junit_digest": "sha256:9e07fcfd872ea319402289f8d2a2bfdc6636a9fa4e1e217fe2896bc264495e99",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.closed",
+        "exit_code": 0,
+        "junit_digest": "sha256:fdb45c9b43bd788a27a9648adaeb7b9906ce45809e28afa880e513b9e1cdc8bd",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.closed_without_effect",
+        "exit_code": 0,
+        "junit_digest": "sha256:df4f0e0f488bf6416b1bf73307e02ce27c5e90cbf630401a73465d75ab5d5f02",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.the_least_of_everything",
+        "exit_code": 0,
+        "junit_digest": "sha256:328d4c851335cdf29677ac57bfd23bac483a9c156f7534ded996386f2f3ef580",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.submit_and_switch_on_are_told_once",
+        "exit_code": 0,
+        "junit_digest": "sha256:8867fcda8cea52e2a6cf5d5edc8e3b15d60591e0c5211f66bf93eafa7aae13e4",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.seen_is_never_released",
+        "exit_code": 0,
+        "junit_digest": "sha256:6cda36b374fdcb2980b0713caabb6a386aa37ae813dd097e558daf23d9359636",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.stop_works_until_the_watch_ends",
+        "exit_code": 0,
+        "junit_digest": "sha256:085e90c9bb2d23de74dbe99653a15defbbd49a9f51545bb437cae5fdd1f50c8b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "effect.reopened_by_late_evidence",
+        "exit_code": 0,
+        "junit_digest": "sha256:2f254be4ee15dec9a06d53e61e07e9a18780a1059bd3094beee6b014a9e2d096",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.reserved",
+        "exit_code": 0,
+        "junit_digest": "sha256:33662832de66cc899039df90f385b07c6717884f7c276aa1e01a4fd9a647099c",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.submitting",
+        "exit_code": 0,
+        "junit_digest": "sha256:68de3ee0466217e434729da1493d5a1514dfa608974dd7505a29912bc340d703",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.effect_unknown",
+        "exit_code": 0,
+        "junit_digest": "sha256:f44fb85923dd705f19299e2d19b1e6f1fc0ee2743152ac421ada31c00d0fde9e",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.submitted",
+        "exit_code": 0,
+        "junit_digest": "sha256:59c171f3e52bd298025fbe56b8ea5cc849c7e2627ccdfa20fa196f5868dd3764",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.verified",
+        "exit_code": 0,
+        "junit_digest": "sha256:09be6af5706805711416b7c1bb0f80375d1a50be6a8a659fc7f263ff1fa571de",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.applied",
+        "exit_code": 0,
+        "junit_digest": "sha256:1e906db1fb0bdc5d2e570fad3f4d21b7c6f43e6b317532968873ee49ff2e7c0b",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.stopping_unproven",
+        "exit_code": 0,
+        "junit_digest": "sha256:36d8c49f5daee20d82a178bdbad2d3ab1d0f7b3e1ac7e4622b1d333493d1389a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.stopping",
+        "exit_code": 0,
+        "junit_digest": "sha256:adce73d462b32436c4f6146795b02d674d9576159084312eec8d1d6771c71924",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.stopped",
+        "exit_code": 0,
+        "junit_digest": "sha256:8a8990e38283d5cd0163f2a02aaa5165c8cddc1cb648efa5ee348d64d8c85b37",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.settled",
+        "exit_code": 0,
+        "junit_digest": "sha256:2e49c9f0f84158fd6b31d2b225120bdd69a2986be9627a106f0f12f7ac20788a",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.not_applied",
+        "exit_code": 0,
+        "junit_digest": "sha256:b2029e9b8cf769613af036deb4508c3395a170494322410366e2a33a38ec6acb",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.closed",
+        "exit_code": 0,
+        "junit_digest": "sha256:251d00d79ae10e4ee874a43a0e7f97255994980268b7a96fa2d71ad64ccde922",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.closed_without_effect",
+        "exit_code": 0,
+        "junit_digest": "sha256:ad85c07cb2711651b7bbf8a31dd482712c077efb719c6cde6321e6fe5e836e15",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "reading.the_least_of_everything",
+        "exit_code": 0,
+        "junit_digest": "sha256:ad5b4bbd60db894a70cb18408736081f72ba1cd603ba2f72ba8f8519badd5278",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "limits.a_campaign_inside_every_limit_goes_on",
+        "exit_code": 0,
+        "junit_digest": "sha256:4e6f7b71945b02afae7cb2397a3e09a2769226972169744aeea7729666ab9ea7",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "limits.each_reason_stops_it",
+        "exit_code": 0,
+        "junit_digest": "sha256:d82269bfb3383f68236a7fe9808bc4cf7085a6c90fd80b8fca2b85bf90b39d24",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "limits.only_what_may_spend_is_stopped",
+        "exit_code": 0,
+        "junit_digest": "sha256:96bbf161197c0e3cfe95678e616cd41176773609642ca57fcd7a3d6515efe498",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.belongs_to_its_campaign",
+        "exit_code": 0,
+        "junit_digest": "sha256:ac591ee0ad46d103eba22284359846855e597e5bf04eaab55376c78352790ad6",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.platform_says_so",
+        "exit_code": 0,
+        "junit_digest": "sha256:d3ec39dbd8ea285a94f50eb9e721fa8958473d6f4d29ea007c20408a821b1b31",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.kinds_of_evidence_are_never_added_up",
+        "exit_code": 0,
+        "junit_digest": "sha256:e469d1f496d2dcf85f91124e8d013d97617122e422b51d2f8ce6acde01fd18fa",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.one_click_short",
+        "exit_code": 0,
+        "junit_digest": "sha256:2060c23225a1011c64bbb7d5abe2d6d233ae1314753ef1319df0b0bb15b56ebf",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.the_least_of_everything",
+        "exit_code": 0,
+        "junit_digest": "sha256:d0b54d0c3b698b63b69ffb40be6b7819b37d6ff8b23a568cab9f6b64fe334495",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.complete_and_the_same_again",
+        "exit_code": 0,
+        "junit_digest": "sha256:670d61c67e1a43e15b5f29777497a2405213e70c326dcaabb80085190d704d38",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      },
+      {
+        "case_id": "signal.totals_are_added_up",
+        "exit_code": 0,
+        "junit_digest": "sha256:7ff6d9d7418b39ae6b40887f4aac7947fe9a3d37e1eb4bb3991635fc2c935487",
+        "loaded_packages": [
+          "l9.advertising-bot"
+        ]
+      }
+    ],
+    "isolation": {
+      "achieved": "fresh_tempdir_fresh_process_scrubbed_env",
+      "level": "process",
+      "limitations": [
+        "no container, network namespace, or filesystem sandbox",
+        "network is not blocked; proxy and credential environment variables are not passed to cases",
+        "the subject is called in the executor's own process: the case verdict is the executor's outcome record cross-checked with JUnit, and the subject is not isolated from either"
+      ],
+      "network": "best_effort_unrestricted",
+      "requested": "fresh_subject_per_case"
+    },
+    "reproduction": "l9-conformance-run  # in the work dir: closure/closure.json, product --qualify --runtime-evidence-digest sha256:b3ec964b882ccc776451b2bc2c97ece4895a06b5c075e213664bf94a9e56cddb"
+  }
+}

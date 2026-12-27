@@ -86,14 +86,14 @@ def input_schema_digest() -> str:
 
 
 @cache
-def _input_validator() -> Draft202012Validator:
-    schema = json.loads(INPUT_SCHEMA_PATH.read_text(encoding="utf-8"))
+def _input_validator(path: Path = INPUT_SCHEMA_PATH) -> Draft202012Validator:
+    schema = json.loads(path.read_text(encoding="utf-8"))
     return Draft202012Validator(schema, format_checker=FormatChecker())
 
 
-def input_schema_errors(document: Any) -> list[str]:
+def input_schema_errors(document: Any, path: Path = INPUT_SCHEMA_PATH) -> list[str]:
     raw: list[ValidationError] = list(
-        _input_validator().iter_errors(document)  # pyright: ignore[reportUnknownMemberType]
+        _input_validator(path).iter_errors(document)  # pyright: ignore[reportUnknownMemberType]
     )
     ordered = sorted(raw, key=lambda e: [str(p) for p in e.absolute_path])
     return [
@@ -106,6 +106,13 @@ def load_criteria(product_ref: str) -> Criteria | None:
     entry = CRITERIA.get(product_ref)
     if entry is None:
         return None
+    return read_criteria(entry, CRITERIA_SCHEMA, ("product_ref", product_ref), RULE_KINDS)
+
+
+def read_criteria(
+    entry: tuple[str, str, str], schema: str, applies_to: tuple[str, str], kinds: frozenset[str]
+) -> Criteria:
+    """A pinned criteria file: its bytes, id, the subject it applies to and its rules."""
     ref, rel, pinned = entry
     path = PACKAGE_DIR.joinpath(*rel.split("/"))
     try:
@@ -118,10 +125,10 @@ def load_criteria(product_ref: str) -> Criteria | None:
     if not isinstance(document, Mapping):
         raise CriteriaInvalid(f"criteria {ref} is not a mapping")
     doc = cast(Mapping[str, Any], document)
-    if doc.get("schema") != CRITERIA_SCHEMA or doc.get("id") != ref:
+    if doc.get("schema") != schema or doc.get("id") != ref:
         raise CriteriaInvalid(f"criteria {ref}: schema/id mismatch")
-    if doc.get("product_ref") != product_ref:
-        raise CriteriaInvalid(f"criteria {ref}: product_ref is not {product_ref}")
+    if doc.get(applies_to[0]) != applies_to[1]:
+        raise CriteriaInvalid(f"criteria {ref}: {applies_to[0]} is not {applies_to[1]}")
     laws: dict[str, Mapping[str, Any]] = {}
     for raw in cast(list[Any], doc.get("laws") or []):
         if not isinstance(raw, Mapping):
@@ -131,7 +138,7 @@ def load_criteria(product_ref: str) -> Criteria | None:
         if not isinstance(law.get("law_ref"), str) or not isinstance(law.get("statement"), str):
             raise CriteriaInvalid(f"criteria {ref}: law entry needs law_ref and statement")
         if not rules or any(
-            not isinstance(r, Mapping) or cast(Mapping[str, Any], r).get("kind") not in RULE_KINDS
+            not isinstance(r, Mapping) or cast(Mapping[str, Any], r).get("kind") not in kinds
             for r in rules
         ):
             raise CriteriaInvalid(f"criteria {ref} {law['law_ref']}: invalid rules")
@@ -143,12 +150,26 @@ def load_criteria(product_ref: str) -> Criteria | None:
 
 
 def load_input(evidence: EvidenceInput | None) -> LoadedEvidence:
-    """Read the evidence only when it is bound and its bytes match the binding."""
+    """The run's runtime evidence (:func:`load_bound`) with a readable collection window."""
+    loaded = load_bound(evidence, INPUT_SCHEMA_REF, INPUT_SCHEMA_PATH)
+    if loaded.document is None:
+        return loaded
+    collection = cast(Mapping[str, Any], loaded.document["collection"])
+    window = _collection_window_error(str(collection["from"]), str(collection["to"]))
+    if window is not None:
+        return LoadedEvidence(loaded.coordinates, None, (window,), None)
+    return loaded
+
+
+def load_bound(
+    evidence: EvidenceInput | None, schema_ref: str, schema_path: Path
+) -> LoadedEvidence:
+    """Read an evidence file only when it is bound and its bytes match the binding."""
     if evidence is None:
         return LoadedEvidence(None, None, (), "no runtime evidence input is bound to the run")
     coordinates: dict[str, Any] = {
-        "schema_ref": INPUT_SCHEMA_REF,
-        "schema_digest": input_schema_digest(),
+        "schema_ref": schema_ref,
+        "schema_digest": sha256_bytes(schema_path.read_bytes()),
         "bound_digest": evidence.digest,
         "digest": None,
     }
@@ -177,18 +198,14 @@ def load_input(evidence: EvidenceInput | None) -> LoadedEvidence:
         return LoadedEvidence(
             coordinates, None, (f"runtime evidence is not JSON: {exc.__class__.__name__}",), None
         )
-    errors = input_schema_errors(document)
+    errors = input_schema_errors(document, schema_path)
     if errors:
         return LoadedEvidence(
             coordinates,
             None,
-            tuple(f"runtime evidence fails {INPUT_SCHEMA_REF}: {e}" for e in errors),
+            tuple(f"runtime evidence fails {schema_ref}: {e}" for e in errors),
             None,
         )
-    collection = cast(Mapping[str, Any], cast(Mapping[str, Any], document)["collection"])
-    window = _collection_window_error(str(collection["from"]), str(collection["to"]))
-    if window is not None:
-        return LoadedEvidence(coordinates, None, (window,), None)
     return LoadedEvidence(coordinates, cast(Mapping[str, Any], document), (), None)
 
 

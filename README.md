@@ -38,7 +38,7 @@ python3 scripts/check_catalog.py --law-root <.github>  # plus trace to pinned la
 
 ## Draft successor profile (not admitted)
 
-`l9.fixture-profile/core@2` is a catalog candidate for the same scope as `core@1` (issue #13, [ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md)). It is not in the Quantum-L9/.github `admitted_profiles` ledger. It carries two obligations that cite `semantics/product_kinds.yaml` (`implicit_gate_registration`, `installable_artifact`), neither provable by fixture replay, records what governing semantics do not decide as `unresolved`, and holds product behaviour only as digest-pinned `product_fixture_sets` (none pinned yet). `core@1` is unchanged.
+`l9.fixture-profile/core@2` is a catalog candidate for the same scope as `core@1` (issue #13, [ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md)). It is not in the Quantum-L9/.github `admitted_profiles` ledger. It carries two obligations that cite `semantics/product_kinds.yaml` (`implicit_gate_registration`, `installable_artifact`), neither provable by fixture replay, both open in every receipt and qualified by the static-inspection and installation qualifiers ([ADR-003](docs/adr/ADR-003-compiled-and-composed-subjects.md)). Product fixture sets are pinned in `catalog/INDEX.yaml`, not in the profile. `core@1` is unchanged.
 
 ## Conformance runner and receipts
 
@@ -78,6 +78,20 @@ A product consumed by local composition has no node artifact, no Gate action and
 - Refused before anything executes: node artifact or driver fields, a node manifest, a Gate action in the fixture IR, a field outside the closed case shape, a surface outside the subject's packages, `--qualify`.
 - A raised exception, a result that is not plain JSON data, an unmet setup precondition or an absent relational path is `error`. An unresolved case is never called. Only a case whose every step ran and every assertion holds is `pass`.
 - The receipt is `l9-conformance/conformance-receipt@3`: `exact_subject_ref.subject`, the executor's bytes (`suite_executor`) and what each bound profile requires (`profile_coverage`). Bound source on the import path is not evidence that a built artifact installs.
+
+### Compiled and composed subjects (`l9.conformance-closure/v3`)
+
+[ADR-003](docs/adr/ADR-003-compiled-and-composed-subjects.md) fixes the contract. A v3 closure also binds the compiled package, its archetype and every package it consumes. The runner refuses anything but the exact packages the subject was compiled against, and records which files each case really imported. The receipt is `l9-conformance/conformance-receipt@4`.
+
+```bash
+# in the work directory, with closure/ in place; needs pip and setuptools
+python -m l9_conformance.composed.install_probe closure/closure.json runtime-evidence.json   # prints its digest
+mkdir consumed-receipts && cp <each consumed package's receipt>.json consumed-receipts/      # composed subjects
+l9-conformance-run --qualify --runtime-evidence-digest <printed digest>
+```
+
+- `authority_status: admitted` is accepted only for a release in `l9_conformance/foundation/foundation-releases.yaml`, which `scripts/pin_foundation_release.py` derives from a Quantum-L9/.github checkout and re-checks.
+- A `local-witness/v1` suite runs the product's own witnesses against its reference ports. Every port stays `unresolved` in the receipt: no provider runs here.
 
 ### Profile coverage
 

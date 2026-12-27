@@ -11,14 +11,14 @@ profiles:
       - id: l9.fixture/semantic-subsystem-requires-core@1
         path: catalog/fixtures/semantic-subsystem-requires-core.yaml
         digest: sha256:17146b0bf953145ad66e93c3f404eaebbfc2b3fb652ce874b4dbc5a5dcb388bb
-  # Draft successor of core@1 (ADR-002, issue #13): a candidate, not in the Quantum-L9/.github
+  # Draft successor of core@1 (ADR-002, ADR-003, issue #13): a candidate, not in the Quantum-L9/.github
   # admitted_profiles ledger. core@1 above is unchanged.
   - id: l9.fixture-profile/core@2
     status: candidate
     lifecycle_stage: candidate
     conformance_class: core
     path: catalog/fixture-profile-core-2.yaml
-    digest: sha256:7247bff58a448e1c05b120812f56060dfb44f97645956bb8b46a5be5b4218725
+    digest: sha256:4a8bd5aaf45dad4c6edbda665ab196c2ae4e7ef8a1c435d6f55c0d0baceb68e3
     membership:
       - id: l9.fixture/semantic-subsystem-requires-core@1
         path: catalog/fixtures/semantic-subsystem-requires-core.yaml
@@ -63,6 +63,19 @@ profiles:
       - id: l9.fixture/authoritative-state-requires-adapter@1
         path: catalog/fixtures/authoritative-state-requires-adapter.yaml
         digest: sha256:42b9c7ff4505f9fc11a93db0a9d9655fc8dc067c953f7240d469b9c68117c06c
+# The product-declared fixture documents behavioural cases are lowered from, per profile that
+# states ``product_fixture_sets.pinned_in: catalog_index``. One entry per product, by raw sha256.
+# A pin binds bytes; it admits nothing, and no product case is authored here.
+product_fixture_sets:
+  l9.fixture-profile/core@2:
+    - product_ref: l9.advertising-bot
+      repository: Quantum-L9/l9-wip
+      revision: 33f827ddec197acb5c4ef7babdcf1374c9c24c5e
+      declared_at: Advertising-Bot/spec/product/product-topology.yaml conformance.fixture_case_refs
+      ref: urn:l9:advertising-bot:fixtures:2.0
+      path: Advertising-Bot/spec/product/conformance/fixture-cases.yaml
+      digest: sha256:d6041e85ead44707c7f68b79cf168ad124929af0064c1861a5c603c80a81d9be
+      product_status: candidate
 authoritative_state_classification:
   owner: l9-conformance
   authority: >-

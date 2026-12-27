@@ -18,8 +18,10 @@ exactly one collected test with no failure, error, or skip and a zero exit statu
 
 A dependency subject (``l9.conformance-closure/v2``, ADR-002) follows the same order. Its
 suite is a bound case table that the runner's own ``local-call/v2`` executor runs in-process,
-its subject is bound source, and it has no harness. For every run, an obligation a bound
-profile carries must be governed by the conformance IR (step 3), or the run refuses.
+its subject is bound source, and it has no harness. A v3 closure (ADR-003) also binds the
+compiled package and the packages it consumes (:mod:`l9_conformance.composed.composition`). For
+every run, an obligation a bound profile carries must be governed by the conformance IR (step 3), or
+the run refuses.
 """
 
 from __future__ import annotations
@@ -56,8 +58,9 @@ from l9_conformance import (
     qualifiers,
     resource_path,
 )
+from l9_conformance.composed import authority, code_digest, composition
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
-from l9_conformance.qualifiers import law_index
+from l9_conformance.qualifiers import installation, law_index
 from l9_conformance.qualifiers.runtime_evidence import EvidenceInput, LoadedEvidence
 from l9_conformance.qualifiers.runtime_evidence import load_input as load_runtime_evidence
 from l9_conformance.receipt import (
@@ -67,11 +70,15 @@ from l9_conformance.receipt import (
     SCHEMA_ID,
     SCHEMA_ID_V2,
     SCHEMA_ID_V3,
+    SCHEMA_ID_V4,
     SCHEMA_V2_PATH,
     SCHEMA_V3_PATH,
+    SCHEMA_V4_PATH,
     Verdict,
     aggregate,
     birth_gate,
+    composed_birth_gate,
+    composition_outcome,
     finalize,
     overall_from_obligations,
 )
@@ -96,7 +103,10 @@ ISOLATION_LIMITATIONS: Final = (
 PYTEST_NO_TESTS_COLLECTED: Final = 5
 # local-call/v2 (ADR-002): this runner's own executor, packaged data, laid beside the bound
 # case table for each case and recorded in the receipt (suite_executor).
-LOCAL_CALL_EXECUTOR_RESOURCE: Final = f"local_call/{ir_v1.LOCAL_CALL_EXECUTOR_FILE}"
+# local-witness/v1 (ADR-003) is executed the same way, by its own executor.
+EXECUTOR_RESOURCES: Final[Mapping[str, str]] = {
+    layout: f"local_call/{name}" for layout, name in ir_v1.EXECUTOR_FILES.items()
+}
 IN_PROCESS_LIMITATION: Final = (
     "the subject is called in the executor's own process: the case verdict is the executor's "
     "outcome record cross-checked with JUnit, and the subject is not isolated from either"
@@ -138,14 +148,17 @@ class RunRequest:
     # Run the independent qualifiers (l9_conformance.qualifiers) over the verified inputs
     # before any peer code executes, and record their evidence as ``qualifications``.
     qualify: bool = False
-    # External runtime evidence (l9-conformance/runtime-evidence@1) and the sha256 the caller
-    # binds it to; read only by a qualifying run, and only when bound.
+    # External runtime evidence (l9-conformance/runtime-evidence@1, or for a v3 closure
+    # l9-conformance/installation-evidence@1) and the sha256 the caller binds it to; read only
+    # by a qualifying run, and only when bound.
     runtime_evidence: EvidenceInput | None = None
+    # v3 closure only: the receipts of the packages the subject consumes.
+    consumed_receipts: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True)
 class ClosureRunRequest:
-    """Run an ``l9.conformance-closure/v1`` closure (compiler ``birth-closure`` output)."""
+    """Run a compiler closure (``birth-closure`` output): conformance closure v1, v2 or v3."""
 
     closure_path: Path
     product_root: Path
@@ -156,6 +169,7 @@ class ClosureRunRequest:
     reproduction: str = "python3 scripts/run_conformance.py --closure <closure.json> <inputs>"
     qualify: bool = False
     runtime_evidence: EvidenceInput | None = None
+    consumed_receipts: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -165,6 +179,8 @@ class CaseOutcome:
     detail: str
     exit_code: int | None
     junit_digest: str | None
+    # v3: the consumed products whose bound bytes this case imported.
+    loaded_packages: tuple[str, ...] = ()
 
 
 @dataclass
@@ -182,6 +198,7 @@ class _Verified:
     laws: Mapping[str, str] | None = None
     # What each bound profile requires, verified against the IR (receipt @3 records it).
     profile_coverage: tuple[dict[str, Any], ...] = ()
+    composition: composition.Composition | None = None
 
 
 def _rel_files(root: Path) -> set[str]:
@@ -309,13 +326,15 @@ def verify_inputs(request: RunRequest) -> _Verified:
         list(zip(resolved_profiles, profile_paths, strict=True)),
         conformance_ir,
         request.bound_closure,
+        request.catalog_index,
     )
 
     suite_paths = {f.path for f in conformance_ir.suite_files}
     case_files = set(suite_paths)
-    if conformance_ir.suite_layout == ir_v1.LOCAL_CALL_LAYOUT:
-        # The one test of a local-call/v2 case is the runner's own executor file.
-        case_files.add(ir_v1.LOCAL_CALL_EXECUTOR_FILE)
+    executor = ir_v1.EXECUTOR_FILES.get(str(conformance_ir.suite_layout))
+    if executor is not None:
+        # The one test of such a case is the runner's own executor file.
+        case_files.add(executor)
     _check_exact_tree(
         request.suite_dir, {f.path: f.sha256 for f in conformance_ir.suite_files}, "rendered suite"
     )
@@ -342,14 +361,21 @@ def verify_inputs(request: RunRequest) -> _Verified:
             f"{conformance_ir.product_ref}"
         )
     bound = request.bound_closure
-    dependency = bound is not None and bound.subject_kind == closure.SUBJECT_DEPENDENCY
-    if bound is not None and dependency:
+    in_process = bound is not None and bound.in_process
+    composed: composition.Composition | None = None
+    if bound is not None and in_process:
         if request.harness is not None:
-            raise RunnerRefusal("a dependency subject binds no conformance driver harness")
+            raise RunnerRefusal(
+                f"a {bound.subject_kind} subject binds no conformance driver harness"
+            )
         try:
             closure.check_dependency_subject(bound, artifact)
-        except closure.ClosureRefused as exc:
+            if bound.package is not None:
+                composed = composition.verify(bound, artifact, request.consumed_receipts)
+        except (closure.ClosureRefused, composition.CompositionRefused) as exc:
             raise RunnerRefusal(f"conformance closure: {exc}") from exc
+    if request.consumed_receipts and composed is None:
+        raise RunnerRefusal("consumed-package receipts are read only for a v3 closure")
     bound_source = artifact.bound_source_digest or request.bound_source_digest
     if bound_source is None:
         raise RunnerRefusal("bound source digest is neither derivable nor supplied")
@@ -376,7 +402,7 @@ def verify_inputs(request: RunRequest) -> _Verified:
             harness_binding = harness.bind(request.harness)
         except harness.HarnessRefused as exc:
             raise RunnerRefusal(str(exc)) from exc
-    if request.bound_closure is not None and not dependency:
+    if request.bound_closure is not None and not in_process:
         if harness_binding is None:
             raise RunnerRefusal("a closure run requires its conformance driver harness")
         try:
@@ -395,6 +421,7 @@ def verify_inputs(request: RunRequest) -> _Verified:
         fixture_semantic_digest=fixture_semantic,
         laws=_laws(request, conformance_ir),
         profile_coverage=tuple(coverage),
+        composition=composed,
     )
 
 
@@ -430,16 +457,29 @@ def _profile_obligations(ref: str, document: Mapping[str, Any]) -> list[tuple[st
     return out
 
 
+def _catalog_fixture_sets(index: Path, ref: str) -> list[Any]:
+    """The product fixture sets the catalog index pins for this profile."""
+    data = cast(Mapping[str, Any], yaml.safe_load(index.read_text(encoding="utf-8")))
+    block = cast(Mapping[str, Any], data.get("product_fixture_sets") or {})
+    sets = block.get(ref)
+    return cast(list[Any], sets) if isinstance(sets, list) else []
+
+
 def _pinned_fixture_set(
-    ref: str, document: Mapping[str, Any], product_ref: str
+    ref: str, document: Mapping[str, Any], product_ref: str, index: Path
 ) -> tuple[str, str] | None:
-    """The (ref, digest) of the fixture set the profile pins for this product; None when the
-    profile has no ``product_fixture_sets`` block. A block that pins no set, or more than
-    one, for the product refuses: its behavioural cases would be bound by nothing."""
-    block = document.get("product_fixture_sets")
-    if block is None:
+    """The (ref, digest) of the fixture set pinned for this product under this profile; None
+    when the profile has no ``product_fixture_sets`` block. The profile either lists its sets
+    itself or states that the catalog index pins them (``pinned_in: catalog_index``), so that
+    a product is added without changing the profile. No set, or more than one, for the product
+    refuses: its behavioural cases would be bound by nothing."""
+    raw = document.get("product_fixture_sets")
+    if raw is None:
         return None
-    sets = cast(Mapping[str, Any], block).get("sets") if isinstance(block, Mapping) else None
+    block: Mapping[str, Any] = cast(Mapping[str, Any], raw) if isinstance(raw, Mapping) else {}
+    sets: Any = block.get("sets")
+    if "sets" not in block and block.get("pinned_in") == "catalog_index":
+        sets = _catalog_fixture_sets(index, ref)
     if not isinstance(sets, list):
         raise RunnerRefusal(f"profile {ref} product_fixture_sets.sets: expected list")
     pinned = [
@@ -463,6 +503,7 @@ def _profile_coverage(
     profiles: list[tuple[ir.RefDigest, Path]],
     conformance_ir: ir.ConformanceIR,
     bound: closure.Closure | None,
+    index: Path,
 ) -> list[dict[str, Any]]:
     """Fail closed when the IR omits what a bound profile requires (issue #13, ADR-002).
 
@@ -476,7 +517,7 @@ def _profile_coverage(
     for obligation in conformance_ir.obligations:
         for law_ref in obligation.governing_refs:
             governed.setdefault(law_ref, set()).add(obligation.verification_class)
-    dependency = bound is not None and bound.subject_kind == closure.SUBJECT_DEPENDENCY
+    composed = bound is not None and bound.package is not None
     out: list[dict[str, Any]] = []
     for profile, path in profiles:
         document = _profile_document(profile.ref, path)
@@ -498,8 +539,15 @@ def _profile_coverage(
             "declared_obligations": len(law_refs),
             "law_refs": law_refs,
         }
-        if bound is not None and dependency:
-            pinned = _pinned_fixture_set(profile.ref, document, bound.product_ref)
+        if composed and bound is not None:
+            entry["conformance_class"] = str(document.get("conformance_class"))
+            problem = authority.scope_mismatch(
+                document.get("scope"), bound.subject_kind, str(bound.archetype_ref)
+            )
+            if problem:
+                raise RunnerRefusal(f"profile {profile.ref} does not apply: {problem}")
+        if bound is not None and bound.in_process:
+            pinned = _pinned_fixture_set(profile.ref, document, bound.product_ref, index)
             declared = {s.profile_ref: (s.ref, s.digest) for s in bound.fixture_case_sets}
             if pinned is not None:
                 if declared.get(profile.ref) != pinned:
@@ -543,6 +591,10 @@ def _laws(request: RunRequest, conformance_ir: ir.ConformanceIR) -> Mapping[str,
                     f"obligation {obligation.obligation_id}: verification class "
                     f"{obligation.verification_class} is not its law {ref}'s {laws[ref]}"
                 )
+    if request.bound_closure is not None and request.bound_closure.package is not None:
+        governed = {ref for o in conformance_ir.obligations for ref in o.governing_refs}
+        if dropped := sorted(set(laws) - governed):
+            raise RunnerRefusal(f"the fixture IR's laws {dropped} govern no obligation")
     return laws
 
 
@@ -558,22 +610,26 @@ def _verify_closure_bindings(
         )
     except RunnerRefusal as exc:
         raise closure.ClosureRefused(str(exc)) from exc
-    if bound.subject_kind == closure.SUBJECT_DEPENDENCY:
+    if bound.in_process:
         # No driver, no harness, no product root: the subject is the closure's bound source.
-        if request.qualify or request.runtime_evidence is not None:
+        if bound.package is None and (request.qualify or request.runtime_evidence is not None):
             raise closure.ClosureRefused(
-                "no qualifier is defined for a dependency subject; run without qualify"
+                f"no qualifier is defined for a dependency subject of {closure.CLOSURE_SCHEMA_V2}, "
+                f"which binds no package; run without qualify or bind {closure.CLOSURE_SCHEMA_V3}"
             )
         binding = closure.suite_binding(bound)
         closure.check_no_gate_surface(bound)
-        closure.check_local_call_table(bound)
+        if bound.suite_binding == closure.LOCAL_WITNESS_BINDING:
+            closure.check_witness_index(bound)
+        else:
+            closure.check_local_call_table(bound)
         return binding, None
     closure.check_suite_table(bound)
     return closure.suite_binding(bound), closure.harness_request(bound, request.product_root)
 
 
 def verify_closure(request: ClosureRunRequest) -> RunRequest:
-    """Verify what an ``l9.conformance-closure/v1`` declares; return the runner's request.
+    """Verify what a compiler closure (v1, v2 or v3) declares; return the runner's request.
 
     The returned request carries the closure, so :func:`verify_inputs` then applies every
     runner check (IR parse, fixture IR semantic digest, suite bytes, node artifact,
@@ -602,18 +658,22 @@ def verify_closure(request: ClosureRunRequest) -> RunRequest:
         bound_closure=bound,
         qualify=request.qualify,
         runtime_evidence=request.runtime_evidence,
+        consumed_receipts=request.consumed_receipts,
     )
 
 
 def run_closure(request: ClosureRunRequest, *, now: datetime | None = None) -> dict[str, Any]:
-    """Verify and run a compiler closure; the receipt is the same conformance-receipt@1."""
+    """Verify and run a compiler closure; the receipt schema follows the closure's."""
     return run(verify_closure(request), now=now)
 
 
 def _check_suite_closure(suite_dir: Path, closure_digest: str, layout: str | None = None) -> None:
-    """The suite's cases file must name the IR's closure (pytest/v2 or local-call/v2)."""
-    local = layout == ir_v1.LOCAL_CALL_LAYOUT
-    cases_file = suite_dir / (ir_v1.LOCAL_CALL_CASES_FILE if local else ir_v1.PYTEST_V2_CASES_FILE)
+    """The suite's cases file (or witness index) must name the IR's closure."""
+    names = {
+        ir_v1.LOCAL_CALL_LAYOUT: ir_v1.LOCAL_CALL_CASES_FILE,
+        ir_v1.LOCAL_WITNESS_LAYOUT: ir_v1.LOCAL_WITNESS_INDEX_FILE,
+    }
+    cases_file = suite_dir / names.get(str(layout), ir_v1.PYTEST_V2_CASES_FILE)
     try:
         document = json.loads(cases_file.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -741,6 +801,7 @@ def run_case(
     harness_bind: harness.HarnessBinding | None = None,
     outcome_source: str = "junit",
     suite_layout: str | None = None,
+    composed: composition.Composition | None = None,
 ) -> CaseOutcome:
     """Execute one case in a fresh temp dir and a fresh interpreter process."""
     case_dir = Path(tempfile.mkdtemp(prefix="case-", dir=work_root))
@@ -749,12 +810,16 @@ def run_case(
         suite = case_dir / "suite"
         shutil.copytree(run_req.artifact_dir, artifact)
         shutil.copytree(run_req.suite_dir, suite)
-        local_call = suite_layout == ir_v1.LOCAL_CALL_LAYOUT
-        if local_call and not _lay_out_executor(suite):
+        executed_here = suite_layout in ir_v1.EXECUTOR_FILES
+        if executed_here and not _lay_out_executor(suite, str(suite_layout)):
             return CaseOutcome(
                 case.case_id, "error", "executor bytes changed after binding", None, None
             )
         python_path = node_artifact.python_path(artifact_bind, artifact)
+        laid: composition.LaidOut | None = None
+        if composed is not None:
+            laid = composition.lay_out(composed, case_dir, artifact, suite)
+            python_path = composition.join_path(python_path, laid)
         if harness_bind is not None and run_req.harness is not None:
             harness_product = case_dir / "harness"
             harness_import_root = harness.lay_out(harness_bind, run_req.harness, harness_product)
@@ -780,9 +845,11 @@ def run_case(
             # pytest/v2 suites write their per-case outcome record here.
             "L9_CONFORMANCE_OUTCOMES": str(outcomes),
         }
-        if local_call:
-            # The executor runs exactly this case of the bound table.
+        if executed_here:
+            # The executor runs exactly this case of the bound table or index.
             env[ir_v1.LOCAL_CALL_CASE_ENV] = case.case_id
+        if laid is not None:
+            env.update(laid.env)
         if harness_bind is not None:
             # The rendered conftest reads L9_CONFORMANCE_DRIVER (module:factory).
             env["L9_CONFORMANCE_DRIVER"] = harness_bind.driver_ref
@@ -821,28 +888,36 @@ def run_case(
         verdict, detail = _classify_junit(junit, proc.returncode)
         if outcome_source == "outcome_record":
             verdict, detail = _classify_outcome_record(outcomes, case.case_id, verdict)
-        return CaseOutcome(case.case_id, verdict, detail, proc.returncode, sha256_file(junit))
+        loaded: tuple[str, ...] = ()
+        if laid is not None and verdict != "unresolved":
+            # Whatever the case returned, it is evidence only about the bytes it ran on.
+            problem, loaded = composition.judge(laid)
+            if problem is not None:
+                verdict, detail = "error", f"composition: {problem}"
+        return CaseOutcome(
+            case.case_id, verdict, detail, proc.returncode, sha256_file(junit), loaded
+        )
     finally:
         shutil.rmtree(case_dir, ignore_errors=True)
 
 
-def _executor_files() -> list[dict[str, str]]:
-    """The local-call/v2 executor as this package ships it, by raw sha256."""
+def _executor_files(layout: str) -> list[dict[str, str]]:
+    """The layout's executor as this package ships it, by raw sha256."""
     return [
         {
-            "path": ir_v1.LOCAL_CALL_EXECUTOR_FILE,
-            "sha256": sha256_file(resource_path(LOCAL_CALL_EXECUTOR_RESOURCE)),
+            "path": ir_v1.EXECUTOR_FILES[layout],
+            "sha256": sha256_file(resource_path(EXECUTOR_RESOURCES[layout])),
         }
     ]
 
 
-def _lay_out_executor(suite: Path) -> bool:
+def _lay_out_executor(suite: Path, layout: str) -> bool:
     """Copy the executor beside the case table; False unless the copy is the bound bytes."""
-    for entry in _executor_files():
+    for entry in _executor_files(layout):
         target = suite / entry["path"]
         if target.exists() or target.is_symlink():
             return False
-        shutil.copyfile(resource_path(LOCAL_CALL_EXECUTOR_RESOURCE), target)
+        shutil.copyfile(resource_path(EXECUTOR_RESOURCES[layout]), target)
         if sha256_file(target) != entry["sha256"]:
             return False
     return True
@@ -866,6 +941,22 @@ def grade(conformance_ir: ir.ConformanceIR, unpublished_profiles: tuple[str, ...
     return "candidate_authority_rehearsal"
 
 
+def _in_process_grade(
+    bound: closure.Closure, verified: _Verified, conformance_ir: ir.ConformanceIR
+) -> str:
+    """:func:`grade` for a v2 or v3 closure. ``canonical`` also needs the profiles themselves:
+    each in the admitted ledger of the verified release at its bound digest, and at least one
+    declaring an obligation. An admitted schema revision alone says nothing about a profile, and
+    neither does the catalog's own status word: the ledger pins bytes, so a profile admitted
+    while it said ``candidate`` says so forever."""
+    admitted = bound.release is not None and authority.profiles_admitted(
+        bound.release,
+        [(p.ref, p.digest) for p in verified.profiles],
+        [int(c["declared_obligations"]) for c in verified.profile_coverage],
+    )
+    return grade(conformance_ir, () if admitted else ("not in the admitted ledger",))
+
+
 def _governing_laws(
     obligation: ir.Obligation, laws: Mapping[str, str] | None
 ) -> list[dict[str, Any]]:
@@ -883,6 +974,7 @@ def qualify(
     ``loaded`` is the run's runtime evidence read once; the receipt binds the same read.
     """
     cir = verified.conformance_ir
+    exact = _exact_subject(request, verified)
     return qualifiers.qualify(
         [
             {
@@ -902,7 +994,58 @@ def qualify(
         },
         runtime_evidence=request.runtime_evidence,
         loaded=loaded,
+        composed=exact if verified.composition is not None else None,
     )
+
+
+def _exact_subject(request: RunRequest, verified: _Verified) -> dict[str, Any]:
+    """The receipt's ``exact_subject_ref``: a node artifact, or a subject stated by kind."""
+    bound, artifact = request.bound_closure, verified.artifact
+    block: dict[str, Any]
+    if bound is None or not bound.in_process:
+        block = {
+            "node_artifact": {
+                "manifest_schema": artifact.manifest_schema,
+                "manifest_digest": artifact.manifest_digest,
+                "files": artifact.files,
+                **(
+                    {"compilation_receipt": artifact.compilation_receipt}
+                    if artifact.compilation_receipt is not None
+                    else {}
+                ),
+            }
+        }
+    else:
+        subject: dict[str, Any] = {
+            "kind": bound.subject_kind,
+            "manifest_schema": artifact.manifest_schema,
+            "manifest_digest": artifact.manifest_digest,
+            "files": artifact.files,
+            "packages": list(artifact.packages),
+        }
+        block = {"subject": subject}
+        if verified.composition is not None:
+            subject["archetype_ref"] = bound.archetype_ref
+            subject["uncompiled_files"] = list(verified.composition.uncompiled_files)
+            block.update(composition.subject_blocks(verified.composition))
+    return {
+        "product_ref": verified.conformance_ir.product_ref,
+        **block,
+        "implementation": {
+            "source_revision": request.source_revision,
+            "source_revision_basis": "caller_supplied",
+            "bound_source_digest": verified.bound_source_digest,
+        },
+    }
+
+
+def _composed_coordinates(bound: closure.Closure) -> dict[str, Any]:
+    """The conformance classes the subject's archetype requires, as the recorded admitted
+    release at the closure's authority revision states them; null when none is recorded."""
+    release = authority.release_at(bound.authority_revision)
+    archetype = release.archetypes.get(str(bound.archetype_ref)) if release else None
+    classes = archetype.conformance_classes if archetype else None
+    return {"required_conformance_classes": None if classes is None else list(classes)}
 
 
 def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
@@ -915,7 +1058,8 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     qualifications: list[dict[str, Any]] | None = None
     runtime_coordinates: dict[str, Any] | None = None
     if request.qualify:
-        loaded = load_runtime_evidence(request.runtime_evidence)
+        load = load_runtime_evidence if verified.composition is None else installation.load_input
+        loaded = load(request.runtime_evidence)
         qualifications = qualify(request, verified, loaded)
         if request.runtime_evidence is not None:
             runtime_coordinates = loaded.coordinates
@@ -945,6 +1089,7 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
                         verified.harness,
                         cir.outcome_source,
                         cir.suite_layout,
+                        verified.composition,
                     )
                     case_entry: dict[str, Any] = {
                         "case_id": outcome.case_id,
@@ -959,6 +1104,11 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
                             "case_id": outcome.case_id,
                             "exit_code": outcome.exit_code,
                             "junit_digest": outcome.junit_digest,
+                            **(
+                                {"loaded_packages": list(outcome.loaded_packages)}
+                                if verified.composition is not None
+                                else {}
+                            ),
                         }
                     )
                 verdict = aggregate(cast(Verdict, c["verdict"]) for c in cases_out)
@@ -979,56 +1129,47 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
 
     suite_files = [{"path": f.path, "sha256": f.sha256} for f in cir.suite_files]
     emitted = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    # A dependency subject (l9.conformance-closure/v2) is recorded by receipt @3: the subject
-    # by kind, the runner's executor, and what each bound profile requires.
-    dependency = (
-        request.bound_closure is not None
-        and request.bound_closure.subject_kind == closure.SUBJECT_DEPENDENCY
-    )
-    coverage = list(verified.profile_coverage) if dependency else None
-    executor_files = _executor_files()
+    # A subject stated by kind is recorded by receipt @3 (closure v2) or @4 (closure v3): the
+    # runner's executor and what each bound profile requires are coordinates of it.
+    bound = request.bound_closure
+    composed = verified.composition
+    in_process = bound if bound is not None and bound.in_process else None
+    coverage = list(verified.profile_coverage) if in_process is not None else None
+    executor_files: list[dict[str, str]] = []
+    if in_process is not None:
+        executor_files = _executor_files(in_process.suite_binding)
+        if composed is not None:
+            executor_files.append(composition.guard_file())
     schema_id = SCHEMA_ID if qualifications is None else SCHEMA_ID_V2
-    subject_block: dict[str, Any] = {
-        "node_artifact": {
-            "manifest_schema": verified.artifact.manifest_schema,
-            "manifest_digest": verified.artifact.manifest_digest,
-            "files": verified.artifact.files,
-            **(
-                {"compilation_receipt": verified.artifact.compilation_receipt}
-                if verified.artifact.compilation_receipt is not None
-                else {}
-            ),
-        }
-    }
-    if dependency:
-        schema_id = SCHEMA_ID_V3
-        subject_block = {
-            "subject": {
-                "kind": closure.SUBJECT_DEPENDENCY,
-                "manifest_schema": verified.artifact.manifest_schema,
-                "manifest_digest": verified.artifact.manifest_digest,
-                "files": verified.artifact.files,
-                "packages": list(verified.artifact.packages),
-            }
-        }
+    if in_process is not None:
+        schema_id = SCHEMA_ID_V3 if composed is None else SCHEMA_ID_V4
+    schema_path = {
+        SCHEMA_ID_V2: SCHEMA_V2_PATH,
+        SCHEMA_ID_V3: SCHEMA_V3_PATH,
+        SCHEMA_ID_V4: SCHEMA_V4_PATH,
+    }.get(schema_id)
+    release = in_process.release if in_process is not None else None
+    exact_subject = _exact_subject(request, verified)
+    evidence_grade = (
+        grade(cir, verified.unpublished_profiles)
+        if in_process is None
+        else _in_process_grade(in_process, verified, cir)
+    )
     body: dict[str, Any] = {
         "schema": schema_id,
         "receipt_type": RECEIPT_TYPE,
-        "exact_subject_ref": {
-            "product_ref": cir.product_ref,
-            **subject_block,
-            "implementation": {
-                "source_revision": request.source_revision,
-                "source_revision_basis": "caller_supplied",
-                "bound_source_digest": verified.bound_source_digest,
-            },
-        },
+        "exact_subject_ref": exact_subject,
         "claim": CLAIM,
         "governing_coordinates": {
             "canonical_authority": {
                 "repository": cir.canonical_repository,
                 "revision": cir.canonical_revision,
                 "admitted": cir.canonical_admitted,
+                **(
+                    {"release": release.basis() if release is not None else None}
+                    if composed is not None
+                    else {}
+                ),
             },
             "semantic_source_digests": [
                 {"ref": s.ref, "digest": s.digest} for s in verified.semantic_sources
@@ -1065,13 +1206,18 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
             **(
                 {
                     "suite_executor": {
-                        "binding": ir_v1.LOCAL_CALL_LAYOUT,
+                        "binding": in_process.suite_binding,
                         "digest": file_set_digest(executor_files),
                         "files": executor_files,
                     },
                     "profile_coverage": coverage,
                 }
-                if coverage is not None
+                if in_process is not None
+                else {}
+            ),
+            **(
+                _composed_coordinates(in_process)
+                if in_process is not None and composed is not None
                 else {}
             ),
         },
@@ -1089,7 +1235,7 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
                 "network": ISOLATION_NETWORK,
                 "limitations": [
                     *ISOLATION_LIMITATIONS,
-                    *([IN_PROCESS_LIMITATION] if dependency else []),
+                    *([IN_PROCESS_LIMITATION] if in_process is not None else []),
                 ],
             },
             "case_records": case_records,
@@ -1099,17 +1245,21 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
             "runner": RUNNER_ID,
             "version": RUNNER_VERSION,
             "code_digest": _producer_digest(),
+            **({"composed_code_digest": code_digest()} if composed is not None else {}),
             **(
-                {"receipt_schema_digest": sha256_file(SCHEMA_V2_PATH)}
-                if qualifications is not None
+                {"receipt_schema_digest": sha256_file(schema_path)}
+                if schema_path is not None
                 else {}
             ),
-            **({"receipt_schema_digest": sha256_file(SCHEMA_V3_PATH)} if dependency else {}),
         },
-        "evidence_grade": grade(cir, verified.unpublished_profiles),
+        "evidence_grade": evidence_grade,
         "authority": dict(AUTHORITY),
         "emitted_at": emitted,
     }
+    if composed is not None:
+        outcome_block = cast(dict[str, Any], body["observation_or_outcome"])
+        outcome_block.update(composition_outcome(body, composed.receipts))
+        outcome_block["birth_gate"] = composed_birth_gate(body)
     return finalize(body)
 
 
@@ -1119,12 +1269,14 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
 # path from argv. Fixed names inside the work directory:
 #   closure/closure.json  the compiler's <out>/conformance/ (l9.conformance-closure/v1)
 #   product/              the product checkout holding the driver harness (ruling D5)
-#   receipt.json          written: the conformance-receipt@1 receipt
+#   consumed-receipts/    optional, v3 closure: one receipt (*.json) per consumed package
+#   receipt.json          written: the conformance receipt
 # A receipt left from an earlier run is removed first, so a refusal leaves none. Exit
 # codes: 0 receipt with overall verdict pass; 1 receipt with a non-pass verdict; 2 refused.
 
 WORK_CLOSURE_FILE: Final = "closure/closure.json"
 WORK_PRODUCT_DIR: Final = "product"
+WORK_CONSUMED_RECEIPTS_DIR: Final = "consumed-receipts"
 WORK_RECEIPT_FILE: Final = "receipt.json"
 # Read only with --qualify, and only bound by --runtime-evidence-digest (G5).
 WORK_RUNTIME_EVIDENCE_FILE: Final = "runtime-evidence.json"
@@ -1219,6 +1371,7 @@ def run_work_dir(
                 reproduction=reproduction,
                 qualify=qualify,
                 runtime_evidence=runtime_evidence,
+                consumed_receipts=tuple(sorted((work / WORK_CONSUMED_RECEIPTS_DIR).glob("*.json"))),
             )
         )
     except RunnerRefusal as exc:

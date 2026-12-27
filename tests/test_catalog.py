@@ -243,7 +243,7 @@ def test_core_2_is_a_candidate_and_claims_no_admission() -> None:
     assert profile["scope"] == core_1["scope"]
 
 
-def test_core_2_carries_no_product_law_and_records_its_unknowns() -> None:
+def test_core_2_carries_no_product_law_and_rules_on_its_unknowns() -> None:
     profile = _core_2()
     # Every obligation cites a pinned Quantum-L9/.github law file; none is fixture_replay,
     # because product behaviour is product law and enters only as a pinned fixture set.
@@ -253,15 +253,44 @@ def test_core_2_carries_no_product_law_and_records_its_unknowns() -> None:
         assert ob["law_source"]["path"] in pinned
         assert ob["law_ref"].startswith("l9.product-kinds/global@1#kinds.dependency.")
         assert ob["verification_class"] in ("static_inspection", "external_runtime_evidence")
-    assert profile["product_fixture_sets"]["sets"] == []
-    kinds = {u["kind"] for u in profile["unresolved"]}
-    assert kinds == {
-        "verification_class_assignment",
-        "kind_requirement_class_assignment",
-        "product_fixture_set",
-    }
-    for unknown in profile["unresolved"]:
-        assert unknown["resolution_requires"]
+    # ADR-003: no product is named in the profile; the catalog index pins their fixture sets.
+    assert profile["product_fixture_sets"]["pinned_in"] == "catalog_index"
+    assert "sets" not in profile["product_fixture_sets"]
+    assert "advertising" not in yaml.safe_dump(profile)
+    assert profile["unresolved"] == []
+    assert profile["verification_class_ruling"]["resolves"] == "U-DEP-CORE-1"
+    assert profile["kind_requirements_scope"]["resolves"] == "U-DEP-CORE-2"
+    assert profile["kind_requirements_scope"]["ruling"] == "out_of_class_profile_scope"
+
+
+@pytest.mark.parametrize(
+    ("change", "failure"),
+    [
+        ({"digest": "sha256:short"}, "has no sha256 digest"),
+        ({"revision": "main"}, "has no exact revision"),
+        ({"path": ""}, "fixture set of l9.advertising-bot is not"),
+    ],
+)
+def test_an_inexact_pinned_fixture_set_fails(
+    copy_root: Path, change: dict[str, str], failure: str
+) -> None:
+    index_path = copy_root / "l9_conformance" / "catalog" / "INDEX.yaml"
+    index = yaml.safe_load(index_path.read_text())
+    index["product_fixture_sets"][CORE_2][0].update(change)
+    index_path.write_text(yaml.safe_dump(index, sort_keys=False))
+    assert any(failure in f for f in check(copy_root))
+
+
+def test_a_second_or_misplaced_fixture_set_fails(copy_root: Path) -> None:
+    index_path = copy_root / "l9_conformance" / "catalog" / "INDEX.yaml"
+    index = yaml.safe_load(index_path.read_text())
+    sets = index["product_fixture_sets"]
+    sets[CORE_2].append(dict(sets[CORE_2][0]))
+    sets["l9.fixture-profile/core@1"] = [dict(sets[CORE_2][0])]
+    index_path.write_text(yaml.safe_dump(index, sort_keys=False))
+    failures = check(copy_root)
+    assert any("more than one fixture set" in f for f in failures)
+    assert any("core@1 does not defer to the catalog index" in f for f in failures)
 
 
 def _core_2_law_root(tmp_path: Path, *, forbidden: list[str]) -> Path:

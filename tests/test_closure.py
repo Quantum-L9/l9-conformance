@@ -255,7 +255,7 @@ def _set(key: str, value: Any) -> Callable[[dict[str, Any]], None]:
     [
         # An uninterpretable schema. v2 is interpretable since ADR-002 (a dependency subject);
         # a node closure relabelled v2 refuses for the Node evidence it carries.
-        (_set("schema", "l9.conformance-closure/v3"), "is not l9.conformance-closure/v1"),
+        (_set("schema", "l9.conformance-closure/v9"), "is not l9.conformance-closure/v1"),
         (_set("schema", "l9.conformance-closure/v2"), "Node artifact and Gate driver evidence"),
         (_set("suite_binding", "pytest/v1"), "suite_binding"),
         (_set("authority_status", "admitted"), "not interpretable"),

@@ -18,6 +18,7 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+import composed_closure_golden as golden
 import pytest
 import yaml
 from test_receipt_golden import BASELINE_PRODUCER_LABELS
@@ -122,6 +123,12 @@ def test_wheel_ships_only_the_package(wheel: Path) -> None:
     # ADR-002: the successor receipt schema and the runner-owned local-call/v2 executor.
     assert "l9_conformance/schemas/conformance-receipt-3.schema.json" in names
     assert "l9_conformance/local_call/test_l9_local_call.py" in names
+    # ADR-003: what the composed subject is verified and executed with.
+    assert "l9_conformance/schemas/conformance-receipt-4.schema.json" in names
+    assert "l9_conformance/schemas/installation-evidence-1.schema.json" in names
+    assert "l9_conformance/foundation/foundation-releases.yaml" in names
+    assert "l9_conformance/local_call/test_l9_witness.py" in names
+    assert "l9_conformance/local_call/composition_guard.py" in names
     # The wheel's producer modules are exactly the b9d8153 code_digest set.
     modules = sorted(n for n in names if n.count("/") == 1 and n.endswith(".py"))
     assert tuple(modules) == BASELINE_PRODUCER_LABELS[:-1]
@@ -285,3 +292,33 @@ def test_resource_path_resolves_inside_the_package() -> None:
     assert pkg.resource_path(pkg.CATALOG_INDEX_RESOURCE).resolve() == (
         package / "catalog" / "INDEX.yaml"
     )
+
+
+def test_the_install_probe_observes_a_real_installation(
+    venv: Path, elsewhere: Path, tmp_path: Path
+) -> None:
+    """The evidence a qualifying run judges comes from a real build and install (ADR-003)."""
+    python = str(_bin(venv, "python"))
+    _ok([python, "-I", "-m", "pip", "install", "setuptools>=75"], elsewhere)
+    probe = [python, "-I", "-m", "l9_conformance.composed.install_probe"]
+    closure_path = golden.app(tmp_path / "app")
+    evidence = tmp_path / "evidence.json"
+    printed = _ok([*probe, str(closure_path), str(evidence)], elsewhere).stdout.strip()
+    assert printed == _sha(evidence)
+    observation = json.loads(evidence.read_text())["observation"]
+    assert observation["install_exit_code"] == 0, observation["install_detail"]
+    # The consumed core is installed beside its consumer, and nothing else is.
+    assert [d["name"] for d in observation["distributions"]] == ["l9-syn-app", "l9-syn-core"]
+    assert observation["surfaces"] == [{"exported_as": "l9_syn_app:spend", "outcome": "callable"}]
+
+    # A dependency the closure does not bind is not fetched: the installation fails.
+    unbound = golden.core(tmp_path / "unbound")
+    pyproject = unbound.parent / "package/pyproject.toml"
+    assert "dependencies = []" in pyproject.read_text()
+    package = golden.core_package(dependencies=["l9-not-bound==1.0.0"])
+    shutil.rmtree(unbound.parent / "package")
+    document = json.loads(unbound.read_text())
+    document["package"]["manifest_digest"] = package.write(unbound.parent / "package")
+    unbound.write_text(json.dumps(document))
+    _ok([*probe, str(unbound), str(evidence)], elsewhere)
+    assert json.loads(evidence.read_text())["observation"]["install_exit_code"] != 0

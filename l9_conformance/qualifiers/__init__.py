@@ -93,6 +93,7 @@ def qualify(
     subject: Mapping[str, str],
     runtime_evidence: Any = None,
     loaded: Any = None,
+    composed: Mapping[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     """One qualification record per (non-replay obligation, governing law) of a qualified class.
 
@@ -101,12 +102,16 @@ def qualify(
     ``loaded`` is that input already read once (``runtime_evidence.load_input``); a caller
     that also records the input's coordinates passes it, so the bytes judged are the bytes
     bound.
+
+    ``composed`` is the ``exact_subject_ref`` of a subject stated by kind (receipt @4); its
+    external evidence is installation evidence and its criteria are those of its kind.
     """
+    from l9_conformance.qualifiers import installation, static_inspection
     from l9_conformance.qualifiers import runtime_evidence as runtime
-    from l9_conformance.qualifiers import static_inspection
 
     if loaded is None:
-        loaded = runtime.load_input(runtime_evidence)
+        loaded = (runtime if composed is None else installation).load_input(runtime_evidence)
+    kind = str(cast(Mapping[str, Any], composed["subject"])["kind"]) if composed else None
     records: list[dict[str, Any]] = []
     for obligation in obligations:
         vclass = obligation["verification_class"]
@@ -115,8 +120,19 @@ def qualify(
                 static_inspection.qualify_obligation(
                     obligation,
                     product_ref=product_ref,
+                    product_kind=kind,
                     artifact_dir=artifact_dir,
                     artifact_files=artifact_files,
+                    law_statements=law_statements,
+                )
+            )
+        elif vclass == "external_runtime_evidence" and composed is not None:
+            records.extend(
+                installation.qualify_obligation(
+                    obligation,
+                    product_kind=str(kind),
+                    subject=composed,
+                    loaded=loaded,
                     law_statements=law_statements,
                 )
             )
@@ -140,11 +156,14 @@ def check_records(receipt: Mapping[str, Any]) -> None:
     a qualified class must carry exactly one record per governing law (one law-less record
     when it has none), and no other obligation may carry any.
     """
-    from l9_conformance.qualifiers import runtime_evidence, static_inspection
+    from l9_conformance.qualifiers import installation, runtime_evidence, static_inspection
 
+    by_kind = "subject" in cast(Mapping[str, Any], receipt["exact_subject_ref"])
     checkers = {
         "static_inspection": static_inspection.check_record,
-        "external_runtime_evidence": runtime_evidence.check_record,
+        "external_runtime_evidence": (
+            installation.check_record if by_kind else runtime_evidence.check_record
+        ),
     }
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     records = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
@@ -216,7 +235,8 @@ def rederive(
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     recorded = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
     subject = cast(Mapping[str, Any], receipt["exact_subject_ref"])
-    artifact = cast(Mapping[str, Any], subject["node_artifact"])
+    composed = subject if "subject" in subject else None
+    artifact = cast(Mapping[str, Any], subject["subject" if composed else "node_artifact"])
     implementation = cast(Mapping[str, Any], subject["implementation"])
     bound = cast(
         Mapping[str, Any] | None,
@@ -242,6 +262,7 @@ def rederive(
             "manifest_digest": str(artifact["manifest_digest"]),
         },
         runtime_evidence=evidence_input,
+        composed=composed,
     )
 
     def keyed(items: Iterable[Mapping[str, Any]]) -> dict[tuple[str, str | None], Any]:
