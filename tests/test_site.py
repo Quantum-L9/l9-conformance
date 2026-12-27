@@ -16,7 +16,7 @@ from build_site_closure import build
 from build_site_closure import main as build_main
 
 from l9_conformance import runner
-from l9_conformance.digests import sha256_bytes
+from l9_conformance.digests import sha256_bytes, sha256_canonical
 from l9_conformance.qualifiers import site as qualifier
 from l9_conformance.qualifiers.runtime_evidence import EvidenceInput
 from l9_conformance.receipt import IDENTITY_PREFIX, ReceiptInvalid, body_digest, verify_receipt
@@ -109,6 +109,7 @@ def test_without_build_evidence_only_the_source_is_judged(tmp_path: Path) -> Non
             "gate-sdk-package",
         ),
         ({"src/lib/a.ts": 'import { x } from "l9-gate-sdk/client";'}, GATE, "gate-sdk-import"),
+        ({"src/lib/a.ts": 'import "@x/constellation-node-sdk";'}, GATE, "gate-sdk-import"),
         ({"src/lib/a.ts": "registerNode(site);"}, GATE, "gate-registration-name"),
         ({"src/lib/a.ts": "await import(name);"}, GATE, "opaque-import"),
         (
@@ -116,17 +117,83 @@ def test_without_build_evidence_only_the_source_is_judged(tmp_path: Path) -> Non
             SERVER,
             "server-adapter-package",
         ),
-        ({"astro.config.mjs": "export default { output: mode };"}, SERVER, "server-output"),
-        ({"astro.config.mjs": "export default { adapter: node() };"}, SERVER, "server-output"),
+        (
+            {"astro.config.mjs": "export default { output: mode };"},
+            SERVER,
+            "configured-output-is-static",
+        ),
+        (
+            {"astro.config.mjs": "export default { adapter: node() };"},
+            SERVER,
+            "configured-server-or-directory",
+        ),
         (
             {"src/pages/about.astro": "export const prerender = false;"},
             SERVER,
             "page-rendered-on-request",
         ),
-        ({"api/lead.ts": "export default 1;"}, SERVER, "server-function-file"),
+        ({"api/lead.ts": "export default 1;"}, SERVER, "only-files-a-static-site-is-made-of"),
         ({"src/middleware.ts": "export const x = 1;"}, SERVER, "server-function-file"),
         ({"public/_worker.js": "1"}, SERVER, "server-function-file"),
-        ({"vercel.json": '{"functions": {}}'}, SERVER, "server-function-configuration"),
+        ({"vercel.json": '{"functions": {}}'}, SERVER, "known-host-settings"),
+        # Found by review of the first version, which named what is forbidden and passed the rest.
+        ({"public/_worker.js/index.js": "1"}, SERVER, "server-function-file"),
+        ({"public/contact.php": "<?php"}, SERVER, "only-files-a-static-site-is-made-of"),
+        ({"netlify.toml": "[functions]"}, SERVER, "only-files-a-static-site-is-made-of"),
+        ({"wrangler.toml": "main = 'w'"}, SERVER, "only-files-a-static-site-is-made-of"),
+        ({"site/pages/x.astro": "x"}, SERVER, "only-files-a-static-site-is-made-of"),
+        ({"src/lib/run.py": "1"}, GATE, "only-files-that-can-be-judged"),
+        (
+            {"vercel.json": '{"rewrites": [{"source": "/(.*)", "destination": "https://x"}]}'},
+            SERVER,
+            "known-host-settings",
+        ),
+        ({"vercel.json": '{"buildCommand": "node x"}'}, SERVER, "known-host-settings"),
+        (
+            {"package.json": '{"dependencies": {"host": "npm:@astrojs/node@9"}}'},
+            SERVER,
+            "server-adapter-package",
+        ),
+        (
+            {"package.json": '{"dependencies": {"l9": "github:Example/kit"}}'},
+            GATE,
+            "dependency-from-the-package-index",
+        ),
+        (
+            {"package.json": '{"scripts": {"build": "astro build --config x.mjs"}}'},
+            SERVER,
+            "known-build-command",
+        ),
+        (
+            {"package.json": '{"scripts": {"build": "astro build", "postbuild": "x"}}'},
+            SERVER,
+            "known-build-command",
+        ),
+        (
+            {"astro.config.mjs": 'const output = "server"; export default { output };'},
+            SERVER,
+            "configured-output-is-static",
+        ),
+        (
+            {"astro.config.mjs": 'export default { "output":"server" };'},
+            SERVER,
+            "configured-output-is-static",
+        ),
+        (
+            {"astro.config.mjs": 'export default { "adapter": host() };'},
+            SERVER,
+            "configured-server-or-directory",
+        ),
+        (
+            {"astro.config.mjs": 'import c from "./src/c.ts"; export default c;'},
+            SERVER,
+            "configuration-read-from-elsewhere",
+        ),
+        (
+            {"src/pages/about.astro": "export const prerender: boolean = false;"},
+            SERVER,
+            "page-rendered-on-request",
+        ),
     ],
 )
 def test_source_that_breaks_the_law_fails(
@@ -142,9 +209,10 @@ def test_source_that_breaks_the_law_fails(
 @pytest.mark.parametrize(
     ("changed", "problem"),
     [
-        ({"src/lib/run.py": "1"}, "src/lib/run.py is not text"),
         ({"vercel.json": "{"}, "could not be inspected"),
         ({"package.json": None}, "could not be inspected"),
+        ({"package.json": "[]"}, "could not be inspected"),
+        ({"package.json": '{"dependencies": [1]}'}, "could not be inspected"),
     ],
 )
 def test_source_that_cannot_be_inspected_is_an_error_not_a_pass(
@@ -159,6 +227,26 @@ def test_source_that_cannot_be_inspected_is_an_error_not_a_pass(
 def test_pictures_and_fonts_are_not_code(tmp_path: Path) -> None:
     receipt = judge(golden.build_site(tmp_path, changed={"src/assets/team.webp": "picture"}))
     assert statuses(receipt)[SERVER] == "qualified"
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        {
+            "astro.config.mjs": 'import { defineConfig } from "astro/config";\n'
+            'export default defineConfig({ output: "static", '
+            "vite: { build: { rollupOptions: { output: { x: 1 } } } } });"
+        },
+        {"src/lib/a.ts": "navigateClient();"},
+        {"src/pages/about.astro": '---\nimport C from "../components/Constellation.astro";\n---\n'},
+        {"src/pages/about.astro": "<p>We import (and export). We require (at minimum) one.</p>"},
+        {"package.json": golden.package_json({"@kinde/node-sdk": "^2.1.0"})},
+        {"src/pages/about.astro": "---\nexport const prerender = true;\n---\n"},
+    ],
+)
+def test_an_ordinary_site_is_not_refused(tmp_path: Path, changed: dict[str, str | None]) -> None:
+    receipt = judge(golden.build_site(tmp_path, changed=changed))
+    assert {GATE: "qualified", SERVER: "qualified"}.items() <= statuses(receipt).items()
 
 
 def _second_differs(o: Json) -> None:
@@ -181,6 +269,11 @@ def _nothing_built(o: Json) -> None:
 def _link(o: Json) -> None:
     for made in o["builds"]:
         made["files"][0]["sha256"] = "link"
+
+
+def _hidden_link(o: Json) -> None:
+    for made in o["builds"]:
+        made["files"].insert(0, {"path": "index.html", "sha256": "link"})
 
 
 def _drop(path: str) -> Callable[[Json], None]:
@@ -214,6 +307,7 @@ def _address(*urls: str) -> Callable[[Json], None]:
         (_second_differs, ARTIFACT, "both-builds-are-identical"),
         (_nothing_built, ARTIFACT, "the-output-is-static-files"),
         (_link, ARTIFACT, "the-output-is-static-files"),
+        (_hidden_link, ARTIFACT, "the-output-is-static-files"),
         (_drop("about/index.html"), ROUTES, "every-route-is-served-once"),
         (_add("about.html"), ROUTES, "every-route-is-served-once"),
         (_add("hidden/index.html"), ROUTES, "every-published-file-is-declared"),
@@ -225,6 +319,15 @@ def _address(*urls: str) -> Callable[[Json], None]:
             _address("http://www.acme.example/about"),
             ADDRESS,
             "every-page-states-its-address-at-one-origin",
+        ),
+        *(
+            (_address(url), ADDRESS, "every-page-states-its-address-at-one-origin")
+            for url in (
+                "https://[www.acme.example/about",
+                "https://user:pw@www.acme.example/about",
+                "https://localhost/about",
+                "https://www.acme.example:99999/about",
+            )
         ),
         (_address(golden.ORIGIN + "/"), ADDRESS, "every-page-states-its-address-at-one-origin"),
         (
@@ -345,6 +448,45 @@ def test_a_binding_the_release_does_not_admit_refuses(tmp_path: Path) -> None:
         judge(golden.write_closure(tmp_path, golden.closure_of(manifest)), evidence=False)
 
 
+def test_a_file_hidden_among_the_evidence_refuses(tmp_path: Path) -> None:
+    closure = golden.build_site(tmp_path, changed={"evidence/gate.ts": "registerNode();"})
+    with pytest.raises(RunnerRefusal, match="are not evidence"):
+        judge(closure, evidence=False)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _set("package", "dir", to="p" * 300),
+        _set("package", "dir", to="p\0"),
+    ],
+)
+def test_a_path_the_system_cannot_read_refuses(
+    tmp_path: Path, change: Callable[[Json], None]
+) -> None:
+    document = json.loads(golden.build_site(tmp_path).read_text())
+    change(document)
+    with pytest.raises(RunnerRefusal):
+        judge(golden.write_closure(tmp_path, document), evidence=False)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        _set("emission", "routes", to=[{"path": "home", "output": "src/pages/index.astro"}]),
+        _set("residual_obligations", "total", to=-1),
+    ],
+)
+def test_a_package_no_receipt_can_state_refuses(
+    tmp_path: Path, change: Callable[[Json], None]
+) -> None:
+    manifest = golden.manifest_of(golden.FILES, admitted=False)
+    change(manifest)
+    golden.write_package(tmp_path / "package", golden.FILES, manifest)
+    with pytest.raises(RunnerRefusal):
+        judge(golden.write_closure(tmp_path, golden.closure_of(manifest)), evidence=False)
+
+
 @pytest.mark.parametrize("path", ["src/pages/index.astro", "src/pages/extra.astro"])
 def test_a_changed_or_added_file_refuses(tmp_path: Path, path: str) -> None:
     closure = golden.build_site(tmp_path)
@@ -406,6 +548,24 @@ def _claim_admitted(r: Json) -> None:
     r["governing_coordinates"]["canonical_authority"]["admitted"] = True
 
 
+def _another_package(r: Json) -> None:
+    built = r["observation_or_outcome"]["site_build"]["subject"]
+    built["package_manifest_digest"] = sha256_bytes(b"other")
+
+
+def _profile_twice(r: Json) -> None:
+    coordinates, outcome = r["governing_coordinates"], r["observation_or_outcome"]
+    for key in ("profiles", "fixture_profiles"):
+        if key in coordinates:
+            coordinates[key] *= 2
+    outcome["obligations"] *= 2
+    outcome["qualifications"] *= 2
+
+
+def _change_detail(r: Json) -> None:
+    r["observation_or_outcome"]["qualifications"][0]["detail"] = "nothing was found"
+
+
 def _claim_binding(r: Json) -> None:
     r["exact_subject_ref"]["package"]["binding_admission"] = "admitted"
 
@@ -420,6 +580,9 @@ def _claim_binding(r: Json) -> None:
         _hide_file,
         _claim_admitted,
         _claim_binding,
+        _another_package,
+        _profile_twice,
+        _change_detail,
     ],
 )
 def test_a_receipt_that_says_more_than_its_evidence_is_invalid(
@@ -431,6 +594,28 @@ def test_a_receipt_that_says_more_than_its_evidence_is_invalid(
     tamper(changed)
     with pytest.raises(ReceiptInvalid):
         verify_receipt(_reseal(changed))
+
+
+def test_an_unadmitted_binding_cannot_be_named_in_a_receipt(tmp_path: Path) -> None:
+    receipt = judge(golden.build_site(tmp_path, admitted=True))
+    receipt["exact_subject_ref"]["package"]["target_binding"] = "l9.binding/python-package@99"
+    with pytest.raises(ReceiptInvalid, match="not a website binding"):
+        verify_receipt(_reseal(receipt))
+
+
+def test_a_finding_about_a_file_name_cannot_be_deleted(tmp_path: Path) -> None:
+    receipt = judge(golden.build_site(tmp_path, changed={"api/lead.ts": "export default 1;"}))
+    for record in receipt["observation_or_outcome"]["qualifications"]:
+        if record["obligation_id"] in (SERVER, GATE):
+            record["evidence"]["findings"] = []
+            record["status"] = "qualified"
+            count = len(record["evidence"]["rules"])
+            record["detail"] = f"{count} rule(s) judged; 0 finding(s)"
+            record["evidence_digest"] = sha256_canonical(record["evidence"])
+    gate = receipt["observation_or_outcome"]["birth_gate"]
+    gate["reasons"] = [r for r in gate["reasons"] if not r.endswith(": failed")]
+    with pytest.raises(ReceiptInvalid, match="findings about the files"):
+        verify_receipt(_reseal(receipt))
 
 
 def test_a_receipt_re_derives_only_from_its_own_inputs(tmp_path: Path) -> None:
@@ -561,10 +746,11 @@ def test_the_probe_builds_twice_from_the_recorded_files_alone(
     calls = [json.loads(line) for line in seen.read_text().splitlines()]
     installs = [env for args, env in calls if args[0] == "ci"]
     builds = [env for args, env in calls if args[0] == "run"]
-    assert len(installs) == 1 and len(builds) == 2
-    assert "HTTPS_PROXY" in installs[0]
+    # A site builder keeps its cache in node_modules, so one shared install would hide a difference.
+    assert len(installs) == 2 and len(builds) == 2
+    assert all("HTTPS_PROXY" in env for env in installs)
     assert all("HTTPS_PROXY" not in env and "NPM_TOKEN" not in env for env in builds)
-    assert "NPM_TOKEN" not in installs[0]
+    assert all("NPM_TOKEN" not in env for env in installs)
 
 
 def test_the_probe_records_a_failed_build_and_does_not_judge_it(
@@ -587,6 +773,9 @@ def test_the_probe_refuses_what_it_cannot_build(
     assert build_probe.main(args) == 2
     assert "lockfile" in capsys.readouterr().err
     (tmp_path / "package-lock.json").write_text("{}")
+    own = golden.build_site(tmp_path / "own", changed={"package-lock.json": "{}"})
+    assert build_probe.main([str(own), *args[1:]]) == 2
+    assert "would not use the lockfile given" in capsys.readouterr().err
     monkeypatch.setenv("PATH", str(tmp_path))
     assert build_probe.main(args) == 2
     assert "node is not installed" in capsys.readouterr().err

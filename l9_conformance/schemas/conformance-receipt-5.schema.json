@@ -540,11 +540,28 @@
               "type": "object",
               "additionalProperties": false,
               "required": [
+                "subject",
                 "producer",
                 "toolchain",
                 "observation"
               ],
               "properties": {
+                "subject": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "product_ref",
+                    "package_manifest_digest"
+                  ],
+                  "properties": {
+                    "product_ref": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "package_manifest_digest": {
+                      "$ref": "#/$defs/digest"
+                    }
+                  }
+                },
                 "producer": {
                   "type": "object",
                   "additionalProperties": false,

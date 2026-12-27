@@ -48,17 +48,29 @@ law names none: those stay the product's own release policy.
 ### 3. Builds are observed outside the run and judged inside it
 
 `python -m l9_conformance.site.build_probe` builds the recorded files twice in new directories, from
-the caller's lockfile, without install scripts, and without the caller's proxy or credentials in the
-build. It writes `l9-conformance/site-build-evidence@1`, which states observations and no verdict. The
+the caller's lockfile, installing the dependencies again for each, without install scripts, and without
+the caller's proxy or credentials in the build. A package that ships a lockfile of its own refuses,
+because the build would not use the recorded one. It writes `l9-conformance/site-build-evidence@1`, which states observations and no verdict. The
 run reads it only when the caller binds its sha256, and judges it with the pinned criteria
 `l9-conformance/site-criteria/website@1`.
 
-### 4. Receipt @5
+### 4. The source rules allow, they do not forbid
+
+A list of forbidden files passes whatever it forgot, and a hosting platform can run code from many
+places. So the criteria name what a static site is made of: the files per directory, the host
+settings, the build commands, the sources a dependency and the site configuration may come from.
+Anything else is a finding until the criteria name it. Rules that search text stay for what an
+allowed file can still hold: a server output, an adapter, a page rendered on request, a Gate
+registration. They can report a mention that is harmless; they cannot follow a value computed at run
+time, which is why a module named at run time is itself a finding.
+
+### 5. Receipt @5
 
 Every obligation stays `unresolved`: none is replayed, so none can pass. What was established is its
 qualification. The birth gate requires every declared obligation qualified, the `canonical` grade,
 and a profile for each class the archetype requires. The receipt carries the observation, so
-verification judges the builds again from the receipt alone. `l9_conformance.site.run.rederive` also
+verification judges the builds, and everything that follows from the names of the source files, again
+from the receipt alone. `l9_conformance.site.run.rederive` also
 inspects the source again, given the closure.
 
 ## Consequences
@@ -66,6 +78,7 @@ inspects the source again, given the closure.
 - No website receipt can be `canonical` yet. That needs core@3 in the admitted ledger of a recorded
   release and, for a package compiled at a candidate authority, that authority's admission.
 - The package pins the site's direct dependencies only. The lockfile is the caller's and is recorded.
+- A site with an unusual but harmless file or setting fails until the criteria name it.
 - Evidence is about the built site. A deployed origin is not looked at.
 - The runner's top-level module set is unchanged. `l9_conformance/site` is bound by
   `producer_identity.site_code_digest`.
@@ -77,7 +90,10 @@ inspects the source again, given the closure.
 
 ## Evidence
 
-- `tests/test_site.py`: conforming site, every rule broken once, every refusal, tampered receipts.
+- `tests/test_site.py`: conforming site, ordinary variants of it, every rule broken, every refusal,
+  tampered receipts.
+- An adversarial review of the first version found eight classes of defect, among them five hosting
+  forms of request-time code and a second build that reused the first one's cache. Each is a test now.
 - Two real packages, the Quantum AI Partners and Scrap Management sites, compiled by
   l9-semantic-compiler-engine `16083ad8` at candidate authority: all five obligations qualified on each, two identical builds,
   grade `candidate_authority_rehearsal`, not birth-passable

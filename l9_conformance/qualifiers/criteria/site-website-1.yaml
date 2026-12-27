@@ -17,8 +17,8 @@ limitations:
     lockfile is the caller's; the package binds only its direct dependencies.
   - It evidences the site that is built, not the site that is served. Nothing here looks at a deployed
     origin, a domain or a hosting account.
-  - Static rules read text, comments included, so a mention can be a finding. A module named at run time
-    is a finding in itself. What a third-party dependency does inside the build is not inspected.
+  - Static rules read text, comments included, so a mention can be a finding, and so is any file, host
+    setting, dependency source or build command they do not name. A module named at run time is a finding. What a third-party dependency does inside the build is not inspected.
   - The law names no visual, accessibility, performance or content criterion, so none is judged. Those
     verdicts are the product's own release policy.
   - The evidence is bound by digest, not signed. It is as trustworthy as the caller who ran the probe.
@@ -45,21 +45,37 @@ laws:
     statement: A website does not register with the Gate implicitly (kinds.website.forbidden implicit_gate_registration).
     verification_class: static_inspection
     rules:
+      - id: only-files-that-can-be-judged
+        # Directory to the names (root) or suffixes (elsewhere) it may hold. Any other could hold code nobody read.
+        kind: allowed_path
+        paths: &static_site_files
+          '': [package.json, tsconfig.json, astro.config.mjs, astro.config.js, astro.config.ts, astro.config.mts, vercel.json]
+          src/: [.astro, .ts, .tsx, .mts, .js, .jsx, .mjs, .vue, .svelte, .json, .html, .css, .svg, .md, .mdx, .yaml, .yml,
+            .toml, .xml, .txt, .jpg, .jpeg, .png, .webp, .avif, .gif, .ico, .woff, .woff2, .ttf, .otf]
+          public/: [.html, .htm, .css, .js, .mjs, .json, .svg, .xml, .txt, .webmanifest, .jpg, .jpeg, .png, .webp, .avif, .gif,
+            .ico, .woff, .woff2, .ttf, .otf, .pdf, .mp4, .webm]
       - id: gate-sdk-package
         kind: forbidden_package
-        packages: ['*gate-sdk*', '*gate_sdk*', '*node-sdk*', '*node_sdk*', '*constellation-gate*']
+        packages: ['*gate-sdk*', '*gate_sdk*', '*l9*node-sdk*', '*constellation?gate*', '*constellation?node*']
+      - id: dependency-from-the-package-index
+        kind: registry_package
       - id: gate-sdk-import
         kind: forbidden_pattern
         include: ['*']
-        pattern: '(?:from|import|require)\s*\(?\s*["''][^"'']*(?:gate[-_]?sdk|node[-_]?sdk|constellation[-_]gate)'
+        pattern: '(?:from|import|require)\s*\(?\s*["''][^"'']*(?:gate[-_]?sdk|constellation[-_.](?:gate|node))'
       - id: gate-registration-name
         kind: forbidden_pattern
         include: ['*']
-        pattern: '(?:register[-_]?node|node[-_]?registration|gate[-_]?registration|gate[-_]?client|transport[-_]?packet|create[-_]?node[-_]?app)\b'
+        pattern: '(?<![a-z])(?:register[-_]?node|node[-_]?registration|gate[-_]?registration|gate[-_]?client|transport[-_]?packet|create[-_]?node[-_]?app)\b'
       - id: opaque-import
         kind: forbidden_pattern
-        include: ['*.astro', '*.ts', '*.tsx', '*.mts', '*.cts', '*.js', '*.jsx', '*.mjs', '*.cjs', '*.vue', '*.svelte']
+        include: ['*.ts', '*.tsx', '*.mts', '*.cts', '*.js', '*.jsx', '*.mjs', '*.cjs']
         pattern: '\b(?:import|require)\s*\(\s*(?!["''])[^)\s]'
+      - id: opaque-import-in-a-page
+        # Page copy may say "import (and export)", so a page is searched for the form code has.
+        kind: forbidden_pattern
+        include: ['*.astro', '*.vue', '*.svelte', '*.mdx', '*.html', '*.htm']
+        pattern: '\b(?:import|require)\(\s*(?!["''])[^)\s]'
   - law_ref: l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes
     statement: The public routes of a static client site are the declared ones (l9.website-archetype/static-client-site@1
       properties declared_public_routes).
@@ -76,21 +92,40 @@ laws:
       forbidden request_time_server_execution).
     verification_class: static_inspection
     rules:
+      - id: only-files-a-static-site-is-made-of
+        # A host may run any other file.
+        kind: allowed_path
+        paths: *static_site_files
+      - id: server-function-file
+        kind: forbidden_path
+        paths: ['src/middleware*', 'src/actions*', 'public/_worker.js*', 'public/_routes.json']
       - id: server-adapter-package
         kind: forbidden_package
-        packages: ['@astrojs/node', '@astrojs/vercel', '@astrojs/netlify', '@astrojs/cloudflare', '*astro*adapter*']
-      - id: server-output
+        packages: ['*@astrojs/node*', '*@astrojs/vercel*', '*@astrojs/netlify*', '*@astrojs/cloudflare*', '*astro*adapter*',
+          '*adapter*astro*']
+      - id: known-build-command
+        kind: known_script
+        build: [astro build, astro check && astro build]
+        absent: [prebuild, postbuild]
+      - id: known-host-settings
+        kind: known_settings
+        file: vercel.json
+        keys: [$schema, framework, git, redirects, headers, cleanUrls, trailingSlash]
+        values: {buildCommand: [npm run build, astro build], outputDirectory: [dist]}
+      - id: configured-output-is-static
+        # `output: {` is the bundler's own setting, not the site's.
         kind: forbidden_pattern
         include: ['astro.config.*']
-        pattern: '\boutput\s*:\s*(?!["'']static["''])\S|\badapter\s*:'
+        pattern: '\boutput\b(?!["'']?\s*:\s*(?:["'']static["'']|\{))'
+      - id: configured-server-or-directory
+        kind: forbidden_pattern
+        include: ['astro.config.*']
+        pattern: '\b(?:adapter|srcDir|outDir|publicDir|middleware)\b|\.\.\.|[{,]\s*\['
+      - id: configuration-read-from-elsewhere
+        kind: forbidden_pattern
+        include: ['astro.config.*']
+        pattern: '\b(?:from|import|require)\s*\(?\s*["''](?!astro/config["'']|@astrojs/(?:sitemap|mdx|check)["''])[^"'']*'
       - id: page-rendered-on-request
         kind: forbidden_pattern
         include: ['src/*']
-        pattern: '\bprerender\s*=\s*false\b|\bserver:defer\b'
-      - id: server-function-file
-        kind: forbidden_path
-        paths: ['api/*', 'functions/*', 'netlify/*', 'edge-functions/*', 'middleware.*', 'src/middleware*', 'src/actions*', '*_worker.js']
-      - id: server-function-configuration
-        kind: forbidden_key
-        file: vercel.json
-        keys: [functions, builds, crons, routes]
+        pattern: '\bprerender\b\s*(?::\s*\w+\s*)?=(?!\s*true\b)|\bas\s+prerender\b|\bserver:defer\b'

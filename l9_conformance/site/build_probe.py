@@ -3,9 +3,10 @@
     python -m l9_conformance.site.build_probe <closure.json> <package-lock.json> <evidence.json>
 
 The package is verified against the closure first. Each build then starts from a new directory
-that holds the package's recorded site files and the given lockfile and nothing else. The
-dependencies come from the lockfile, without install scripts. The build itself gets neither the
-caller's proxy nor its credentials.
+that holds the package's recorded site files and the given lockfile and nothing else, with a
+home of its own. Each installs the dependencies again, without install scripts, because a site
+builder keeps its cache beside them. The build itself gets neither the caller's proxy nor its
+credentials.
 
 This module observes and judges nothing; :mod:`l9_conformance.qualifiers.site` does the judging. It
 prints the evidence file's sha256, which the caller binds the run to. It runs the site's build
@@ -18,6 +19,7 @@ import argparse
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -33,6 +35,7 @@ EVIDENCE_SCHEMA: Final = "l9-conformance/site-build-evidence@1"
 PRODUCER_ID: Final = "l9-conformance/site-build-probe@1"
 OUTPUT_DIR: Final = "dist"
 BUILDS: Final = 2
+LOCKFILES: Final = ("package-lock.json", "npm-shrinkwrap.json")
 TIMEOUT_SECONDS: Final = 600
 DETAIL_LIMIT: Final = 400
 _BUILD_ENV: Final = ("PATH", "LANG", "LC_ALL")
@@ -68,20 +71,23 @@ def _environment(home: Path, names: Sequence[str]) -> dict[str, str]:
 
 
 def _run(command: Sequence[str], cwd: Path, env: Mapping[str, str]) -> tuple[int, str]:
-    try:
-        done = subprocess.run(
-            list(command),
-            cwd=cwd,
-            env=dict(env),
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=TIMEOUT_SECONDS,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        return 124, f"no result after {TIMEOUT_SECONDS} seconds"
-    return done.returncode, done.stderr or done.stdout
+    with subprocess.Popen(
+        list(command),
+        cwd=cwd,
+        env=dict(env),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        errors="replace",
+        start_new_session=True,
+    ) as process:
+        try:
+            out, err = process.communicate(timeout=TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.communicate()
+            return 124, f"no result after {TIMEOUT_SECONDS} seconds"
+    return process.returncode, err or out
 
 
 def _output_files(output: Path) -> list[dict[str, str]]:
@@ -103,9 +109,7 @@ def _lay_out(site: Site, lockfile: Path, target: Path) -> None:
         path = target / entry["path"]
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(site.closure.package_dir / entry["path"], path)
-    # The npm client reads this name; a site that ships its own lockfile keeps the bound one.
-    if not (target / "package-lock.json").exists():
-        shutil.copyfile(lockfile, target / "package-lock.json")
+    shutil.copyfile(lockfile, target / LOCKFILES[0])
 
 
 def observe(site: Site, lockfile: Path, npm: str) -> dict[str, Any]:
@@ -113,24 +117,18 @@ def observe(site: Site, lockfile: Path, npm: str) -> dict[str, Any]:
     pages: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="l9-site-build-") as raw:
         work = Path(raw).resolve()
-        home = work / "home"
-        home.mkdir()
-        installed: Path | None = None
         for number in range(BUILDS):
-            tree = work / f"build-{number}"
+            tree, home = work / f"build-{number}", work / f"home-{number}"
             tree.mkdir()
+            home.mkdir()
             _lay_out(site, lockfile, tree)
-            code, text, step = 0, "", "npm ci"
-            if installed is None:
-                code, text = _run(
-                    [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
-                    tree,
-                    _environment(home, (*_BUILD_ENV, *_INSTALL_ENV)),
-                )
-            else:
-                shutil.move(installed, tree / "node_modules")
+            step = "npm ci"
+            code, text = _run(
+                [npm, "ci", "--ignore-scripts", "--no-audit", "--no-fund"],
+                tree,
+                _environment(home, (*_BUILD_ENV, *_INSTALL_ENV)),
+            )
             if code == 0:
-                installed = tree / "node_modules"
                 step = "npm run build"
                 code, text = _run([npm, "run", "build"], tree, _environment(home, _BUILD_ENV))
             lines = [line for line in text.replace(str(work), "<work>").splitlines() if line]
@@ -167,6 +165,11 @@ def probe(closure_path: Path, lockfile: Path) -> dict[str, Any]:
     site = verify(load_closure(closure_path))
     if not lockfile.is_file():
         raise SiteRefused(f"lockfile {lockfile} is missing")
+    shipped = sorted({f["path"] for f in site.files} & set(LOCKFILES))
+    if shipped:
+        raise SiteRefused(
+            f"the package ships {shipped}; the build would not use the lockfile given"
+        )
     _, node = _tool("node")
     npm, npm_version = _tool("npm")
     return {

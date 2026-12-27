@@ -99,10 +99,7 @@ def _body(
         receipt.required(ref, profile, closure.archetype_ref)
         for ref, (_, profile) in zip(refs, profiles, strict=True)
     ]
-    laws = [law for entries in required for law in entries]
-    ids = [law["id"] for law in laws]
-    if not ids or len(ids) != len(set(ids)):
-        raise ValueError("the bound profiles declare no obligation, or declare one twice")
+    laws = receipt.distinct(required)
     subject = exact_subject(site)
     loaded = qualifier.load_input(evidence)
     observed = loaded.document
@@ -136,7 +133,9 @@ def _body(
         "obligations": [receipt.obligation_entry(law) for law in laws],
         "overall_verdict": "unresolved",
         "site_build": (
-            {k: observed[k] for k in ("producer", "toolchain", "observation")} if observed else None
+            {k: observed[k] for k in ("subject", "producer", "toolchain", "observation")}
+            if observed
+            else None
         ),
         "qualifications": _qualify(laws, closure.package_dir, subject, loaded),
     }
@@ -182,10 +181,10 @@ def run_site(
                 f"{site.closure.source_revision}"
             )
         body = _body(site, request.runtime_evidence, request.reproduction, runner_code_digest)
-    except ValueError as exc:
+        body["emitted_at"] = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return finalize(body)
+    except (ValueError, OSError) as exc:
         raise RunnerRefusal(f"website closure: {exc}") from exc
-    body["emitted_at"] = (now or datetime.now(UTC)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    return finalize(body)
 
 
 def rederive(sealed: Mapping[str, Any], closure_path: Path, evidence_path: Path | None) -> None:
@@ -199,7 +198,7 @@ def rederive(sealed: Mapping[str, Any], closure_path: Path, evidence_path: Path 
     )
     try:
         fresh = _body(verify(load_closure(closure_path)), evidence, "", "")
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         raise ReceiptInvalid(f"the supplied inputs do not verify: {exc}") from exc
     for block in ("exact_subject_ref", "governing_coordinates", "observation_or_outcome"):
         old, new = sealed[block], fresh[block]

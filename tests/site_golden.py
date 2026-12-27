@@ -15,10 +15,16 @@ ARCHETYPE = "l9.website-archetype/static-client-site@1"
 CANDIDATE_REVISION = "Quantum-L9/.github@" + "3" * 40
 ADMITTED_REVISION = "Quantum-L9/.github@bd9cf6641f8cd11837c5abce220381539e862227"
 ORIGIN = "https://www.acme.example"
+
+
+def package_json(more: dict[str, str]) -> str:
+    return json.dumps(
+        {"scripts": {"build": "astro build"}, "dependencies": {"astro": "7.4.14", **more}}
+    )
+
+
 FILES: dict[str, str] = {
-    "package.json": json.dumps(
-        {"scripts": {"build": "astro build"}, "dependencies": {"astro": "7"}}
-    ),
+    "package.json": package_json({}),
     "astro.config.mjs": 'export default { site: "https://www.acme.example", output: "static" };\n',
     "vercel.json": json.dumps({"cleanUrls": True}),
     "src/pages/index.astro": "<h1>Acme</h1>\n",

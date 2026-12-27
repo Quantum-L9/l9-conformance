@@ -5,7 +5,7 @@
     "is_admission": false
   },
   "claim": "The exact compiled website was judged against the exact obligations of the bound profiles and produced the recorded per-obligation evidence. This receipt does not admit, authorize, or publish the subject.",
-  "emitted_at": "2026-12-27T07:15:00Z",
+  "emitted_at": "2026-12-27T07:36:23Z",
   "evidence_grade": "candidate_authority_rehearsal",
   "exact_subject_ref": {
     "implementation": {
@@ -390,8 +390,8 @@
     ],
     "required_conformance_classes": null,
     "site_build_evidence": {
-      "bound_digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
-      "digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
+      "bound_digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
+      "digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
       "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
       "schema_ref": "l9-conformance/site-build-evidence@1"
     }
@@ -537,8 +537,8 @@
           "errors": [],
           "findings": [],
           "input": {
-            "bound_digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
-            "digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
+            "bound_digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
+            "digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
             "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
             "schema_ref": "l9-conformance/site-build-evidence@1"
           },
@@ -559,12 +559,12 @@
           ],
           "statement_digest": "sha256:cc06c89b97569b2af3939da613de16a208bc064317c4df8251daeb4b137fccdb"
         },
-        "evidence_digest": "sha256:a4313278deef478f371333197b1c06e5a072e0f3965c34e394ddba572d99bd92",
+        "evidence_digest": "sha256:4929ede9f48b085e6838c3e4fde2eff86418b5438c3299b5257c0c2c35844510",
         "law_ref": "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
         "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
         "qualifier": {
-          "code_digest": "sha256:833b166c14b3d5f7f0bac3519b981327695d87439dfb34d9ba9d277d6d433eb9",
-          "criteria_digest": "sha256:31e8f8a8cd981db3faa2feed09d8c66e3aa3ef9879da839bffd0672155ce641e",
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
           "criteria_ref": "l9-conformance/site-criteria/website@1",
           "id": "l9-conformance/qualifier/site@1"
         },
@@ -577,8 +577,8 @@
           "errors": [],
           "findings": [],
           "input": {
-            "bound_digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
-            "digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
+            "bound_digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
+            "digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
             "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
             "schema_ref": "l9-conformance/site-build-evidence@1"
           },
@@ -591,12 +591,12 @@
           ],
           "statement_digest": "sha256:0bf4024db658ebedf2360f66d4eb735afe9b83c70def27e11ad760db010da80e"
         },
-        "evidence_digest": "sha256:b78fe13174b2bd4646e15f42af0de5ce9fd5c90e77b06992b46e98eaf064a49a",
+        "evidence_digest": "sha256:36534ed467895b0f5428614159f796b703c9b38f0056a4b13ae5b1ab11ca2f82",
         "law_ref": "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
         "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
         "qualifier": {
-          "code_digest": "sha256:833b166c14b3d5f7f0bac3519b981327695d87439dfb34d9ba9d277d6d433eb9",
-          "criteria_digest": "sha256:31e8f8a8cd981db3faa2feed09d8c66e3aa3ef9879da839bffd0672155ce641e",
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
           "criteria_ref": "l9-conformance/site-criteria/website@1",
           "id": "l9-conformance/qualifier/site@1"
         },
@@ -604,7 +604,7 @@
         "verification_class": "external_runtime_evidence"
       },
       {
-        "detail": "4 rule(s) judged; 0 finding(s)",
+        "detail": "7 rule(s) judged; 0 finding(s)",
         "evidence": {
           "errors": [],
           "findings": [],
@@ -761,8 +761,16 @@
           ],
           "rules": [
             {
+              "id": "only-files-that-can-be-judged",
+              "kind": "allowed_path"
+            },
+            {
               "id": "gate-sdk-package",
               "kind": "forbidden_package"
+            },
+            {
+              "id": "dependency-from-the-package-index",
+              "kind": "registry_package"
             },
             {
               "id": "gate-sdk-import",
@@ -775,16 +783,20 @@
             {
               "id": "opaque-import",
               "kind": "forbidden_pattern"
+            },
+            {
+              "id": "opaque-import-in-a-page",
+              "kind": "forbidden_pattern"
             }
           ],
           "statement_digest": "sha256:1e26649a94ac3d8965da7c061047161eb8e6d488a08e2ef12bb45bf57a6a5fb4"
         },
-        "evidence_digest": "sha256:4cd977b2be62cea3e23f694244d2d5bed4d5ea881d7788b6bc364419ecf6de2c",
+        "evidence_digest": "sha256:0f16746724770e31385ba55570daf6fc4c399f7cadc79a14be03b049845daac6",
         "law_ref": "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
         "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
         "qualifier": {
-          "code_digest": "sha256:833b166c14b3d5f7f0bac3519b981327695d87439dfb34d9ba9d277d6d433eb9",
-          "criteria_digest": "sha256:31e8f8a8cd981db3faa2feed09d8c66e3aa3ef9879da839bffd0672155ce641e",
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
           "criteria_ref": "l9-conformance/site-criteria/website@1",
           "id": "l9-conformance/qualifier/site@1"
         },
@@ -797,8 +809,8 @@
           "errors": [],
           "findings": [],
           "input": {
-            "bound_digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
-            "digest": "sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3",
+            "bound_digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
+            "digest": "sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a",
             "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
             "schema_ref": "l9-conformance/site-build-evidence@1"
           },
@@ -815,12 +827,12 @@
           ],
           "statement_digest": "sha256:3b0d52425cbb4145620991bde483d1ee614ed557cd06432cd5141c38f1d17424"
         },
-        "evidence_digest": "sha256:d49c593f472a184af3c95acec6f5f2d0cecc484dc7cce3a7c7e7407f3a3ad754",
+        "evidence_digest": "sha256:93011927995806f2f6b9300a53de4834e598aacd430c87c5d85406f43fd952e5",
         "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
         "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
         "qualifier": {
-          "code_digest": "sha256:833b166c14b3d5f7f0bac3519b981327695d87439dfb34d9ba9d277d6d433eb9",
-          "criteria_digest": "sha256:31e8f8a8cd981db3faa2feed09d8c66e3aa3ef9879da839bffd0672155ce641e",
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
           "criteria_ref": "l9-conformance/site-criteria/website@1",
           "id": "l9-conformance/qualifier/site@1"
         },
@@ -828,7 +840,7 @@
         "verification_class": "external_runtime_evidence"
       },
       {
-        "detail": "5 rule(s) judged; 0 finding(s)",
+        "detail": "9 rule(s) judged; 0 finding(s)",
         "evidence": {
           "errors": [],
           "findings": [],
@@ -985,34 +997,50 @@
           ],
           "rules": [
             {
-              "id": "server-adapter-package",
-              "kind": "forbidden_package"
-            },
-            {
-              "id": "server-output",
-              "kind": "forbidden_pattern"
-            },
-            {
-              "id": "page-rendered-on-request",
-              "kind": "forbidden_pattern"
+              "id": "only-files-a-static-site-is-made-of",
+              "kind": "allowed_path"
             },
             {
               "id": "server-function-file",
               "kind": "forbidden_path"
             },
             {
-              "id": "server-function-configuration",
-              "kind": "forbidden_key"
+              "id": "server-adapter-package",
+              "kind": "forbidden_package"
+            },
+            {
+              "id": "known-build-command",
+              "kind": "known_script"
+            },
+            {
+              "id": "known-host-settings",
+              "kind": "known_settings"
+            },
+            {
+              "id": "configured-output-is-static",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "configured-server-or-directory",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "configuration-read-from-elsewhere",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "page-rendered-on-request",
+              "kind": "forbidden_pattern"
             }
           ],
           "statement_digest": "sha256:57d4532aedc4d6188042d1f3a3016703666ebae039a5430013feb581a6ca8301"
         },
-        "evidence_digest": "sha256:95e9100edaebcea1a40091bde73b602910fa5982bbe1622b842de027536955f2",
+        "evidence_digest": "sha256:2e3dbfbaaf1809ffc04e546b354170685a313f4cf18627c00087bc76a83ecd9b",
         "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution",
         "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
         "qualifier": {
-          "code_digest": "sha256:833b166c14b3d5f7f0bac3519b981327695d87439dfb34d9ba9d277d6d433eb9",
-          "criteria_digest": "sha256:31e8f8a8cd981db3faa2feed09d8c66e3aa3ef9879da839bffd0672155ce641e",
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
           "criteria_ref": "l9-conformance/site-criteria/website@1",
           "id": "l9-conformance/qualifier/site@1"
         },
@@ -1314,8 +1342,12 @@
         ]
       },
       "producer": {
-        "code_digest": "sha256:5f2b26d0b720d40e128df12a2d4f0f1114db1b2f6ff1e44561ac63bf6a5b0d03",
+        "code_digest": "sha256:da21f840956db2d337652decf983494788af2c09c416fb4335f0e4b68c0ef071",
         "id": "l9-conformance/site-build-probe@1"
+      },
+      "subject": {
+        "package_manifest_digest": "sha256:dc1bb9aaad59f2a3bb1c2f6fc60ce202f1477511c71fbbe9a9585f515efcffe3",
+        "product_ref": "website-bot.site/scrapmanagement_com"
       },
       "toolchain": {
         "lockfile_sha256": "sha256:c33a6d6ff74fcc0b0dfd1bf35db834933957b1773bbfb4c1241b5a1a541b8f99",
@@ -1327,13 +1359,13 @@
   },
   "producer_identity": {
     "code_digest": "sha256:9c68b0b542e9921a79e8c2e2e15584e0c1873f5fb4d866c00a07b459ec99000a",
-    "receipt_schema_digest": "sha256:66e7c034ffa8156ae7e10f29b050d5736cf33fe3dd21f65ebbbe119b74cd82f7",
+    "receipt_schema_digest": "sha256:cd9d5bcf885e2964a6327c2cb960769d93d81f1777df0f1b9c9f472a4d44fd96",
     "runner": "l9-conformance/runner",
-    "site_code_digest": "sha256:36ba6ea996fa0566ef8150009c0e2f7811d340b28bbb32ec906b8b3955ed51f6",
+    "site_code_digest": "sha256:ab11180c240bbcc5f0ada107a54b24ee4880f27b8c6d0ba230572e7570ed674e",
     "version": "0.4.0"
   },
-  "receipt_digest": "sha256:139dcbb84402ca233086a57abcdda18a2ff184c0334f7e37f587939e1f56d58a",
-  "receipt_identity": "l9-conformance/receipt:sha256:139dcbb84402ca233086a57abcdda18a2ff184c0334f7e37f587939e1f56d58a",
+  "receipt_digest": "sha256:eb05b1c1e2398c668aeab4bcdd88f64d29503dac8b70b221186c84533827d22f",
+  "receipt_identity": "l9-conformance/receipt:sha256:eb05b1c1e2398c668aeab4bcdd88f64d29503dac8b70b221186c84533827d22f",
   "receipt_type": "l9.receipt/conformance@1",
   "schema": "l9-conformance/conformance-receipt@5",
   "verification_basis": {
@@ -1343,6 +1375,6 @@
       "no visual, accessibility, performance or content quality was judged"
     ],
     "method": "source_inspection_and_bound_build_observation",
-    "reproduction": "l9-conformance-run  # in the work dir: closure/closure.json, product --qualify --runtime-evidence-digest sha256:54fa9dee797903cc911cafeb004b37a5f7a098addd01359c2bfcf05922b040d3"
+    "reproduction": "l9-conformance-run  # in the work dir: closure/closure.json, product --qualify --runtime-evidence-digest sha256:447415c9c0e913fb6631e838c807b13be84ae9cbd42c95a893200d58ef2c150a"
   }
 }

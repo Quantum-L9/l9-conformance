@@ -27,6 +27,7 @@ KIND: Final = "website"
 EMISSION_SCHEMA: Final = "l9.semantic-compiler.static-site-source/v1"
 PENDING: Final = "pending_admission"
 EVIDENCE_DIR: Final = "evidence/"
+EVIDENCE_FILES: Final = (node_artifact.MANIFEST_REL, node_artifact.COMPILATION_RECEIPT_REL)
 _KEYS: Final = frozenset(
     {
         *("schema", "product_ref", "source_revision", "subject", "package", "profile_refs"),
@@ -148,24 +149,23 @@ def load_closure(path: Path) -> SiteClosure:
     )
 
 
-def _check_authority(closure: SiteClosure, target_binding: str, admission: str) -> None:
+def check_admission(
+    release: authority.Release | None, binding: str, admission: str, archetype_ref: str
+) -> None:
     """The binding and archetype are a website's, and the package claims the admission the
     closure does. A binding that is only a candidate never supports an admitted closure."""
-    if admission != (authority.ADMITTED if closure.release is not None else PENDING):
+    if admission != (authority.ADMITTED if release is not None else PENDING):
         raise SiteRefused(
             f"the package's binding_admission is {admission!r}; the closure's authority_status is "
-            f"{closure.authority_status}"
+            f"{authority.CANDIDATE if release is None else authority.ADMITTED}"
         )
-    if closure.release is None:
+    if release is None:
         return
-    release = closure.release
-    if release.target_bindings.get(target_binding) != KIND:
-        raise SiteRefused(f"{target_binding} is not a website binding {release.version} admits")
-    archetype = release.archetypes.get(closure.archetype_ref)
+    if release.target_bindings.get(binding) != KIND:
+        raise SiteRefused(f"{binding} is not a website binding {release.version} admits")
+    archetype = release.archetypes.get(archetype_ref)
     if archetype is None or archetype.product_kind != KIND:
-        raise SiteRefused(
-            f"{closure.archetype_ref} is not a website archetype of {release.version}"
-        )
+        raise SiteRefused(f"{archetype_ref} is not a website archetype of {release.version}")
 
 
 def _check_sources(emission: Mapping[str, Any], inputs: list[dict[str, str]]) -> None:
@@ -199,13 +199,15 @@ def verify(closure: SiteClosure) -> Site:
             raise SiteRefused(f"the package is not a website: emission is not {EMISSION_SCHEMA}")
         binding = text_field(manifest, "target_binding")
         admission = text_field(manifest, "binding_admission")
-        _check_authority(closure, binding, admission)
+        check_admission(closure.release, binding, admission, closure.archetype_ref)
         fields = ("ref", "path", "digest", "revision", "semantic_owner")
         inputs = [
             {f: text_field(i, f) for f in fields} for i in record_list(emission, "semantic_inputs")
         ]
         _check_sources(emission, inputs)
         files = [f for f in opened.files if not f["path"].startswith(EVIDENCE_DIR)]
+        if len(opened.files) - len(files) != len(EVIDENCE_FILES):
+            raise SiteRefused(f"the package holds files under {EVIDENCE_DIR} that are not evidence")
         routes = [
             {"path": text_field(r, "path"), "output": text_field(r, "output")}
             for r in record_list(emission, "routes")

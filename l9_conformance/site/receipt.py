@@ -16,7 +16,7 @@ from l9_conformance import qualifiers
 from l9_conformance.composed import authority
 from l9_conformance.digests import file_set_digest, sha256_bytes
 from l9_conformance.receipt import NO_PROFILE_OBLIGATION, ReceiptInvalid
-from l9_conformance.site.subject import PENDING
+from l9_conformance.site.subject import check_admission
 
 CLAIM: Final = (
     "The exact compiled website was judged against the exact obligations of the bound profiles "
@@ -56,6 +56,15 @@ def required(ref: str, profile: Mapping[str, Any], archetype_ref: str) -> list[M
     if problem:
         raise ValueError(f"profile {ref} does not apply: {problem}")
     return cast(list[Mapping[str, Any]], profile.get("obligations") or [])
+
+
+def distinct(required_laws: list[list[Mapping[str, Any]]]) -> list[Mapping[str, Any]]:
+    """The obligations of every bound profile; at least one, and none twice."""
+    laws = [law for entries in required_laws for law in entries]
+    ids = [law["id"] for law in laws]
+    if not ids or len(ids) != len(set(ids)):
+        raise ValueError("the bound profiles declare no obligation, or declare one twice")
+    return laws
 
 
 def obligation_entry(law: Mapping[str, Any]) -> dict[str, Any]:
@@ -159,17 +168,19 @@ def verify_body(receipt: Mapping[str, Any]) -> None:
             required(ref, profile, subject["archetype_ref"])
             for ref, (_, profile) in zip(refs, profiles, strict=True)
         ]
-        obligations = [obligation_entry(law) for entries in laws for law in entries]
+        obligations = [obligation_entry(law) for law in distinct(laws)]
+        check_admission(
+            release,
+            package["target_binding"],
+            package["binding_admission"],
+            subject["archetype_ref"],
+        )
     except ValueError as exc:
         raise ReceiptInvalid(str(exc)) from exc
     basis = release.basis() if release else None
     require(
         (canonical["admitted"], canonical["release"]) == (release is not None, basis),
         "canonical_authority is not derived from authority_status",
-    )
-    require(
-        (package["binding_admission"] == PENDING) == (release is None),
-        "package.binding_admission is not the closure's authority_status",
     )
     require(package["product_ref"] == exact["product_ref"], "the package is another product's")
     require(

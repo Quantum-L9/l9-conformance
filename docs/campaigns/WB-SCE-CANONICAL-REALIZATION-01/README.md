@@ -8,8 +8,8 @@ sites Website-Bot qualifies the campaign with, compiled by l9-semantic-compiler-
 
 | Site | Files | Routes | Built files | Obligations | Verdict | Grade | Birth-passable | Receipt |
 |---|---|---|---|---|---|---|---|---|
-| [Quantum AI Partners](receipts/qap.json) | 44 | 10 | 21, twice identical | 5 of 5 qualified | `unresolved` | rehearsal | no | `224169a4…` |
-| [Scrap Management](receipts/scrap.json) | 53 | 10 | 30, twice identical | 5 of 5 qualified | `unresolved` | rehearsal | no | `139dcbb8…` |
+| [Quantum AI Partners](receipts/qap.json) | 44 | 10 | 21, twice identical | 5 of 5 qualified | `unresolved` | rehearsal | no | `7ba04dfe…` |
+| [Scrap Management](receipts/scrap.json) | 53 | 10 | 30, twice identical | 5 of 5 qualified | `unresolved` | rehearsal | no | `eb05b1c1…` |
 
 - **What it establishes.** The files the compiler recorded build into a static site without anything
   else but the recorded lockfile. Every declared route is served by one built file and nothing
