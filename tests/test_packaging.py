@@ -119,6 +119,9 @@ def test_wheel_ships_only_the_package(wheel: Path) -> None:
     assert tops == {"l9_conformance", wheel.name.split("-py3")[0] + ".dist-info"}, tops
     assert "l9_conformance/catalog/INDEX.yaml" in names
     assert "l9_conformance/schemas/conformance-receipt-1.schema.json" in names
+    # ADR-002: the successor receipt schema and the runner-owned local-call/v2 executor.
+    assert "l9_conformance/schemas/conformance-receipt-3.schema.json" in names
+    assert "l9_conformance/local_call/test_l9_local_call.py" in names
     # The wheel's producer modules are exactly the b9d8153 code_digest set.
     modules = sorted(n for n in names if n.count("/") == 1 and n.endswith(".py"))
     assert tuple(modules) == BASELINE_PRODUCER_LABELS[:-1]

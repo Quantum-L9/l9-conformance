@@ -1,0 +1,60 @@
+{
+ "authority": {
+  "authority_revision": "Quantum-L9/.github@0000000000000000000000000000000000000000",
+  "compilation_profile_ref": "l9.compilation/product-build@1",
+  "stage": "fixtures"
+ },
+ "fixture_cases": [],
+ "interface_surface": {
+  "actions": [],
+  "forbidden_actions": [],
+  "harness_controls": [],
+  "harness_observations": [],
+  "problem_contract_refs": [],
+  "setup_ports": []
+ },
+ "law_index": [
+  {
+   "law_kind": "product_invariant",
+   "law_ref": "SYN-COUNT-001",
+   "source": {
+    "artifact": "l9.synthetic-dependency/invariants.yaml",
+    "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "revision": "synthetic"
+   },
+   "statement": "summarize reports the number of whitespace-separated words of the text.",
+   "verification_class": "fixture_replay"
+  },
+  {
+   "law_kind": "product_invariant",
+   "law_ref": "SYN-IDEMP-001",
+   "source": {
+    "artifact": "l9.synthetic-dependency/invariants.yaml",
+    "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "revision": "synthetic"
+   },
+   "statement": "Normalizing an already normalized text returns it unchanged.",
+   "verification_class": "fixture_replay"
+  },
+  {
+   "law_kind": "product_invariant",
+   "law_ref": "SYN-REJECT-001",
+   "source": {
+    "artifact": "l9.synthetic-dependency/invariants.yaml",
+    "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+    "revision": "synthetic"
+   },
+   "statement": "A request without a text string is rejected as a result with reason text_missing; nothing is raised.",
+   "verification_class": "fixture_replay"
+  }
+ ],
+ "provenance": {
+  "closure_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+ },
+ "schema": "l9.fixture-ir/v1",
+ "subject": {
+  "closure_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+  "product_ref": "l9.synthetic-dependency"
+ },
+ "unresolved": []
+}

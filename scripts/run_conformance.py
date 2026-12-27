@@ -12,6 +12,10 @@ directory, ``work/`` at the repository root (git-ignored), under fixed names:
                                 the closure's ``driver_factory.digest``)
     work/receipt.json           written: the ``l9-conformance/conformance-receipt@1`` receipt
 
+A dependency closure (``l9.conformance-closure/v2``, ADR-002) needs only ``work/closure/``:
+its subject is the closure's own bound source, no ``work/product/`` is read, and the receipt is
+``l9-conformance/conformance-receipt@3``.
+
 Any receipt left from an earlier run is removed first, so a refusal leaves none. The only
 option is ``--timeout`` (seconds per case). Other input forms (synthetic IR, a v1 IR with a
 suite binding) are the Python API (:class:`l9_conformance.runner.RunRequest`) and

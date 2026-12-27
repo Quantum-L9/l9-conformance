@@ -9,10 +9,16 @@ Always checked (offline):
   * each fixture's conformance_class equals its profile's class, is listed in
     observable.required_conformance_classes, and is the expected result.
 
+  * for a profile whose ``obligation_source`` pins ``law_files`` (obligations that cite
+    Quantum-L9/.github law directly): every obligation has a unique id, a ``law_ref``, a
+    known ``verification_class`` and a ``law_source`` naming one of the pinned files.
+
 With ``--law-root <Quantum-L9/.github checkout>`` additionally checked, for fixtures
 that pin ``source_law.sha256``: the law file's sha256 matches, and the archetype the
-fixture witnesses really requires that conformance class there. This is how a
-fixture is shown to trace to existing law rather than invent it.
+fixture witnesses really requires that conformance class there. For a profile that pins
+``law_files``: each file's sha256 matches, and each obligation's ``law_source.member`` is
+an entry of the list at ``law_source.selector`` in that file. This is how a fixture or an
+obligation is shown to trace to existing law rather than invent it.
 """
 
 from __future__ import annotations
@@ -85,6 +91,64 @@ def _check_law(fixture: Mapping[str, Any], law_root: Path, failures: list[str]) 
         failures.append(f"{fid}: observable classes {recorded} differ from law {classes}")
 
 
+VERIFICATION_CLASSES = ("fixture_replay", "static_inspection", "external_runtime_evidence")
+
+
+def _selected(document: Any, selector: str) -> Any:
+    """The value at a dotted selector of a law file, or None when a segment is absent."""
+    current = document
+    for part in selector.split("."):
+        if not isinstance(current, Mapping) or part not in current:
+            return None
+        current = cast(Mapping[str, Any], current)[part]
+    return current
+
+
+def _check_profile_law(
+    pid: str, profile: Mapping[str, Any], law_root: Path | None, failures: list[str]
+) -> None:
+    """Obligations that cite Quantum-L9/.github law through pinned ``law_files``."""
+    source = cast(Mapping[str, Any], profile.get("obligation_source") or {})
+    law_files = source.get("law_files")
+    if not isinstance(law_files, list):
+        return
+    pinned = {
+        str(f.get("path")): str(f.get("sha256")) for f in cast(list[Mapping[str, Any]], law_files)
+    }
+    if law_root is not None:
+        for rel, digest in sorted(pinned.items()):
+            law_file = law_root / rel
+            if not law_file.is_file():
+                failures.append(f"{pid}: law file {rel} missing under --law-root")
+            elif _sha(law_file) != digest:
+                failures.append(f"{pid}: law file {rel} sha256 differs from pinned {digest}")
+    seen: set[str] = set()
+    for ob in cast(list[Mapping[str, Any]], profile.get("obligations") or []):
+        oid = str(ob.get("id"))
+        if oid in seen:
+            failures.append(f"{pid}: obligation id {oid} is duplicated")
+        seen.add(oid)
+        if not isinstance(ob.get("law_ref"), str) or not ob.get("law_ref"):
+            failures.append(f"{pid}: obligation {oid} has no law_ref")
+        if ob.get("verification_class") not in VERIFICATION_CLASSES:
+            failures.append(f"{pid}: obligation {oid} verification_class is not known")
+        law = cast(Mapping[str, Any], ob.get("law_source") or {})
+        rel = str(law.get("path"))
+        if rel not in pinned:
+            failures.append(f"{pid}: obligation {oid} law_source {rel} is not a pinned law file")
+            continue
+        if (
+            law_root is None
+            or not (law_root / rel).is_file()
+            or _sha(law_root / rel) != pinned[rel]
+        ):
+            continue
+        members = _selected(_yaml(law_root / rel), str(law.get("selector")))
+        member, selector = law.get("member"), law.get("selector")
+        if not isinstance(members, list) or member not in cast(list[Any], members):
+            failures.append(f"{pid}: obligation {oid}: {member} is not in {rel} {selector}")
+
+
 def check(root: Path, law_root: Path | None = None) -> list[str]:
     failures: list[str] = []
     # INDEX entry paths are relative to the package directory; SHA256SUMS paths to the root.
@@ -118,6 +182,7 @@ def check(root: Path, law_root: Path | None = None) -> list[str]:
             failures.append(f"{pid}: class differs between file and INDEX")
         if profile.get("status") != entry.get("status"):
             failures.append(f"{pid}: status differs between file and INDEX")
+        _check_profile_law(pid, profile, law_root, failures)
         members = cast(list[Mapping[str, Any]], entry.get("membership") or [])
         file_members = [str(m) for m in cast(list[Any], profile.get("membership") or [])]
         if [str(m["id"]) for m in members] != file_members:

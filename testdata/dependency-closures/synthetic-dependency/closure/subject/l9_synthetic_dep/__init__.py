@@ -1,0 +1,1 @@
+"""Synthetic test subject package."""

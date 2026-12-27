@@ -1,0 +1,7 @@
+owner: l9-conformance (SYNTHETIC test catalog; never shipped)
+profiles:
+- digest: sha256:6853987bbc3465ac35b0557eabffbb07512d5cf3e625fe00f9aa532ca8a52910
+  id: l9.fixture-profile/synthetic-dependency-core@0
+  path: catalog/fixture-profile-synthetic-dependency-core-0.yaml
+  status: candidate
+schema: l9-conformance/profile-catalog@1

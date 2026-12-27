@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+- Dependency qualification (issue #13, ADR-002, campaign COG-SEMANTIC-REBIRTH-01 lane CONF). No
+  release is cut by this change.
+  - Successor closure `l9.conformance-closure/v2`: a closed field set and an explicit
+    `subject` of kind `dependency`, bound by `l9-conformance/source-subject-manifest@0` (bound
+    source on the import path). It carries no node artifact and no driver factory; either one, a
+    Gate action in the fixture IR, or an unknown field refuses. `l9.conformance-closure/v1` and
+    every node run are read exactly as before.
+  - Suite binding `local-call/v2`: the bound suite is one case table
+    (`l9_local_call_cases.json`), executed by the runner's own packaged executor
+    (`l9_conformance/local_call/test_l9_local_call.py`) in a fresh process per case. Cases have
+    setup steps, calls, `$from` and `$observed` across steps, and assertions over typed result
+    values. A raised exception or a result that is not plain JSON data is `error`; an unresolved
+    case is never called.
+  - Profile coverage, on every run: an obligation a bound profile carries must be governed by a
+    conformance IR obligation of the same verification class, or the run refuses. For a
+    dependency closure a profile that pins product fixture sets must pin exactly the set the
+    closure declares (`fixture_case_sets`).
+  - Successor receipt `l9-conformance/conformance-receipt@3`
+    (`schemas/conformance-receipt-3.schema.json`), emitted only for a v2 closure:
+    `exact_subject_ref.subject`, `governing_coordinates.suite_executor` and `profile_coverage`.
+    Its birth gate is not passable when the bound profiles declare no obligation. @1 and @2 bytes
+    are unchanged. `--qualify` refuses for a dependency subject (no qualifier is defined).
+  - Catalog: draft `l9.fixture-profile/core@2` (`status: candidate`, not admitted, not in the
+    Quantum-L9/.github ledger) with two obligations that cite `semantics/product_kinds.yaml`,
+    three recorded Unknowns and an empty `product_fixture_sets`. `core@1` is byte-identical.
+    `scripts/check_catalog.py` traces such obligations to pinned law files (`--law-root`).
+  - Test data: the synthetic golden closure `testdata/dependency-closures/synthetic-dependency`
+    (`tests/dependency_closure_golden.py --write`).
+
 ## 0.3.1 - 2026-12-11
 
 - Runner version (STN-L6, released here by STN-L7): `RUNNER_VERSION` is the package version

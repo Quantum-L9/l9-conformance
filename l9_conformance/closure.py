@@ -25,6 +25,13 @@ suite file set, node artifact, ruling-D5 harness binding):
   outside the harness root, sorted and unique, each with a raw-byte sha256) are handed to
   the harness binding, which must hold each at exactly the closure's digest.
 
+Successor ``l9.conformance-closure/v2`` (ADR-002) carries a subject that is not a node: a
+``subject`` block of kind ``dependency`` (a digest-bound source subject manifest), the suite
+binding ``local-call/v2`` (one bound case table, executed by this runner's own in-process
+executor) and the product fixture-case sets it was lowered from. It carries no node artifact
+and no driver factory; either one, a Gate action in its fixture IR, or a field outside the
+closed v2 set refuses. ``l9.conformance-closure/v1`` is read exactly as before.
+
 Nothing here admits, authorizes or reconciles: an unknown schema, status or field refuses.
 """
 
@@ -37,7 +44,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Final, cast
 
-from l9_conformance import harness, ir, ir_v1
+from l9_conformance import harness, ir, ir_v1, node_artifact
 from l9_conformance.digests import sha256_bytes, sha256_file
 
 CLOSURE_SCHEMA: Final = "l9.conformance-closure/v1"
@@ -55,6 +62,72 @@ FIXTURE_IR_SCHEMAS: Final[frozenset[str]] = frozenset({FIXTURE_IR_SCHEMA, FIXTUR
 IDEMPOTENCY_KEY: Final = "idempotency_key"
 _FIXTURE_IR_BINDING_KEY: Final = "fixture_ir"
 SUITE_BINDING: Final = "pytest/v2"
+# Successor closure (ADR-002): a subject that is not a node. v1 stays node-only, unchanged.
+CLOSURE_SCHEMA_V2: Final = "l9.conformance-closure/v2"
+LOCAL_CALL_BINDING: Final = ir_v1.LOCAL_CALL_LAYOUT
+LOCAL_CALL_CONVENTION: Final = "single_mapping_argument"
+SUBJECT_NODE: Final = "node"
+SUBJECT_DEPENDENCY: Final = "dependency"
+_V2_KEYS: Final = frozenset(
+    {
+        "schema",
+        "product_ref",
+        "ir",
+        "ir_digest",
+        "fixture_ir",
+        "fixture_ir_digest",
+        "suite_dir",
+        "suite_files",
+        "suite_binding",
+        "source_revision",
+        "profile_refs",
+        "authority_revision",
+        "authority_status",
+        "schema_binding",
+        "product_manifest_closure_digest",
+        "compiler",
+        "subject",
+        "fixture_case_sets",
+    }
+)
+# Node and Gate evidence a v1 closure carries; never evidence about a dependency subject.
+_NODE_ONLY_KEYS: Final = (
+    "artifact_dir",
+    "artifact_manifest",
+    "artifact_manifest_digest",
+    "driver_factory",
+)
+_SUBJECT_KEYS: Final = frozenset({"kind", "dir", "manifest", "manifest_digest"})
+_SET_REQUIRED: Final = ("profile_ref", "fixture_case_ref", "fixture_case_digest")
+# The compiler's per-set record (its ADR-0008) may carry these too; they are not read here.
+_SET_KEYS: Final = frozenset(
+    {
+        *_SET_REQUIRED,
+        "conformance_class",
+        "case_ids",
+        "law_refs",
+        "profile_digest",
+        "profile_owner_repository",
+        "profile_owner_revision",
+        "authority_status",
+    }
+)
+_TABLE_KEYS: Final = frozenset(
+    {"binding", "call_convention", "product_ref", "closure_digest", "surfaces", "cases"}
+)
+_CASE_KEYS: Final = frozenset(
+    {"id", "disposition", "blocked_by", "source_law_refs", "setup", "calls", "assertions"}
+)
+_STEP_KEYS: Final = frozenset({"id", "surface", "request"})
+_SETUP_STEP_KEYS: Final = _STEP_KEYS | {"precondition"}
+_ASSERTION_KEYS: Final = frozenset({"id", "law_ref", "step", "path", "predicate", "operand"})
+_PRESENCE_PREDICATES: Final = frozenset({"is_present", "is_absent", "is_null"})
+_RELATIONAL_PREDICATES: Final = frozenset({"equals", "not_equals", "greater_than", "less_than"})
+_PREDICATES: Final = _PRESENCE_PREDICATES | _RELATIONAL_PREDICATES | {"includes", "excludes"}
+_IN_PROCESS_ONLY: Final = (
+    "local-call/v2 carries in-process calls only: no Gate action, invocation context, "
+    "harness control or observation"
+)
 # authority_status -> admitted. Only values this runner can interpret; any other refuses.
 AUTHORITY_STATUS: Final[Mapping[str, bool]] = {"candidate_not_admitted": False}
 
@@ -87,6 +160,15 @@ class DriverFactory:
 
 
 @dataclass(frozen=True)
+class FixtureCaseSet:
+    """A product fixture-case document a v2 closure was lowered from, bound by raw digest."""
+
+    profile_ref: str
+    ref: str
+    digest: str
+
+
+@dataclass(frozen=True)
 class Closure:
     path: Path
     digest: str  # raw bytes of closure.json
@@ -101,7 +183,7 @@ class Closure:
     artifact_manifest_path: Path
     artifact_manifest_digest: str
     source_revision: str
-    driver: DriverFactory
+    driver: DriverFactory | None  # None exactly for a dependency subject (v2)
     profile_refs: tuple[str, ...]
     authority_revision: str
     authority_status: str
@@ -109,6 +191,12 @@ class Closure:
     schema_sources: tuple[ir.RefDigest, ...]
     fixture_ir_schema_ref: str  # schema_binding.schemas.fixture_ir.ref
     compiler: Mapping[str, str]
+    schema: str = CLOSURE_SCHEMA
+    # v2: the subject is stated, never inferred from which fields are present. For a
+    # dependency, artifact_dir / artifact_manifest_* hold its source subject and manifest.
+    subject_kind: str = SUBJECT_NODE
+    suite_binding: str = SUITE_BINDING
+    fixture_case_sets: tuple[FixtureCaseSet, ...] = ()
 
 
 def _mapping(value: Any, where: str) -> Mapping[str, Any]:
@@ -274,8 +362,13 @@ def _fixture_ir_binding(document: Mapping[str, Any]) -> str:
 def load(closure_path: Path) -> Closure:
     """Parse and structurally verify ``closure.json``; file bytes are checked later."""
     document = _mapping(_json(closure_path, _CLOSURE), _CLOSURE)
+    if document.get("schema") == CLOSURE_SCHEMA_V2:
+        return _load_v2(closure_path, document)
     if document.get("schema") != CLOSURE_SCHEMA:
-        raise ClosureRefused(f"closure.schema {document.get('schema')!r} is not {CLOSURE_SCHEMA}")
+        raise ClosureRefused(
+            f"closure.schema {document.get('schema')!r} is not {CLOSURE_SCHEMA} "
+            f"or {CLOSURE_SCHEMA_V2}"
+        )
     if _str(document, "suite_binding", _CLOSURE) != SUITE_BINDING:
         raise ClosureRefused(f"closure.suite_binding is not {SUITE_BINDING}")
     status = _str(document, "authority_status", _CLOSURE)
@@ -314,6 +407,101 @@ def load(closure_path: Path) -> Closure:
             "name": _str(compiler, "name", _COMPILER),
             "version": _str(compiler, "version", _COMPILER),
         },
+    )
+
+
+def _fixture_case_sets(
+    document: Mapping[str, Any], profile_refs: tuple[str, ...]
+) -> tuple[FixtureCaseSet, ...]:
+    where = "closure.fixture_case_sets"
+    sets: list[FixtureCaseSet] = []
+    for i, raw in enumerate(_list(document.get("fixture_case_sets"), where)):
+        entry_where = f"{where}[{i}]"
+        entry = _mapping(raw, entry_where)
+        unknown = sorted(set(entry) - _SET_KEYS)
+        if unknown:
+            raise ClosureRefused(f"{entry_where}: unknown fields {unknown}")
+        profile_ref = _str(entry, "profile_ref", entry_where)
+        if profile_ref not in profile_refs:
+            raise ClosureRefused(f"{entry_where}.profile_ref is not one of closure.profile_refs")
+        if profile_ref in {s.profile_ref for s in sets}:
+            raise ClosureRefused(f"{entry_where}.profile_ref {profile_ref!r} is bound twice")
+        sets.append(
+            FixtureCaseSet(
+                profile_ref=profile_ref,
+                ref=_str(entry, "fixture_case_ref", entry_where),
+                digest=_digest(entry, "fixture_case_digest", entry_where),
+            )
+        )
+    return tuple(sets)
+
+
+def _load_v2(closure_path: Path, document: Mapping[str, Any]) -> Closure:
+    """``l9.conformance-closure/v2``: a closed field set and an explicit, non-node subject."""
+    for key in _NODE_ONLY_KEYS:
+        if key in document:
+            raise ClosureRefused(
+                f"closure.{key}: Node artifact and Gate driver evidence is not evidence about "
+                f"a {SUBJECT_DEPENDENCY} subject ({CLOSURE_SCHEMA_V2} carries neither)"
+            )
+    unknown = sorted(set(document) - _V2_KEYS)
+    if unknown:
+        raise ClosureRefused(f"closure: unknown fields {unknown} in {CLOSURE_SCHEMA_V2}")
+    if _str(document, "suite_binding", _CLOSURE) != LOCAL_CALL_BINDING:
+        raise ClosureRefused(
+            f"closure.suite_binding is not {LOCAL_CALL_BINDING} ({CLOSURE_SCHEMA_V2})"
+        )
+    status = _str(document, "authority_status", _CLOSURE)
+    if status not in AUTHORITY_STATUS:
+        raise ClosureRefused(f"closure.authority_status {status!r} is not interpretable")
+    where = "closure.subject"
+    subject = _mapping(document.get("subject"), where)
+    unknown = sorted(set(subject) - _SUBJECT_KEYS)
+    if unknown:
+        raise ClosureRefused(f"{where}: unknown fields {unknown}")
+    if _str(subject, "kind", where) != SUBJECT_DEPENDENCY:
+        raise ClosureRefused(
+            f"{where}.kind {subject.get('kind')!r} is not {SUBJECT_DEPENDENCY}; "
+            f"a node is bound by {CLOSURE_SCHEMA}"
+        )
+    compiler = _mapping(document.get("compiler"), _COMPILER)
+    base = closure_path.parent
+    profile_refs = _profile_refs(document)
+
+    def path(key: str) -> Path:
+        return _inside(base, _str(document, key, _CLOSURE), f"closure.{key}")
+
+    return Closure(
+        path=closure_path,
+        digest=sha256_file(closure_path),
+        product_ref=_str(document, "product_ref", _CLOSURE),
+        ir_path=path("ir"),
+        ir_digest=_digest(document, "ir_digest", _CLOSURE),
+        fixture_ir_path=path("fixture_ir"),
+        fixture_ir_digest=_digest(document, "fixture_ir_digest", _CLOSURE),
+        suite_dir=path("suite_dir"),
+        suite_files=_suite_files(document),
+        artifact_dir=_inside(base, _str(subject, "dir", where), f"{where}.dir"),
+        artifact_manifest_path=_inside(base, _str(subject, "manifest", where), f"{where}.manifest"),
+        artifact_manifest_digest=_digest(subject, "manifest_digest", where),
+        source_revision=_str(document, "source_revision", _CLOSURE),
+        driver=None,
+        profile_refs=profile_refs,
+        authority_revision=_str(document, "authority_revision", _CLOSURE),
+        authority_status=status,
+        product_manifest_closure_digest=_digest(
+            document, "product_manifest_closure_digest", _CLOSURE
+        ),
+        schema_sources=_schema_sources(document, status),
+        fixture_ir_schema_ref=_fixture_ir_binding(document),
+        compiler={
+            "name": _str(compiler, "name", _COMPILER),
+            "version": _str(compiler, "version", _COMPILER),
+        },
+        schema=CLOSURE_SCHEMA_V2,
+        subject_kind=SUBJECT_DEPENDENCY,
+        suite_binding=LOCAL_CALL_BINDING,
+        fixture_case_sets=_fixture_case_sets(document, profile_refs),
     )
 
 
@@ -447,6 +635,11 @@ def check_suite_table(closure: Closure) -> None:
         _str(_mapping(c, f"case table cases[{i}]"), "id", f"case table cases[{i}]")
         for i, c in enumerate(_list(table.get("cases"), "case table cases"))
     }
+    _check_planned_cases(closure, declared)
+
+
+def _check_planned_cases(closure: Closure, declared: set[str]) -> None:
+    """Every case the IR plans to execute is a case the bound table declares."""
     document = _mapping(_json(closure.ir_path, "conformance IR"), "conformance IR")
     for i, raw in enumerate(_list(document.get("obligations"), "ir.obligations")):
         plan = _mapping(raw, f"ir.obligations[{i}]").get("execution_plan")
@@ -468,18 +661,21 @@ def check_source_revision(closure: Closure, supplied: str | None) -> None:
 
 
 def suite_binding(closure: Closure) -> ir_v1.SuiteBinding:
-    """The closure's pytest/v2 suite as the runner's v1 suite binding (same checks apply)."""
+    """The closure's suite as the runner's v1 suite binding (same checks apply): the pytest/v2
+    rendering, or for a v2 closure the one-file local-call/v2 case table."""
     names = {f.path for f in closure.suite_files}
-    if names != set(ir_v1.PYTEST_V2_FILES):
+    local = closure.suite_binding == LOCAL_CALL_BINDING
+    expected = ir_v1.LOCAL_CALL_FILES if local else ir_v1.PYTEST_V2_FILES
+    if names != set(expected):
         raise ClosureRefused(
-            f"closure suite_files must be exactly {sorted(ir_v1.PYTEST_V2_FILES)}, "
-            f"got {sorted(names)}"
+            f"closure suite_files must be exactly {sorted(expected)}, got {sorted(names)}"
         )
     return ir_v1.SuiteBinding(
         files=closure.suite_files,
         ir_ref=ir_v1.SCHEMA,
         fixture_ir_ref=fixture_ir_schema(closure),
         canonical_admitted=AUTHORITY_STATUS[closure.authority_status],
+        layout=closure.suite_binding,
     )
 
 
@@ -488,6 +684,8 @@ def harness_request(closure: Closure, product_root: Path) -> harness.HarnessRequ
     if not product_root.is_dir():
         raise ClosureRefused(f"product root {product_root} is not a directory")
     driver = closure.driver
+    if driver is None:
+        raise ClosureRefused(f"a {closure.subject_kind} closure binds no driver harness")
     root_dir = _inside(product_root, driver.harness_root, "driver_factory.harness_root")
     for part in PurePosixPath(driver.harness_root).parents:
         if (product_root / part).is_symlink():
@@ -514,15 +712,18 @@ def harness_request(closure: Closure, product_root: Path) -> harness.HarnessRequ
 def check_driver(closure: Closure, binding: harness.HarnessBinding) -> None:
     """The D5 binding must hold the driver module, and every data file the closure names,
     at exactly the closure's digest."""
+    driver = closure.driver
+    if driver is None:
+        raise ClosureRefused(f"a {closure.subject_kind} closure binds no driver harness")
     bound = {f["path"]: f["sha256"] for f in binding.files}
-    actual = bound.get(closure.driver.module_path)
+    actual = bound.get(driver.module_path)
     if actual is None:
-        raise ClosureRefused(f"driver module {closure.driver.module_path} is not in the harness")
-    if actual != closure.driver.digest:
+        raise ClosureRefused(f"driver module {driver.module_path} is not in the harness")
+    if actual != driver.digest:
         raise ClosureRefused(
-            f"driver module digest mismatch: bound {closure.driver.digest}, actual {actual}"
+            f"driver module digest mismatch: bound {driver.digest}, actual {actual}"
         )
-    for data_file in closure.driver.data_files:
+    for data_file in driver.data_files:
         actual = bound.get(data_file.path)
         if actual is None:
             raise ClosureRefused(f"driver data file {data_file.path} is not in the harness")
@@ -536,10 +737,226 @@ def check_driver(closure: Closure, binding: harness.HarnessBinding) -> None:
 def coordinates(closure: Closure) -> dict[str, Any]:
     """The receipt's ``governing_coordinates.conformance_closure`` block."""
     return {
-        "schema": CLOSURE_SCHEMA,
+        "schema": closure.schema,
         "digest": closure.digest,
-        "suite_binding": SUITE_BINDING,
+        "suite_binding": closure.suite_binding,
         "authority_status": closure.authority_status,
         "product_manifest_closure_digest": closure.product_manifest_closure_digest,
         "compiler": dict(closure.compiler),
     }
+
+
+# ── local-call/v2 and the dependency subject (ADR-002) ───────────────────────
+# The case table is data. Every rule below is checked before the runner's executor reads it,
+# so nothing the table names reaches a subprocess unless it has this exact shape.
+
+
+def _closed(mapping: Mapping[str, Any], allowed: frozenset[str], where: str) -> None:
+    unknown = sorted(set(mapping) - allowed)
+    if unknown:
+        raise ClosureRefused(f"{where}: unknown fields {unknown}; {_IN_PROCESS_ONLY}")
+
+
+def _references(value: Any) -> list[tuple[str, Any]]:
+    """Every ``{"$name": ...}`` single-key mapping anywhere inside ``value``."""
+    found: list[tuple[str, Any]] = []
+    if isinstance(value, Mapping):
+        mapping = cast(Mapping[str, Any], value)
+        keys = list(mapping)
+        if len(keys) == 1 and keys[0].startswith("$"):
+            found.append((keys[0], mapping[keys[0]]))
+        else:
+            for child in mapping.values():
+                found.extend(_references(child))
+    elif isinstance(value, list):
+        for child in cast(list[Any], value):
+            found.extend(_references(child))
+    return found
+
+
+def _step_ref(ref: Any, known: list[str], where: str) -> tuple[str, str]:
+    """``{"step": <known step id>, "path": <dotted path>}`` exactly."""
+    mapping = _mapping(ref, where)
+    step, path = mapping.get("step"), mapping.get("path")
+    if set(mapping) != {"step", "path"} or not isinstance(step, str) or not isinstance(path, str):
+        raise ClosureRefused(f"{where}: expected exactly {{step, path}} strings")
+    if step not in known:
+        raise ClosureRefused(f"{where}: step {step!r} is not an earlier step of the case")
+    return step, path
+
+
+def _table_step(
+    raw: Any, where: str, surfaces: Mapping[str, str], earlier: list[str], *, setup: bool
+) -> str:
+    step = _mapping(raw, where)
+    _closed(step, _SETUP_STEP_KEYS if setup else _STEP_KEYS, where)
+    step_id = _str(step, "id", where)
+    if step_id in earlier:
+        raise ClosureRefused(f"{where}.id {step_id!r} is used twice in the case")
+    if _str(step, "surface", where) not in surfaces:
+        raise ClosureRefused(f"{where}.surface {step['surface']!r} is not a bound surface")
+    for name, ref in _references(_mapping(step.get("request"), f"{where}.request")):
+        if name != "$from":
+            raise ClosureRefused(f"{where}.request: {name} is not a request reference")
+        _step_ref(ref, earlier, f"{where}.request $from")
+    if "precondition" in step:
+        precondition = _mapping(step["precondition"], f"{where}.precondition")
+        for path, literal in precondition.items():
+            if isinstance(literal, Mapping) or _references(literal):
+                raise ClosureRefused(f"{where}.precondition[{path!r}]: expected a literal")
+    return step_id
+
+
+def _table_assertion(
+    raw: Any, where: str, steps: list[str], case_laws: list[str], seen: set[str]
+) -> None:
+    assertion = _mapping(raw, where)
+    _closed(assertion, _ASSERTION_KEYS, where)
+    assertion_id = _str(assertion, "id", where)
+    if assertion_id in seen:
+        raise ClosureRefused(f"{where}.id {assertion_id!r} is used twice in the case")
+    seen.add(assertion_id)
+    if _str(assertion, "law_ref", where) not in case_laws:
+        raise ClosureRefused(f"{where}.law_ref is not one of the case's source_law_refs")
+    step, path = _str(assertion, "step", where), assertion.get("path")
+    if step not in steps:
+        raise ClosureRefused(f"{where}.step {step!r} is not a step of the case")
+    if not isinstance(path, str):
+        raise ClosureRefused(f"{where}.path: expected a dotted path string")
+    predicate = assertion.get("predicate")
+    if predicate not in _PREDICATES:
+        raise ClosureRefused(
+            f"{where}.predicate {predicate!r} is not one of {sorted(_PREDICATES)}; a case "
+            "that needs another predicate is unresolved, never executable"
+        )
+    if (predicate in _PRESENCE_PREDICATES) == ("operand" in assertion):
+        takes = "no" if predicate in _PRESENCE_PREDICATES else "an"
+        raise ClosureRefused(f"{where}: {predicate} takes {takes} operand")
+    operand = assertion.get("operand")
+    if not _references(operand):
+        return
+    if not isinstance(operand, Mapping) or list(cast(Mapping[str, Any], operand)) != ["$observed"]:
+        raise ClosureRefused(f"{where}.operand: a reference is exactly {{$observed: ...}}")
+    if predicate not in _RELATIONAL_PREDICATES:
+        raise ClosureRefused(f"{where}: $observed is allowed only in a relational predicate")
+    observed = _step_ref(
+        cast(Mapping[str, Any], operand)["$observed"], steps, f"{where}.operand $observed"
+    )
+    if observed == (step, path):
+        raise ClosureRefused(f"{where}: $observed names the assertion's own target value")
+
+
+def _table_case(raw: Any, where: str, surfaces: Mapping[str, str], laws: set[str]) -> str:
+    case = _mapping(raw, where)
+    _closed(case, _CASE_KEYS, where)
+    case_id = _str(case, "id", where)
+    case_laws = [str(r) for r in _list(case.get("source_law_refs"), f"{where}.source_law_refs")]
+    unknown_laws = sorted(set(case_laws) - laws)
+    if not case_laws or unknown_laws:
+        raise ClosureRefused(
+            f"{where}.source_law_refs must be non-empty laws of the fixture IR law_index "
+            f"(not in the index: {unknown_laws})"
+        )
+    disposition = case.get("disposition")
+    if disposition == "unresolved":
+        blocked = _list(case.get("blocked_by"), f"{where}.blocked_by")
+        if not blocked or not all(isinstance(b, str) and b for b in blocked):
+            raise ClosureRefused(f"{where}.blocked_by: an unresolved case names why")
+        return case_id
+    if disposition != "executable" or "blocked_by" in case:
+        raise ClosureRefused(f"{where}.disposition is not executable or unresolved")
+    steps: list[str] = []
+    for i, raw_step in enumerate(_list(case.get("setup"), f"{where}.setup")):
+        steps.append(_table_step(raw_step, f"{where}.setup[{i}]", surfaces, steps, setup=True))
+    calls = _list(case.get("calls"), f"{where}.calls")
+    for i, raw_step in enumerate(calls):
+        steps.append(_table_step(raw_step, f"{where}.calls[{i}]", surfaces, steps, setup=False))
+    assertions = _list(case.get("assertions"), f"{where}.assertions")
+    if not calls or not assertions:
+        raise ClosureRefused(f"{where}: an executable case has at least one call and assertion")
+    seen: set[str] = set()
+    for i, raw_assertion in enumerate(assertions):
+        _table_assertion(raw_assertion, f"{where}.assertions[{i}]", steps, case_laws, seen)
+    return case_id
+
+
+def _local_call_table(closure: Closure) -> Mapping[str, Any]:
+    path = closure.suite_dir / ir_v1.LOCAL_CALL_CASES_FILE
+    return _mapping(_json(path, "local-call case table"), "case table")
+
+
+def _table_surfaces(table: Mapping[str, Any]) -> dict[str, str]:
+    surfaces: dict[str, str] = {}
+    for surface, target in _mapping(table.get("surfaces"), "case table surfaces").items():
+        if not isinstance(target, str) or not _DRIVER_SPEC.fullmatch(target):
+            raise ClosureRefused(f"case table surfaces[{surface!r}] is not module:callable")
+        surfaces[surface] = target
+    if not surfaces:
+        raise ClosureRefused("case table surfaces: must bind at least one surface")
+    return surfaces
+
+
+def check_local_call_table(closure: Closure) -> None:
+    """The bound ``local-call/v2`` case table (bytes verified by the runner): closed shape,
+    this product and closure, every law a law of the fixture IR, and every case the IR plans
+    a case of the table."""
+    table = _local_call_table(closure)
+    _closed(table, _TABLE_KEYS, "case table")
+    if table.get("binding") != LOCAL_CALL_BINDING:
+        raise ClosureRefused(f"suite case table binding is not {LOCAL_CALL_BINDING}")
+    if table.get("call_convention") != LOCAL_CALL_CONVENTION:
+        raise ClosureRefused(f"case table call_convention is not {LOCAL_CALL_CONVENTION}")
+    if table.get("product_ref") != closure.product_ref:
+        raise ClosureRefused("suite case table product_ref is not the closure product")
+    if table.get("closure_digest") != closure.product_manifest_closure_digest:
+        raise ClosureRefused("suite case table closure_digest is not the closure's")
+    surfaces = _table_surfaces(table)
+    laws = set(law_index(closure))
+    declared: set[str] = set()
+    for i, raw in enumerate(_list(table.get("cases"), "case table cases")):
+        case_id = _table_case(raw, f"case table cases[{i}]", surfaces, laws)
+        if case_id in declared:
+            raise ClosureRefused(f"case table cases[{i}].id {case_id!r} is declared twice")
+        declared.add(case_id)
+    if not declared:
+        raise ClosureRefused("case table cases: must not be empty")
+    _check_planned_cases(closure, declared)
+
+
+def check_no_gate_surface(closure: Closure) -> None:
+    """A dependency declares no Gate action (Quantum-L9/.github product_kinds.yaml
+    kinds.dependency.forbidden: implicit_gate_registration): a fixture IR that declares one is
+    Gate evidence and refuses."""
+    document = _mapping(_json(closure.fixture_ir_path, "fixture IR"), "fixture IR")
+    surface = document.get("interface_surface")
+    if surface is None:
+        return
+    actions = _mapping(surface, "fixture IR interface_surface").get("actions")
+    if actions is not None and _list(actions, "fixture IR interface_surface.actions"):
+        raise ClosureRefused(
+            f"fixture IR interface_surface.actions declares Gate actions for a "
+            f"{SUBJECT_DEPENDENCY} subject"
+        )
+
+
+def check_dependency_subject(closure: Closure, artifact: node_artifact.NodeArtifact) -> None:
+    """The verified subject of a v2 closure is a source subject at the closure's revision,
+    and every surface the case table binds is a callable of one of its packages."""
+    if artifact.manifest_schema != node_artifact.SOURCE_SUBJECT_SCHEMA:
+        raise ClosureRefused(
+            f"subject manifest {artifact.manifest_schema} is not "
+            f"{node_artifact.SOURCE_SUBJECT_SCHEMA}: a {SUBJECT_DEPENDENCY} subject is bound "
+            "source, never a node artifact"
+        )
+    if artifact.source_revision != closure.source_revision:
+        raise ClosureRefused(
+            f"subject manifest source_revision {artifact.source_revision} is not the "
+            f"closure's {closure.source_revision}"
+        )
+    for surface, target in _table_surfaces(_local_call_table(closure)).items():
+        package = target.partition(":")[0].split(".")[0]
+        if package not in artifact.packages:
+            raise ClosureRefused(
+                f"case table surfaces[{surface!r}] {target} is outside the bound subject "
+                f"packages {sorted(artifact.packages)}"
+            )

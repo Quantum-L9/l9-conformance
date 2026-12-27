@@ -11,6 +11,18 @@ profiles:
       - id: l9.fixture/semantic-subsystem-requires-core@1
         path: catalog/fixtures/semantic-subsystem-requires-core.yaml
         digest: sha256:17146b0bf953145ad66e93c3f404eaebbfc2b3fb652ce874b4dbc5a5dcb388bb
+  # Draft successor of core@1 (ADR-002, issue #13): a candidate, not in the Quantum-L9/.github
+  # admitted_profiles ledger. core@1 above is unchanged.
+  - id: l9.fixture-profile/core@2
+    status: candidate
+    lifecycle_stage: candidate
+    conformance_class: core
+    path: catalog/fixture-profile-core-2.yaml
+    digest: sha256:7247bff58a448e1c05b120812f56060dfb44f97645956bb8b46a5be5b4218725
+    membership:
+      - id: l9.fixture/semantic-subsystem-requires-core@1
+        path: catalog/fixtures/semantic-subsystem-requires-core.yaml
+        digest: sha256:17146b0bf953145ad66e93c3f404eaebbfc2b3fb652ce874b4dbc5a5dcb388bb
   - id: l9.fixture-profile/authoritative-state-core@1
     status: candidate
     lifecycle_stage: candidate

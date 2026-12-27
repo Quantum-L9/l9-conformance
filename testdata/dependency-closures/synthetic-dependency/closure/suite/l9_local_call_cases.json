@@ -1,0 +1,151 @@
+{
+ "binding": "local-call/v2",
+ "call_convention": "single_mapping_argument",
+ "cases": [
+  {
+   "assertions": [
+    {
+     "id": "outcome",
+     "law_ref": "SYN-COUNT-001",
+     "operand": "ok",
+     "path": "outcome",
+     "predicate": "equals",
+     "step": "call"
+    },
+    {
+     "id": "words",
+     "law_ref": "SYN-COUNT-001",
+     "operand": 3,
+     "path": "words",
+     "predicate": "equals",
+     "step": "call"
+    },
+    {
+     "id": "no_reason",
+     "law_ref": "SYN-COUNT-001",
+     "path": "reason",
+     "predicate": "is_absent",
+     "step": "call"
+    }
+   ],
+   "calls": [
+    {
+     "id": "call",
+     "request": {
+      "text": "  Alpha beta\tGAMMA "
+     },
+     "surface": "summarize"
+    }
+   ],
+   "disposition": "executable",
+   "id": "summarize.counts_words",
+   "setup": [],
+   "source_law_refs": [
+    "SYN-COUNT-001"
+   ]
+  },
+  {
+   "assertions": [
+    {
+     "id": "unchanged",
+     "law_ref": "SYN-IDEMP-001",
+     "operand": {
+      "$observed": {
+       "path": "normalized",
+       "step": "first"
+      }
+     },
+     "path": "normalized",
+     "predicate": "equals",
+     "step": "second"
+    },
+    {
+     "id": "literal",
+     "law_ref": "SYN-IDEMP-001",
+     "operand": "alpha beta gamma",
+     "path": "normalized",
+     "predicate": "equals",
+     "step": "second"
+    }
+   ],
+   "calls": [
+    {
+     "id": "second",
+     "request": {
+      "text": {
+       "$from": {
+        "path": "normalized",
+        "step": "first"
+       }
+      }
+     },
+     "surface": "summarize"
+    }
+   ],
+   "disposition": "executable",
+   "id": "summarize.normalizing_twice_changes_nothing",
+   "setup": [
+    {
+     "id": "first",
+     "precondition": {
+      "outcome": "ok"
+     },
+     "request": {
+      "text": "  Alpha beta\tGAMMA "
+     },
+     "surface": "summarize"
+    }
+   ],
+   "source_law_refs": [
+    "SYN-IDEMP-001"
+   ]
+  },
+  {
+   "assertions": [
+    {
+     "id": "rejected",
+     "law_ref": "SYN-REJECT-001",
+     "operand": "rejected",
+     "path": "outcome",
+     "predicate": "equals",
+     "step": "call"
+    },
+    {
+     "id": "reason",
+     "law_ref": "SYN-REJECT-001",
+     "operand": "text_missing",
+     "path": "reason",
+     "predicate": "equals",
+     "step": "call"
+    },
+    {
+     "id": "no_count",
+     "law_ref": "SYN-REJECT-001",
+     "path": "words",
+     "predicate": "is_absent",
+     "step": "call"
+    }
+   ],
+   "calls": [
+    {
+     "id": "call",
+     "request": {
+      "note": "no text here"
+     },
+     "surface": "summarize"
+    }
+   ],
+   "disposition": "executable",
+   "id": "summarize.rejects_a_request_without_text",
+   "setup": [],
+   "source_law_refs": [
+    "SYN-REJECT-001"
+   ]
+  }
+ ],
+ "closure_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+ "product_ref": "l9.synthetic-dependency",
+ "surfaces": {
+  "summarize": "l9_synthetic_dep.api:summarize"
+ }
+}

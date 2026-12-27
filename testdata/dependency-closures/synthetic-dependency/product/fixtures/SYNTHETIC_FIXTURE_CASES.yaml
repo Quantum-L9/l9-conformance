@@ -1,0 +1,10 @@
+# SYNTHETIC product fixture document (test data; not a product, not law).
+schema: l9-conformance/synthetic-product-fixtures@0
+ref: urn:l9:synthetic-dependency:fixtures:Summarize:1.0
+cases:
+  - id: summarize.counts_words
+    law_refs: [SYN-COUNT-001]
+  - id: summarize.normalizing_twice_changes_nothing
+    law_refs: [SYN-IDEMP-001]
+  - id: summarize.rejects_a_request_without_text
+    law_refs: [SYN-REJECT-001]

@@ -1,0 +1,10 @@
+files:
+- path: l9_synthetic_dep/__init__.py
+  sha256: sha256:5ec209836040d28d76a89dd2afd4062faa0cad190caad750d951dbe0d3ad7809
+- path: l9_synthetic_dep/api.py
+  sha256: sha256:21df09fca28dd2d39b24f7fb86f8fb585c4f95e51c95a5d30fa42fb255d8f84e
+packages:
+- l9_synthetic_dep
+schema: l9-conformance/source-subject-manifest@0
+source_path: src
+source_revision: synthetic/l9-synthetic-dependency@0000000000000000000000000000000000000000
