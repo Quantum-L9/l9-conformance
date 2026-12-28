@@ -240,6 +240,7 @@ class Spec:
     witnesses: str = WITNESSES
     index: Mutate = _none
     profile_ref: str = PROFILE  # what the IR names as its profile
+    fixture_ir: str = "l9.fixture-ir/v1"
     drop_obligation: str | None = None  # a law whose IR obligation is left out
     closure: Mutate = _none  # last: closure.json itself
     ports: list[str] = field(default_factory=lambda: ["urn:l9:synthetic-app:port:ledger:1.0"])
@@ -276,13 +277,15 @@ def _finish(
         "compilation_profile_ref": "l9.compilation/product-build@1",
     }
     fixture_ir: Doc = {
-        "schema": "l9.fixture-ir/v1",
+        "schema": spec.fixture_ir,
         "subject": {"product_ref": package.product, "closure_digest": CLOSURE_DIGEST},
         "authority": {**authority_block, "stage": "fixtures"},
         "interface_surface": {"actions": []},
         "law_index": laws,
         "provenance": {"closure_digest": CLOSURE_DIGEST},
     }
+    if spec.fixture_ir != "l9.fixture-ir/v1":
+        fixture_ir["fixture_cases"] = []  # v2 requires the list
     write(out / "fixture-ir.json", _json(fixture_ir))
     obligations: list[Doc] = []
     for law in laws:
@@ -370,7 +373,7 @@ def _finish(
                 key: {"ref": ref, "digest": RELEASE.schemas[ref]}
                 for key, ref in (
                     ("conformance_ir", "l9.conformance-ir/v1"),
-                    ("fixture_ir", "l9.fixture-ir/v1"),
+                    ("fixture_ir", spec.fixture_ir),
                 )
             },
         },

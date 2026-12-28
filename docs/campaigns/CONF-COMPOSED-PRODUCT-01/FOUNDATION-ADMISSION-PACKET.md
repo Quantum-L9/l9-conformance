@@ -45,7 +45,9 @@ four authoritative-state profiles were admitted the same way.
 
 ## Needed from the product (Advertising-Bot, l9-wip #58)
 
-The check above used a scratch copy of the topology with these three additions:
+The check above used a scratch copy of the topology, compiled to
+[birth-requirements.json](birth-requirements.json), the input `ops/admit-profiles.py` reads. It had these three
+additions:
 
 - `conformance.profile_refs: ['l9.fixture-profile/core@2']`;
 - a decision record under `unknowns.non_material` with

@@ -266,7 +266,8 @@ BIRTH_GATE_RULE_COMPOSED: Final = (
     "receipt; and every port of a service subject has runtime evidence"
 )
 REFERENCE_PORTS: Final = "reference_ports"
-SCHEMA_REFS: Final = frozenset({"l9.conformance-ir/v1", "l9.fixture-ir/v1"})
+CONFORMANCE_IR_REF: Final = "l9.conformance-ir/v1"
+FIXTURE_IR_REFS: Final = frozenset({"l9.fixture-ir/v1", "l9.fixture-ir/v2"})
 
 
 def _block(mapping: Mapping[str, Any], *keys: str) -> Any:
@@ -406,8 +407,12 @@ def _verify_authority(receipt: Mapping[str, Any]) -> None:
         release.basis() if release else None
     ):
         raise ReceiptInvalid("canonical_authority.release is not the recorded release")
-    if release and not {s["ref"] for s in sources} >= SCHEMA_REFS:
-        raise ReceiptInvalid(f"an admitted authority binds the schemas {sorted(SCHEMA_REFS)}")
+    bound = {s["ref"] for s in sources}
+    if release and not (CONFORMANCE_IR_REF in bound and bound & FIXTURE_IR_REFS):
+        raise ReceiptInvalid(
+            f"an admitted authority binds the schemas {CONFORMANCE_IR_REF} and one of "
+            f"{sorted(FIXTURE_IR_REFS)}"
+        )
     profiles = cast(list[Mapping[str, str]], coordinates["profiles"])
     coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
     for profile, entry in zip(profiles, coverage, strict=True):
