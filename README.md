@@ -36,9 +36,9 @@ python3 scripts/check_catalog.py                       # integrity
 python3 scripts/check_catalog.py --law-root <.github>  # plus trace to pinned law
 ```
 
-## Draft successor profile (not admitted)
+## Dependency core profile
 
-`l9.fixture-profile/core@2` is a catalog candidate for the same scope as `core@1` (issue #13, [ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md)). It is not in the Quantum-L9/.github `admitted_profiles` ledger. It carries two obligations that cite `semantics/product_kinds.yaml` (`implicit_gate_registration`, `installable_artifact`), neither provable by fixture replay, both open in every receipt and qualified by the static-inspection and installation qualifiers ([ADR-003](docs/adr/ADR-003-compiled-and-composed-subjects.md)). Product fixture sets are pinned in `catalog/INDEX.yaml`, not in the profile. `core@1` is unchanged.
+`l9.fixture-profile/core@2` is the successor for the same scope as `core@1` (issue #13, [ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md)). `.github` v3.67.1 admits it; its file still says `candidate`, because the ledger pins its bytes. It carries two obligations that cite `semantics/product_kinds.yaml` (`implicit_gate_registration`, `installable_artifact`), neither provable by fixture replay, both open in every receipt and qualified by the static-inspection and installation qualifiers ([ADR-003](docs/adr/ADR-003-compiled-and-composed-subjects.md)). Product fixture sets are pinned in `catalog/INDEX.yaml`, not in the profile. `core@1` is unchanged.
 
 ## Conformance runner and receipts
 

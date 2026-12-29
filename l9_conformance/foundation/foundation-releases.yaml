@@ -263,3 +263,92 @@ releases:
     l9.fixture-profile/authoritative-state-runtime@1: sha256:a9ef89c0ab5e645dd8b965e43f0de613893404a5f9b99615983dfba1857f557e
     l9.fixture-profile/authoritative-state-adapter@1: sha256:695340a81a5c5aeb86974140b1d0e87f76fde13147e20923215c12b0629d47a1
     l9.fixture-profile/core@3: sha256:e19dbb8f855edcadc4969b15d075f821b569462f196bd46ac462f174345e4ca9
+- version: v3.67.1
+  repository: Quantum-L9/.github
+  revision: d00784301547a2e3fd97ff2fbb36b22093d7deff
+  candidate_revision: a537a58b56efbfe93df5c2b56cf8af98c729dc90
+  subject_digest: sha256:38fb71e0ddb60d91f7f189bd347b0ceb9e51f7e3e973b1cde7e4ca76a84db674
+  decision:
+    path: docs/semantic-foundation/v3.67.1/admission-decision.json
+    sha256: sha256:4eb844860b77c6a18b623d85366b4e7b463eb81c5f10a73d9e7e16e458969574
+  hashes:
+    path: docs/semantic-foundation/v3.67.1/HASHES.sha256
+    sha256: sha256:a5ba982287b8538783ab8810bff6eba5d4576345ffed334f4a9e9494ecdc6d59
+  admission_evidence:
+    path: docs/semantic-foundation/admission-evidence/v3.67.1.json
+    sha256: sha256:a110fc77ee48f918b98648f6d3228fafd5642680ef5f28a90f16460fd5b1d950
+  schemas:
+    l9.conformance-ir/v1: sha256:d944cd322867327198671abc6ff302d132929d2f9fde56f21fe49816b207a8d6
+    l9.fixture-ir/v1: sha256:8d9443ba1222171c06464af7279081e19f79be5e0ce2e172e22c08e18dff4a14
+    l9.fixture-ir/v2: sha256:e513d69947877ac90c1d533f080ec80ecf87ec6ddf901ffd7e4d733ef5e3550f
+  product_kinds:
+  - node
+  - dependency
+  - website
+  - service
+  archetypes:
+    l9.node-archetype/semantic-capability@1:
+      product_kind: node
+      conformance_classes:
+      - core
+      - capability
+      - runtime
+    l9.node-archetype/worker@1:
+      product_kind: node
+      conformance_classes: null
+    l9.node-archetype/orchestrator@1:
+      product_kind: node
+      conformance_classes: null
+    l9.node-archetype/authoritative-state@1:
+      product_kind: node
+      conformance_classes:
+      - core
+      - capability
+      - runtime
+      - adapter
+    l9.dependency-archetype/semantic-subsystem@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.dependency-archetype/infrastructure@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.dependency-archetype/adapter-package@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+      - adapter
+    l9.dependency-archetype/contract-package@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.dependency-archetype/chassis@1:
+      product_kind: dependency
+      conformance_classes:
+      - core
+    l9.website-archetype/static-client-site@1:
+      product_kind: website
+      conformance_classes:
+      - core
+    l9.service-archetype/standalone-service@1:
+      product_kind: service
+      conformance_classes:
+      - core
+      - runtime
+  target_bindings:
+    l9.binding/python-gate-node@1: node
+    l9.binding/python-dependency-package@1: dependency
+    l9.binding/python-gate-node@2: node
+    l9.binding/python-dependency-package@2: dependency
+    l9.binding/python-http-service@1: service
+    l9.binding/astro-static-website@1: website
+    l9.binding/astro-static-website@2: website
+  conformance_profiles:
+    l9.fixture-profile/core@1: sha256:3d2cb01a2b872215a3e2298b4e3b3d7ae99ecf867d6486f5730a3f98aba2bb2f
+    l9.fixture-profile/authoritative-state-core@1: sha256:fc94cd8e4eb7e2df70b76855b8e8f6618e65f16e7c086dcce68f9d6d1cf2f4bf
+    l9.fixture-profile/authoritative-state-capability@1: sha256:b587bf15af621baaecc8e10be7efa58de781bafa36679a743287a05438a090e4
+    l9.fixture-profile/authoritative-state-runtime@1: sha256:a9ef89c0ab5e645dd8b965e43f0de613893404a5f9b99615983dfba1857f557e
+    l9.fixture-profile/authoritative-state-adapter@1: sha256:695340a81a5c5aeb86974140b1d0e87f76fde13147e20923215c12b0629d47a1
+    l9.fixture-profile/core@3: sha256:e19dbb8f855edcadc4969b15d075f821b569462f196bd46ac462f174345e4ca9
+    l9.fixture-profile/core@2: sha256:4a8bd5aaf45dad4c6edbda665ab196c2ae4e7ef8a1c435d6f55c0d0baceb68e3

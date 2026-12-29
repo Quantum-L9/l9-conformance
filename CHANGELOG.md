@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `Quantum-L9/.github` v3.67.1 (`d0078430`) is recorded as an admitted release. It admits
+  `l9.fixture-profile/core@2`, so a dependency compiled at that release, with its fixture set pinned in
+  `catalog/INDEX.yaml`, can get a canonical, birth-passable receipt.
 - `Quantum-L9/.github` v3.67.0 (`4926bd02`) is recorded as an admitted release. It admits
   `l9.fixture-profile/core@3` and `l9.binding/astro-static-website@2`, so a website compiled at that
   release can get a canonical receipt.

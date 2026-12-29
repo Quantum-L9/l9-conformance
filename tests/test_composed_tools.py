@@ -32,11 +32,18 @@ def test_the_record_holds_only_exact_admitted_coordinates() -> None:
             assert release[part]["sha256"].startswith("sha256:")
 
 
-def test_the_record_does_not_admit_the_core_2_candidate() -> None:
-    """core@2 is a candidate until Quantum-L9/.github admits it; nothing here may say otherwise."""
-    for release in authority.releases().values():
-        assert "l9.fixture-profile/core@1" in release.conformance_profiles
-        assert "l9.fixture-profile/core@2" not in release.conformance_profiles
+def test_each_successor_core_profile_is_admitted_from_exactly_the_release_that_added_it() -> None:
+    """The owner admitted core@3 in v3.67.0 and core@2 in v3.67.1, each at its catalog digest."""
+    index = yaml.safe_load(authority.catalog_index().read_bytes())
+    digests = {p["id"]: p["digest"] for p in index["profiles"]}
+    for ref, since in (
+        ("l9.fixture-profile/core@3", ["v3.67.0", "v3.67.1"]),
+        ("l9.fixture-profile/core@2", ["v3.67.1"]),
+    ):
+        ledgers = {r.version: r.conformance_profiles for r in authority.releases().values()}
+        assert {v: d[ref] for v, d in ledgers.items() if ref in d} == dict.fromkeys(
+            since, digests[ref]
+        )
 
 
 def test_no_bound_profile_is_not_admitted() -> None:

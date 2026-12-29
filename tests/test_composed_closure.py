@@ -11,6 +11,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -172,6 +173,49 @@ def test_an_admitted_profile_with_every_obligation_met_is_birth_passable(
     canonical = receipt["governing_coordinates"]["canonical_authority"]
     assert canonical["admitted"] is True
     assert canonical["release"]["release"] == golden.RELEASE.version
+
+
+def _core_2(root: Path) -> tuple[Path, Path]:
+    """The synthetic core under the real core@2, its cases pinned in a copy of the catalog as
+    core@2 requires for every product; (closure path, index path)."""
+    ref, cases = "l9.fixture-profile/core@2", {"ref": "urn:l9:synthetic:fixtures:1.0"}
+    cases["digest"] = "sha256:" + "7" * 64
+    index = root / "catalog/INDEX.yaml"
+    shutil.copytree(golden.REAL_CATALOG.parent, index.parent)
+    document = yaml.safe_load(index.read_text())
+    document["product_fixture_sets"][ref].append({"product_ref": golden.CORE, **cases})
+    index.write_text(yaml.safe_dump(document))
+
+    def bind(closure: Doc) -> None:
+        closure["fixture_case_sets"] = [
+            {
+                "profile_ref": ref,
+                "fixture_case_ref": cases["ref"],
+                "fixture_case_digest": cases["digest"],
+            }
+        ]
+
+    return golden.core(root / "core", Spec(profile=True, profile_ref=ref, closure=bind)), index
+
+
+def test_a_core_compiled_on_the_release_that_admits_core_2_is_birth_passable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v3.67.1 admits l9.fixture-profile/core@2; the record of releases is not patched."""
+    path, index = _core_2(tmp_path / "before")
+    rehearsal = _run(path, catalog_index=index, qualify=True, runtime_evidence=_evidence(path))
+    # Every obligation is met under v3.64.0 too; only the admission is missing there.
+    assert _gate(rehearsal)["reasons"] == [
+        "evidence grade is candidate_authority_rehearsal, not canonical"
+    ]
+    release = next(r for r in authority.releases().values() if r.version == "v3.67.1")
+    monkeypatch.setattr(golden, "RELEASE", release)
+    monkeypatch.setattr(golden, "REVISION", release.coordinate)
+    path, index = _core_2(tmp_path / "after")
+    receipt = _run(path, catalog_index=index, qualify=True, runtime_evidence=_evidence(path))
+    assert receipt["evidence_grade"] == "canonical"
+    assert _gate(receipt)["reasons"] == []
+    assert _gate(receipt)["birth_passable"] is True
 
 
 def test_the_same_run_without_the_profile_in_the_ledger_is_a_rehearsal(tmp_path: Path) -> None:
