@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `Quantum-L9/.github` v3.66.0 (`6f4ab2cf`) is recorded as an admitted release. It holds the first
+  service target binding, `l9.binding/python-http-service@1`, so a `kind: service` closure can state
+  an admitted authority. v3.65.0 is not recorded: at the commit that admitted it, `main` already held
+  v3.66.0's sources.
 - Fixed: a receipt for an admitted package that binds `l9.fixture-ir/v2` was refused as invalid, so the
   run ended without one. 0.4.0 accepted `l9.fixture-ir/v1` only.
 - Website subjects (ADR-004, campaign WB-SCE-CANONICAL-REALIZATION-01). Closures v1 to v3, receipts
