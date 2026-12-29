@@ -4,6 +4,9 @@ The design is [ADR-004](../../adr/ADR-004-website-subjects.md). Runs of 2026-12-
 sites Website-Bot qualifies the campaign with, compiled by l9-semantic-compiler-engine `16083ad8`
 (compiler version 0.24.0) at `.github` candidate revision `36d2c760`.
 
+A second rehearsal on current sources, and what the final run needs, are in
+[FINAL-QUALIFICATION-INPUTS.md](FINAL-QUALIFICATION-INPUTS.md).
+
 ## Results
 
 | Site | Files | Routes | Built files | Obligations | Verdict | Grade | Birth-passable | Receipt |
