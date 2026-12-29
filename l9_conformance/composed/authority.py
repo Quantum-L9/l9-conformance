@@ -27,7 +27,7 @@ from l9_conformance.digests import sha256_bytes
 CATALOG_RESOURCE: Final = "catalog/INDEX.yaml"
 RELEASES_RESOURCE: Final = "foundation/foundation-releases.yaml"
 RELEASES_SCHEMA: Final = "l9-conformance/foundation-releases@1"
-RELEASES_DIGEST: Final = "sha256:b848d856c9387e0a68a726d363b5a88b24d4ccbb9c3bd307a0de74f08ff82714"
+RELEASES_DIGEST: Final = "sha256:e6a15b3565bd38b2e7715cfbf714aeb6c3e86cef40022dfc12f13fdbebe32d65"
 CANDIDATE: Final = "candidate_not_admitted"
 ADMITTED: Final = "admitted"
 # Every status a v2 or v3 closure may state. v1 (node) keeps its own, unchanged.
