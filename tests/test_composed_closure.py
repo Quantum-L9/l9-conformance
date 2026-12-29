@@ -358,6 +358,27 @@ def _service(root: Path, ledger: Callable[..., None]) -> Path:
     )
 
 
+def test_a_service_runs_under_the_admitted_service_binding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v3.66.0 admits the first service target binding; no record is patched here."""
+    release = next(r for r in authority.releases().values() if r.version == "v3.66.0")
+    spec = Spec(
+        kind="service",
+        archetype=golden.SERVICE_ARCHETYPE,
+        binding="l9.binding/python-http-service@1",
+    )
+    # v3.64.0, the release the golden names by default, does not know the binding.
+    _refused(golden.app(tmp_path / "before", spec), "is not a target binding")
+    monkeypatch.setattr(golden, "RELEASE", release)
+    monkeypatch.setattr(golden, "REVISION", release.coordinate)
+    receipt = _run(golden.app(tmp_path / "after", spec))
+    canonical = receipt["governing_coordinates"]["canonical_authority"]
+    assert canonical["release"]["release"] == "v3.66.0"
+    assert receipt["governing_coordinates"]["required_conformance_classes"] == ["core", "runtime"]
+    assert _gate(receipt)["birth_passable"] is False
+
+
 def test_a_service_needs_its_classes_and_runtime_evidence_for_every_port(
     tmp_path: Path, ledger: Callable[..., None]
 ) -> None:
