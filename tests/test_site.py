@@ -16,6 +16,7 @@ from build_site_closure import build
 from build_site_closure import main as build_main
 
 from l9_conformance import runner
+from l9_conformance.composed import authority
 from l9_conformance.digests import sha256_bytes, sha256_canonical
 from l9_conformance.qualifiers import site as qualifier
 from l9_conformance.qualifiers.runtime_evidence import EvidenceInput
@@ -74,7 +75,7 @@ def test_a_conforming_site_is_qualified_and_nothing_is_passed(tmp_path: Path) ->
 
 
 def test_an_admitted_authority_does_not_admit_the_profile(tmp_path: Path) -> None:
-    """core@3 is in no release's ledger, so the grade stays a rehearsal and says why."""
+    """core@3 is not in v3.64.0's ledger, so the grade stays a rehearsal and says why."""
     receipt = judge(golden.build_site(tmp_path, admitted=True))
     coordinates = receipt["governing_coordinates"]
     assert coordinates["canonical_authority"]["admitted"]
@@ -83,6 +84,26 @@ def test_an_admitted_authority_does_not_admit_the_profile(tmp_path: Path) -> Non
     assert receipt["observation_or_outcome"]["birth_gate"]["reasons"] == [
         "evidence grade is candidate_authority_rehearsal, not canonical"
     ]
+
+
+def test_a_site_built_on_the_release_that_admits_its_profile_is_canonical(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """v3.67.0 admits core@3 and the binding; no record is patched here."""
+    release = next(r for r in authority.releases().values() if r.version == "v3.67.0")
+    monkeypatch.setattr(golden, "ADMITTED_REVISION", release.coordinate)
+    monkeypatch.setattr(golden, "ADMITTED_BINDING", "l9.binding/astro-static-website@2")
+    receipt = judge(golden.build_site(tmp_path / "admitted", admitted=True))
+    assert receipt["evidence_grade"] == "canonical"
+    gate = receipt["observation_or_outcome"]["birth_gate"]
+    assert (gate["birth_passable"], gate["reasons"]) == (True, [])
+    # Without build evidence, or built on a candidate, the same site opens nothing.
+    closed = [
+        judge(golden.build_site(tmp_path / "unbuilt", admitted=True), evidence=False),
+        judge(golden.build_site(tmp_path / "candidate")),
+    ]
+    for other in closed:
+        assert not other["observation_or_outcome"]["birth_gate"]["birth_passable"]
 
 
 def test_without_build_evidence_only_the_source_is_judged(tmp_path: Path) -> None:

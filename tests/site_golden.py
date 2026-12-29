@@ -14,6 +14,7 @@ PRODUCT = "example.site/acme"
 ARCHETYPE = "l9.website-archetype/static-client-site@1"
 CANDIDATE_REVISION = "Quantum-L9/.github@" + "3" * 40
 ADMITTED_REVISION = "Quantum-L9/.github@bd9cf6641f8cd11837c5abce220381539e862227"
+ADMITTED_BINDING = "l9.binding/astro-static-website@1"  # what that release admits
 ORIGIN = "https://www.acme.example"
 
 
@@ -71,7 +72,7 @@ def manifest_of(files: dict[str, str], admitted: bool) -> dict[str, Any]:
         "product_ref": PRODUCT,
         "authority_revision": ADMITTED_REVISION if admitted else CANDIDATE_REVISION,
         "binding_admission": "admitted" if admitted else "pending_admission",
-        "target_binding": f"l9.binding/astro-static-website@{1 if admitted else 2}",
+        "target_binding": (ADMITTED_BINDING if admitted else "l9.binding/astro-static-website@2"),
         "residual_obligations": {"document_digest": sha256_bytes(b"residuals"), "total": 2},
         "emission": {
             "schema": "l9.semantic-compiler.static-site-source/v1",

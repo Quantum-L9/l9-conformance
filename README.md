@@ -105,7 +105,7 @@ python -m l9_conformance.site.build_probe closure/closure.json <package-lock.jso
 l9-conformance-run --qualify --runtime-evidence-digest <printed digest>
 ```
 
-- `l9.fixture-profile/core@3` is the website core profile. It is a catalog candidate that no Foundation release admits, so no website receipt is `canonical` yet.
+- `l9.fixture-profile/core@3` is the website core profile. `.github` v3.67.0 admits it together with `l9.binding/astro-static-website@2`. A website receipt can be `canonical` only for a package compiled at a recorded release that admits both; one built through the pending-admission gate stays a rehearsal.
 - Only the site that is built is judged. A deployed origin and visual, accessibility, performance or content quality are not.
 
 ### Profile coverage

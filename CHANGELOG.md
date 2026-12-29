@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `Quantum-L9/.github` v3.67.0 (`4926bd02`) is recorded as an admitted release. It admits
+  `l9.fixture-profile/core@3` and `l9.binding/astro-static-website@2`, so a website compiled at that
+  release can get a canonical receipt.
 - `Quantum-L9/.github` v3.66.0 (`6f4ab2cf`) is recorded as an admitted release. It holds the first
   service target binding, `l9.binding/python-http-service@1`, so a `kind: service` closure can state
   an admitted authority. v3.65.0 is not recorded: at the commit that admitted it, `main` already held
@@ -13,7 +16,7 @@
   - Successor closure `l9.conformance-closure/v4` for a subject of kind `website`: it binds the
     compiled package and has no suite. `scripts/build_site_closure.py` derives one from a package.
   - Catalog: `l9.fixture-profile/core@3`, a candidate core profile for
-    `l9.website-archetype/static-client-site@1` with five obligations. It is not admitted.
+    `l9.website-archetype/static-client-site@1` with five obligations.
   - Website qualifier with pinned criteria `l9-conformance/site-criteria/website@1`, and a build
     probe (`python -m l9_conformance.site.build_probe`) that writes
     `l9-conformance/site-build-evidence@1`.
