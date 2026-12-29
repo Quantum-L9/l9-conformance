@@ -1,0 +1,1680 @@
+{
+  "authority": {
+    "grants_execution_authority": false,
+    "grants_semantic_authority": false,
+    "is_admission": false
+  },
+  "claim": "The exact compiled website was judged against the exact obligations of the bound profiles and produced the recorded per-obligation evidence. This receipt does not admit, authorize, or publish the subject.",
+  "emitted_at": "2026-12-29T17:57:32Z",
+  "evidence_grade": "candidate_authority_rehearsal",
+  "exact_subject_ref": {
+    "implementation": {
+      "bound_source_digest": "sha256:732d2add8f5195b71b603b50fa22c3d0840a37dc3b996cfba4bdcaada6ed32cb",
+      "source_revision": "Quantum-L9/Website-Bot@42f2d2ac276a524c67d9c07e97d26dfdd5b667ee",
+      "source_revision_basis": "caller_supplied"
+    },
+    "package": {
+      "binding_admission": "pending_admission",
+      "compilation_receipt": {
+        "receipt_digest": "sha256:d3087f921933c003d3299afb3b95f0941ce9a18039e253177129e3b8f2810b3e",
+        "receipt_identity": "l9.receipt-instance/2b918aa22160da1110489a2a81cb42516c96998ce39a026f53355be0a53b0501"
+      },
+      "manifest_digest": "sha256:ba34d45dc24bb69938c37e77ee5f80717623e9431f088d6512dad7804bc083db",
+      "manifest_schema": "l9.semantic-compiler.package-artifact-manifest/v1",
+      "product_ref": "website-bot.site/scrapmanagement_com",
+      "residual_obligations": {
+        "document_digest": "sha256:8945ff5df94af67f1d7d9af9fba1e01b0ca831093904bce1a2df521da0e317ca",
+        "total": 23
+      },
+      "target_binding": "l9.binding/astro-static-website@2"
+    },
+    "product_ref": "website-bot.site/scrapmanagement_com",
+    "subject": {
+      "archetype_ref": "l9.website-archetype/static-client-site@1",
+      "files": [
+        {
+          "path": "astro.config.mjs",
+          "sha256": "sha256:b49c650ac7f0fa2d60d9ab11c6a214eb83c3169912df2eb5819c6223c2acf31c"
+        },
+        {
+          "path": "package.json",
+          "sha256": "sha256:08eba280df6dbf959af47a12d1d08f7559f1b8f938dbdb0132d48dbd4ef43c76"
+        },
+        {
+          "path": "public/fonts/OFL-archivo.txt",
+          "sha256": "sha256:c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b"
+        },
+        {
+          "path": "public/fonts/OFL-inter.txt",
+          "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+        },
+        {
+          "path": "public/fonts/OFL-space-grotesk.txt",
+          "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+        },
+        {
+          "path": "public/fonts/archivo-latin-wght.woff2",
+          "sha256": "sha256:8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967"
+        },
+        {
+          "path": "public/fonts/inter-latin-wght.woff2",
+          "sha256": "sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+        },
+        {
+          "path": "public/fonts/space-grotesk-latin-wght.woff2",
+          "sha256": "sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+        },
+        {
+          "path": "public/images/presentation-hero-1280w.webp",
+          "sha256": "sha256:c248df76cfc7521ef6b6ea678c02b1c17eaf1bee06995cd7b7949624ddab9b89"
+        },
+        {
+          "path": "public/images/presentation-hero-1920w.webp",
+          "sha256": "sha256:bc377ed168d0c6a188864aa38fc183fb00cbe2ff3b66cc2c7045b019382e70fa"
+        },
+        {
+          "path": "public/images/presentation-hero-640w.webp",
+          "sha256": "sha256:ed8c80a9dbe01c61a4848538037c35ce125ab1649a6f18b9dc4276ccb7373170"
+        },
+        {
+          "path": "public/images/presentation-hero-960w.webp",
+          "sha256": "sha256:0e3438fcb933a9db3431ee66798556fcba504e045dc25ac6cfeec9674d1212cd"
+        },
+        {
+          "path": "public/images/presentation-hero.jpg",
+          "sha256": "sha256:c5d187cfde57d7490ff7c0825de6e452afaf573d7766984b930deb0fda0a3bd0"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-hero-640w.webp",
+          "sha256": "sha256:a7b03544e6d34f8b41ad95e9b86aa1b382655151f70aee351456dc1127a3342e"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-hero-960w.webp",
+          "sha256": "sha256:4a8334dc16aa6283212b7b3dd812f0f9c1f2c435e6b61698b97e5f1419175563"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-hero.jpg",
+          "sha256": "sha256:7317c5d977adca24a908369909e8e40189aa890caf653a4facc79faf0dfac76b"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material-1280w.webp",
+          "sha256": "sha256:b0ebd9e31b7582fe1ab4a5f5573bb4512b190cb8391e98a150fef2acf7fa3341"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material-480w.webp",
+          "sha256": "sha256:159bb8aefe84798b21edf97189580b4fd0c0b2ec2f57dd50a93914024ade008e"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material-800w.webp",
+          "sha256": "sha256:1cd3ef3a01ba297d438c52c21e8dc415985ef1ad544a3c6c663793ef703af4d6"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material-environment-480w.webp",
+          "sha256": "sha256:deec05014ff3d570a9e71762b9a20e64d7ee49a7d9b601dd3e36a6f22ba49e49"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material-environment-800w.webp",
+          "sha256": "sha256:8676d897dca14c49b333dd79a238ad87009bd52bea81d0778a3955510ed03c43"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material-environment.jpg",
+          "sha256": "sha256:daf1083331bbd7e351f26cc5bade9ebda43134d4df49f96e673b0932eb1e11f8"
+        },
+        {
+          "path": "public/images/presentation-industrial-plastic-recycling-material.jpg",
+          "sha256": "sha256:df2494a01e03fc31b83605618023dde7b2db552dbb03ad34e4fa9232768ad5eb"
+        },
+        {
+          "path": "public/images/presentation-material-480w.webp",
+          "sha256": "sha256:02848ea742b990f11ca98fd5117494383f9b7c74aa630b655c132d40f5bbad48"
+        },
+        {
+          "path": "public/images/presentation-material-800w.webp",
+          "sha256": "sha256:c87b9551e13b8a3b07f007a66047914a44f51ca2aa6e79c14ec54c28a5d5a1d2"
+        },
+        {
+          "path": "public/images/presentation-material.jpg",
+          "sha256": "sha256:ba1bb0c5e40a5bcbff0d29c15ad71ead3f79cd07ffa857c74e5134bb0dcbe2f1"
+        },
+        {
+          "path": "public/images/presentation-our-advantage-material-1280w.webp",
+          "sha256": "sha256:2f5329a34fc44be03fb60ba9a21da8703aa9f07cbca24c30013461fb6baa8b55"
+        },
+        {
+          "path": "public/images/presentation-our-advantage-material-480w.webp",
+          "sha256": "sha256:7881e6791f281eba31bef82b20df71c5a6a475bdba10b34aa3565328d402873f"
+        },
+        {
+          "path": "public/images/presentation-our-advantage-material-800w.webp",
+          "sha256": "sha256:3c2413a370123ab564e240b7525c03f20e4d5c5fad38b53bdfb6f2363178efbc"
+        },
+        {
+          "path": "public/images/presentation-our-advantage-material.jpg",
+          "sha256": "sha256:f8812dad60998755ad7586bf972004d3fe5c7ed8a7859a40d299c48129d7117e"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-hero-1280w.webp",
+          "sha256": "sha256:e7a28600605d0e767f8d815327f4d9290148df168ae7768e9d68e9be7db819cd"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-hero-1920w.webp",
+          "sha256": "sha256:25e5ef6b869dfe29ec0ab2b89329980a7d6e45263d101b50bb48e9fe7c08694c"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-hero-640w.webp",
+          "sha256": "sha256:37bc15c069f5291186a9f712316284a95cb56deef7484f0729c1eae96e9e279d"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-hero-960w.webp",
+          "sha256": "sha256:a3ac1bb4a2dddb441be407aae748e8cda3a8ceee5b2b28305091ab03397dd171"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-hero.jpg",
+          "sha256": "sha256:e6bad4ed5ebb1a33741498fbe118db9f774af24f624bea4972977483020f7861"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material-480w.webp",
+          "sha256": "sha256:01f6d61e1a48e45e4c4ae3fa20cf9beee2ea61544affddaacacbff6e27bb6ae6"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material-800w.webp",
+          "sha256": "sha256:4beb167162c3111fa06502ab954e8afe41bbb6c355d4e82d0b6705b7ed68e27d"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material-rigids-1280w.webp",
+          "sha256": "sha256:3d05b1d990b77ae6ab9525016b27ae96ea3b20d03252e7cb19805523787608a3"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material-rigids-480w.webp",
+          "sha256": "sha256:e9eae9eb49ff6f095506f282cf4a7dc1434084a4c7867ca4bc229e45b4cdf36f"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material-rigids-800w.webp",
+          "sha256": "sha256:a3c1dbf07082cd434681870bdbc5475b060dae7c31429e04dc0cf8fc6e3b3798"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material-rigids.jpg",
+          "sha256": "sha256:d274ecdc5ee2d5eabd5c5810ba901498b633a8ba259b5f6a36aec8a4d19477e8"
+        },
+        {
+          "path": "public/images/presentation-sell-scrap-plastic-material.jpg",
+          "sha256": "sha256:9a163dc8dc1ef5162d27b6a05c4ac2fa16cf2bc54c3c78265a31d66528153475"
+        },
+        {
+          "path": "public/images/provided-logo-160w.webp",
+          "sha256": "sha256:5908e53e45bd8f4904662aaeafe89d607b48dae6792f6dfd827c2cd8d3c10a4a"
+        },
+        {
+          "path": "public/images/provided-logo-320w.webp",
+          "sha256": "sha256:ee9b2191f540fe1ef661578866fb891b59bf677cecdf060db974c67f12686b3e"
+        },
+        {
+          "path": "public/images/provided-logo-640w.webp",
+          "sha256": "sha256:b87e80abe20988b000b9270ae08a65e9b16e2eba0409b55a5b1fda72685da2b3"
+        },
+        {
+          "path": "public/images/provided-logo.png",
+          "sha256": "sha256:0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5"
+        },
+        {
+          "path": "src/components/ContextualText.astro",
+          "sha256": "sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f"
+        },
+        {
+          "path": "src/components/Figure.astro",
+          "sha256": "sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0"
+        },
+        {
+          "path": "src/components/Image.astro",
+          "sha256": "sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898"
+        },
+        {
+          "path": "src/components/LeadForm.astro",
+          "sha256": "sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11"
+        },
+        {
+          "path": "src/components/ListItem.astro",
+          "sha256": "sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b"
+        },
+        {
+          "path": "src/components/Mark.astro",
+          "sha256": "sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4"
+        },
+        {
+          "path": "src/components/Network.astro",
+          "sha256": "sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980"
+        },
+        {
+          "path": "src/components/RelatedLinks.astro",
+          "sha256": "sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8"
+        },
+        {
+          "path": "src/components/Section.astro",
+          "sha256": "sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692"
+        },
+        {
+          "path": "src/components/capabilities/ConstellationIllustration.astro",
+          "sha256": "sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee"
+        },
+        {
+          "path": "src/components/capabilities/LayeredParallax.astro",
+          "sha256": "sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5"
+        },
+        {
+          "path": "src/components/capabilities/RelationshipGraphIllustration.astro",
+          "sha256": "sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33"
+        },
+        {
+          "path": "src/data/site.ts",
+          "sha256": "sha256:fb2d6ee4f6e5dc96136020c7c0cd16bd83c45133c1a5774203863bad47125364"
+        },
+        {
+          "path": "src/layouts/BaseLayout.astro",
+          "sha256": "sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b"
+        },
+        {
+          "path": "src/lib/presentation.ts",
+          "sha256": "sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423"
+        },
+        {
+          "path": "src/lib/siteConfig.ts",
+          "sha256": "sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349"
+        },
+        {
+          "path": "src/lib/tones.ts",
+          "sha256": "sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16"
+        },
+        {
+          "path": "src/lib/types.ts",
+          "sha256": "sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f"
+        },
+        {
+          "path": "src/pages/404.astro",
+          "sha256": "sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22"
+        },
+        {
+          "path": "src/pages/contact/index.astro",
+          "sha256": "sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635"
+        },
+        {
+          "path": "src/pages/index.astro",
+          "sha256": "sha256:25cb7b8c9c7d59142687d20f8433de2dc7f205588e140ee6f4347855ef4251bf"
+        },
+        {
+          "path": "src/pages/industrial-plastic-recycling/index.astro",
+          "sha256": "sha256:f9fd762a5f43c5963723dbee0b3b0b92804ffb5df8ba11d8553a0f3b45942c42"
+        },
+        {
+          "path": "src/pages/our-advantage/index.astro",
+          "sha256": "sha256:4c90e8adbb2ac6266a7b8bde8dbbea93ab37edddd9f5673bda18f36a045c31f7"
+        },
+        {
+          "path": "src/pages/robots.txt.ts",
+          "sha256": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+        },
+        {
+          "path": "src/pages/sell-scrap-plastic/index.astro",
+          "sha256": "sha256:7ede40f578bc796eb7557f26ee5ee9613a52c2c3b994cfa579455a3bb4ece55d"
+        },
+        {
+          "path": "src/pages/sitemap-0.xml.ts",
+          "sha256": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+        },
+        {
+          "path": "src/pages/sitemap-index.xml.ts",
+          "sha256": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+        },
+        {
+          "path": "src/pages/theme.css.ts",
+          "sha256": "sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44"
+        },
+        {
+          "path": "src/styles/global.css",
+          "sha256": "sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53"
+        },
+        {
+          "path": "src/styles/tokens.css",
+          "sha256": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+        },
+        {
+          "path": "tsconfig.json",
+          "sha256": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+        },
+        {
+          "path": "vercel.json",
+          "sha256": "sha256:fa6603d93d8cb874fc13bab55360e6e468e2fe9521494535307ce96d68bc054a"
+        }
+      ],
+      "kind": "website",
+      "routes": [
+        {
+          "output": "src/pages/index.astro",
+          "path": "/"
+        },
+        {
+          "output": "src/pages/404.astro",
+          "path": "/404"
+        },
+        {
+          "output": "src/pages/contact/index.astro",
+          "path": "/contact"
+        },
+        {
+          "output": "src/pages/industrial-plastic-recycling/index.astro",
+          "path": "/industrial-plastic-recycling"
+        },
+        {
+          "output": "src/pages/our-advantage/index.astro",
+          "path": "/our-advantage"
+        },
+        {
+          "output": "src/pages/robots.txt.ts",
+          "path": "/robots.txt"
+        },
+        {
+          "output": "src/pages/sell-scrap-plastic/index.astro",
+          "path": "/sell-scrap-plastic"
+        },
+        {
+          "output": "src/pages/sitemap-0.xml.ts",
+          "path": "/sitemap-0.xml"
+        },
+        {
+          "output": "src/pages/sitemap-index.xml.ts",
+          "path": "/sitemap-index.xml"
+        },
+        {
+          "output": "src/pages/theme.css.ts",
+          "path": "/theme.css"
+        }
+      ],
+      "semantic_inputs": [
+        {
+          "digest": "sha256:f06f3a08519b40cde7cf71275213ae06a004677e680a63ea4c97acce46b80236",
+          "path": "fixtures/c16/scrapmanagement_com.structured-content.json",
+          "ref": "seo-bot.structured-content-package/scrapmanagement_com",
+          "revision": "sha256:f06f3a08519b40cde7cf71275213ae06a004677e680a63ea4c97acce46b80236",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:edfa7ee19503886e7689824479ac4f667da35a7ae5d2a558dfa19dcccb785471",
+          "path": "semantic/c16/scrapmanagement_com.champion.delivered-images.json",
+          "ref": "website-bot.delivered-images/scrapmanagement_com",
+          "revision": "sha256:edfa7ee19503886e7689824479ac4f667da35a7ae5d2a558dfa19dcccb785471",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:61f991238863217722b437c031a40ff705a21551413243e9dc5df8200815a505",
+          "path": "semantic/c16/scrapmanagement_com.semantic-spec.yaml",
+          "ref": "website-bot.domain-spec/scrapmanagement_com",
+          "revision": "sha256:032b5f1a611e873aed73b1156190e7bae6d84860ffcd8d6d65ccbaa9babfacb4",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:a684089619c5b3a586ceda338dfa6e78a30e48a05771d5b851cec41427f0aaff",
+          "path": "semantic/c16/scrapmanagement_com.lead-capture.json",
+          "ref": "website-bot.lead-capture/scrapmanagement_com",
+          "revision": "sha256:a684089619c5b3a586ceda338dfa6e78a30e48a05771d5b851cec41427f0aaff",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:15103e42e366fa6d272772ac20f93371d0a03a5ce779e2e84e820542c387062c",
+          "path": "semantic/c16/presentation/scrapmanagement_com.champion.semantic-spec.yaml",
+          "ref": "website-bot.presentation-spec/scrapmanagement_com.v0",
+          "revision": "sha256:39d6ee6c956e0ca924bd36cc4e788c927468d053b9d144714b94777bca9b5f25",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:81f39cd1be08853700e09943e035325414b3c091f4af6ce09d57cf4ae651e58d",
+          "path": "semantic/c16/scrapmanagement_com.redirects.json",
+          "ref": "website-bot.redirects/scrapmanagement_com",
+          "revision": "sha256:81f39cd1be08853700e09943e035325414b3c091f4af6ce09d57cf4ae651e58d",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:2e3f654e6065dd53e1e302f616f0f9af09e68976d4554fdd785e7cdf4022617c",
+          "path": "semantic/c16/scrapmanagement_com.shell-policy.json",
+          "ref": "website-bot.shell-policy/scrapmanagement_com",
+          "revision": "sha256:2e3f654e6065dd53e1e302f616f0f9af09e68976d4554fdd785e7cdf4022617c",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        },
+        {
+          "digest": "sha256:67db24216fa2e3207835ecb98c65ed61835d0c303cbae690a2f9a9a87a63e3ae",
+          "path": "semantic/c16/scrapmanagement_com.structured-data.json",
+          "ref": "website-bot.structured-data/scrapmanagement_com",
+          "revision": "sha256:67db24216fa2e3207835ecb98c65ed61835d0c303cbae690a2f9a9a87a63e3ae",
+          "semantic_owner": "Quantum-L9/Website-Bot"
+        }
+      ],
+      "site_realization_contract": {
+        "digest": "sha256:414ca159050d0a4714dbd78f58f687cffa9ffa9d1e641c2f397168f76f0768fd",
+        "ref": "website-bot.site/scrapmanagement_com.contract/site-realization@1"
+      }
+    }
+  },
+  "governing_coordinates": {
+    "canonical_authority": {
+      "admitted": false,
+      "release": null,
+      "repository": "Quantum-L9/.github",
+      "revision": "36d2c7605abbff234730d7cd4df91f7b94bdce4a"
+    },
+    "conformance_closure": {
+      "authority_status": "candidate_not_admitted",
+      "compiler": {
+        "name": "l9-conformance/scripts/build_site_closure.py",
+        "version": "1"
+      },
+      "digest": "sha256:87b4a5f14b3ef2ffbff5812592f6b1071a51ed06bd7905e7d56fb2431b4ce900",
+      "schema": "l9.conformance-closure/v4"
+    },
+    "profile_coverage": [
+      {
+        "conformance_class": "core",
+        "declared_obligations": 5,
+        "law_refs": [
+          "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
+          "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
+          "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
+          "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
+          "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution"
+        ],
+        "ref": "l9.fixture-profile/core@3"
+      }
+    ],
+    "profiles": [
+      {
+        "digest": "sha256:e19dbb8f855edcadc4969b15d075f821b569462f196bd46ac462f174345e4ca9",
+        "ref": "l9.fixture-profile/core@3"
+      }
+    ],
+    "required_conformance_classes": null,
+    "site_build_evidence": {
+      "bound_digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+      "digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+      "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+      "schema_ref": "l9-conformance/site-build-evidence@1"
+    }
+  },
+  "observation_or_outcome": {
+    "birth_gate": {
+      "birth_passable": false,
+      "open_evidence_obligations": [
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact"
+          ],
+          "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin"
+          ],
+          "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration"
+          ],
+          "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes"
+          ],
+          "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
+          "qualification": "qualified",
+          "verification_classes": [
+            "external_runtime_evidence"
+          ]
+        },
+        {
+          "law_refs": [
+            "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution"
+          ],
+          "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
+          "qualification": "qualified",
+          "verification_classes": [
+            "static_inspection"
+          ]
+        }
+      ],
+      "reasons": [
+        "evidence grade is candidate_authority_rehearsal, not canonical",
+        "the conformance classes the archetype requires are not known"
+      ],
+      "rule": "birth_passable iff every obligation of the bound profiles is qualified, at least one is declared, evidence_grade is canonical, and every conformance class the subject's archetype requires has a bound profile of that class that declares an obligation; every obligation remains unresolved, because no obligation of a website is proven by fixture replay"
+    },
+    "obligations": [
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
+        "reason": "proven by observed builds, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
+        "reason": "proven by observed builds, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
+        "reason": "proven by inspection of the compiled source, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
+            "verification_class": "external_runtime_evidence"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
+        "reason": "proven by observed builds, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "cases": [],
+        "governing_laws": [
+          {
+            "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution",
+            "verification_class": "static_inspection"
+          }
+        ],
+        "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
+        "reason": "proven by inspection of the compiled source, never by fixture replay",
+        "required": true,
+        "verdict": "unresolved",
+        "verification_class": "static_inspection"
+      }
+    ],
+    "overall_verdict": "unresolved",
+    "qualifications": [
+      {
+        "detail": "3 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+            "digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+            "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+            "schema_ref": "l9-conformance/site-build-evidence@1"
+          },
+          "inspected_files": [],
+          "rules": [
+            {
+              "id": "both-builds-complete",
+              "kind": "builds_complete"
+            },
+            {
+              "id": "both-builds-are-identical",
+              "kind": "builds_are_identical"
+            },
+            {
+              "id": "the-output-is-static-files",
+              "kind": "output_is_static_files"
+            }
+          ],
+          "statement_digest": "sha256:cc06c89b97569b2af3939da613de16a208bc064317c4df8251daeb4b137fccdb"
+        },
+        "evidence_digest": "sha256:fb1b05ed26d9c2c3364b754db4c97e334573ac8f19119abf0751df2bba98a4ae",
+        "law_ref": "l9.product-kinds/global@1#kinds.website.requires.publishable_site_artifact",
+        "obligation_id": "O-SITE-CORE-PUBLISHABLE-ARTIFACT",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "detail": "1 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+            "digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+            "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+            "schema_ref": "l9-conformance/site-build-evidence@1"
+          },
+          "inspected_files": [],
+          "rules": [
+            {
+              "id": "every-page-states-its-address-at-one-origin",
+              "kind": "every_page_states_its_address_at_one_origin"
+            }
+          ],
+          "statement_digest": "sha256:0bf4024db658ebedf2360f66d4eb735afe9b83c70def27e11ad760db010da80e"
+        },
+        "evidence_digest": "sha256:23f090e476903e39b86f72d69759cda0fff4977eec1b1d2112043d788ca531f3",
+        "law_ref": "l9.product-kinds/global@1#kinds.website.requires.declared_public_origin",
+        "obligation_id": "O-SITE-CORE-DECLARED-ORIGIN",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "detail": "7 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": null,
+          "inspected_files": [
+            {
+              "path": "astro.config.mjs",
+              "sha256": "sha256:b49c650ac7f0fa2d60d9ab11c6a214eb83c3169912df2eb5819c6223c2acf31c"
+            },
+            {
+              "path": "package.json",
+              "sha256": "sha256:08eba280df6dbf959af47a12d1d08f7559f1b8f938dbdb0132d48dbd4ef43c76"
+            },
+            {
+              "path": "public/fonts/OFL-archivo.txt",
+              "sha256": "sha256:c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b"
+            },
+            {
+              "path": "public/fonts/OFL-inter.txt",
+              "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+            },
+            {
+              "path": "public/fonts/OFL-space-grotesk.txt",
+              "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+            },
+            {
+              "path": "src/components/ContextualText.astro",
+              "sha256": "sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f"
+            },
+            {
+              "path": "src/components/Figure.astro",
+              "sha256": "sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0"
+            },
+            {
+              "path": "src/components/Image.astro",
+              "sha256": "sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898"
+            },
+            {
+              "path": "src/components/LeadForm.astro",
+              "sha256": "sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11"
+            },
+            {
+              "path": "src/components/ListItem.astro",
+              "sha256": "sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b"
+            },
+            {
+              "path": "src/components/Mark.astro",
+              "sha256": "sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4"
+            },
+            {
+              "path": "src/components/Network.astro",
+              "sha256": "sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980"
+            },
+            {
+              "path": "src/components/RelatedLinks.astro",
+              "sha256": "sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8"
+            },
+            {
+              "path": "src/components/Section.astro",
+              "sha256": "sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692"
+            },
+            {
+              "path": "src/components/capabilities/ConstellationIllustration.astro",
+              "sha256": "sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee"
+            },
+            {
+              "path": "src/components/capabilities/LayeredParallax.astro",
+              "sha256": "sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5"
+            },
+            {
+              "path": "src/components/capabilities/RelationshipGraphIllustration.astro",
+              "sha256": "sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33"
+            },
+            {
+              "path": "src/data/site.ts",
+              "sha256": "sha256:fb2d6ee4f6e5dc96136020c7c0cd16bd83c45133c1a5774203863bad47125364"
+            },
+            {
+              "path": "src/layouts/BaseLayout.astro",
+              "sha256": "sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b"
+            },
+            {
+              "path": "src/lib/presentation.ts",
+              "sha256": "sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423"
+            },
+            {
+              "path": "src/lib/siteConfig.ts",
+              "sha256": "sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349"
+            },
+            {
+              "path": "src/lib/tones.ts",
+              "sha256": "sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16"
+            },
+            {
+              "path": "src/lib/types.ts",
+              "sha256": "sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f"
+            },
+            {
+              "path": "src/pages/404.astro",
+              "sha256": "sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22"
+            },
+            {
+              "path": "src/pages/contact/index.astro",
+              "sha256": "sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635"
+            },
+            {
+              "path": "src/pages/index.astro",
+              "sha256": "sha256:25cb7b8c9c7d59142687d20f8433de2dc7f205588e140ee6f4347855ef4251bf"
+            },
+            {
+              "path": "src/pages/industrial-plastic-recycling/index.astro",
+              "sha256": "sha256:f9fd762a5f43c5963723dbee0b3b0b92804ffb5df8ba11d8553a0f3b45942c42"
+            },
+            {
+              "path": "src/pages/our-advantage/index.astro",
+              "sha256": "sha256:4c90e8adbb2ac6266a7b8bde8dbbea93ab37edddd9f5673bda18f36a045c31f7"
+            },
+            {
+              "path": "src/pages/robots.txt.ts",
+              "sha256": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+            },
+            {
+              "path": "src/pages/sell-scrap-plastic/index.astro",
+              "sha256": "sha256:7ede40f578bc796eb7557f26ee5ee9613a52c2c3b994cfa579455a3bb4ece55d"
+            },
+            {
+              "path": "src/pages/sitemap-0.xml.ts",
+              "sha256": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+            },
+            {
+              "path": "src/pages/sitemap-index.xml.ts",
+              "sha256": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+            },
+            {
+              "path": "src/pages/theme.css.ts",
+              "sha256": "sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44"
+            },
+            {
+              "path": "src/styles/global.css",
+              "sha256": "sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53"
+            },
+            {
+              "path": "src/styles/tokens.css",
+              "sha256": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+            },
+            {
+              "path": "tsconfig.json",
+              "sha256": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+            },
+            {
+              "path": "vercel.json",
+              "sha256": "sha256:fa6603d93d8cb874fc13bab55360e6e468e2fe9521494535307ce96d68bc054a"
+            }
+          ],
+          "rules": [
+            {
+              "id": "only-files-that-can-be-judged",
+              "kind": "allowed_path"
+            },
+            {
+              "id": "gate-sdk-package",
+              "kind": "forbidden_package"
+            },
+            {
+              "id": "dependency-from-the-package-index",
+              "kind": "registry_package"
+            },
+            {
+              "id": "gate-sdk-import",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "gate-registration-name",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "opaque-import",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "opaque-import-in-a-page",
+              "kind": "forbidden_pattern"
+            }
+          ],
+          "statement_digest": "sha256:1e26649a94ac3d8965da7c061047161eb8e6d488a08e2ef12bb45bf57a6a5fb4"
+        },
+        "evidence_digest": "sha256:1c36b829668a0d45233c3da201e4673a363e9491b266f468b781969b5fce7fc9",
+        "law_ref": "l9.product-kinds/global@1#kinds.website.forbidden.implicit_gate_registration",
+        "obligation_id": "O-SITE-CORE-NO-IMPLICIT-GATE-REGISTRATION",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      },
+      {
+        "detail": "2 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": {
+            "bound_digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+            "digest": "sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0",
+            "schema_digest": "sha256:1c539a6b1f2c153110764db6283556fd7de8cb8ad8cb0217638f699e7cc55360",
+            "schema_ref": "l9-conformance/site-build-evidence@1"
+          },
+          "inspected_files": [],
+          "rules": [
+            {
+              "id": "every-route-is-served-once",
+              "kind": "every_route_is_served_once"
+            },
+            {
+              "id": "every-published-file-is-declared",
+              "kind": "every_published_file_is_declared"
+            }
+          ],
+          "statement_digest": "sha256:3b0d52425cbb4145620991bde483d1ee614ed557cd06432cd5141c38f1d17424"
+        },
+        "evidence_digest": "sha256:912a3b77417f125190ed0394d414080ac1172f12b8f102b9f12566c6edf5764c",
+        "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.properties.declared_public_routes",
+        "obligation_id": "O-SITE-CORE-DECLARED-ROUTES",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "external_runtime_evidence"
+      },
+      {
+        "detail": "9 rule(s) judged; 0 finding(s)",
+        "evidence": {
+          "errors": [],
+          "findings": [],
+          "input": null,
+          "inspected_files": [
+            {
+              "path": "astro.config.mjs",
+              "sha256": "sha256:b49c650ac7f0fa2d60d9ab11c6a214eb83c3169912df2eb5819c6223c2acf31c"
+            },
+            {
+              "path": "package.json",
+              "sha256": "sha256:08eba280df6dbf959af47a12d1d08f7559f1b8f938dbdb0132d48dbd4ef43c76"
+            },
+            {
+              "path": "public/fonts/OFL-archivo.txt",
+              "sha256": "sha256:c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b"
+            },
+            {
+              "path": "public/fonts/OFL-inter.txt",
+              "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+            },
+            {
+              "path": "public/fonts/OFL-space-grotesk.txt",
+              "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+            },
+            {
+              "path": "src/components/ContextualText.astro",
+              "sha256": "sha256:620fe2ab0536540fb0559d1160a2a8fbc4024d2dd964fc3e9bbcb1839648cd3f"
+            },
+            {
+              "path": "src/components/Figure.astro",
+              "sha256": "sha256:f4e7ee051ca2e8e45c3b4fbe8abe3a6eddd44a0f229bf67b82b73779416d57b0"
+            },
+            {
+              "path": "src/components/Image.astro",
+              "sha256": "sha256:a86dd6f2359dbec9f94f0bf64d6c596848c140d78f5f4f3c894eac2098066898"
+            },
+            {
+              "path": "src/components/LeadForm.astro",
+              "sha256": "sha256:467aa2a1ec3f55c601a12baf218b988acd2477f27f5996c6dce66fed42dcbf11"
+            },
+            {
+              "path": "src/components/ListItem.astro",
+              "sha256": "sha256:c673b794817991f642f846542b7cd921dfe793a95e20df89f90428f6eea3640b"
+            },
+            {
+              "path": "src/components/Mark.astro",
+              "sha256": "sha256:3305416a292622b393b3cd93f4296373a9dae4cb8a1998f555185dfece1995f4"
+            },
+            {
+              "path": "src/components/Network.astro",
+              "sha256": "sha256:cea07e8a22d50c528a2e33f38606cbc2ed6db164d382572cc6ec10deac4d3980"
+            },
+            {
+              "path": "src/components/RelatedLinks.astro",
+              "sha256": "sha256:d4de99aa854123861207282015fd2247803727c3322848d5bccac47c572039c8"
+            },
+            {
+              "path": "src/components/Section.astro",
+              "sha256": "sha256:d75a5a304d43e7666c809fb1c358c7c7d3c4d389618aa075bc6ea11500839692"
+            },
+            {
+              "path": "src/components/capabilities/ConstellationIllustration.astro",
+              "sha256": "sha256:07e80cb8a048ea51248d3aacd86e62a9d1c51f8416433409ba3580f908944eee"
+            },
+            {
+              "path": "src/components/capabilities/LayeredParallax.astro",
+              "sha256": "sha256:590e41409dddf0f156fe9d29e8ebef1dc7f087c84b320919af52ccc8c4a8e2e5"
+            },
+            {
+              "path": "src/components/capabilities/RelationshipGraphIllustration.astro",
+              "sha256": "sha256:a928fd88535701655d8062834c75ce288d7613e11686ea81b032109629ff9a33"
+            },
+            {
+              "path": "src/data/site.ts",
+              "sha256": "sha256:fb2d6ee4f6e5dc96136020c7c0cd16bd83c45133c1a5774203863bad47125364"
+            },
+            {
+              "path": "src/layouts/BaseLayout.astro",
+              "sha256": "sha256:5d3cd3364724c0e11df73306b0aa67a76799b464b6fafe220fe2278e0df5870b"
+            },
+            {
+              "path": "src/lib/presentation.ts",
+              "sha256": "sha256:22d960423304df4e7d5332ebac0b55882fb8b9a705e8f78f8362a64031d05423"
+            },
+            {
+              "path": "src/lib/siteConfig.ts",
+              "sha256": "sha256:c1942c820f04e19f52dc13c3aac75245c48ed4134e2fb22c6eb5aaecf8dc7349"
+            },
+            {
+              "path": "src/lib/tones.ts",
+              "sha256": "sha256:57ed2dece7f1007223d2cd766fd889c3ec53336fdf7932360e9619f5a832ec16"
+            },
+            {
+              "path": "src/lib/types.ts",
+              "sha256": "sha256:7432ea61da35a4c6580821e1cd3bc5cda9732d4d992ae3bfd4ca7d589750e14f"
+            },
+            {
+              "path": "src/pages/404.astro",
+              "sha256": "sha256:fd3f398a49bbee6826cf4529ce06c6edee88387312bbe7cbed87606a5a8e4d22"
+            },
+            {
+              "path": "src/pages/contact/index.astro",
+              "sha256": "sha256:a4d758837fdd3703bcd6f93811280cbc2cf0feac503c028ae9f3f80033cde635"
+            },
+            {
+              "path": "src/pages/index.astro",
+              "sha256": "sha256:25cb7b8c9c7d59142687d20f8433de2dc7f205588e140ee6f4347855ef4251bf"
+            },
+            {
+              "path": "src/pages/industrial-plastic-recycling/index.astro",
+              "sha256": "sha256:f9fd762a5f43c5963723dbee0b3b0b92804ffb5df8ba11d8553a0f3b45942c42"
+            },
+            {
+              "path": "src/pages/our-advantage/index.astro",
+              "sha256": "sha256:4c90e8adbb2ac6266a7b8bde8dbbea93ab37edddd9f5673bda18f36a045c31f7"
+            },
+            {
+              "path": "src/pages/robots.txt.ts",
+              "sha256": "sha256:91276aaaf272bc69a9434342f5e24a4e891dba0aa9c5347173f1c7b8bb4ab33f"
+            },
+            {
+              "path": "src/pages/sell-scrap-plastic/index.astro",
+              "sha256": "sha256:7ede40f578bc796eb7557f26ee5ee9613a52c2c3b994cfa579455a3bb4ece55d"
+            },
+            {
+              "path": "src/pages/sitemap-0.xml.ts",
+              "sha256": "sha256:1d12a12a4386eb92deffec268a4ddf756f37520f9c268726d990c75600d642be"
+            },
+            {
+              "path": "src/pages/sitemap-index.xml.ts",
+              "sha256": "sha256:5f8e7e45d5f4fe550d552741385bc88fe13cc6d805a2e72a96e0062313456e2e"
+            },
+            {
+              "path": "src/pages/theme.css.ts",
+              "sha256": "sha256:d184d98755f9d61ec913749e96e6517da9278c837ddb40bd664befd101c3fd44"
+            },
+            {
+              "path": "src/styles/global.css",
+              "sha256": "sha256:b48d17540e9b6cc9f5928d4c4f90438b2a4abb9d22cac12d339b9c04b2433f53"
+            },
+            {
+              "path": "src/styles/tokens.css",
+              "sha256": "sha256:f632774e7e576f9ed88354314ac12efaea6c848859418ff0aefd0431c4fad0d2"
+            },
+            {
+              "path": "tsconfig.json",
+              "sha256": "sha256:b5b0a5b04a14cddd7713c5e1c82e86c79c17c2f86b170e26e9b170b3d5e01cd9"
+            },
+            {
+              "path": "vercel.json",
+              "sha256": "sha256:fa6603d93d8cb874fc13bab55360e6e468e2fe9521494535307ce96d68bc054a"
+            }
+          ],
+          "rules": [
+            {
+              "id": "only-files-a-static-site-is-made-of",
+              "kind": "allowed_path"
+            },
+            {
+              "id": "server-function-file",
+              "kind": "forbidden_path"
+            },
+            {
+              "id": "server-adapter-package",
+              "kind": "forbidden_package"
+            },
+            {
+              "id": "known-build-command",
+              "kind": "known_script"
+            },
+            {
+              "id": "known-host-settings",
+              "kind": "known_settings"
+            },
+            {
+              "id": "configured-output-is-static",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "configured-server-or-directory",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "configuration-read-from-elsewhere",
+              "kind": "forbidden_pattern"
+            },
+            {
+              "id": "page-rendered-on-request",
+              "kind": "forbidden_pattern"
+            }
+          ],
+          "statement_digest": "sha256:57d4532aedc4d6188042d1f3a3016703666ebae039a5430013feb581a6ca8301"
+        },
+        "evidence_digest": "sha256:0c6b63c55e659280ea5b053ef6bf71e4c75a5f502d37682b68c68c049cc2f38e",
+        "law_ref": "l9.website-archetypes/global@1#archetypes.static-client-site@1.forbidden.request_time_server_execution",
+        "obligation_id": "O-SITE-CORE-NO-REQUEST-TIME-EXECUTION",
+        "qualifier": {
+          "code_digest": "sha256:53cb8da1544c3e75806d9879b937010360a3c9243cba74e8a39f53f28204d401",
+          "criteria_digest": "sha256:dbc5602e92e9ecaadca0dc699576b272b723a65b90eb1b1a60bccae595020ca8",
+          "criteria_ref": "l9-conformance/site-criteria/website@1",
+          "id": "l9-conformance/qualifier/site@1"
+        },
+        "status": "qualified",
+        "verification_class": "static_inspection"
+      }
+    ],
+    "site_build": {
+      "observation": {
+        "builds": [
+          {
+            "detail": "built",
+            "exit_code": 0,
+            "files": [
+              {
+                "path": "404.html",
+                "sha256": "sha256:6be1e857df3c03f5f6007a6d4eaa4a9425113e7c46c4c2fa407a7b0cb26db7a1"
+              },
+              {
+                "path": "_astro/BaseLayout.CwhYAXBf.css",
+                "sha256": "sha256:a23b6591885c1a51c78965702cc12fb4766ab49ef08af3c1022e71b094bce835"
+              },
+              {
+                "path": "contact/index.html",
+                "sha256": "sha256:e92098b81b408cc1ab8065bd13049849c6a80b9fa6caa554b01051b0de61ceaf"
+              },
+              {
+                "path": "fonts/OFL-archivo.txt",
+                "sha256": "sha256:c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b"
+              },
+              {
+                "path": "fonts/OFL-inter.txt",
+                "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+              },
+              {
+                "path": "fonts/OFL-space-grotesk.txt",
+                "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+              },
+              {
+                "path": "fonts/archivo-latin-wght.woff2",
+                "sha256": "sha256:8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967"
+              },
+              {
+                "path": "fonts/inter-latin-wght.woff2",
+                "sha256": "sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+              },
+              {
+                "path": "fonts/space-grotesk-latin-wght.woff2",
+                "sha256": "sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+              },
+              {
+                "path": "images/presentation-hero-1280w.webp",
+                "sha256": "sha256:c248df76cfc7521ef6b6ea678c02b1c17eaf1bee06995cd7b7949624ddab9b89"
+              },
+              {
+                "path": "images/presentation-hero-1920w.webp",
+                "sha256": "sha256:bc377ed168d0c6a188864aa38fc183fb00cbe2ff3b66cc2c7045b019382e70fa"
+              },
+              {
+                "path": "images/presentation-hero-640w.webp",
+                "sha256": "sha256:ed8c80a9dbe01c61a4848538037c35ce125ab1649a6f18b9dc4276ccb7373170"
+              },
+              {
+                "path": "images/presentation-hero-960w.webp",
+                "sha256": "sha256:0e3438fcb933a9db3431ee66798556fcba504e045dc25ac6cfeec9674d1212cd"
+              },
+              {
+                "path": "images/presentation-hero.jpg",
+                "sha256": "sha256:c5d187cfde57d7490ff7c0825de6e452afaf573d7766984b930deb0fda0a3bd0"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-hero-640w.webp",
+                "sha256": "sha256:a7b03544e6d34f8b41ad95e9b86aa1b382655151f70aee351456dc1127a3342e"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-hero-960w.webp",
+                "sha256": "sha256:4a8334dc16aa6283212b7b3dd812f0f9c1f2c435e6b61698b97e5f1419175563"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-hero.jpg",
+                "sha256": "sha256:7317c5d977adca24a908369909e8e40189aa890caf653a4facc79faf0dfac76b"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-1280w.webp",
+                "sha256": "sha256:b0ebd9e31b7582fe1ab4a5f5573bb4512b190cb8391e98a150fef2acf7fa3341"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-480w.webp",
+                "sha256": "sha256:159bb8aefe84798b21edf97189580b4fd0c0b2ec2f57dd50a93914024ade008e"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-800w.webp",
+                "sha256": "sha256:1cd3ef3a01ba297d438c52c21e8dc415985ef1ad544a3c6c663793ef703af4d6"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-environment-480w.webp",
+                "sha256": "sha256:deec05014ff3d570a9e71762b9a20e64d7ee49a7d9b601dd3e36a6f22ba49e49"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-environment-800w.webp",
+                "sha256": "sha256:8676d897dca14c49b333dd79a238ad87009bd52bea81d0778a3955510ed03c43"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-environment.jpg",
+                "sha256": "sha256:daf1083331bbd7e351f26cc5bade9ebda43134d4df49f96e673b0932eb1e11f8"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material.jpg",
+                "sha256": "sha256:df2494a01e03fc31b83605618023dde7b2db552dbb03ad34e4fa9232768ad5eb"
+              },
+              {
+                "path": "images/presentation-material-480w.webp",
+                "sha256": "sha256:02848ea742b990f11ca98fd5117494383f9b7c74aa630b655c132d40f5bbad48"
+              },
+              {
+                "path": "images/presentation-material-800w.webp",
+                "sha256": "sha256:c87b9551e13b8a3b07f007a66047914a44f51ca2aa6e79c14ec54c28a5d5a1d2"
+              },
+              {
+                "path": "images/presentation-material.jpg",
+                "sha256": "sha256:ba1bb0c5e40a5bcbff0d29c15ad71ead3f79cd07ffa857c74e5134bb0dcbe2f1"
+              },
+              {
+                "path": "images/presentation-our-advantage-material-1280w.webp",
+                "sha256": "sha256:2f5329a34fc44be03fb60ba9a21da8703aa9f07cbca24c30013461fb6baa8b55"
+              },
+              {
+                "path": "images/presentation-our-advantage-material-480w.webp",
+                "sha256": "sha256:7881e6791f281eba31bef82b20df71c5a6a475bdba10b34aa3565328d402873f"
+              },
+              {
+                "path": "images/presentation-our-advantage-material-800w.webp",
+                "sha256": "sha256:3c2413a370123ab564e240b7525c03f20e4d5c5fad38b53bdfb6f2363178efbc"
+              },
+              {
+                "path": "images/presentation-our-advantage-material.jpg",
+                "sha256": "sha256:f8812dad60998755ad7586bf972004d3fe5c7ed8a7859a40d299c48129d7117e"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-1280w.webp",
+                "sha256": "sha256:e7a28600605d0e767f8d815327f4d9290148df168ae7768e9d68e9be7db819cd"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-1920w.webp",
+                "sha256": "sha256:25e5ef6b869dfe29ec0ab2b89329980a7d6e45263d101b50bb48e9fe7c08694c"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-640w.webp",
+                "sha256": "sha256:37bc15c069f5291186a9f712316284a95cb56deef7484f0729c1eae96e9e279d"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-960w.webp",
+                "sha256": "sha256:a3ac1bb4a2dddb441be407aae748e8cda3a8ceee5b2b28305091ab03397dd171"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero.jpg",
+                "sha256": "sha256:e6bad4ed5ebb1a33741498fbe118db9f774af24f624bea4972977483020f7861"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-480w.webp",
+                "sha256": "sha256:01f6d61e1a48e45e4c4ae3fa20cf9beee2ea61544affddaacacbff6e27bb6ae6"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-800w.webp",
+                "sha256": "sha256:4beb167162c3111fa06502ab954e8afe41bbb6c355d4e82d0b6705b7ed68e27d"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids-1280w.webp",
+                "sha256": "sha256:3d05b1d990b77ae6ab9525016b27ae96ea3b20d03252e7cb19805523787608a3"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids-480w.webp",
+                "sha256": "sha256:e9eae9eb49ff6f095506f282cf4a7dc1434084a4c7867ca4bc229e45b4cdf36f"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids-800w.webp",
+                "sha256": "sha256:a3c1dbf07082cd434681870bdbc5475b060dae7c31429e04dc0cf8fc6e3b3798"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids.jpg",
+                "sha256": "sha256:d274ecdc5ee2d5eabd5c5810ba901498b633a8ba259b5f6a36aec8a4d19477e8"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material.jpg",
+                "sha256": "sha256:9a163dc8dc1ef5162d27b6a05c4ac2fa16cf2bc54c3c78265a31d66528153475"
+              },
+              {
+                "path": "images/provided-logo-160w.webp",
+                "sha256": "sha256:5908e53e45bd8f4904662aaeafe89d607b48dae6792f6dfd827c2cd8d3c10a4a"
+              },
+              {
+                "path": "images/provided-logo-320w.webp",
+                "sha256": "sha256:ee9b2191f540fe1ef661578866fb891b59bf677cecdf060db974c67f12686b3e"
+              },
+              {
+                "path": "images/provided-logo-640w.webp",
+                "sha256": "sha256:b87e80abe20988b000b9270ae08a65e9b16e2eba0409b55a5b1fda72685da2b3"
+              },
+              {
+                "path": "images/provided-logo.png",
+                "sha256": "sha256:0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5"
+              },
+              {
+                "path": "index.html",
+                "sha256": "sha256:d25bb6c47f22aadeb22eedc9bd435adc5e105a3699b1d3c7a0aa94ebe920deaf"
+              },
+              {
+                "path": "industrial-plastic-recycling/index.html",
+                "sha256": "sha256:f22efc20e8ce9d7af21c50f684080f2e873374d759adfadb6c540f4f69bbf1b1"
+              },
+              {
+                "path": "our-advantage/index.html",
+                "sha256": "sha256:c23380b7583b657023cc650d1cc638217e604db8732a24307783338e1e2aaf75"
+              },
+              {
+                "path": "robots.txt",
+                "sha256": "sha256:a7a72b1d08ab4415b596631b511f455c1c624023846bcc2950a7665fc3a2036a"
+              },
+              {
+                "path": "sell-scrap-plastic/index.html",
+                "sha256": "sha256:2267425dcb181bde63ec58ff2fc136b7969f88ec9884a1665ec6a105202aca7d"
+              },
+              {
+                "path": "sitemap-0.xml",
+                "sha256": "sha256:0b122ebdac4d42a716c3bfe84b3164fd1a9239173965e8b70b8db2c133ce0894"
+              },
+              {
+                "path": "sitemap-index.xml",
+                "sha256": "sha256:37c52d67fa558238de1bc552e1b6e318e13f0fa8a29a2ea76ba6d9f5a274138c"
+              },
+              {
+                "path": "theme.css",
+                "sha256": "sha256:ea4778636a54169777374c80a8063589d369e1022e20c1ff9d39ff6b44e68beb"
+              }
+            ]
+          },
+          {
+            "detail": "built",
+            "exit_code": 0,
+            "files": [
+              {
+                "path": "404.html",
+                "sha256": "sha256:6be1e857df3c03f5f6007a6d4eaa4a9425113e7c46c4c2fa407a7b0cb26db7a1"
+              },
+              {
+                "path": "_astro/BaseLayout.CwhYAXBf.css",
+                "sha256": "sha256:a23b6591885c1a51c78965702cc12fb4766ab49ef08af3c1022e71b094bce835"
+              },
+              {
+                "path": "contact/index.html",
+                "sha256": "sha256:e92098b81b408cc1ab8065bd13049849c6a80b9fa6caa554b01051b0de61ceaf"
+              },
+              {
+                "path": "fonts/OFL-archivo.txt",
+                "sha256": "sha256:c3c8402eec0e31dc9a76851235b1c02a0bb821488b2db8e35bcc2ab60ca8fc2b"
+              },
+              {
+                "path": "fonts/OFL-inter.txt",
+                "sha256": "sha256:3b0a5fca3d17942cde889069889dedbbbd075e9b599968c82a95f4d944e9b345"
+              },
+              {
+                "path": "fonts/OFL-space-grotesk.txt",
+                "sha256": "sha256:18a4de52385f6b988782639d5d0cc1326e5a8c2de9a7f01d7b20d9aedcc60943"
+              },
+              {
+                "path": "fonts/archivo-latin-wght.woff2",
+                "sha256": "sha256:8f704806dbedeaaeca334b11ec348bc3ac3a439d6431544b3afb54f534ee4967"
+              },
+              {
+                "path": "fonts/inter-latin-wght.woff2",
+                "sha256": "sha256:3100e775e8616cd2611beecfa23a4263d7037586789b43f035236a2e6fbd4c62"
+              },
+              {
+                "path": "fonts/space-grotesk-latin-wght.woff2",
+                "sha256": "sha256:0640890476fc1198ab4de571fb658de443c4d85b66466ec09534a8737ab1ce9d"
+              },
+              {
+                "path": "images/presentation-hero-1280w.webp",
+                "sha256": "sha256:c248df76cfc7521ef6b6ea678c02b1c17eaf1bee06995cd7b7949624ddab9b89"
+              },
+              {
+                "path": "images/presentation-hero-1920w.webp",
+                "sha256": "sha256:bc377ed168d0c6a188864aa38fc183fb00cbe2ff3b66cc2c7045b019382e70fa"
+              },
+              {
+                "path": "images/presentation-hero-640w.webp",
+                "sha256": "sha256:ed8c80a9dbe01c61a4848538037c35ce125ab1649a6f18b9dc4276ccb7373170"
+              },
+              {
+                "path": "images/presentation-hero-960w.webp",
+                "sha256": "sha256:0e3438fcb933a9db3431ee66798556fcba504e045dc25ac6cfeec9674d1212cd"
+              },
+              {
+                "path": "images/presentation-hero.jpg",
+                "sha256": "sha256:c5d187cfde57d7490ff7c0825de6e452afaf573d7766984b930deb0fda0a3bd0"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-hero-640w.webp",
+                "sha256": "sha256:a7b03544e6d34f8b41ad95e9b86aa1b382655151f70aee351456dc1127a3342e"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-hero-960w.webp",
+                "sha256": "sha256:4a8334dc16aa6283212b7b3dd812f0f9c1f2c435e6b61698b97e5f1419175563"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-hero.jpg",
+                "sha256": "sha256:7317c5d977adca24a908369909e8e40189aa890caf653a4facc79faf0dfac76b"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-1280w.webp",
+                "sha256": "sha256:b0ebd9e31b7582fe1ab4a5f5573bb4512b190cb8391e98a150fef2acf7fa3341"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-480w.webp",
+                "sha256": "sha256:159bb8aefe84798b21edf97189580b4fd0c0b2ec2f57dd50a93914024ade008e"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-800w.webp",
+                "sha256": "sha256:1cd3ef3a01ba297d438c52c21e8dc415985ef1ad544a3c6c663793ef703af4d6"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-environment-480w.webp",
+                "sha256": "sha256:deec05014ff3d570a9e71762b9a20e64d7ee49a7d9b601dd3e36a6f22ba49e49"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-environment-800w.webp",
+                "sha256": "sha256:8676d897dca14c49b333dd79a238ad87009bd52bea81d0778a3955510ed03c43"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material-environment.jpg",
+                "sha256": "sha256:daf1083331bbd7e351f26cc5bade9ebda43134d4df49f96e673b0932eb1e11f8"
+              },
+              {
+                "path": "images/presentation-industrial-plastic-recycling-material.jpg",
+                "sha256": "sha256:df2494a01e03fc31b83605618023dde7b2db552dbb03ad34e4fa9232768ad5eb"
+              },
+              {
+                "path": "images/presentation-material-480w.webp",
+                "sha256": "sha256:02848ea742b990f11ca98fd5117494383f9b7c74aa630b655c132d40f5bbad48"
+              },
+              {
+                "path": "images/presentation-material-800w.webp",
+                "sha256": "sha256:c87b9551e13b8a3b07f007a66047914a44f51ca2aa6e79c14ec54c28a5d5a1d2"
+              },
+              {
+                "path": "images/presentation-material.jpg",
+                "sha256": "sha256:ba1bb0c5e40a5bcbff0d29c15ad71ead3f79cd07ffa857c74e5134bb0dcbe2f1"
+              },
+              {
+                "path": "images/presentation-our-advantage-material-1280w.webp",
+                "sha256": "sha256:2f5329a34fc44be03fb60ba9a21da8703aa9f07cbca24c30013461fb6baa8b55"
+              },
+              {
+                "path": "images/presentation-our-advantage-material-480w.webp",
+                "sha256": "sha256:7881e6791f281eba31bef82b20df71c5a6a475bdba10b34aa3565328d402873f"
+              },
+              {
+                "path": "images/presentation-our-advantage-material-800w.webp",
+                "sha256": "sha256:3c2413a370123ab564e240b7525c03f20e4d5c5fad38b53bdfb6f2363178efbc"
+              },
+              {
+                "path": "images/presentation-our-advantage-material.jpg",
+                "sha256": "sha256:f8812dad60998755ad7586bf972004d3fe5c7ed8a7859a40d299c48129d7117e"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-1280w.webp",
+                "sha256": "sha256:e7a28600605d0e767f8d815327f4d9290148df168ae7768e9d68e9be7db819cd"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-1920w.webp",
+                "sha256": "sha256:25e5ef6b869dfe29ec0ab2b89329980a7d6e45263d101b50bb48e9fe7c08694c"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-640w.webp",
+                "sha256": "sha256:37bc15c069f5291186a9f712316284a95cb56deef7484f0729c1eae96e9e279d"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero-960w.webp",
+                "sha256": "sha256:a3ac1bb4a2dddb441be407aae748e8cda3a8ceee5b2b28305091ab03397dd171"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-hero.jpg",
+                "sha256": "sha256:e6bad4ed5ebb1a33741498fbe118db9f774af24f624bea4972977483020f7861"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-480w.webp",
+                "sha256": "sha256:01f6d61e1a48e45e4c4ae3fa20cf9beee2ea61544affddaacacbff6e27bb6ae6"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-800w.webp",
+                "sha256": "sha256:4beb167162c3111fa06502ab954e8afe41bbb6c355d4e82d0b6705b7ed68e27d"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids-1280w.webp",
+                "sha256": "sha256:3d05b1d990b77ae6ab9525016b27ae96ea3b20d03252e7cb19805523787608a3"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids-480w.webp",
+                "sha256": "sha256:e9eae9eb49ff6f095506f282cf4a7dc1434084a4c7867ca4bc229e45b4cdf36f"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids-800w.webp",
+                "sha256": "sha256:a3c1dbf07082cd434681870bdbc5475b060dae7c31429e04dc0cf8fc6e3b3798"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material-rigids.jpg",
+                "sha256": "sha256:d274ecdc5ee2d5eabd5c5810ba901498b633a8ba259b5f6a36aec8a4d19477e8"
+              },
+              {
+                "path": "images/presentation-sell-scrap-plastic-material.jpg",
+                "sha256": "sha256:9a163dc8dc1ef5162d27b6a05c4ac2fa16cf2bc54c3c78265a31d66528153475"
+              },
+              {
+                "path": "images/provided-logo-160w.webp",
+                "sha256": "sha256:5908e53e45bd8f4904662aaeafe89d607b48dae6792f6dfd827c2cd8d3c10a4a"
+              },
+              {
+                "path": "images/provided-logo-320w.webp",
+                "sha256": "sha256:ee9b2191f540fe1ef661578866fb891b59bf677cecdf060db974c67f12686b3e"
+              },
+              {
+                "path": "images/provided-logo-640w.webp",
+                "sha256": "sha256:b87e80abe20988b000b9270ae08a65e9b16e2eba0409b55a5b1fda72685da2b3"
+              },
+              {
+                "path": "images/provided-logo.png",
+                "sha256": "sha256:0a3730ddfc32ceeb3fc5fd2f4292942aebeda0a7104d68379f402d595ca6f0d5"
+              },
+              {
+                "path": "index.html",
+                "sha256": "sha256:d25bb6c47f22aadeb22eedc9bd435adc5e105a3699b1d3c7a0aa94ebe920deaf"
+              },
+              {
+                "path": "industrial-plastic-recycling/index.html",
+                "sha256": "sha256:f22efc20e8ce9d7af21c50f684080f2e873374d759adfadb6c540f4f69bbf1b1"
+              },
+              {
+                "path": "our-advantage/index.html",
+                "sha256": "sha256:c23380b7583b657023cc650d1cc638217e604db8732a24307783338e1e2aaf75"
+              },
+              {
+                "path": "robots.txt",
+                "sha256": "sha256:a7a72b1d08ab4415b596631b511f455c1c624023846bcc2950a7665fc3a2036a"
+              },
+              {
+                "path": "sell-scrap-plastic/index.html",
+                "sha256": "sha256:2267425dcb181bde63ec58ff2fc136b7969f88ec9884a1665ec6a105202aca7d"
+              },
+              {
+                "path": "sitemap-0.xml",
+                "sha256": "sha256:0b122ebdac4d42a716c3bfe84b3164fd1a9239173965e8b70b8db2c133ce0894"
+              },
+              {
+                "path": "sitemap-index.xml",
+                "sha256": "sha256:37c52d67fa558238de1bc552e1b6e318e13f0fa8a29a2ea76ba6d9f5a274138c"
+              },
+              {
+                "path": "theme.css",
+                "sha256": "sha256:ea4778636a54169777374c80a8063589d369e1022e20c1ff9d39ff6b44e68beb"
+              }
+            ]
+          }
+        ],
+        "pages": [
+          {
+            "canonical_urls": [],
+            "path": "404.html"
+          },
+          {
+            "canonical_urls": [
+              "https://scrapmanagement.com/contact/"
+            ],
+            "path": "contact/index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://scrapmanagement.com/"
+            ],
+            "path": "index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://scrapmanagement.com/industrial-plastic-recycling/"
+            ],
+            "path": "industrial-plastic-recycling/index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://scrapmanagement.com/our-advantage/"
+            ],
+            "path": "our-advantage/index.html"
+          },
+          {
+            "canonical_urls": [
+              "https://scrapmanagement.com/sell-scrap-plastic/"
+            ],
+            "path": "sell-scrap-plastic/index.html"
+          }
+        ]
+      },
+      "producer": {
+        "code_digest": "sha256:da21f840956db2d337652decf983494788af2c09c416fb4335f0e4b68c0ef071",
+        "id": "l9-conformance/site-build-probe@1"
+      },
+      "subject": {
+        "package_manifest_digest": "sha256:ba34d45dc24bb69938c37e77ee5f80717623e9431f088d6512dad7804bc083db",
+        "product_ref": "website-bot.site/scrapmanagement_com"
+      },
+      "toolchain": {
+        "lockfile_sha256": "sha256:c33a6d6ff74fcc0b0dfd1bf35db834933957b1773bbfb4c1241b5a1a541b8f99",
+        "node": "v22.24.0",
+        "npm": "10.9.9",
+        "platform": "linux"
+      }
+    }
+  },
+  "producer_identity": {
+    "code_digest": "sha256:eeef18a1b64cce128a773e5f8750a4b7acdfe99e59eb8660c650cef9e60c7120",
+    "receipt_schema_digest": "sha256:cd9d5bcf885e2964a6327c2cb960769d93d81f1777df0f1b9c9f472a4d44fd96",
+    "runner": "l9-conformance/runner",
+    "site_code_digest": "sha256:ab11180c240bbcc5f0ada107a54b24ee4880f27b8c6d0ba230572e7570ed674e",
+    "version": "0.4.0"
+  },
+  "receipt_digest": "sha256:ef77e28d51356f577b417a701f0cda9c72df40d3d39106721b8e25bef700b663",
+  "receipt_identity": "l9-conformance/receipt:sha256:ef77e28d51356f577b417a701f0cda9c72df40d3d39106721b8e25bef700b663",
+  "receipt_type": "l9.receipt/conformance@1",
+  "schema": "l9-conformance/conformance-receipt@5",
+  "verification_basis": {
+    "limitations": [
+      "the builds were observed outside this run and are bound by digest, not signed",
+      "the site that is built was judged; no deployed site, domain or hosting account was looked at",
+      "no visual, accessibility, performance or content quality was judged"
+    ],
+    "method": "source_inspection_and_bound_build_observation",
+    "reproduction": "l9-conformance-run  # in the work dir: closure/closure.json, product --qualify --runtime-evidence-digest sha256:927ec46f63d607802cc1bb2abfb7773f363a2c183c0276f5007ff334067ca0f0"
+  }
+}

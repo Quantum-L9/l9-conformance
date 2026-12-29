@@ -17,7 +17,8 @@ import dependency_closure_golden as golden
 import pytest
 
 from l9_conformance import closure, ir_v1
-from l9_conformance.digests import file_set_digest, sha256_file
+from l9_conformance.composed import authority
+from l9_conformance.digests import file_set_digest, sha256_canonical, sha256_file
 from l9_conformance.local_call import test_l9_local_call as executor
 from l9_conformance.receipt import (
     BIRTH_GATE_RULE_COVERAGE,
@@ -783,3 +784,36 @@ def test_executor_refuses_a_module_outside_the_bound_subject(tmp_path: Path) -> 
     assert verdict == "error"
     assert "was not imported from the bound subject" in detail
     assert executor.execute(table, "absent", tmp_path)[0] == "error"
+
+
+@pytest.mark.parametrize("fixture_ir", ["l9.fixture-ir/v1", "l9.fixture-ir/v2"])
+def test_an_admitted_v2_closure_may_bind_either_fixture_ir(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fixture_ir: str
+) -> None:
+    """Receipt @3 shares the authority check that refused every admitted v2 fixture IR in 0.4.0."""
+    release = next(iter(authority.releases().values()))
+    monkeypatch.setattr(golden, "AUTHORITY_REVISION", release.coordinate)
+    root = _build(tmp_path)
+    path = root / "closure" / "closure.json"
+    document = json.loads(path.read_text())
+    fixtures, ir = (path.parent / document[key] for key in ("fixture_ir", "ir"))
+    content = {**json.loads(fixtures.read_text()), "schema": fixture_ir}
+    fixtures.write_text(json.dumps(content))
+    ir.write_text(ir.read_text().replace(document["fixture_ir_digest"], sha256_canonical(content)))
+    document["fixture_ir_digest"] = sha256_canonical(content)
+    document["ir_digest"] = sha256_file(ir)
+    schemas = {"conformance_ir": "l9.conformance-ir/v1", "fixture_ir": fixture_ir}
+    document["authority_status"] = "admitted"
+    document["schema_binding"]["authority_status"] = "admitted"
+    document["schema_binding"]["schemas"] = {
+        key: {"ref": ref, "digest": release.schemas[ref]} for key, ref in schemas.items()
+    }
+    path.write_text(json.dumps(document))
+
+    receipt = run_closure(_request(root))
+
+    verify_receipt(receipt)
+    assert receipt["schema"] == "l9-conformance/conformance-receipt@3"
+    assert receipt["governing_coordinates"]["canonical_authority"]["admitted"] is True
+    # Its profile is synthetic, so an admitted authority alone does not make the run canonical.
+    assert receipt["evidence_grade"] == "candidate_authority_rehearsal"
