@@ -93,6 +93,10 @@ l9-conformance-run --qualify --runtime-evidence-digest <printed digest>
 - `authority_status: admitted` is accepted only for a release in `l9_conformance/foundation/foundation-releases.yaml`, which `scripts/pin_foundation_release.py` derives from a Quantum-L9/.github checkout and re-checks.
 - A `local-witness/v1` suite runs the product's own witnesses against its reference ports. Every port stays `unresolved` in the receipt: no provider runs here.
 
+### A subject with its own packages
+
+The cases run under the runner's interpreter unless `--case-python <absolute path>` names another one. That environment holds `pytest` and the packages the subject needs, so they never enter the runner's own. It is refused when `pytest` is missing there, and for a website, which runs no case. The receipt's `reproduction` names the interpreter; it does not state what was installed there, so whoever builds the environment records its lock.
+
 ### Websites (`l9.conformance-closure/v4`)
 
 [ADR-004](docs/adr/ADR-004-website-subjects.md) fixes the contract. A website has no case to call, so its closure binds the compiled package and profiles and no suite. Its source is inspected, and two builds of its recorded files are observed outside the run and judged inside it. The receipt is `l9-conformance/conformance-receipt@5`; every obligation stays `unresolved` and carries its qualification.

@@ -31,6 +31,7 @@ import argparse
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -1329,6 +1330,15 @@ def work_dir_parser(
     out.add_argument(
         "--timeout", type=timeout_seconds, default=DEFAULT_TIMEOUT_SECONDS, help="seconds per case"
     )
+    out.add_argument(
+        "--case-python",
+        default=None,
+        metavar="PATH",
+        help=(
+            "absolute path of the interpreter that runs the cases, with pytest and the subject's "
+            "own packages installed; default: the interpreter of this runner"
+        ),
+    )
     if not qualify_option:
         return out
     out.add_argument(
@@ -1363,8 +1373,13 @@ def run_work_dir(
     *,
     qualify: bool = False,
     runtime_evidence_digest: str | None = None,
+    case_python: str | None = None,
 ) -> int:
     """Run ``<work>/closure/closure.json`` against ``<work>/product``; write the receipt.
+
+    ``case_python`` runs the cases, so a subject's packages never enter this runner's
+    environment; the receipt's reproduction names it. A website closure runs no case, so
+    there it is refused, never ignored.
 
     ``run_fn`` is :func:`run_closure`; ``scripts/run_conformance.py`` passes its own
     binding so the run stays replaceable where that script looks it up.
@@ -1375,6 +1390,8 @@ def run_work_dir(
     if not closure_path.is_file():
         print(f"REFUSED: no closure at {closure_path}", file=sys.stderr)
         return 2
+    if case_python is not None:
+        reproduction = f"{reproduction} --case-python {shlex.quote(case_python)}"
     evidence_file = work / WORK_RUNTIME_EVIDENCE_FILE
     runtime_evidence = (
         EvidenceInput(evidence_file, runtime_evidence_digest)
@@ -1382,11 +1399,14 @@ def run_work_dir(
         else None
     )
     try:
+        if case_python is not None and is_site_closure(closure_path):
+            raise RunnerRefusal("--case-python: a website closure runs no case")
         receipt = run_fn(
             ClosureRunRequest(
                 closure_path=closure_path,
                 product_root=work / WORK_PRODUCT_DIR,
                 timeout_seconds=timeout,
+                python_executable=sys.executable if case_python is None else case_python,
                 reproduction=reproduction,
                 qualify=qualify,
                 runtime_evidence=runtime_evidence,
@@ -1425,4 +1445,5 @@ def main(argv: list[str] | None = None) -> int:
         reproduction,
         qualify=args.qualify,
         runtime_evidence_digest=args.runtime_evidence_digest,
+        case_python=args.case_python,
     )

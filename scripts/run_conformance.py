@@ -45,7 +45,9 @@ REPRODUCTION: Final = (
 
 def main(argv: list[str] | None = None) -> int:
     args = work_dir_parser(__doc__).parse_args(argv)
-    return run_work_dir(WORK_DIR, args.timeout, REPRODUCTION, run_closure)
+    return run_work_dir(
+        WORK_DIR, args.timeout, REPRODUCTION, run_closure, case_python=args.case_python
+    )
 
 
 if __name__ == "__main__":
