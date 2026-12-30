@@ -10,7 +10,8 @@ the closure does not bind makes the installation fail, and that failure is what 
 This module observes and judges nothing; :mod:`l9_conformance.qualifiers.installation` does the
 judging. It prints the evidence file's sha256, which the caller binds the run to. It imports the
 installed packages, so run it where that code may run. It needs ``pip`` and the package's build
-backend (``setuptools``) in the interpreter that runs it.
+backend (``setuptools``) in the interpreter that runs it, and refuses, writing no evidence, where
+one is missing: that is the environment's fault and never an observation about the package.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from l9_conformance.digests import sha256_file
 PRODUCER_ID: Final = "l9-conformance/install-probe@1"
 TIMEOUT_SECONDS: Final = 300
 DETAIL_LIMIT: Final = 400
+BUILD_TOOLS: Final = ("pip", "setuptools")
 
 # Runs in the new environment, isolated from the caller's paths and variables.
 _OBSERVE: Final = """
@@ -61,6 +63,27 @@ print(json.dumps({
     "surfaces": [{"exported_as": s, "outcome": outcome(s)} for s in surfaces],
 }))
 """
+
+
+class ProbeRefused(ValueError):
+    """The environment cannot observe an installation. Nothing is written about the package."""
+
+
+def require_tools(python: str) -> None:
+    """Without them the first build fails, and the evidence would blame the package for it."""
+    look = (
+        "import importlib.util, sys; "
+        "print(*(n for n in sys.argv[1:] if importlib.util.find_spec(n) is None))"
+    )
+    code, out, err = _run([python, "-I", "-c", look, *BUILD_TOOLS], Path.cwd())
+    if code != 0:
+        raise ProbeRefused(f"{python} does not run: {err.strip()[-DETAIL_LIMIT:] or code}")
+    if missing := out.split():
+        raise ProbeRefused(
+            f"{python} cannot build or install a package: {' and '.join(missing)} not installed "
+            "there (python -m venv installs pip, a uv environment needs --seed; setuptools is "
+            "installed separately)"
+        )
 
 
 def _run(command: Sequence[str], cwd: Path) -> tuple[int, str, str]:
@@ -163,6 +186,7 @@ def probe(closure_path: Path) -> dict[str, Any]:
         bound.artifact_dir, bound.artifact_manifest_path, bound.artifact_manifest_digest
     )
     composition = verify(bound, artifact)
+    require_tools(sys.executable)
     return {
         "schema": "l9-conformance/installation-evidence@1",
         "subject": {
@@ -189,7 +213,12 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         document = probe(args.closure)
-    except (closure.ClosureRefused, node_artifact.ArtifactRefused, CompositionRefused) as exc:
+    except (
+        closure.ClosureRefused,
+        node_artifact.ArtifactRefused,
+        CompositionRefused,
+        ProbeRefused,
+    ) as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         return 2
     args.evidence.write_text(

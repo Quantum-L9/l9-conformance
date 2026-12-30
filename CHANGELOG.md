@@ -5,6 +5,8 @@
 - `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the
   interpreter that runs the cases. A subject with its own packages, such as State, can be judged in an
   environment built from its own lock. Without the option nothing changes.
+- Fixed: the install probe refuses an environment without `pip` or `setuptools` and names what is
+  missing. It recorded that as a failed installation of the package, so the receipt blamed the product.
 
 ## 0.5.1 - 2026-12-30
 
