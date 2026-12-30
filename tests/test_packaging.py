@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -222,6 +223,45 @@ def test_console_entry_runs_a_closure_in_the_current_directory(venv: Path, tmp_p
     assert receipt["verification_basis"]["reproduction"] == runner.CLI_REPRODUCTION
     assert receipt["exact_subject_ref"]["product_ref"] == "l9.state"
     assert receipt["producer_identity"]["version"] == _project_version()
+
+
+def test_the_cases_run_under_the_interpreter_case_python_names(venv: Path, tmp_path: Path) -> None:
+    """The runner keeps its own environment; every case starts under the named interpreter."""
+    work = _work_dir(tmp_path)
+    log = tmp_path / "started.log"
+    named = tmp_path / "case python"
+    target = shlex.quote(sys.executable)
+    script = f'#!/bin/sh\necho "$@" >> {shlex.quote(str(log))}\nexec {target} "$@"\n'
+    named.write_text(script, encoding="utf-8")
+    named.chmod(0o755)
+    entry = str(_bin(venv, "l9-conformance-run"))
+    proc = _run([entry, "--case-python", str(named)], work)
+    assert proc.returncode == 1, proc.stderr
+    receipt = _receipt(work)
+    cases = [c for o in receipt["observation_or_outcome"]["obligations"] for c in o["cases"]]
+    started = [line for line in log.read_text(encoding="utf-8").splitlines() if "-m pytest" in line]
+    assert started and len(started) == len(cases)
+    assert receipt["verification_basis"]["reproduction"] == (
+        f"{runner.CLI_REPRODUCTION} --case-python '{named}'"
+    )
+
+
+@pytest.mark.parametrize(
+    ("closure", "case_python", "reason"),
+    [
+        ("{}", "python3", "is not an absolute executable file"),
+        ('{"schema": "l9.conformance-closure/v4"}', sys.executable, "runs no case"),
+    ],
+)
+def test_case_python_is_refused_where_it_cannot_apply(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], closure: str, case_python: str, reason: str
+) -> None:
+    work = _work_dir(tmp_path)
+    if closure != "{}":
+        (work / "closure/closure.json").write_text(closure, encoding="utf-8")
+    assert runner.run_work_dir(work, 30.0, "test", case_python=case_python) == 2
+    assert reason in capsys.readouterr().err
+    assert not (work / "receipt.json").exists()
 
 
 def test_console_entry_refuses_without_a_closure(venv: Path, elsewhere: Path) -> None:

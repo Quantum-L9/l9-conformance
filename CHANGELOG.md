@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the
+  interpreter that runs the cases. A subject with its own packages, such as State, can be judged in an
+  environment built from its own lock. Without the option nothing changes.
+
 ## 0.5.1 - 2026-12-30
 
 - Fixed: the package declares `pytest`, which its runner starts for every case. With only the 0.5.0
