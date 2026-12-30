@@ -26,7 +26,7 @@ from test_composed_closure import (
 )
 
 from l9_conformance.closure import FIXTURE_IR_SCHEMAS
-from l9_conformance.composed import authority
+from l9_conformance.composed import authority, install_probe
 from l9_conformance.qualifiers import installation
 from l9_conformance.receipt import (
     FIXTURE_IR_REFS,
@@ -330,6 +330,21 @@ def test_an_admitted_authority_without_a_fixture_ir_is_invalid(
         sources[:] = [s for s in sources if not s["ref"].startswith("l9.fixture-ir/")]
 
     _invalid(_qualified_core(tmp_path, ledger), drop, "an admitted authority binds the schemas")
+
+
+def test_an_install_probe_without_its_tools_refuses_and_writes_no_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A missing pip used to be recorded as the package's failed installation."""
+    bare = tmp_path / "bare"
+    venv.create(bare, with_pip=False)
+    python = str(bare / "bin" / "python")
+    monkeypatch.setattr(install_probe.sys, "executable", python)
+    evidence = tmp_path / "evidence.json"
+    assert install_probe.main([str(golden.core(tmp_path / "core")), str(evidence)]) == 2
+    refusal = capsys.readouterr().err
+    assert refusal.startswith(f"REFUSED: {python} cannot build or install a package: pip and set")
+    assert not evidence.exists()
 
 
 def test_an_interpreter_without_pytest_refuses_before_any_case(tmp_path: Path) -> None:
