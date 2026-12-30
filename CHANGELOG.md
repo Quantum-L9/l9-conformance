@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 - 2026-12-30
 
 - Fixed: the package declares `pytest`, which its runner starts for every case. With only the 0.5.0
   wheel installed, every case of a closure ended as an `error` with "no junit report produced". An
