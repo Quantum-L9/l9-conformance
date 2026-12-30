@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-30
 
 - `Quantum-L9/.github` v3.67.1 (`d0078430`) is recorded as an admitted release. It admits
   `l9.fixture-profile/core@2`, so a dependency compiled at that release, with its fixture set pinned in
@@ -18,7 +18,7 @@
   @1 to @4 and profiles core@1 and core@2 are unchanged.
   - Successor closure `l9.conformance-closure/v4` for a subject of kind `website`: it binds the
     compiled package and has no suite. `scripts/build_site_closure.py` derives one from a package.
-  - Catalog: `l9.fixture-profile/core@3`, a candidate core profile for
+  - Catalog: `l9.fixture-profile/core@3`, the core profile for
     `l9.website-archetype/static-client-site@1` with five obligations.
   - Website qualifier with pinned criteria `l9-conformance/site-criteria/website@1`, and a build
     probe (`python -m l9_conformance.site.build_probe`) that writes
