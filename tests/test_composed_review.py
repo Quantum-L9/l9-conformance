@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import venv
 from collections.abc import Callable
 from pathlib import Path
 
@@ -329,3 +330,14 @@ def test_an_admitted_authority_without_a_fixture_ir_is_invalid(
         sources[:] = [s for s in sources if not s["ref"].startswith("l9.fixture-ir/")]
 
     _invalid(_qualified_core(tmp_path, ledger), drop, "an admitted authority binds the schemas")
+
+
+def test_an_interpreter_without_pytest_refuses_before_any_case(tmp_path: Path) -> None:
+    """The environment's fault is named, and never written into a receipt about the subject."""
+    bare = tmp_path / "bare"
+    venv.create(bare, with_pip=False)
+    _refused(
+        golden.core(tmp_path / "core"),
+        "pytest is not installed there",
+        python_executable=str(bare / "bin" / "python"),
+    )

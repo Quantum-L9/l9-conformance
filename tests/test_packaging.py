@@ -112,6 +112,14 @@ def test_installed_wheel_metadata_carries_the_runner_version(venv: Path, elsewhe
     assert runner_version == expected
 
 
+def test_the_installed_wheel_alone_runs_the_cases_of_a_closure(venv: Path, tmp_path: Path) -> None:
+    """0.5.0 declared no pytest, so a fresh environment ended every case as an error."""
+    golden.core(tmp_path)
+    proc = _run([str(_bin(venv, "l9-conformance-run"))], tmp_path)
+    receipt = json.loads((tmp_path / "receipt.json").read_text())
+    assert receipt["observation_or_outcome"]["overall_verdict"] == "pass", proc.stdout
+
+
 def test_wheel_ships_only_the_package(wheel: Path) -> None:
     import zipfile
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: the package declares `pytest`, which its runner starts for every case. With only the 0.5.0
+  wheel installed, every case of a closure ended as an `error` with "no junit report produced". An
+  interpreter without `pytest` is now refused by name before any case runs. Websites run no case and
+  were not affected.
+
 ## 0.5.0 - 2026-12-30
 
 - `Quantum-L9/.github` v3.67.1 (`d0078430`) is recorded as an admitted release. It admits
