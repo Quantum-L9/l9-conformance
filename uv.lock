@@ -72,6 +72,7 @@ source = { editable = "." }
 dependencies = [
     { name = "defusedxml" },
     { name = "jsonschema" },
+    { name = "pytest" },
     { name = "pyyaml" },
 ]
 
@@ -89,6 +90,7 @@ dev = [
 requires-dist = [
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "jsonschema", specifier = ">=4.21" },
+    { name = "pytest", specifier = ">=9.1" },
     { name = "pyyaml", specifier = ">=6.0" },
 ]
 

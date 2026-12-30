@@ -1054,6 +1054,14 @@ def _composed_coordinates(bound: closure.Closure) -> dict[str, Any]:
     return {"required_conformance_classes": None if classes is None else list(classes)}
 
 
+def _require_pytest(interpreter: str) -> None:
+    """Each case is started as ``<interpreter> -m pytest``. Without it every case would end as
+    ``error`` with no report, and the receipt would blame the subject for the environment."""
+    probe = "import importlib.util, sys; sys.exit(importlib.util.find_spec('pytest') is None)"
+    if subprocess.run([interpreter, "-I", "-c", probe], check=False).returncode != 0:
+        raise RunnerRefusal(f"{interpreter} cannot run cases: pytest is not installed there")
+
+
 def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     verified = verify_inputs(request)
     cir = verified.conformance_ir
@@ -1069,6 +1077,11 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
         qualifications = qualify(request, verified, loaded)
         if request.runtime_evidence is not None:
             runtime_coordinates = loaded.coordinates
+    if any(
+        o.disposition != "unresolved" and o.verification_class == "fixture_replay"
+        for o in cir.obligations
+    ):
+        _require_pytest(_interpreter(request.python_executable))
     obligations_out: list[dict[str, Any]] = []
     case_records: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="l9-conformance-run-") as work:
