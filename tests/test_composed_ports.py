@@ -21,6 +21,7 @@ import composed_closure_golden as golden
 import composed_ports_golden as with_ports
 import pytest
 import test_composed_closure as composed
+import yaml
 
 from l9_conformance import resource_path, runner
 from l9_conformance.composed import ports
@@ -747,10 +748,6 @@ def _other_contract(manifest: Doc, contract: Doc) -> None:
     manifest["emission"]["generated_behavior"][0]["behavior_contract_digest"] = "sha256:0"
 
 
-def _outside(manifest: Doc, contract: Doc) -> None:
-    manifest["emission"]["generated_behavior"][0]["behavior_contract_path"] = "../../closure.json"
-
-
 def _no_operations(manifest: Doc, contract: Doc) -> None:
     manifest["emission"]["generated_behavior"][0]["ports"][0]["operations"] = []
 
@@ -773,7 +770,6 @@ def _undeclared_operation(manifest: Doc, contract: Doc) -> None:
         (_adapter(package_manifest_digest="sha256:0"), "not a bound consumed package"),
         (_adapter(product_ref="l9.other"), "not a bound consumed package"),
         (_other_contract, "not stated by a bound behavior contract"),
-        (_outside, "not stated by a bound behavior contract"),
         (_no_operations, "not stated by a bound behavior contract"),
         (_undeclared_operation, "no outcome for the operation decide"),
     ],
@@ -786,6 +782,36 @@ def test_a_port_the_manifest_does_not_settle_stays_open_and_changes_no_case(
     result = seen.decisions()
     assert result.status == "unqualified"
     assert reason in "\n".join(result.reasons)
+
+
+def test_a_contract_outside_the_package_is_not_read(run: Run, tmp_path: Path) -> None:
+    def change(manifest: Doc, contract: Doc) -> None:
+        (tmp_path / "closure/outside.yaml").write_text(yaml.safe_dump(contract))
+        manifest["emission"]["generated_behavior"][0]["behavior_contract_path"] = "../outside.yaml"
+
+    reasons = "\n".join(run(change=change).decisions().reasons)
+    assert "not stated by a bound behavior contract" in reasons
+
+
+def test_a_manifest_that_changed_after_it_was_verified_says_nothing(run: Run) -> None:
+    composition = run().composition
+    assert composition is not None
+    package = dataclasses.replace(composition.package, manifest_digest="sha256:0")
+    consumed = [provider for _, provider in composition.consumed]
+    found = ports.read_ports(package, composition.package_dir, consumed)
+    assert {(p.behind, p.adapter) for p in found} == {("not_stated", None)}
+    assert all("changed after it was verified" in str(p.problem) for p in found)
+
+
+def test_an_outcome_counts_only_when_every_contract_that_uses_the_operation_declares_it() -> None:
+    port = {"operations": ["decide"]}
+    both = frozenset({"judged", "unavailable"})
+    uses = [
+        (port, {DECISIONS: {"decide": ("read", both)}}),
+        (port, {DECISIONS: {"decide": ("read", frozenset({"judged", "other"}))}}),
+    ]
+    found = ports._operations(DECISIONS, uses)  # pyright: ignore[reportPrivateUsage]
+    assert found == ({"decide": frozenset({"judged"})}, {"read"}, None)
 
 
 def test_the_guard_is_importable_without_any_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
