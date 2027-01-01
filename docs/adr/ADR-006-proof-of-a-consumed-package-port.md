@@ -135,4 +135,4 @@ It is for services only. Dependencies keep `@4` and websites keep `@5`.
 
 `tests/test_composed_ports.py` and the audit's `tests/test_composed_ports_audit.py`, on synthetic packages, through the real runner: the proof under both
 suite bindings, every way around the adapter and the watcher, the record, and what the manifest must
-say. Each check was taken out once and a test failed.
+say. Each check was taken out once. A test failed each time but one, where a second check leads to the same result.

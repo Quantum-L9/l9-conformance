@@ -642,43 +642,83 @@ class Touchy:
 """
 
 
+BEFORE, AFTER = with_ports.BOTH + "\n", "\n" + with_ports.BOTH
+
+
 @pytest.mark.parametrize(
-    "body",
+    ("body", "whole"),
     [
-        "adapter_1._provided_0 = Touchy()\n" + DIRECT.format("adapter_1.Adapter()"),
-        "sys.modules['l9_syn_core.behavior'] = Touchy()\n" + with_ports.BOTH,
-        "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, Touchy())\n"
-        "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, Touchy())",
-        "for name in ('get_tool', 'get_events', 'get_local_events', 'register_callback', 'DISABLE',"
-        " 'restart_events', 'set_local_events', 'events'):\n"
-        "    setattr(sys.monitoring, name, Touchy())\n" + with_ports.BOTH,
-        "import _thread, json\njson.dumps = _thread.get_ident = Touchy()\n" + with_ports.BOTH,
-        "import os\nfor name in list(os.environ):\n"
-        "    if name.endswith(('_ADAPTERS', '_PORT_CALLS')):\n"
-        "        del os.environ[name]\n" + with_ports.BOTH,
-        "class Name(str):\n"
-        "    __hash__ = __eq__ = refuse\n"
-        "def quiet():\n    pass\n"
-        "quiet.__code__ = quiet.__code__.replace(co_filename=Name('x'), co_name=Name('y'))\n"
-        "quiet()",
-        "def deep(n):\n    return n and deep(n - 1)\n"
-        "try:\n    deep(10 ** 6)\nexcept RecursionError:\n    pass",
+        ("adapter_1._provided_0 = Touchy()\n" + DIRECT.format("adapter_1.Adapter()"), True),
+        (
+            "name = 'l9_syn_core.behavior'\nreal = sys.modules[name]\n"
+            f"sys.modules[name] = Touchy(){AFTER}\nsys.modules[name] = real",
+            True,
+        ),
+        (
+            "import types\n"
+            "class Module(types.ModuleType):\n"
+            "    def __getattribute__(self, name):\n"
+            "        raise BaseException('touched')\n"
+            "name = 'l9_syn_core.behavior'\nreal = sys.modules[name]\n"
+            f"sys.modules[name] = Module(name){AFTER}\nsys.modules[name] = real",
+            True,
+        ),
+        (f"del sys.modules['l9_syn_core.behavior']{AFTER}", True),
+        (
+            "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, Touchy())\n"
+            "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, Touchy())",
+            False,
+        ),
+        (
+            f"{BEFORE}for name in ('get_tool', 'get_events', 'get_local_events', 'DISABLE',"
+            " 'restart_events', 'register_callback', 'set_local_events', 'events'):\n"
+            f"    setattr(sys.monitoring, name, Touchy()){AFTER}",
+            True,
+        ),
+        (f"import _thread, json\njson.dumps = _thread.get_ident = Touchy(){AFTER}", True),
+        (
+            "import os\nfor name in list(os.environ):\n"
+            "    if name.endswith(('_ADAPTERS', '_PORT_CALLS')):\n"
+            f"        del os.environ[name]{AFTER}",
+            True,
+        ),
+        (
+            "class Name(str):\n"
+            "    __hash__ = __eq__ = refuse\n"
+            "def quiet():\n    pass\n"
+            "quiet.__code__ = quiet.__code__.replace(co_filename=Name('x'), co_name=Name('y'))\n"
+            "quiet()",
+            True,
+        ),
+        (
+            "def deep(n):\n    return n and deep(n - 1)\n"
+            "try:\n    deep(10 ** 6)\nexcept RecursionError:\n    pass",
+            True,
+        ),
     ],
     ids=[
-        *("the package", "a module", "a callback", "the monitoring functions"),
-        *("the standard library", "the environment", "names", "the stack"),
+        *("the package", "a module", "a module of its own class", "a module is gone"),
+        *("a callback", "the monitoring functions", "the standard library"),
+        *("the environment", "names", "the stack"),
     ],
 )
-def test_a_case_is_as_it_would_be_unwatched(run: Run, tmp_path: Path, body: str) -> None:
+def test_a_case_is_as_it_would_be_unwatched(
+    run: Run, tmp_path: Path, body: str, whole: bool
+) -> None:
     watched = run(body=TOUCHY + body).outcomes[CASE]
-    if "register_callback(4" in body:
+    if not whole:  # there is no watcher to disturb, so the id has to be taken first
         body = "sys.monitoring.use_tool_id(4, 'own')\n" + body
     other = with_ports.app(tmp_path / "other", TOUCHY + body, change=_unlisted)
     alone = run(other).outcomes[CASE]
-    assert watched.port_calls is not None and alone.port_calls is None
+    assert alone.port_calls is None
     assert (watched.verdict, watched.detail) == (alone.verdict, alone.detail)
-    if "sys.modules" not in body:  # without that module no case can be judged, watched or not
-        assert watched.verdict == "pass", watched.detail
+    assert watched.verdict == "pass", watched.detail
+    # And nothing the case did to what the guard uses took the record away.
+    assert watched.port_calls is not None
+    assert (watched.port_calls.problem is None) is whole
+    if body.startswith(BEFORE):
+        calls = watched.port_calls.of(DECISIONS).values()
+        assert [c.returned for c in calls] == [_returned(("judged", True, 2))] * 2
 
 
 def _guard_alone(tmp_path: Path, before: str) -> Doc:
