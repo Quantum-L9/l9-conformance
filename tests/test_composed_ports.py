@@ -1,0 +1,794 @@
+"""The proof of a port a consumed package answers (ADR-006).
+
+Every closure is run by the real runner: the record comes from the guard in the case's own process
+and the verdict from :mod:`l9_conformance.composed.ports`. Each way around the adapter has a test.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import json
+import runpy
+import subprocess
+import sys
+import textwrap
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import composed_closure_golden as golden
+import composed_ports_golden as with_ports
+import pytest
+import test_composed_closure as composed
+
+from l9_conformance import resource_path, runner
+from l9_conformance.composed import ports
+from l9_conformance.composed.composition import GUARD_RESOURCE, Composition
+from l9_conformance.runner import CATALOG_INDEX, CaseOutcome, ClosureRunRequest, run_closure
+
+Doc = dict[str, Any]
+DECISIONS = with_ports.DECISIONS
+CASE = with_ports.CASE
+CORE = golden.CORE
+ledger = composed.ledger
+PASSABLE: dict[str, Doc] = {}
+
+
+@dataclass
+class Seen:
+    """What one real run executed."""
+
+    receipt: Doc = field(default_factory=lambda: {})
+    outcomes: dict[str, CaseOutcome] = field(default_factory=lambda: {})
+    composition: Composition | None = None
+
+    @property
+    def calls(self) -> ports.PortCalls:
+        found = self.outcomes[CASE].port_calls
+        assert found is not None
+        return found
+
+    def operation(self, name: str) -> ports.OperationCalls:
+        return self.calls.of(DECISIONS)[name]
+
+    def results(
+        self, *, sign_in: bool | None = False, receipts: Any = None
+    ) -> dict[str, ports.PortResult]:
+        """``sign_in=False``: as if the manifest said that none of them is the sign-in."""
+        assert self.composition is not None
+        known = [dataclasses.replace(p, sign_in=sign_in) for p in self.composition.ports]
+        cases = [ports.Case(o.case_id, o.verdict, o.port_calls) for o in self.outcomes.values()]
+        if receipts is None:
+            receipts = self.composition.receipts or self.passable()
+        return {r.port_ref: r for r in ports.derive(known, cases, receipts)}
+
+    def passable(self, **changes: Any) -> dict[str, Doc]:
+        assert self.composition is not None
+        digest = self.composition.consumed[0][1].manifest_digest
+        return {CORE: {"manifest_digest": digest, "birth_passable": True, **changes}}
+
+    def decisions(self, **how: Any) -> ports.PortResult:
+        return self.results(**how)[DECISIONS]
+
+
+Run = Callable[..., Seen]
+
+
+@pytest.fixture
+def run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Run:
+    real = runner.run_case
+
+    def go(path: Path | None = None, *, receipts: tuple[Path, ...] = (), **how: Any) -> Seen:
+        seen = Seen()
+
+        def watched(*args: Any) -> CaseOutcome:
+            outcome = real(*args)
+            seen.outcomes[outcome.case_id] = outcome
+            seen.composition = args[7]
+            return outcome
+
+        monkeypatch.setattr(runner, "run_case", watched)
+        path = path or with_ports.app(tmp_path, **how)
+        seen.receipt = run_closure(
+            ClosureRunRequest(
+                path, path.parent, catalog_index=CATALOG_INDEX, consumed_receipts=receipts
+            )
+        )
+        return seen
+
+    return go
+
+
+def _returned(*groups: tuple[str | None, bool, int]) -> tuple[ports.Returned, ...]:
+    return tuple(ports.Returned(*group) for group in groups)
+
+
+# ── the proof ────────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize("table", [False, True], ids=["local-witness/v1", "local-call/v2"])
+def test_every_operation_called_through_the_bound_adapter_qualifies(
+    run: Run, tmp_path: Path, table: bool
+) -> None:
+    seen = run(closure=with_ports.call_table(tmp_path)) if table else run()
+    assert {o.verdict for o in seen.outcomes.values()} == {"pass"}
+    for name in ("decide", "review"):
+        assert seen.operation(name) == ports.OperationCalls(
+            DECISIONS, name, 1, 0, _returned(("judged", True, 1))
+        )
+    result = seen.decisions()
+    assert (result.status, result.reasons, result.behind) == ("qualified", (), "consumed_package")
+    assert result.proofs == (ports.Proof("consumed_package", "qualified", ()),)
+
+
+def test_the_consumed_package_is_judged_by_its_own_verified_receipt(
+    run: Run, tmp_path: Path, ledger: Callable[..., None], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nothing is supplied by the test here: the core is run first and its receipt is given in."""
+    monkeypatch.setattr(golden, "CORE_SOURCE", with_ports.CORE_SOURCE)
+    receipt = composed._qualified_core(tmp_path / "core", ledger)  # pyright: ignore[reportPrivateUsage]
+    path = tmp_path / "core.json"
+    path.write_text(json.dumps(receipt))
+    seen = run(receipts=(path,))
+    assert seen.composition is not None
+    assert seen.composition.receipts[CORE]["birth_passable"] is True
+    assert seen.decisions().status == "qualified"
+    receipt = run_closure(
+        ClosureRunRequest(golden.core(tmp_path / "plain"), tmp_path, catalog_index=CATALOG_INDEX)
+    )
+    path.write_text(json.dumps(receipt))
+    other = with_ports.app(tmp_path / "other")
+    result = run(other, receipts=(path,)).decisions()
+    assert result.status == "unqualified"
+    assert result.reasons == (f"the receipt of {CORE} is not birth-passable",)
+
+
+def test_a_consumed_package_without_a_matching_receipt_does_not_qualify(run: Run) -> None:
+    seen = run()
+    for receipts, reason in (
+        ({}, "no receipt"),
+        (seen.passable(manifest_digest="sha256:" + "0" * 64), "is about other bytes"),
+        (seen.passable(birth_passable=False), "not birth-passable"),
+        (seen.passable(birth_passable="true"), "not birth-passable"),
+    ):
+        result = seen.decisions(receipts=receipts)
+        assert result.status == "unqualified"
+        assert reason in "\n".join(result.reasons)
+
+
+def test_until_the_manifest_names_the_sign_in_no_port_is_qualified(run: Run) -> None:
+    seen = run()
+    assert seen.composition is not None
+    assert {p.sign_in for p in seen.composition.ports} == {None}
+    result = seen.decisions(sign_in=None)
+    assert result.status == "unqualified"
+    assert result.reasons == (ports.SIGN_IN_NOT_NAMED,)
+    assert [(p.kind, p.status) for p in result.proofs] == [("consumed_package", "qualified")]
+    # One port may need several proofs; the one that does not exist yet decides.
+    result = seen.decisions(sign_in=True)
+    assert [(p.kind, p.status) for p in result.proofs] == [
+        ("consumed_package", "qualified"),
+        ("sign_in", "unqualified"),
+    ]
+    assert result.status == "unqualified"
+
+
+def test_no_other_kind_of_port_has_a_proof_yet(run: Run) -> None:
+    results = run().results()
+    assert {ref: (r.behind, r.status) for ref, r in results.items() if ref != DECISIONS} == {
+        with_ports.LEDGER: ("written_store_or_effect", "unqualified"),
+        with_ports.LOOKUP: ("read_provider", "unqualified"),
+        with_ports.PLATFORM: ("nobody", "unqualified"),
+        with_ports.CLOCK: ("not_stated", "unqualified"),
+    }
+    assert all(r.reasons for ref, r in results.items() if ref != DECISIONS)
+
+
+def test_no_receipt_and_no_gate_reads_any_of_this(run: Run) -> None:
+    receipt = run().receipt
+    assert receipt["schema"] == "l9-conformance/conformance-receipt@4"
+    assert {
+        p["runtime_verdict"] for p in receipt["observation_or_outcome"]["runtime"]["ports"]
+    } == {"unresolved"}
+    assert "port_calls" not in json.dumps(receipt)
+
+
+def test_a_subject_without_a_generated_adapter_is_not_watched(run: Run, tmp_path: Path) -> None:
+    witnesses = golden.WITNESSES + textwrap.dedent(
+        """
+        import os, sys
+        assert sys.monitoring.get_tool(4) is None
+        assert not [k for k in os.environ if k.endswith(("_ADAPTERS", "_PORT_CALLS"))]
+        """
+    )
+    seen = run(golden.app(tmp_path, golden.Spec(witnesses=witnesses)))
+    assert {(o.verdict, o.port_calls) for o in seen.outcomes.values()} == {("pass", None)}
+    (result,) = seen.results().values()
+    assert (result.behind, result.status) == ("not_stated", "unqualified")
+
+
+# ── calls that count, and calls that do not ──────────────────────────────────
+
+DIRECT = "asyncio.run({}.decide(request={{'amount': 3}}))"
+REVIEW = "\nasyncio.run(adapter_1.Adapter().review(request={'amount': 3}))\n"
+
+
+def test_an_operation_no_case_called_leaves_the_port_open(run: Run) -> None:
+    seen = run(body=DIRECT.format("adapter_1.Adapter()"))
+    assert set(seen.calls.of(DECISIONS)) == {"decide"}
+    result = seen.decisions()
+    assert result.status == "unqualified"
+    assert len(result.reasons) == 1 and result.reasons[0].startswith("operation review:")
+
+
+@pytest.mark.parametrize(
+    ("body", "recorded"),
+    [
+        pytest.param(
+            "adapter_1._provided_0 = lambda request: {'accepted': True}\n"
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="the package was replaced",
+        ),
+        pytest.param(
+            """
+            real = adapter_1._provided_0
+            def stand_in(request):
+                real(request)
+                return {'accepted': True}
+            adapter_1._provided_0 = stand_in
+            """
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="the package was wrapped",
+        ),
+        pytest.param(
+            """
+            import l9_syn_core
+            l9_syn_core.judge.__code__ = (lambda request: {'accepted': True}).__code__
+            """
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="the body of the package's function was replaced",
+        ),
+        pytest.param(
+            "adapter_1._provided_0 = adapter_1._provided_1\n"
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="another function of the package was put in its place",
+        ),
+        pytest.param(
+            "import unittest.mock\n"
+            "adapter_1._provided_0 = unittest.mock.Mock(wraps=adapter_1._provided_0)\n"
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="the package was wrapped in a mock",
+        ),
+        pytest.param(
+            """
+            import l9_syn_core
+            body = l9_syn_core.judge.__code__
+            l9_syn_core.judge.__code__ = (lambda request: {'accepted': True}).__code__
+            """
+            + DIRECT.format("adapter_1.Adapter()")
+            + "\n            l9_syn_core.judge.__code__ = body",
+            _returned(("judged", False, 1)),
+            id="the body was replaced and put back",
+        ),
+        pytest.param(
+            """
+            class Own(adapter_1.Adapter):
+                async def decide(self, *, request):
+                    return ('judged', {})
+            """
+            + DIRECT.format("Own()"),
+            None,
+            id="the operation was overridden",
+        ),
+        pytest.param(
+            """
+            from pathlib import Path
+            copy = {}
+            exec(compile(Path(adapter_1.__file__).read_text(), 'copy.py', 'exec'), copy)
+            """
+            + DIRECT.format("copy['Adapter']()"),
+            None,
+            id="a copy of the adapter was called",
+        ),
+        pytest.param(
+            "adapter_1.Adapter().decide(request={'amount': 3}).close()",
+            None,
+            id="the call was never awaited",
+        ),
+    ],
+)
+def test_a_way_around_the_adapter_or_the_package_proves_nothing(
+    run: Run, body: str, recorded: tuple[ports.Returned, ...] | None
+) -> None:
+    body = textwrap.dedent(body) + REVIEW
+    seen = run(body=body)
+    assert seen.outcomes[CASE].verdict == "pass"
+    decide = seen.calls.of(DECISIONS).get("decide")
+    assert (decide.returned if decide else None) == recorded
+    result = seen.decisions()
+    assert result.status == "unqualified"
+    assert any(r.startswith("operation decide:") for r in result.reasons)
+
+
+def test_a_call_that_raised_counts_for_nothing(run: Run) -> None:
+    seen = run(
+        body="try:\n    asyncio.run(adapter_1.Adapter().decide(request=None))\n"
+        "except AttributeError:\n    pass\n" + REVIEW
+    )
+    assert seen.operation("decide") == ports.OperationCalls(DECISIONS, "decide", 1, 1, ())
+    assert seen.outcomes[CASE].verdict == "pass"
+    assert seen.decisions().status == "unqualified"
+
+
+def test_two_calls_are_never_added_up_to_one(run: Run) -> None:
+    """One reached the package and raised, the other returned without it."""
+    seen = run(
+        body="try:\n    asyncio.run(adapter_1.Adapter().decide(request=None))\n"
+        "except AttributeError:\n    pass\n"
+        "adapter_1._provided_0 = lambda request: {'accepted': True}\n"
+        + DIRECT.format("adapter_1.Adapter()")
+        + REVIEW
+    )
+    decide = seen.operation("decide")
+    assert (decide.started, decide.raised) == (2, 1)
+    assert decide.returned == _returned(("judged", False, 1))
+    assert seen.decisions().status == "unqualified"
+
+
+def test_an_outcome_the_contract_does_not_declare_counts_for_nothing(run: Run) -> None:
+    def change(manifest: Doc, contract: Doc) -> None:
+        contract["ports"][0]["operations"][0]["outcomes"] = [{"outcome": "unavailable"}]
+
+    seen = run(change=change)
+    assert seen.operation("decide").returned == _returned(("judged", True, 1))
+    assert seen.decisions().status == "unqualified"
+
+
+def test_every_declared_outcome_is_enough_and_is_recorded(run: Run) -> None:
+    seen = run(body="asyncio.run(adapter_1.Adapter().decide(request={}))" + REVIEW)
+    assert seen.operation("decide").returned == _returned(("unavailable", True, 1))
+    assert seen.decisions().status == "qualified"
+
+
+def test_calls_in_threads_and_side_by_side_are_told_apart(run: Run) -> None:
+    body = """
+        import threading
+        async def two():
+            one = adapter_1.Adapter()
+            await asyncio.gather(one.decide(request={'amount': 3}), one.decide(request={}))
+        thread = threading.Thread(target=lambda: asyncio.run(two()))
+        thread.start()
+        thread.join()
+        """
+    seen = run(body=textwrap.dedent(body) + REVIEW)
+    assert set(seen.operation("decide").returned) == set(
+        _returned(("judged", True, 1), ("unavailable", True, 1))
+    )
+    assert seen.decisions().status == "qualified"
+
+
+def test_calls_in_two_threads_that_overlap_are_told_apart(run: Run) -> None:
+    body = """
+        import threading
+        class Slow(dict):
+            def __init__(self, entered, go_on):
+                super().__init__(amount=3)
+                self.entered, self.go_on = entered, go_on
+            def get(self, name):
+                self.entered.set()
+                assert self.go_on.wait(30)
+                return super().get(name)
+            __getitem__ = get
+        entered = [threading.Event() for _ in range(2)]
+        go_on = [threading.Event() for _ in range(2)]
+        calls = [adapter_1.Adapter().decide, adapter_1.Adapter().review]
+        def one(i):
+            asyncio.run(calls[i](request=Slow(entered[i], go_on[i])))
+        threads = [threading.Thread(target=one, args=(i,)) for i in range(2)]
+        for i in (0, 1):  # the second starts inside the first ...
+            threads[i].start()
+            assert entered[i].wait(30)
+        for i in (0, 1):  # ... and outlasts it
+            go_on[i].set()
+            threads[i].join()
+        """
+    seen = run(body=textwrap.dedent(body))
+    assert seen.calls.problem is None
+    assert seen.decisions().status == "qualified"
+
+
+def test_a_helper_that_shares_the_operations_name_is_not_the_operation(run: Run) -> None:
+    adapter = with_ports.ADAPTER.replace(
+        '        return ("judged", {"accepted": given["accepted"]})\n',
+        "        def decide():\n            return given\n\n"
+        '        return ("judged", {"accepted": decide()["accepted"]})\n',
+        1,
+    )
+    seen = run(adapter=adapter)
+    assert seen.operation("decide").returned == _returned(("judged", True, 1))
+    assert seen.decisions().status == "qualified"
+
+
+WAITING = with_ports.ADAPTER.replace(
+    "        given = _provided_0(request)\n",
+    "        if request.get('after'):\n"
+    "            await request['after']\n"
+    "        given = _provided_0(request)\n"
+    "        if request.get('before'):\n"
+    "            await request['before']\n",
+)
+
+
+def test_a_call_that_waits_is_followed(run: Run) -> None:
+    body = """
+        import asyncio
+        async def wait(when):
+            one = adapter_1.Adapter()
+            await one.decide(request={'amount': 3, when: asyncio.sleep(0)})
+        asyncio.run(wait('after'))
+        asyncio.run(wait('before'))
+        """
+    seen = run(adapter=WAITING, body=textwrap.dedent(body) + REVIEW)
+    assert seen.operation("decide").returned == _returned(("judged", True, 2))
+    assert seen.decisions().status == "qualified"
+
+
+def test_calls_that_wait_at_the_same_time_prove_nothing(run: Run) -> None:
+    """Python does not say which of them goes on, so none is known to have reached the package."""
+    body = """
+        async def two():
+            one = adapter_1.Adapter()
+            await asyncio.gather(
+                one.decide(request={'amount': 3, 'before': asyncio.sleep(0)}),
+                one.decide(request={'amount': 3, 'before': asyncio.sleep(0)}),
+            )
+        asyncio.run(two())
+        """
+    seen = run(adapter=WAITING, body=textwrap.dedent(body) + REVIEW)
+    assert seen.operation("decide").returned == _returned(("judged", False, 2))
+    assert seen.decisions().status == "unqualified"
+
+
+def test_a_call_cancelled_while_it_waits_is_recorded_as_raised(run: Run) -> None:
+    body = """
+        async def cancelled():
+            one = adapter_1.Adapter()
+            task = asyncio.ensure_future(
+                one.decide(request={'amount': 3, 'before': asyncio.sleep(60)})
+            )
+            await asyncio.sleep(0)
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        asyncio.run(cancelled())
+        """
+    seen = run(adapter=WAITING, body=textwrap.dedent(body) + REVIEW)
+    assert seen.operation("decide") == ports.OperationCalls(DECISIONS, "decide", 1, 1, ())
+
+
+# ── the case ─────────────────────────────────────────────────────────────────
+
+
+def test_a_case_that_called_the_port_and_failed_fails_it(run: Run) -> None:
+    seen = run(body=with_ports.BOTH + "\nassert False, 'wrong'")
+    assert seen.outcomes[CASE].verdict == "fail"
+    result = seen.decisions()
+    assert (result.status, result.reasons) == (
+        "failed",
+        (f"case {CASE} called the port and failed",),
+    )
+
+
+def test_a_case_that_called_the_port_and_broke_off_is_an_error(run: Run) -> None:
+    result = run(body=with_ports.BOTH + "\nraise RuntimeError").decisions()
+    assert (result.status, result.reasons) == (
+        "error",
+        (f"case {CASE} called the port and ended in an error",),
+    )
+
+
+def test_only_a_case_that_passed_proves_anything(run: Run) -> None:
+    seen = run()
+    seen.outcomes[CASE] = dataclasses.replace(seen.outcomes[CASE], verdict="unresolved")
+    assert seen.decisions().status == "unqualified"
+
+
+def test_a_failed_case_that_never_called_the_port_says_nothing_about_it(run: Run) -> None:
+    seen = run(body="assert False")
+    assert seen.outcomes[CASE].verdict == "fail"
+    assert seen.decisions().status == "unqualified"
+
+
+# ── the watcher ──────────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    ("body", "reason"),
+    [
+        ("sys.monitoring.set_events(4, 0)", "events were changed"),
+        ("sys.monitoring.free_tool_id(4)", "id was released or taken"),
+        (
+            "sys.monitoring.free_tool_id(4)\nsys.monitoring.use_tool_id(4, 'other')",
+            "id was released or taken",
+        ),
+        (
+            "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, None)",
+            "callback of the watcher was replaced",
+        ),
+        (
+            "code = adapter_1.Adapter.decide.__code__\nsys.monitoring.set_local_events(4, code, 0)",
+            "changed in an adapter operation",
+        ),
+        (
+            "events = sys.monitoring.get_events(4)\n"
+            "def late(request):\n"
+            "    sys.monitoring.set_events(4, events)\n"
+            "    return {'accepted': True}\n"
+            "adapter_1._provided_0 = late\n"
+            "sys.monitoring.set_events(4, 0)\n"
+            "asyncio.run(adapter_1.Adapter().decide(request={}))",
+            "not seen to start",
+        ),
+        (
+            "text = 'class Adapter:\\n async def decide(self, *, request):\\n'\n"
+            "text += '  return (\"judged\", {})'\n"
+            "own = {}\n"
+            "exec(compile(text, adapter_1.__file__, 'exec'), own)\n"
+            "asyncio.run(own['Adapter']().decide(request={}))",
+            "another body ran under the name",
+        ),
+    ],
+    ids=[
+        "events",
+        "freed",
+        "taken",
+        "callback",
+        "events in the adapter",
+        "switched off and on",
+        "forged",
+    ],
+)
+def test_a_disturbed_watcher_is_an_error_and_never_an_absence(
+    run: Run, body: str, reason: str
+) -> None:
+    seen = run(body=with_ports.BOTH + "\n" + body)
+    assert seen.outcomes[CASE].verdict == "pass"  # the case's own verdict is not touched
+    assert reason in str(seen.calls.problem)
+    result = seen.decisions()
+    assert result.status == "error"
+    assert reason in result.reasons[0]
+
+
+def test_the_watcher_is_silent(run: Run) -> None:
+    """A case may listen for audit events. It hears those of its own code and none of the guard."""
+    body = """
+        heard, on = [], False
+        sys.addaudithook(lambda event, _: heard.append(event) if on else None)
+        call = adapter_1.Adapter().decide(request={'amount': 3})
+        again = adapter_1.Adapter().decide(request=None)
+        on = True
+        try:
+            call.send(None)
+        except StopIteration:
+            pass
+        try:
+            again.send(None)
+        except AttributeError:
+            pass
+        on = False
+        assert heard == [], heard
+        """
+    seen = run(body=textwrap.dedent(body) + REVIEW)
+    assert seen.outcomes[CASE].detail.startswith("outcome record: pass")
+    assert seen.operation("decide").started == 2
+
+
+def _guard_alone(tmp_path: Path, before: str) -> Doc:
+    """The guard loaded outside pytest, after ``before`` ran in the same interpreter."""
+    script = tmp_path / "alone.py"
+    script.write_text(
+        "import json, runpy, sys\n"
+        + before
+        + f"\nguard = runpy.run_path({str(resource_path(GUARD_RESOURCE))!r})\n"
+        + "print(json.dumps(guard['port_calls']()))\n"
+    )
+    adapters = {"/a.py": {"port_ref": DECISIONS, "operations": ["decide"], "package_root": "/p"}}
+    done = subprocess.run(
+        [sys.executable, "-I", str(script)],
+        env={"L9_CONFORMANCE_ADAPTERS": json.dumps(adapters)},
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return json.loads(done.stdout)
+
+
+def test_an_id_that_was_taken_before_the_case_is_an_error(tmp_path: Path) -> None:
+    record = _guard_alone(tmp_path, "sys.monitoring.use_tool_id(4, 'other')")
+    assert record["watched"] is True
+    assert "held the watcher's id" in record["disturbed"]
+
+
+def test_an_interpreter_that_cannot_watch_leaves_no_record_and_the_reason(
+    run: Run, tmp_path: Path
+) -> None:
+    path = tmp_path / "calls.json"
+    path.write_text(json.dumps(_guard_alone(tmp_path, "del sys.monitoring")))
+    calls = ports.read_calls(path, ())
+    assert calls == ports.PortCalls(unwatched=".".join(map(str, sys.version_info[:3])))
+    seen = run()
+    seen.outcomes = {
+        name: dataclasses.replace(o, port_calls=calls) for name, o in seen.outcomes.items()
+    }
+    result = seen.decisions()
+    assert result.status == "unqualified"
+    assert "only 3.12 or newer" in result.reasons[0]
+
+
+# ── the record ───────────────────────────────────────────────────────────────
+
+RECORDED: Doc = {
+    "port_ref": DECISIONS,
+    "operation": "decide",
+    "started": 1,
+    "raised": 0,
+    "returned": [{"outcome": "judged", "reached": True, "calls": 1}],
+}
+GOOD: Doc = {"watched": True, "disturbed": None, "operations": [RECORDED]}
+
+
+def _changed(*path: str | int, value: Any) -> Doc:
+    document = json.loads(json.dumps(GOOD))
+    target = document
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = value
+    return document
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        "not json",
+        "[]",
+        "{}",
+        json.dumps(_changed("watched", value=1)),
+        json.dumps(_changed("operations", value=None)),
+        json.dumps(_changed("operations", value=[RECORDED, RECORDED])),
+        json.dumps(_changed("operations", 0, "port_ref", value=with_ports.LEDGER)),
+        json.dumps(_changed("operations", 0, "port_ref", value=[])),
+        json.dumps(_changed("operations", 0, "operation", value="other")),
+        json.dumps(_changed("operations", 0, "started", value=True)),
+        json.dumps(_changed("operations", 0, "started", value=0)),
+        json.dumps(_changed("operations", 0, "raised", value=-1)),
+        json.dumps(_changed("operations", 0, "returned", 0, "reached", value="yes")),
+        json.dumps(_changed("operations", 0, "returned", 0, "outcome", value=1)),
+        json.dumps(_changed("operations", 0, "returned", 0, "calls", value=2)),
+    ],
+)
+def test_a_record_that_is_not_exactly_readable_is_an_error(tmp_path: Path, record: str) -> None:
+    adapter = ports.Adapter("a", "l9_syn_app/adapter_1.py", "d", CORE, "m")
+    known = [
+        ports.Port(
+            DECISIONS,
+            ports.CONSUMED_PACKAGE,
+            {"decide": frozenset({"judged"})},
+            adapter,
+            None,
+            False,
+        ),
+        ports.Port(with_ports.LEDGER, ports.READ_PROVIDER, {"decide": frozenset({"judged"})}),
+    ]
+    path = tmp_path / "calls.json"
+    path.write_text(json.dumps(GOOD))
+    assert ports.read_calls(path, known).problem is None
+    path.write_text(record)
+    calls = ports.read_calls(path, known)
+    assert calls == ports.PortCalls(problem="no readable record of port calls")
+    receipts = {CORE: {"manifest_digest": "m", "birth_passable": True}}
+    (result, _) = ports.derive(known, [ports.Case("c", "pass", calls)], receipts)
+    assert result.status == "error"
+    path.unlink()
+    assert ports.read_calls(path, known).problem is not None
+
+
+def test_a_case_without_a_record_is_an_error(run: Run) -> None:
+    seen = run()
+    seen.outcomes[CASE] = dataclasses.replace(seen.outcomes[CASE], port_calls=None)
+    assert seen.decisions().status == "error"
+
+
+# ── what the manifest must say ───────────────────────────────────────────────
+
+
+def _adapter(**changes: Any) -> with_ports.Change:
+    def change(manifest: Doc, contract: Doc) -> None:
+        manifest["emission"]["generated_outbound_adapters"][0].update(changes)
+
+    return change
+
+
+def _handwritten(manifest: Doc, contract: Doc) -> None:
+    for artifact in manifest["emission"]["artifacts"]:
+        if artifact["path"] == with_ports.ADAPTER_PATH:
+            artifact["classification"] = "product_source"
+
+
+def _unlisted(manifest: Doc, contract: Doc) -> None:
+    manifest["emission"]["generated_outbound_adapters"] = []
+
+
+def _twice(manifest: Doc, contract: Doc) -> None:
+    manifest["emission"]["generated_outbound_adapters"] *= 2
+
+
+def _shared(manifest: Doc, contract: Doc) -> None:
+    adapters = manifest["emission"]["generated_outbound_adapters"]
+    adapters.append({**adapters[0], "port_ref": with_ports.CLOCK})
+    manifest["emission"]["generated_behavior"][0]["ports"][-1]["supplied_by"] = "generated_adapter"
+
+
+def _also_a_store(manifest: Doc, contract: Doc) -> None:
+    manifest["port_realizations"].append(
+        {"port_ref": DECISIONS, "document": {"schema": "l9.record-store/v1"}}
+    )
+
+
+def _composed_by_hand(manifest: Doc, contract: Doc) -> None:
+    manifest["emission"]["generated_behavior"][0]["ports"][0]["supplied_by"] = "composition_root"
+
+
+def _other_contract(manifest: Doc, contract: Doc) -> None:
+    manifest["emission"]["generated_behavior"][0]["behavior_contract_digest"] = "sha256:0"
+
+
+def _outside(manifest: Doc, contract: Doc) -> None:
+    manifest["emission"]["generated_behavior"][0]["behavior_contract_path"] = "../../closure.json"
+
+
+def _no_operations(manifest: Doc, contract: Doc) -> None:
+    manifest["emission"]["generated_behavior"][0]["ports"][0]["operations"] = []
+
+
+def _undeclared_operation(manifest: Doc, contract: Doc) -> None:
+    del contract["ports"][0]["operations"][0]
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        (_handwritten, "not recorded as generated"),
+        (_unlisted, "contradicts itself"),
+        (_twice, "lists 2 generated adapters"),
+        (_shared, "also answers another port"),
+        (_also_a_store, "contradicts itself"),
+        (_composed_by_hand, "contradicts itself"),
+        (_adapter(path="src/l9_syn_app/other.py"), "not a module of the package"),
+        (_adapter(path="l9_syn_app/adapter_1.py"), "not a module of the package"),
+        (_adapter(package_manifest_digest="sha256:0"), "not a bound consumed package"),
+        (_adapter(product_ref="l9.other"), "not a bound consumed package"),
+        (_other_contract, "not stated by a bound behavior contract"),
+        (_outside, "not stated by a bound behavior contract"),
+        (_no_operations, "not stated by a bound behavior contract"),
+        (_undeclared_operation, "no outcome for the operation decide"),
+    ],
+)
+def test_a_port_the_manifest_does_not_settle_stays_open_and_changes_no_case(
+    run: Run, change: with_ports.Change, reason: str
+) -> None:
+    seen = run(change=change)
+    assert {o.verdict for o in seen.outcomes.values()} == {"pass"}
+    result = seen.decisions()
+    assert result.status == "unqualified"
+    assert reason in "\n".join(result.reasons)
+
+
+def test_the_guard_is_importable_without_any_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("L9_CONFORMANCE_ADAPTERS", raising=False)
+    guard = runpy.run_path(str(resource_path(GUARD_RESOURCE)))
+    assert guard["port_calls"]()["watched"] is False

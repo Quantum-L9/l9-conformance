@@ -60,7 +60,7 @@ from l9_conformance import (
     qualifiers,
     resource_path,
 )
-from l9_conformance.composed import authority, code_digest, composition
+from l9_conformance.composed import authority, code_digest, composition, ports
 from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
 from l9_conformance.qualifiers import installation, law_index
 from l9_conformance.qualifiers.runtime_evidence import EvidenceInput, LoadedEvidence
@@ -184,6 +184,8 @@ class CaseOutcome:
     junit_digest: str | None
     # v3: the consumed products whose bound bytes this case imported.
     loaded_packages: tuple[str, ...] = ()
+    # v3: the calls of generated adapters, for ports.derive. No receipt records them (ADR-006).
+    port_calls: ports.PortCalls | None = None
 
 
 @dataclass
@@ -902,7 +904,13 @@ def run_case(
             if problem is not None:
                 verdict, detail = "error", f"composition: {problem}"
         return CaseOutcome(
-            case.case_id, verdict, detail, proc.returncode, sha256_file(junit), loaded
+            case.case_id,
+            verdict,
+            detail,
+            proc.returncode,
+            sha256_file(junit),
+            loaded,
+            composition.port_calls(laid) if laid is not None else None,
         )
     finally:
         shutil.rmtree(case_dir, ignore_errors=True)
