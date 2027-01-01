@@ -66,7 +66,8 @@ Three rules are new, all after the first audit of this decision:
 - **`gate-sdk-in-text`.** A string literal that names the SDK is a finding, whatever code imports the module it
   names.
 - **`gate-registration-request`.** The SDK is not the only way to register. It sends `POST .../v1/admin/register`, and
-  a service can send that itself. A string literal with this path is a finding.
+  a service can send that itself. A string literal with this path is a finding, wherever in
+  the literal it stands, because a command or a whole HTTP request can be one literal.
 
 What stays unseen is a name or a path put together at run time, given to code a service has for another
 purpose, such as `logging.config`. The file says so, and names every difference to the rules of a dependency. One

@@ -66,7 +66,7 @@ CRITERIA: Final[Mapping[str, tuple[str, str, str]]] = {
     "kind:service": (
         "l9-conformance/static-inspection-criteria/service@1",
         "criteria/static-inspection-service-1.yaml",
-        "sha256:ea4e67b7c5c0351edb65a2ce4680447b9b194a89fd73ca526c4912dd905f13e4",
+        "sha256:06475440e125153333eff41b8ab9a4de79d83b0b074425e1b7234ccc96835fbe",
     ),
 }
 

@@ -35,8 +35,10 @@ limitations:
   - Words decide, not meaning. A service whose own domain has nodes or gates that are registered, such as
     `register_node` for a machine in a network, has a finding although it registers nothing with the Gate. So has
     a text that mentions the Gate SDK, and a request to another system's own path `admin/register`.
-  - The path of the Gate's registration request is found where one string literal holds `admin/register`. A path
-    put together from smaller pieces is not seen.
+  - The path of the Gate's registration request is found where one string literal holds `admin/register` as
+    whole path segments, anywhere in it, be it a URL, a command, a request line, JSON, YAML or a sentence
+    about it. A longer path such as `admin/register/forms` is another one. A path put together from smaller
+    pieces is not seen.
   - An import of the Gate SDK is a finding whatever it is used for, because the same package registers. The
     law forbids a service to call a capability of a Node directly. It does not say whether a service may
     reach one as a client of the Gate. Should it be allowed to, this rule needs a successor.
@@ -154,4 +156,4 @@ laws:
         kind: forbidden_string_patterns
         description: No string literal that holds the path of the Gate's registration request.
         patterns:
-          - '(?:^|/)admin/register/?(?:$|[?#])'
+          - '(?<![\w.~%-])admin/register/?(?![\w/~%-]|\.\w)'

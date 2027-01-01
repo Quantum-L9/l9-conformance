@@ -51,7 +51,7 @@ ADDED: dict[str, dict[str, str]] = {
         "(?i)node[._-]sdk": "exec('import vendored.node_sdk')",
     },
     "gate-registration-request": {
-        "(?:^|/)admin/register/?(?:$|[?#])": "post('https://x.example/v1/admin/register?a=b')",
+        r"(?<![\w.~%-])admin/register/?(?![\w/~%-]|\.\w)": "post('https://x.example/v1/admin/register?a=b')",
     },
 }
 BROKEN = {
@@ -110,6 +110,23 @@ def test_the_import_machinery_is_found_however_it_is_reached(source: str) -> Non
 
 
 @pytest.mark.parametrize(
+    "text",
+    [
+        "admin/register",
+        "/v1/admin/register/",
+        "https://x.example/v1/admin/register#top",
+        "POST admin/register HTTP/1.1",
+        "PUT /v1/admin/register/ HTTP/1.1",
+        "{'path': 'admin/register'}",
+        "url: https://x.example/v1/admin/register, method: POST",
+        "It calls /v1/admin/register.",
+    ],
+)
+def test_the_registration_path_is_found_anywhere_in_a_text(text: str) -> None:
+    assert _rules(f"spec = {text!r}") == {"gate-registration-request"}
+
+
+@pytest.mark.parametrize(
     "source",
     [
         "import importlib.metadata as m\nm.version('x')",
@@ -118,6 +135,9 @@ def test_the_import_machinery_is_found_however_it_is_reached(source: str) -> Non
         "import logging.config\nlogging.config.dictConfig(config)",
         "import_orders(rows).load()",
         "post(f'{url}/v1/administrators/registered')",
+        "text = 'POST /v1/admin/register/forms HTTP/1.1'",
+        "text = 'see /v1/admin/register.html for it'",
+        "text = 'see /v1/sub-admin/register for it'",
         "'the admin registers an account'",
         "def admin_register(user): ...",
     ],
