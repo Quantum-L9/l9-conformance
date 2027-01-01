@@ -372,3 +372,50 @@ def test_a_name_the_law_does_not_have_is_found(
     change(profile, criteria)
     (found,) = law.trace(profile, criteria, _law_root(tmp_path))
     assert found.startswith(failure)
+
+
+# ── audit of CONF-CORE: a registration with the Gate that C1 did not see ─────
+
+# Each of these loads the Gate SDK when it runs, and names it in no import statement. The criteria
+# say that the import machinery itself is a finding, because it would hide an import.
+HIDDEN_IMPORTS = {
+    "literal": "__import__('constellation_node_sdk')",
+    "computed": "sdk = __import__('constellation_' + 'node_sdk')",
+    "renamed": "from builtins import __import__ as load\nload('constellation_node_sdk')",
+    "beside an allowed module": (
+        "import importlib.metadata\nimportlib.__import__('constellation_node_sdk')"
+    ),
+    "entry point": (
+        "from importlib.metadata import EntryPoint\n"
+        "EntryPoint(name='a', value='constellation_node_sdk:run', group='g').load()"
+    ),
+}
+
+
+@pytest.mark.parametrize("source", list(HIDDEN_IMPORTS.values()), ids=list(HIDDEN_IMPORTS))
+def test_an_import_that_no_import_statement_shows_is_a_finding(source: str) -> None:
+    """F59-1. All of them were ``qualified``."""
+    assert _rules(source + "\n")
+
+
+def test_the_gate_s_own_registration_path_is_a_finding() -> None:
+    """F59-2. The SDK registers with this request, so a service can do it without the SDK."""
+    source = (
+        "def announce(http, url, body):\n    http.post(f'{url}/v1/admin/register', json=body)\n"
+    )
+    assert _rules(source)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def import_orders(rows): ...",
+        "message = 'import of 12 orders is done'",
+        "def sign_up(http, url): http.post(f'{url}/v1/register')",
+        "import importlib.metadata\nversion = importlib.metadata.version('l9-syn-app')",
+        "def register_handler(stop): ...",
+    ],
+)
+def test_what_a_service_legitimately_has_stays_without_a_finding(source: str) -> None:
+    """The other side of F59-1 and F59-2: orders are imported, and customers register."""
+    assert _rules(source + "\n") == set()
