@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/service-run-evidence@1",
+  "title": "l9-conformance service run evidence v1",
+  "description": "What was observed when a compiled service was installed from its lock, started by its generated entrypoint, asked over HTTP and stopped. Produced outside the fixture harness by l9_conformance.service.run_probe. Observation only: it carries no verdict, states no expected result and grants no authority. It holds no address, no value of the environment and no credential. It is no evidence about a provider behind a port.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "subject", "producer", "toolchain", "valid_requests", "ports", "observation"],
+  "properties": {
+    "schema": { "const": "l9-conformance/service-run-evidence@1" },
+    "subject": {
+      "description": "The joined tree is identified by the first two digests: the package with the subject over its import root.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_ref",
+        "package_manifest_digest",
+        "subject_manifest_digest",
+        "lock_digest",
+        "consumed_packages"
+      ],
+      "properties": {
+        "product_ref": { "$ref": "#/$defs/text" },
+        "package_manifest_digest": { "$ref": "#/$defs/digest" },
+        "subject_manifest_digest": { "$ref": "#/$defs/digest" },
+        "lock_digest": { "oneOf": [{ "$ref": "#/$defs/digest" }, { "type": "null" }] },
+        "consumed_packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["product_ref", "manifest_digest"],
+            "properties": {
+              "product_ref": { "$ref": "#/$defs/text" },
+              "manifest_digest": { "$ref": "#/$defs/digest" }
+            }
+          }
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "code_digest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/text" },
+        "code_digest": { "$ref": "#/$defs/digest" }
+      }
+    },
+    "toolchain": {
+      "description": "Recorded, not judged.",
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/text" },
+      "minProperties": 1
+    },
+    "valid_requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["surface", "case", "call"],
+        "properties": {
+          "surface": { "$ref": "#/$defs/text" },
+          "case": { "$ref": "#/$defs/text" },
+          "call": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "ports": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["port_ref", "supplied_by", "server"],
+        "properties": {
+          "port_ref": { "$ref": "#/$defs/text" },
+          "supplied_by": { "$ref": "#/$defs/text" },
+          "server": { "const": "none_started_by_the_run" }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stopped",
+        "installation",
+        "start",
+        "identity",
+        "health",
+        "ready",
+        "without_variable",
+        "questions",
+        "routes",
+        "stop"
+      ],
+      "properties": {
+        "stopped": {
+          "description": "Why the run could not go on, when the reason says nothing about the service.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step", "reason"],
+              "properties": {
+                "step": { "$ref": "#/$defs/text" },
+                "reason": { "$ref": "#/$defs/text" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "installation": {
+          "oneOf": [{ "$ref": "#/$defs/installation" }, { "type": "null" }]
+        },
+        "start": { "oneOf": [{ "$ref": "#/$defs/start" }, { "type": "null" }] },
+        "identity": {
+          "description": "Three members of the answer of /health; null when it is no JSON object.",
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["product_ref", "runtime_identity_ref", "version"],
+              "properties": {
+                "product_ref": { "type": ["string", "null"] },
+                "runtime_identity_ref": { "type": ["string", "null"] },
+                "version": { "type": ["string", "null"] }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "health": { "$ref": "#/$defs/answer" },
+        "ready": { "$ref": "#/$defs/answer" },
+        "without_variable": {
+          "description": "One further start for each required variable, without that one.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "unevaluatedProperties": false,
+            "required": ["name"],
+            "properties": { "name": { "$ref": "#/$defs/text" } },
+            "allOf": [{ "$ref": "#/$defs/startFields" }]
+          }
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["surface", "method", "asked", "status"],
+            "properties": {
+              "surface": { "type": ["string", "null"] },
+              "method": { "enum": ["GET", "POST"] },
+              "asked": {
+                "enum": [
+                  "undeclared_path",
+                  "other_method",
+                  "body_is_not_json",
+                  "valid_credential",
+                  "absent_credential",
+                  "empty_credential",
+                  "changed_credential",
+                  "replaced_credential"
+                ]
+              },
+              "status": { "$ref": "#/$defs/status" }
+            }
+          }
+        },
+        "routes": {
+          "description": "The table of the built application; null when it could not be read.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["method", "path"],
+                "properties": {
+                  "method": { "$ref": "#/$defs/text" },
+                  "path": { "$ref": "#/$defs/text" }
+                }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "stop": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["outcome", "exit_code"],
+              "properties": {
+                "outcome": { "enum": ["ended", "killed", "gone_before"] },
+                "exit_code": { "type": "integer" }
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1 },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "status": {
+      "description": "null when there was no answer.",
+      "type": ["integer", "null"]
+    },
+    "answer": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "milliseconds"],
+          "properties": {
+            "status": { "$ref": "#/$defs/status" },
+            "milliseconds": { "type": "integer", "minimum": 0 }
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "start": {
+      "type": "object",
+      "unevaluatedProperties": false,
+      "allOf": [{ "$ref": "#/$defs/startFields" }]
+    },
+    "startFields": {
+      "required": ["outcome", "exit_code", "exception", "refused", "unready_seen"],
+      "properties": {
+        "outcome": { "enum": ["serving", "ended", "ended_by_signal", "no_answer"] },
+        "exit_code": { "type": ["integer", "null"] },
+        "exception": {
+          "description": "The type that ended the process, never its message.",
+          "type": ["string", "null"]
+        },
+        "refused": {
+          "description": "How often the process asked for something outside itself and was refused.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["connection", "name_lookup", "child_process"],
+          "properties": {
+            "connection": { "type": "integer", "minimum": 0 },
+            "name_lookup": { "type": "integer", "minimum": 0 },
+            "child_process": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "unready_seen": {
+          "description": "Whether /ready answered 503 before the start was complete. Its absence counts for nothing.",
+          "type": "boolean"
+        }
+      }
+    },
+    "installation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outcome", "failure", "distributions", "packages", "native_files"],
+      "properties": {
+        "outcome": { "enum": ["installed", "failed"] },
+        "failure": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["step", "detail"],
+              "properties": {
+                "step": { "$ref": "#/$defs/text" },
+                "detail": { "$ref": "#/$defs/text" }
+              }
+            },
+            { "type": "null" }
+          ]
+        },
+        "distributions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version"],
+            "properties": {
+              "name": { "$ref": "#/$defs/text" },
+              "version": { "$ref": "#/$defs/text" }
+            }
+          }
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["product_ref", "files"],
+            "properties": {
+              "product_ref": { "$ref": "#/$defs/text" },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["path", "sha256"],
+                  "properties": {
+                    "path": { "$ref": "#/$defs/text" },
+                    "sha256": { "$ref": "#/$defs/digest" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "native_files": {
+          "description": "Installed files of native code. The run cannot see what these connect to.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
