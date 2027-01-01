@@ -194,6 +194,8 @@ class Installer:
         joined = self.work / "joined"
         package = declared.composition.package
         shutil.copytree(declared.composition.package_dir, joined)
+        for about in (node_artifact.MANIFEST_REL, node_artifact.COMPILATION_RECEIPT_REL):
+            (joined / about).unlink()  # about the package, and not one of its files
         shutil.copytree(
             declared.subject_dir, joined / package.import_root, dirs_exist_ok=True, symlinks=True
         )

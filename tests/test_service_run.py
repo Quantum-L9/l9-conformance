@@ -18,8 +18,10 @@ from typing import Any
 import composed_closure_golden as golden
 import pytest
 import service_run_golden as synthetic
+import yaml
 from service_run_golden import NAME, SESSION, VARIABLE, Spec
 
+from l9_conformance import node_artifact
 from l9_conformance.composed import authority
 from l9_conformance.service import declared, rules, run_probe
 
@@ -524,6 +526,49 @@ ONE_FACT: dict[str, tuple[Callable[[Doc], None], str, str]] = {
         "no answer to empty_credential",
     ),
 }
+
+
+def test_another_spelling_of_a_version_is_the_same_version(
+    conforming: tuple[Doc, declared.Declared, Path],
+) -> None:
+    evidence, said, _ = conforming
+    changed = copy.deepcopy(evidence)
+    for found in changed["observation"]["installation"]["distributions"]:
+        if found["version"] == "1.0.0":
+            found["version"] = "1.00"
+    changed["observation"]["identity"]["version"] = "1.00"
+    assert _named(rules.judge(changed, said), "met") == ALL
+    changed["observation"]["identity"]["version"] = "1.0.1"
+    assert _named(rules.judge(changed, said), "broken") == {"R2"}
+    changed["observation"]["identity"]["version"] = 1
+    assert _named(rules.judge(changed, said), "broken") == {"R2"}
+
+
+def test_the_joined_tree_holds_the_artifacts_and_the_subject(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _admit(monkeypatch)
+    built: dict[str, set[str]] = {}
+    original = run_probe.Installer._built  # pyright: ignore[reportPrivateUsage]
+
+    def watched(self: Any, tree: Path, out: Path, product_ref: str, python: Path) -> None:
+        built[product_ref] = {
+            p.relative_to(tree).as_posix() for p in tree.rglob("*") if p.is_file()
+        }
+        original(self, tree, out, product_ref, python)
+
+    monkeypatch.setattr(run_probe.Installer, "_built", watched)
+    _, said = _run(tmp_path)
+    package = said.composition.package_dir
+    manifest = yaml.safe_load((package / node_artifact.MANIFEST_REL).read_text())
+    artifacts = {a["path"] for a in manifest["emission"]["artifacts"]}
+    root = said.composition.package.import_root
+    subject = {
+        f"{root}/{p.relative_to(said.subject_dir).as_posix()}"
+        for p in said.subject_dir.rglob("*")
+        if p.is_file()
+    }
+    assert built[said.product_ref] == artifacts | subject
 
 
 @pytest.mark.parametrize("name", list(ONE_FACT))

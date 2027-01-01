@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Final, cast
 
 import yaml
+from packaging.utils import canonicalize_version
 
 from l9_conformance import closure, ir_v1, node_artifact
 from l9_conformance.composed.composition import Composition, verify
@@ -71,7 +72,7 @@ class Declared:
 
     def own_distributions(self) -> set[tuple[str, str]]:
         packages = [self.composition.package, *(p for _, p in self.composition.consumed)]
-        return {(canonical_name(p.distribution), p.version) for p in packages}
+        return {distribution(p.distribution, p.version) for p in packages}
 
     def routes(self) -> set[tuple[str, str]]:
         """What the target binding maps: one route for each surface, health and readiness."""
@@ -80,6 +81,11 @@ class Declared:
 
 def canonical_name(distribution: str) -> str:
     return re.sub(r"[-_.]+", "-", distribution).lower()
+
+
+def distribution(name: str, version: str) -> tuple[str, str]:
+    """One spelling for what PEP 503 and PEP 440 call equal: 2027.01.01 installs as 2027.1.1."""
+    return canonical_name(name), canonicalize_version(version)
 
 
 def load(closure_path: Path) -> Declared:
@@ -160,7 +166,7 @@ def _packages(document: Mapping[str, Any]) -> list[Mapping[str, Any]]:
 
 def _locked(document: Mapping[str, Any]) -> frozenset[tuple[str, str]]:
     return frozenset(
-        (canonical_name(str(p.get("name"))), str(p["version"]))
+        distribution(str(p.get("name")), str(p["version"]))
         for p in _packages(document)
         if "version" in p
     )

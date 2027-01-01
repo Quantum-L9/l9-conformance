@@ -11,7 +11,9 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
-from l9_conformance.service.declared import Declared, canonical_name
+from packaging.utils import canonicalize_version
+
+from l9_conformance.service.declared import Declared, distribution
 
 End = Literal["met", "broken", "not_decidable"]
 # The statuses the target binding gives the outcome classes of a behavior: the request reached it.
@@ -93,7 +95,7 @@ def _installed(installation: Doc, declared: Declared, found: Findings) -> None:
         differs = sorted(p for p in files | installed if files.get(p) != installed.get(p))
         if differs:
             found.wrong.append(f"{product_ref}: installed files are not the bound ones: {differs}")
-    present = {(canonical_name(d["name"]), d["version"]) for d in installation["distributions"]}
+    present = {distribution(d["name"], d["version"]) for d in installation["distributions"]}
     own = declared.own_distributions()
     if unknown := sorted(present - own - declared.locked):
         found.wrong.append(f"distributions neither bound nor locked: {unknown}")
@@ -110,6 +112,12 @@ def identity(declared: Declared) -> dict[str, str | None]:
     }
 
 
+def _same(name: str, answered: Any, declared: str) -> bool:
+    if name == "version" and isinstance(answered, str):
+        return canonicalize_version(answered) == canonicalize_version(declared)
+    return answered == declared
+
+
 def names_its_runtime(seen: Doc, declared: Declared, found: Findings) -> None:
     if reason := _serving(seen):
         found.open.append(reason)
@@ -118,7 +126,7 @@ def names_its_runtime(seen: Doc, declared: Declared, found: Findings) -> None:
     for name, value in identity(declared).items():
         if value is None:
             found.open.append(f"the closure states no {name}")
-        elif answer.get(name) != value:
+        elif not _same(name, answer.get(name), value):
             found.wrong.append(f"/health answers another {name} than {value}")
 
 

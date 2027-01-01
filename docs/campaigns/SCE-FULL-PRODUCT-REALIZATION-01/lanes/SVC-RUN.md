@@ -22,8 +22,11 @@ It writes no receipt and changes no existing file of the package. The profile of
 
 ## The joined tree
 
-The tree of the package with the subject laid over its import root, as its repository holds them. Two digests identify it:
+The artifacts of the package with the subject laid over its import root, as its repository holds them. The package's
+manifest and its compilation receipt are about the package and not in it. Two digests identify it:
 `package.manifest_digest` and `subject.manifest_digest`. The lock is the `uv.lock` among the package's own artifacts.
+
+Versions are compared as PEP 440 compares them, because a build may spell `2027.01.01` as `2027.1.1`.
 
 ## The run
 
