@@ -1,0 +1,19 @@
+{
+  "schema": "l9.cto-grants/v1",
+  "campaign": "SCE-FULL-PRODUCT-REALIZATION-01",
+  "grants": [],
+  "auditors": [
+    {
+      "session": "session_01X2K62KPiYh8io5bMrHcrFQ",
+      "cto_session": "session_01X2K62LCTAebYyqRsDWzGuw",
+      "author": "Claude <noreply@anthropic.com>",
+      "brief_sha256": "48fb24ab8e74ce1ebc19c4b4ee9b1bd51ad58d8aa1c7f8450b7c690e84a2e573"
+    },
+    {
+      "session": "session_01X2K62HHTDVyCx2cNyECU5m",
+      "cto_session": "session_01X2K62LCTAebYyqRsDWzGuw",
+      "author": "Claude <noreply@anthropic.com>",
+      "brief_sha256": "11b2ef2f4b26cefaafd39681eb270642d0818feb86ee6f483b195deb5f785652"
+    }
+  ]
+}
