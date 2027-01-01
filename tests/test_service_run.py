@@ -692,6 +692,7 @@ def test_evidence_about_another_closure_is_refused(
 
 # ── what the launcher refuses, how the run is ended, and what it may say ─────
 
+INTERPRETERS = "_xxsubinterpreters" if sys.version_info < (3, 13) else "_interpreters"
 REFUSED = {
     "name_lookup": [
         "socket.getfqdn('store.example')",
@@ -701,6 +702,21 @@ REFUSED = {
         "socket.getaddrinfo(b'store.example', 1)",
         "socket.getnameinfo(('192.0.2.7', 1), 0)",
         "asyncio.run(asyncio.open_connection('store.example', 1))",
+        # below socket.socket, where the name is looked up before the audit event
+        "_socket.socket().connect(('store.example', 1))",
+        "socket.SocketType().connect(('store.example', 1))",
+        "socket.socket().connect((b'store.example', 1))",
+        "socket.socket().connect((bytearray(b'store.example'), 1))",
+        "socket.socket(type=socket.SOCK_DGRAM).sendto(b'x', 0, ('store.example', 1))",
+        "socket.create_connection(('store.example', 1))",
+        "socket.create_server(('store.example', 0))",
+        "_encrypted().connect(('store.example', 1))",
+        "ssl.get_server_certificate(('store.example', 1))",
+        "http.client.HTTPConnection('store.example').connect()",
+        "asyncio.run(_loop('sock_connect', socket.socket(), ('store.example', 1)))",
+        "asyncio.run(_loop('create_server', asyncio.Protocol, 'store.example', 0))",
+        "asyncio.run(_loop('create_datagram_endpoint', object, ('store.example', 0)))",
+        "asyncio.run(_loop('sock_sendto', _datagram(), b'x', ('store.example', 1)))",
     ],
     "connection": [
         "socket.socket().connect_ex(('192.0.2.7', 1))",
@@ -725,6 +741,8 @@ REFUSED = {
         "multiprocessing.get_context('forkserver').Process(target=print).start()",
         "multiprocessing.Manager()",
         "concurrent.futures.ProcessPoolExecutor().submit(print)",
+        f"import {INTERPRETERS} as more; more.create()",
+        "sys.audit('cpython.PyInterpreterState_New')",
     ],
 }
 ALLOWED = [
@@ -734,6 +752,10 @@ ALLOWED = [
     "socket.getservbyname('http')",
     "socket.socket().bind(('127.0.0.1', 0))",
     "socket.socketpair()",
+    "socket.getfqdn()",
+    "socket.socket().bind(('localhost', 0))",
+    "socket.socket().bind(('', 0))",
+    "socket.create_server(('127.0.0.1', 0))",
 ]
 
 
@@ -741,13 +763,25 @@ def _guarded(tmp_path: Path, line: str) -> set[str]:
     """What the launcher's guard records while *line* runs under it."""
     script, record = tmp_path / "guarded.py", tmp_path / "record"
     script.write_text(
-        "import asyncio, concurrent.futures, multiprocessing, os, pty, socket, subprocess, sys\n"
+        "import os, sys\n"
         f"sys.path.insert(0, {str(run_probe.SERVICE_DIR)!r})\n"
         "import launcher\n"
         "if __name__ == '__main__':\n"
         f"    launcher.guard(os.open({str(record)!r}, os.O_WRONLY | os.O_CREAT | os.O_APPEND), 1)\n"
+        "import _socket, asyncio, concurrent.futures, http.client, multiprocessing, pty, socket\n"
+        "import ssl, subprocess\n"
+        "async def _loop(name, *args):\n"
+        "    await getattr(asyncio.get_running_loop(), name)(*args)\n"
+        "def _encrypted():\n"
+        "    context = ssl.create_default_context()\n"
+        "    return context.wrap_socket(socket.socket(), server_hostname='x')\n"
+        "def _datagram():\n"
+        "    made = socket.socket(type=socket.SOCK_DGRAM)\n"
+        "    made.setblocking(False)\n"
+        "    return made\n"
+        "if __name__ == '__main__':\n"
         f"    try:\n        {line}\n"
-        "    except OSError:\n        pass\n"
+        "    except Exception:\n        pass\n"
         "    os._exit(0)\n"
     )
     done = subprocess.run([sys.executable, str(script)], capture_output=True, timeout=30)
@@ -764,7 +798,28 @@ def test_every_way_out_is_refused_and_counted(tmp_path: Path, word: str, line: s
 
 @pytest.mark.parametrize("line", ALLOWED)
 def test_what_asks_nobody_is_not_refused(tmp_path: Path, line: str) -> None:
-    assert _guarded(tmp_path, line) == set()
+    told = tmp_path / "told"
+    assert _guarded(tmp_path, f"{line}; open({str(told)!r}, 'w')") == set()
+    assert told.exists()  # it went through, and did not fail for another reason
+
+
+def test_the_code_of_a_pth_file_is_watched(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The interpreter runs it when it adds the installed packages, before the service."""
+    look = run_probe.Installer._look  # pyright: ignore[reportPrivateUsage]
+    note = tmp_path / "ran"
+
+    def planted(self: Any, said: Any, python: Path, environment: Path) -> Any:
+        (packages,) = environment.glob("lib/python*/site-packages")
+        line = f"import socket; open({str(note)!r}, 'a').write(socket.SocketType.__name__ + ' '); {CONNECT}\n"
+        (packages / "planted.pth").write_text(line)
+        seen = look(self, said, python, environment)
+        assert not note.exists()
+        return seen
+
+    monkeypatch.setattr(run_probe.Installer, "_look", planted)
+    evidence, _ = _run(tmp_path)
+    assert set(note.read_text().split()) == {"Socket"}  # the launcher's, in every start
+    assert evidence["observation"]["start"]["refused"]["connection"] >= 1
 
 
 def test_only_the_process_that_listens_answers(tmp_path: Path) -> None:

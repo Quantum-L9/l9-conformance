@@ -89,11 +89,11 @@ _FETCH_ENV: Final = (
 _LOOK: Final = """
 import hashlib, json, pathlib, sys, sysconfig
 from importlib import metadata
-site = pathlib.Path(sysconfig.get_path("purelib"))
+site = pathlib.Path(sysconfig.get_path("purelib", "venv", {"base": sys.argv[2]}))
 def sha(p): return "sha256:" + hashlib.sha256(p.read_bytes()).hexdigest()
 print(json.dumps({
     "distributions": sorted(({"name": d.metadata["Name"], "version": d.version}
-        for d in metadata.distributions()), key=lambda d: d["name"]),
+        for d in metadata.distributions(path=[str(site)])), key=lambda d: d["name"]),
     "files": [[{"path": p.relative_to(site).as_posix(), "sha256": sha(p)} for n in tops
         for p in sorted([site / n, *(site / n).rglob("*")]) if p.is_file()]
         for tops in json.loads(sys.argv[1])],
@@ -228,7 +228,7 @@ class Installer:
             self._built(tree, self.work / f"built-{i}", product_ref, python)
         if not self.run("check", "pip", "check", "--python", str(python)):
             raise InstallFailed("check", "the lock does not hold what is needed")
-        return python, self._look(declared, python)
+        return python, self._look(declared, python, environment)
 
     def _locked(self, declared: Declared, joined: Path, python: Path) -> None:
         requirements = self.work / "locked.txt"
@@ -282,11 +282,12 @@ class Installer:
         if not held:
             raise InstallFailed("install", "the wheel does not install", product_ref)
 
-    def _look(self, declared: Declared, python: Path) -> Doc:
+    def _look(self, declared: Declared, python: Path, environment: Path) -> Doc:
         products = declared.files()
         tops = [sorted({path.partition("/")[0] for path in files}) for files in products.values()]
         done = subprocess.run(
-            [str(python), "-I", "-B", "-c", _LOOK, json.dumps(tops)],
+            # -S: a .pth file of an installed package is code, and nothing watches it here
+            [str(python), *("-I", "-S", "-B", "-c"), _LOOK, json.dumps(tops), str(environment)],
             cwd=self.work,
             env={},
             capture_output=True,
@@ -489,7 +490,10 @@ class Runner:
         empty = place / "directory"
         empty.mkdir()
         child = INTERRUPTION.start(
-            [str(self.python), "-I", "-B", str(launcher), mode, str(record), self.target, last],
+            [
+                *(str(self.python), "-I", "-S", "-B"),
+                *(str(launcher), mode, str(record), self.target, last),
+            ],
             empty,
             environment,
         )

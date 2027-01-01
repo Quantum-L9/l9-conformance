@@ -1,11 +1,12 @@
 """The first code of a process the service run starts. Standard library only.
 
-    python -I -B launcher.py serve  <record> <module:factory> <port>
-    python -I -B launcher.py routes <record> <module:factory> <output>
+    python -I -S -B launcher.py serve  <record> <module:factory> <port>
+    python -I -S -B launcher.py routes <record> <module:factory> <output>
 
 It is copied into the run's own directory and executed in the environment of the service.
-Before any code of the service runs it installs an audit hook. It refuses and counts every
-connection, name lookup or child process but a connection to the service's own port. So the
+Before any code of the service runs it installs an audit hook, and only then adds the installed
+packages, whose ``.pth`` files can hold code. It refuses and counts every connection, name lookup,
+child process or further interpreter but a connection to the service's own port. So the
 service reaches itself and nothing else. An audit hook cannot be removed. It does not see what
 native code does by itself, be it an installed module or a C library called through ctypes. The
 probe records whether native code is installed, and not whether ctypes is used.
@@ -18,11 +19,14 @@ Nothing is printed.
 from __future__ import annotations
 
 import _posixsubprocess
+import _socket
 import builtins
+import contextlib
 import importlib
 import json
 import os
 import runpy
+import site
 import sys
 from typing import Any, NoReturn
 
@@ -31,6 +35,8 @@ LOOPBACK = ("127.0.0.1", "::1", "localhost")
 OWN_NAMES = (*LOOPBACK, "0.0.0.0", "::", "", None)
 # A family each: os.fork and os.forkpty, for example.
 CHILDREN = ("subprocess.", "os.fork", "os.exec", "os.spawn", "os.posix_spawn", "os.system")
+# An audit hook belongs to one interpreter. Another one of this process would have none.
+INTERPRETER = "cpython.PyInterpreterState_New"
 SENDING = ("socket.connect", "socket.sendto", "socket.sendmsg")
 # They send nothing. Every other event of a socket is taken for a lookup, a new one as well.
 LOCAL = (
@@ -58,15 +64,74 @@ def guard(record: int, port: int) -> None:
                 host = host[0]  # pyright: ignore[reportUnknownVariableType]
             if (host.decode("latin-1") if isinstance(host, bytes) else host) not in OWN_NAMES:
                 refuse("name_lookup")
-        elif event.startswith(CHILDREN):
+        elif event.startswith(CHILDREN) or event == INTERPRETER:
             refuse("child_process")
 
-    def fork_exec(*_: Any) -> NoReturn:
+    def addressed(address: Any) -> None:
+        """Python looks the host of an address up before it raises the audit event of the call."""
+        host: Any = None
+        if isinstance(address, tuple) and address:
+            host = address[0]  # pyright: ignore[reportUnknownVariableType]
+        if isinstance(host, (bytes, bytearray)):
+            host = host.decode("latin-1")
+        if isinstance(host, str) and host not in OWN_NAMES and not numeric(host):
+            refuse("name_lookup")
+
+    class Socket(_socket.socket):
+        """What ``socket.socket`` and every socket of the standard library is made of."""
+
+        __slots__ = ()  # socket.socket adds __weakref__
+
+        def bind(self, address: Any, /) -> None:
+            addressed(address)
+            super().bind(address)
+
+        def connect(self, address: Any, /) -> None:
+            addressed(address)
+            super().connect(address)
+
+        def connect_ex(self, address: Any, /) -> int:
+            addressed(address)
+            return super().connect_ex(address)
+
+        def sendto(self, data: Any, *rest: Any) -> int:
+            addressed(rest[-1] if rest else None)
+            return super().sendto(data, *rest)
+
+        def sendmsg(self, buffers: Any, *rest: Any) -> int:
+            addressed(rest[2] if len(rest) > 2 else None)
+            return super().sendmsg(buffers, *rest)
+
+    look_up = _socket.gethostbyaddr
+
+    def gethostbyaddr(host: Any, /) -> Any:
+        """The machine's own name is answered as its hosts file would: ``getfqdn`` asks nobody."""
+        own_name = _socket.gethostname()
+        return (own_name, [], ["127.0.0.1"]) if host == own_name else look_up(host)
+
+    def no_process(*_: Any, **__: Any) -> NoReturn:
         refuse("child_process")
 
     sys.addaudithook(hook)
     # multiprocessing starts its processes here, and Python raises no audit event for it.
-    _posixsubprocess.fork_exec = fork_exec
+    _posixsubprocess.fork_exec = no_process
+    # Here it does raise one, but Python 3.12 crashes when a hook refuses it.
+    for name in ("_interpreters", "_xxsubinterpreters"):
+        with contextlib.suppress(ImportError):
+            setattr(importlib.import_module(name), "create", no_process)  # noqa: B010
+    # The module socket is not imported yet. It builds on these.
+    _socket.socket = _socket.SocketType = Socket
+    _socket.gethostbyaddr = gethostbyaddr
+
+
+def numeric(host: str) -> bool:
+    for family in (_socket.AF_INET, _socket.AF_INET6):
+        try:
+            _socket.inet_pton(family, host)
+            return True
+        except (OSError, ValueError):
+            continue
+    return False
 
 
 def built_in(exc: BaseException) -> str:
@@ -93,6 +158,7 @@ def main(argv: list[str]) -> None:
     record = os.open(record_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
     guard(record, int(last) if mode == "serve" else 0)
     try:
+        site.main()
         if mode == "routes":
             found = routes(target)
             with open(last, "w", encoding="utf-8") as out:

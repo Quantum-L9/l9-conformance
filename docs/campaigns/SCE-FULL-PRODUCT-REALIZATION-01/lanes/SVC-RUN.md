@@ -74,6 +74,12 @@ A service that ends by itself without any of this is broken, before it served or
 through `ctypes`. Installed native code is counted. The use of `ctypes` is not. Such code can reach another server or start
 a process, and the run does not know it.
 
+**What it refuses although it is harmless:** a Unix socket of the service's own, a second port of its own, shared memory
+of `multiprocessing`, which starts a process to clean up, and `platform.processor()`, which starts `uname`. A service that
+goes on without them is not broken, but each counts as a refusal. One that does this at import has a refusal in every
+start, so R3 is not decidable and never met. `socket.getfqdn()` without a name is answered with the machine's own name
+and counts for nothing.
+
 ## The rules as they are measured
 
 | | Measured | Broken when | Not decidable when |
@@ -117,10 +123,13 @@ service says nothing about a product.
 | F61-4 | another process answered on the port | see "The run" |
 | F61-5 | `SIGTERM` to the command left the service running | it is stopped first |
 | F61-6 | the installer's text put an address into the evidence | the closed list |
+| F61-7 | `connect`, `bind` and three more looked a name up before their audit event | the address is checked in front of them, in the class every socket is made of |
+| F61-8 | another interpreter of the process had no hook | its start is refused, and counts as a child process |
 
 Two more came up when this was compared with ADR-0046 of the compiler. Versions were compared as text, so that
 `2027.01.01` installed as `2027.1.1` was called broken in R1 and R2. The joined tree held the package's manifest and its
-compilation receipt.
+compilation receipt. A third one is from the second repair: the code of a `.pth` file of an installed package ran before the
+launcher, and when the run looked at the environment. Now the launcher adds the packages itself, and the look does not.
 
 ## Acceptance
 
