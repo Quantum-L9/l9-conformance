@@ -240,6 +240,7 @@ class Spec:
     witnesses: str = WITNESSES
     index: Mutate = _none
     profile_ref: str = PROFILE  # what the IR names as its profile
+    profile_laws: list[Doc] | None = None  # the laws of that profile; None: PROFILE_LAWS
     fixture_ir: str = "l9.fixture-ir/v1"
     drop_obligation: str | None = None  # a law whose IR obligation is left out
     closure: Mutate = _none  # last: closure.json itself
@@ -271,7 +272,7 @@ def _finish(
     laws: list[Doc] = [
         {"law_ref": ref, "statement": ref, "verification_class": "fixture_replay"} for ref in cases
     ]
-    laws += copy.deepcopy(PROFILE_LAWS) if spec.profile else []
+    laws += copy.deepcopy(spec.profile_laws or PROFILE_LAWS) if spec.profile else []
     authority_block = {
         "authority_revision": REVISION,
         "compilation_profile_ref": "l9.compilation/product-build@1",
