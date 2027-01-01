@@ -1,0 +1,113 @@
+# ADR-005: The core profile of a service, and how its six proofs are divided
+
+- **Status:** Proposed (2027-01-01). It becomes Accepted when the owner merges it. The rulings
+  under "Owner-confirmable" take effect with that acceptance.
+- **Decision source:** campaign SCE-FULL-PRODUCT-REALIZATION-01, lane CONF-CORE. What a service has to
+  show is worked out in
+  [SERVICE-CONFORMANCE-SPEC.md](https://github.com/Quantum-L9/l9-semantic-compiler-engine/blob/0baa4bb904d9aca939c3a7e90d388f0e51631ab3/docs/campaigns/SCE-FULL-PRODUCT-REALIZATION-01/lanes/SERVICE-CONFORMANCE-SPEC.md)
+  of the compiler. C1 and R1 to R5 below are its names.
+- **Extends:** ADR-003. Closures, receipts, the birth gate and every existing profile, fixture and
+  criteria file keep their bytes and their meaning.
+
+## Context
+
+Quantum-L9/.github v3.66.0 admits the first target binding for a service. A closure of kind `service`
+runs here since ADR-003, but no profile has the scope of a service, and no criteria exist for the
+kind. So its one law that reading can decide, that it does not register with the Gate, stayed
+`unqualified` whatever the service contained. The archetype
+`l9.service-archetype/standalone-service@1` requires the classes `core` and `runtime`.
+
+## Decision
+
+### 1. One proof is read, five are observed
+
+| Proof | Class of profile | Verification class |
+|---|---|---|
+| C1 it does not register with the Gate | core | `static_inspection` |
+| R1 it runs by itself | runtime | `external_runtime_evidence` |
+| R2 it says which runtime it is | runtime | `external_runtime_evidence` |
+| R3 it says whether it lives and whether it is ready | runtime | `external_runtime_evidence` |
+| R4 it serves what it declares and nothing else | runtime | `external_runtime_evidence` |
+| R5 nobody gets through without a valid sign-in | runtime | `external_runtime_evidence` |
+
+The law assigns none of them a verification class, and l9-conformance owns executable conformance.
+What bound source does not contain is decided by reading it. What a process answers is seen only from
+outside. Nothing of R1 to R5 is built here.
+
+### 2. Names follow the archetype
+
+`l9.fixture-profile/standalone-service-core@1`, and later
+`l9.fixture-profile/standalone-service-runtime@1`, as the four profiles of the authoritative-state
+archetype are named. They are not the next numbers of `core@N`: a service needs two classes, and one
+profile has one scope.
+
+### 3. The profile carries one obligation and is a candidate
+
+It lists each requirement of the kind and of the archetype that it does not carry, as `core@2` and
+`core@3` do. It is in no release's ledger, and no admission is asked for.
+
+### 4. The criteria are those of a dependency, each rule re-checked
+
+`l9-conformance/static-inspection-criteria/service@1` inspects every Python file of the bound subject,
+the product's own adapters included, because the binding speaks only of what it emits itself.
+
+| Rule of a dependency | For a service |
+|---|---|
+| `gate-sdk-import` | kept. It also hits a service that would use the SDK as a client only, see "Open" |
+| `opaque-import` | kept, with five more modules whose use is to import what a text names. It also hits a service that loads its own plugins by name |
+| `gate-registration-name` | kept without `register handler`. A service registers handlers for signals, errors and events. The function of that name in the SDK cannot be called without the import the first rule finds |
+| the other terms of that rule | kept. `register node` or `gate registration` also hits a service whose own domain has such words |
+
+Three rules are new, all after the first audit of this decision:
+
+- **`hidden-import`.** An import needs no import statement: `__import__`, another function of importlib, the
+  `load` of an entry point. The rule finds these by their whole name, so `import_orders` is no finding. This
+  needed a new kind of rule, `forbidden_references`; no existing rule changes.
+- **`gate-sdk-in-text`.** A string literal that names the SDK is a finding, whatever code imports the module it
+  names.
+- **`gate-registration-request`.** The SDK is not the only way to register. It sends `POST .../v1/admin/register`, and
+  a service can send that itself. A string literal with this path is a finding, wherever in
+  the literal it stands, because a command or a whole HTTP request can be one literal.
+
+What stays unseen is a name or a path put together at run time, given to code a service has for another
+purpose, such as `logging.config`. The file says so, and names every difference to the rules of a dependency. One
+it does not name fails a test.
+
+The criteria of a dependency keep their bytes. They have both gaps, and closing them there needs a successor.
+
+### 5. Cases are pinned as for `core@2`
+
+One document per product, in `catalog/INDEX.yaml`. None is pinned for a service, so no real service can
+bind the profile yet.
+
+## Consequences
+
+- A conforming service that binds the profile has C1 `qualified`. It is never a `pass`: nothing was
+  replayed.
+- The birth gate of a service stays closed. Two of its reasons go, both for the one missing profile:
+  that no bound profile declares an obligation, and that the class `core` has none. The class `runtime`,
+  the grade, the receipts of consumed packages and the evidence for every port stay.
+- A file that is not the bound one refuses the run before any verdict. A file that cannot be parsed is an
+  `error`, which closes the gate and says nothing against the product.
+- The qualifier's code digest in new receipts changes, because it covers the criteria files. Recorded
+  receipts verify as before.
+
+## Open
+
+- **May a service reach a Node as a client of the Gate?** `kinds.service.forbidden` has
+  `direct_invocation_of_a_node_capability`, and no rule says what is allowed instead. Until one does, an
+  import of the SDK is a finding.
+- **Who may vouch for the cases of a product.** The other choice to decision 5 is that the closure alone
+  binds them, so a new product needs no release of l9-conformance.
+
+## Owner-confirmable
+
+- The verification class of C1 and of R1 to R5.
+- The laws left out of the class profile (`kind_requirements_scope`).
+
+## Evidence
+
+- `tests/test_service_core_profile.py`: a synthetic service, a broken version of it for each rule, one
+  line of source for each module and term, and the gate before and after.
+- `tests/service_law_trace.py --law-root <checkout of d0078430>`: every rule the profile names is found at
+  that revision, and the list of requirements it does not carry is complete.
