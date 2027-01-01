@@ -16,7 +16,7 @@ criteria existed for the kind, and no profile had its scope.
 | File | What |
 | --- | --- |
 | `l9_conformance/qualifiers/criteria/static-inspection-service-1.yaml` | the criteria for the kind, with the statement of the law |
-| `l9_conformance/qualifiers/static_inspection.py` | one entry that pins them |
+| `l9_conformance/qualifiers/static_inspection.py` | one entry that pins them, and the rule kind `forbidden_references` |
 | `l9_conformance/catalog/fixture-profile-standalone-service-core-1.yaml` | the profile, a candidate with one obligation |
 | `l9_conformance/catalog/fixtures/standalone-service-requires-core.yaml` | its fixture |
 | `l9_conformance/catalog/INDEX.yaml`, `SHA256SUMS` | one entry, two digests |
@@ -29,7 +29,7 @@ criteria existed for the kind, and no profile had its scope.
 
 | | Met by |
 | --- | --- |
-| **AC-1** | `test_a_conforming_service_is_qualified_and_not_passed`; `test_each_broken_version_fails_with_its_finding`, one for each of the three rules; `test_a_file_that_cannot_be_parsed_…`, `test_a_file_that_is_not_the_bound_one_…` and `test_the_qualifier_itself_…` |
+| **AC-1** | `test_a_conforming_service_is_qualified_and_not_passed`; `test_each_broken_version_fails_with_its_finding`, one for each of the six rules; `test_a_file_that_cannot_be_parsed_…`, `test_a_file_that_is_not_the_bound_one_…` and `test_the_qualifier_itself_…` |
 | **AC-2** | no existing profile, fixture, criteria file or schema is in the diff. `tests/test_receipt_golden.py`, `test_dependency_closure.py`, `test_composed_closure.py` and `test_site.py` pass unedited |
 | **AC-3** | `test_the_gate_stays_closed_for_every_other_reason_it_had` compares both lists. The missing profile was two reasons: no bound profile declared an obligation, and the class `core` had none |
 | **AC-4** | `tests/service_law_trace.py --law-root <checkout of d0078430>`: PASS. It runs the trace of `scripts/check_catalog.py` for this profile and adds the cited rules and the full list of requirements. CI has no checkout of the law, so this is run by hand; its logic is tested on a synthetic one |
@@ -40,6 +40,10 @@ criteria existed for the kind, and no profile had its scope.
 It took over the rules of a dependency and reported no finding on the compiler's synthetic service. It did not say that
 one of them fails a legitimate service: `register handler` is a name any service has for its own signals, errors or
 events. That term is left out here, with its reason in the file.
+
+It also took over two gaps, found by the audit of this lane (F59-1, F59-2). An import without an import statement was no
+finding, and neither was the Gate's own registration request. Both are rules now. The criteria of a dependency have the same
+two gaps and keep their bytes.
 
 ## Not covered
 

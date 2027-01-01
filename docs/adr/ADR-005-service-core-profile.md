@@ -54,11 +54,25 @@ the product's own adapters included, because the binding speaks only of what it 
 | Rule of a dependency | For a service |
 |---|---|
 | `gate-sdk-import` | kept. It also hits a service that would use the SDK as a client only, see "Open" |
-| `opaque-import` | kept. It also hits a service that loads its own plugins by name |
+| `opaque-import` | kept, with five more modules whose use is to import what a text names. It also hits a service that loads its own plugins by name |
 | `gate-registration-name` | kept without `register handler`. A service registers handlers for signals, errors and events. The function of that name in the SDK cannot be called without the import the first rule finds |
 | the other terms of that rule | kept. `register node` or `gate registration` also hits a service whose own domain has such words |
 
-The file names each of these. A difference to a dependency's rules that it does not state fails a test.
+Three rules are new, all after the first audit of this decision:
+
+- **`hidden-import`.** An import needs no import statement: `__import__`, another function of importlib, the
+  `load` of an entry point. The rule finds these by their whole name, so `import_orders` is no finding. This
+  needed a new kind of rule, `forbidden_references`; no existing rule changes.
+- **`gate-sdk-in-text`.** A string literal that names the SDK is a finding, whatever code imports the module it
+  names.
+- **`gate-registration-request`.** The SDK is not the only way to register. It sends `POST .../v1/admin/register`, and
+  a service can send that itself. A string literal with this path is a finding.
+
+What stays unseen is a name or a path put together at run time, given to code a service has for another
+purpose, such as `logging.config`. The file says so, and names every difference to the rules of a dependency. One
+it does not name fails a test.
+
+The criteria of a dependency keep their bytes. They have both gaps, and closing them there needs a successor.
 
 ### 5. Cases are pinned as for `core@2`
 
