@@ -25,7 +25,10 @@ of a sign-in, of a store and of an effect.
 ## Acceptance
 
 - [ ] Every way around the record has a test that fails when its check is taken out.
-- [ ] Every existing test file is unedited and passes, run one by one.
+- [ ] Every existing test file is unedited and passes, run one by one. One exception, ruling SCEF-M311:
+      `tests/test_composed_tools.py` lists the modules of `l9_conformance/composed/`, so that a new one
+      is noticed and covered by `composed_code_digest`. `ports.py` is new and is added to that list. Its
+      purpose stays, and nothing else in the file changes.
 - [ ] The verdicts of all existing cases are unchanged.
 - [ ] Synthetic fixtures only.
 
@@ -33,5 +36,6 @@ of a sign-in, of a store and of an effect.
 
 `l9_conformance/local_call/composition_guard.py`, `l9_conformance/composed/composition.py`,
 `l9_conformance/composed/ports.py`, `l9_conformance/runner.py` (only to pass the record on),
-`docs/adr/ADR-006-proof-of-a-consumed-package-port.md`, this file, the new tests, and one line in
-`Repo.mk`.
+`docs/adr/ADR-006-proof-of-a-consumed-package-port.md`, this file, the new tests, and one line each
+in `Repo.mk` and `tests/test_composed_tools.py`. The row for ADR-006 in `docs/adr/README.md` follows once
+the row for ADR-005 (#59) is on `main`, because both belong at the same place.
