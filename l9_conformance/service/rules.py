@@ -52,10 +52,15 @@ def _excuse(start: Doc, native_files: int) -> str | None:
     return None
 
 
+def _why(record: Doc) -> str:
+    about = f" ({record['about']})" if record["about"] else ""
+    return f"{record['step']}: {record['reason']}{about}"
+
+
 def _serving(seen: Doc) -> str | None:
     """None when the service served; otherwise why nothing it says can be judged."""
     if seen["stopped"]:
-        return f"the run stopped at {seen['stopped']['step']}: {seen['stopped']['reason']}"
+        return f"the run stopped at {_why(seen['stopped'])}"
     if seen["start"] is None or seen["start"]["outcome"] != "serving":
         return "it did not serve; R1 says why"
     return None
@@ -64,7 +69,7 @@ def _serving(seen: Doc) -> str | None:
 def runs_by_itself(seen: Doc, declared: Declared, found: Findings) -> None:
     installation, start, stop = seen["installation"], seen["start"], seen["stop"]
     if installation and installation["outcome"] == "failed":
-        found.wrong.append("{step}: {detail}".format(**installation["failure"]))
+        found.wrong.append(_why(installation["failure"]))
         return
     if installation:
         _installed(installation, declared, found)
@@ -73,16 +78,22 @@ def runs_by_itself(seen: Doc, declared: Declared, found: Findings) -> None:
         return
     if start["outcome"] == "ended":
         what = f"it ended by itself before it served ({start['exception'] or 'no exception'})"
-        excuse = _excuse(start, installation["native_files"])
-        (found.open if excuse else found.wrong).append(f"{what}; {excuse}" if excuse else what)
+        _by_itself(what, start, installation, found)
     elif start["outcome"] == "ended_by_signal":
         found.open.append("a signal ended it before it served")
     elif start["outcome"] == "no_answer":
         found.open.append("it gave no answer in the time the run waits")
     elif stop["outcome"] == "killed":
         found.wrong.append("it did not end when it was told to")
+    elif stop["outcome"] == "gone_before" and stop["exit_code"] < 0:
+        found.open.append("a signal ended it before it was told to end")
     elif stop["outcome"] == "gone_before":
-        found.open.append("it was gone before it was told to end")
+        _by_itself("it ended by itself while it was asked", start, installation, found)
+
+
+def _by_itself(what: str, start: Doc, installation: Doc, found: Findings) -> None:
+    excuse = _excuse(start, installation["native_files"])
+    (found.open if excuse else found.wrong).append(f"{what}; {excuse}" if excuse else what)
 
 
 def _installed(installation: Doc, declared: Declared, found: Findings) -> None:
@@ -112,7 +123,7 @@ def identity(declared: Declared) -> dict[str, str | None]:
     }
 
 
-def _same(name: str, answered: Any, declared: str) -> bool:
+def same(name: str, answered: Any, declared: str) -> bool:
     if name == "version" and isinstance(answered, str):
         return canonicalize_version(answered) == canonicalize_version(declared)
     return answered == declared
@@ -126,7 +137,7 @@ def names_its_runtime(seen: Doc, declared: Declared, found: Findings) -> None:
     for name, value in identity(declared).items():
         if value is None:
             found.open.append(f"the closure states no {name}")
-        elif not _same(name, answer.get(name), value):
+        elif not same(name, answer.get(name), value):
             found.wrong.append(f"/health answers another {name} than {value}")
 
 
@@ -143,13 +154,15 @@ def lives_and_is_ready(seen: Doc, declared: Declared, found: Findings) -> None:
             found.open.append(f"/ready answers 503; {excuse}")
         elif status != 200:
             found.wrong.append(f"/{name} answers {status} after the start")
-    tried = {w["name"]: w["outcome"] for w in seen["without_variable"]}
+    tried = {w["name"]: w for w in seen["without_variable"]}
     for name in declared.required_environment:
-        outcome = tried.get(name)
-        if outcome == "serving":
+        start = tried.get(name)
+        if start and start["outcome"] == "serving":
             found.wrong.append(f"it serves without {name}")
-        elif outcome != "ended":
+        elif not start or start["outcome"] != "ended":
             found.open.append(f"without {name} it neither ended by itself nor answered")
+        elif excuse := _excuse(start, 0):
+            found.open.append(f"without {name} it ended by itself; {excuse}")
 
 
 def _asked(seen: Doc, surface: str | None) -> dict[str, int | None]:

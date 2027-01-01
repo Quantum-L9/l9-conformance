@@ -7,10 +7,16 @@ Nothing is fetched: the one locked distribution lies in a directory the test wri
 
 from __future__ import annotations
 
+import ast
 import copy
+import http.server
 import json
 import os
+import signal
 import socket
+import subprocess
+import sys
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -21,7 +27,7 @@ import service_run_golden as synthetic
 import yaml
 from service_run_golden import NAME, SESSION, VARIABLE, Spec
 
-from l9_conformance import node_artifact
+from l9_conformance import node_artifact, resource_path
 from l9_conformance.composed import authority
 from l9_conformance.service import declared, rules, run_probe
 
@@ -192,13 +198,17 @@ def test_a_start_that_fails_for_another_reason_is_never_broken(
             {},
             "the run stopped at locked distributions",
         ),
-        (Spec(requires_python=">=9"), {}, "the run stopped at python: it needs Python >=9"),
+        (
+            Spec(requires_python=">=9"),
+            {},
+            "the run stopped at python: it needs another Python (>=9)",
+        ),
         (
             Spec(edits={"asgi.py": ("def build_app", "def other")}),
             {},
             "the run stopped at entrypoint",
         ),
-        (Spec(), {"environment": {}}, f"no value is given for {VARIABLE}"),
+        (Spec(), {"environment": {}}, f"no value is given for a variable ({VARIABLE})"),
     ],
     ids=[
         "no_lock",
@@ -225,12 +235,48 @@ def test_a_valid_request_that_is_refused_leaves_r5_open(tmp_path: Path) -> None:
     assert "so a refusal proves nothing" in ends["R5"].reasons[0]
 
 
-def test_a_confidential_value_in_the_health_answer_is_not_repeated(tmp_path: Path) -> None:
-    edit = ("version(distribution)", "__import__('os').environ['SYNTHETIC_SESSION']")
-    evidence, said = _run(tmp_path, Spec(edits={"http_service_runtime.py": edit}))
-    assert evidence["observation"]["identity"]["version"] == "<hidden>"
+def test_no_text_of_the_service_s_own_is_repeated(tmp_path: Path) -> None:
+    """It can hold a value given in confidence: in /health, as a path, or as the name of a type."""
+    value = "__import__('os').environ['SYNTHETIC_SESSION']"
+    edits = {
+        "http_service_runtime.py": ("version(distribution)", value),
+        "http_service.py": ('{"spend": spend}', f'{{"spend": spend, {value}: spend}}'),
+    }
+    evidence, said = _run(tmp_path, Spec(edits=edits))
+    assert evidence["observation"]["identity"]["version"] == "<another>"
+    assert {"method": "POST", "path": "<undeclared>"} in evidence["observation"]["routes"]
     assert SESSION not in json.dumps(evidence)
-    assert rules.judge(evidence, said)["R2"].end == "broken"
+    ends = rules.judge(evidence, said)
+    assert _named(ends, "broken") == {"R2", "R4"}
+    assert ends["R4"].reasons == ("it has the route POST <undeclared>, which nothing declares",)
+
+
+def test_an_exception_is_named_by_its_built_in_type(tmp_path: Path) -> None:
+    line = f"raise type(os.environ['{VARIABLE}'], (LookupError,), {{}})"
+    spec = Spec(edits={"asgi.py": ("    return create_app", f"    {line}\n    return create_app")})
+    evidence, _ = _run(tmp_path, spec)
+    assert evidence["observation"]["start"]["exception"] == "LookupError"
+    assert SESSION not in json.dumps(evidence)
+
+
+@pytest.mark.parametrize(
+    ("last", "end"),
+    [
+        ("os._exit(3)", "broken"),
+        ("os._exit(0)", "broken"),
+        ("os.kill(os.getpid(), 9)", "not_decidable"),
+        ("socket.gethostbyname('store.example')", "not_decidable"),
+    ],
+    ids=["code", "code_zero", "signal", "after_a_refusal"],
+)
+def test_a_service_that_ends_while_it_is_asked(tmp_path: Path, last: str, end: str) -> None:
+    """Its own end is its own fault, unless it was refused something before or a signal came."""
+    ending = f"try:\n            {last}\n        finally:\n            os._exit(3)"
+    body = f"import os, socket\n        {ending}"
+    edits = {"adapters.py": ("        return {", f"        {body}\n        return {{")}
+    ends = _ends(tmp_path, Spec(edits=edits))
+    assert ends["R1"].end == end
+    assert _named(ends, "broken") <= {"R1"}
 
 
 def test_everything_started_is_stopped_also_after_an_error(
@@ -459,9 +505,22 @@ ONE_FACT: dict[str, tuple[Callable[[Doc], None], str, str]] = {
     ),
     "killed": (_set("stop", "outcome", to="killed"), "R1 broken", "did not end when it was told"),
     "gone_before": (
-        _set("stop", "outcome", to="gone_before"),
+        _set("stop", to={"outcome": "gone_before", "exit_code": 0}),
+        "R1 broken",
+        "it ended by itself while it was asked",
+    ),
+    "gone_by_a_signal": (
+        _set("stop", to={"outcome": "gone_before", "exit_code": -9}),
         "R1 not_decidable",
-        "gone before it was told",
+        "a signal ended it before it was told",
+    ),
+    "gone_after_a_refusal": (
+        _both(
+            _set("stop", to={"outcome": "gone_before", "exit_code": 1}),
+            _set("start", "refused", to=BUSY),
+        ),
+        "R1 not_decidable",
+        "it asked for what the run does not give it (connection)",
     ),
     # R2
     "another_product": (
@@ -493,6 +552,11 @@ ONE_FACT: dict[str, tuple[Callable[[Doc], None], str, str]] = {
         _set("without_variable", 0, "outcome", to="no_answer"),
         "R3 not_decidable",
         f"without {VARIABLE} it neither ended",
+    ),
+    "refused_without": (
+        _set("without_variable", 0, "refused", to=BUSY),
+        "R3 not_decidable",
+        f"without {VARIABLE} it ended by itself; it asked for what the run does not",
     ),
     "not_tried_without": (
         _set("without_variable", to=[]),
@@ -624,3 +688,167 @@ def test_evidence_about_another_closure_is_refused(
         changed["subject"][key] = "another"
         with pytest.raises(rules.EvidenceOfAnother):
             rules.judge(changed, said)
+
+
+# ── what the launcher refuses, how the run is ended, and what it may say ─────
+
+REFUSED = {
+    "name_lookup": [
+        "socket.getfqdn('store.example')",
+        "socket.gethostbyaddr('192.0.2.7')",
+        "socket.gethostbyname('store.example')",
+        "socket.gethostbyname_ex('store.example')",
+        "socket.getaddrinfo(b'store.example', 1)",
+        "socket.getnameinfo(('192.0.2.7', 1), 0)",
+        "asyncio.run(asyncio.open_connection('store.example', 1))",
+    ],
+    "connection": [
+        "socket.socket().connect_ex(('192.0.2.7', 1))",
+        "socket.socket(type=socket.SOCK_DGRAM).sendto(b'x', ('192.0.2.7', 1))",
+        "socket.socket(type=socket.SOCK_DGRAM).sendmsg([b'x'], [], 0, ('192.0.2.7', 1))",
+        "socket.socket(socket.AF_UNIX).connect('/nowhere')",
+    ],
+    "child_process": [
+        "subprocess.run(['true'])",
+        "asyncio.run(asyncio.create_subprocess_exec('true'))",
+        "os.popen('true')",
+        "os.system('true')",
+        "os.fork()",
+        "os.forkpty()",
+        "pty.spawn(['true'])",
+        "os.posix_spawn('/bin/true', ['true'], {})",
+        "os.posix_spawnp('true', ['true'], {})",
+        "os.spawnv(os.P_WAIT, '/bin/true', ['true'])",
+        "os.execv('/bin/true', ['true'])",
+        "multiprocessing.get_context('fork').Process(target=print).start()",
+        "multiprocessing.get_context('spawn').Process(target=print).start()",
+        "multiprocessing.get_context('forkserver').Process(target=print).start()",
+        "multiprocessing.Manager()",
+        "concurrent.futures.ProcessPoolExecutor().submit(print)",
+    ],
+}
+ALLOWED = [
+    "socket.gethostname()",
+    "socket.getaddrinfo('localhost', 1)",
+    "socket.getnameinfo(('127.0.0.1', 1), 3)",
+    "socket.getservbyname('http')",
+    "socket.socket().bind(('127.0.0.1', 0))",
+    "socket.socketpair()",
+]
+
+
+def _guarded(tmp_path: Path, line: str) -> set[str]:
+    """What the launcher's guard records while *line* runs under it."""
+    script, record = tmp_path / "guarded.py", tmp_path / "record"
+    script.write_text(
+        "import asyncio, concurrent.futures, multiprocessing, os, pty, socket, subprocess, sys\n"
+        f"sys.path.insert(0, {str(run_probe.SERVICE_DIR)!r})\n"
+        "import launcher\n"
+        "if __name__ == '__main__':\n"
+        f"    launcher.guard(os.open({str(record)!r}, os.O_WRONLY | os.O_CREAT | os.O_APPEND), 1)\n"
+        f"    try:\n        {line}\n"
+        "    except OSError:\n        pass\n"
+        "    os._exit(0)\n"
+    )
+    done = subprocess.run([sys.executable, str(script)], capture_output=True, timeout=30)
+    assert done.returncode == 0, done.stderr
+    return set(record.read_text().split())
+
+
+@pytest.mark.parametrize(
+    ("word", "line"), [(word, line) for word, lines in REFUSED.items() for line in lines]
+)
+def test_every_way_out_is_refused_and_counted(tmp_path: Path, word: str, line: str) -> None:
+    assert word in _guarded(tmp_path, line)
+
+
+@pytest.mark.parametrize("line", ALLOWED)
+def test_what_asks_nobody_is_not_refused(tmp_path: Path, line: str) -> None:
+    assert _guarded(tmp_path, line) == set()
+
+
+def test_only_the_process_that_listens_answers(tmp_path: Path) -> None:
+    """The socket is held by this test, and the process in question is another one."""
+    child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+    with socket.socket() as mine:
+        mine.bind(("127.0.0.1", 0))
+        port = mine.getsockname()[1]
+        try:
+            other = run_probe.Process(child, tmp_path / "record", port)
+            assert not other.listens()  # nobody does
+            mine.listen()
+            assert not other.listens()
+            child.pid = os.getpid()
+            assert other.listens()
+        finally:
+            child.kill()
+            child.wait()
+
+
+@pytest.mark.parametrize(("listens", "asked"), [([False], 0), ([True, False], 1)])
+def test_an_answer_counts_only_between_two_looks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listens: list[bool], asked: int
+) -> None:
+    looks, requests = iter(listens), list[str]()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+        def log_message(self, format: str, *args: object) -> None:
+            return None
+
+    def look(_: Any) -> bool:
+        return next(looks)
+
+    monkeypatch.setattr(run_probe.Process, "listens", look)
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        nobody: Any = None
+        process = run_probe.Process(nobody, tmp_path / "record", server.server_address[1])
+        status, answer, _ = process.ask("GET", "/health")
+        server.shutdown()
+    assert (status, answer, len(requests)) == (None, b"", asked)
+
+
+@pytest.mark.parametrize("during", [True, False], ids=["while_it_is_started", "after"])
+def test_a_signal_stops_what_was_started(monkeypatch: pytest.MonkeyPatch, during: bool) -> None:
+    held, begin = run_probe.Interruption(), run_probe.subprocess.Popen
+    children: list[Any] = []
+
+    def popen(*args: Any, **kwargs: Any) -> Any:
+        children.append(begin(*args, **kwargs))
+        if during:
+            os.kill(os.getpid(), signal.SIGTERM)
+        return children[-1]
+
+    monkeypatch.setattr(run_probe.subprocess, "Popen", popen)
+    before = signal.getsignal(signal.SIGTERM)
+    with pytest.raises(SystemExit) as ended, held.heard():
+        held.start([sys.executable, "-c", "import time; time.sleep(60)"], Path("/"), {})
+        assert not during
+        os.kill(os.getpid(), signal.SIGTERM)
+    assert ended.value.code == 128 + signal.SIGTERM
+    assert children[0].wait(10) == -signal.SIGKILL
+    assert signal.getsignal(signal.SIGTERM) is before
+
+
+def test_every_reason_is_one_of_the_closed_list() -> None:
+    schema = json.loads(resource_path("schemas/service-run-evidence-1.schema.json").read_bytes())
+    (stopped, _) = schema["properties"]["observation"]["properties"]["stopped"]["oneOf"]
+    failed = schema["$defs"]["installation"]["properties"]["failure"]["oneOf"][0]
+    tree = ast.parse((run_probe.SERVICE_DIR / "run_probe.py").read_text())
+    for name, listed in (("Stopped", stopped), ("InstallFailed", failed)):
+        said = {
+            ast.literal_eval(node.args[1])
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and getattr(node.func, "id", None) == name
+            if isinstance(node.args[1], ast.Constant)
+        }
+        enum = set(listed["properties"]["reason"]["enum"])
+        assert (
+            said | ({f"the package holds no {declared.LOCK}"} if name == "Stopped" else set())
+            == enum
+        )

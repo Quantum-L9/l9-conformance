@@ -105,10 +105,41 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["step", "reason"],
+              "required": ["step", "reason", "about"],
               "properties": {
-                "step": { "$ref": "#/$defs/text" },
-                "reason": { "$ref": "#/$defs/text" }
+                "step": {
+                  "enum": [
+                    "plan",
+                    "lock",
+                    "entrypoint",
+                    "python",
+                    "environment",
+                    "locked distributions",
+                    "build",
+                    "install",
+                    "check",
+                    "look",
+                    "server"
+                  ]
+                },
+                "reason": {
+                  "description": "A closed list: what an installer says can hold an address.",
+                  "enum": [
+                    "no value is given for a variable",
+                    "the package holds no uv.lock",
+                    "this uv does not read the lock",
+                    "the package holds no generated entrypoint",
+                    "it needs another Python",
+                    "no environment was made",
+                    "one was not fetched, has no wheel or has another hash",
+                    "the new environment could not be read",
+                    "the locked distributions hold no server the run can start",
+                    "no result in the time the run waits",
+                    "a signal ended the installer",
+                    "the disk is full"
+                  ]
+                },
+                "about": { "$ref": "#/$defs/about" }
               }
             },
             { "type": "null" }
@@ -119,7 +150,7 @@
         },
         "start": { "oneOf": [{ "$ref": "#/$defs/start" }, { "type": "null" }] },
         "identity": {
-          "description": "Three members of the answer of /health; null when it is no JSON object.",
+          "description": "Three members of the answer of /health; null when it is no JSON object. Another value than the declared one is not repeated: <another>.",
           "oneOf": [
             {
               "type": "object",
@@ -173,7 +204,7 @@
           }
         },
         "routes": {
-          "description": "The table of the built application; null when it could not be read.",
+          "description": "The table of the built application; null when it could not be read. A path nothing declares is not repeated: <undeclared>.",
           "oneOf": [
             {
               "type": "array",
@@ -210,6 +241,11 @@
   "$defs": {
     "text": { "type": "string", "minLength": 1 },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "about": {
+      "description": "Words of the closure: a product, the names of variables, a Python version.",
+      "type": ["string", "null"],
+      "minLength": 1
+    },
     "status": {
       "description": "null when there was no answer.",
       "type": ["integer", "null"]
@@ -239,7 +275,7 @@
         "outcome": { "enum": ["serving", "ended", "ended_by_signal", "no_answer"] },
         "exit_code": { "type": ["integer", "null"] },
         "exception": {
-          "description": "The type that ended the process, never its message.",
+          "description": "The nearest built-in type of what ended the process, never its message.",
           "type": ["string", "null"]
         },
         "refused": {
@@ -270,10 +306,17 @@
             {
               "type": "object",
               "additionalProperties": false,
-              "required": ["step", "detail"],
+              "required": ["step", "reason", "about"],
               "properties": {
-                "step": { "$ref": "#/$defs/text" },
-                "detail": { "$ref": "#/$defs/text" }
+                "step": { "enum": ["build", "install", "check"] },
+                "reason": {
+                  "enum": [
+                    "the bound bytes give no wheel",
+                    "the wheel does not install",
+                    "the lock does not hold what is needed"
+                  ]
+                },
+                "about": { "$ref": "#/$defs/about" }
               }
             },
             { "type": "null" }

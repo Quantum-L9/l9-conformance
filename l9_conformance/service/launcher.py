@@ -6,29 +6,41 @@
 It is copied into the run's own directory and executed in the environment of the service.
 Before any code of the service runs it installs an audit hook. It refuses and counts every
 connection, name lookup or child process but a connection to the service's own port. So the
-service reaches itself and nothing else. An audit hook cannot be removed, and it does not see what
-native code does by itself; the probe records whether native code is installed.
+service reaches itself and nothing else. An audit hook cannot be removed. It does not see what
+native code does by itself, be it an installed module or a C library called through ctypes. The
+probe records whether native code is installed, and not whether ctypes is used.
 
-The record holds one word per line and no address, name or value. Nothing is printed.
+The record holds one word per line and no address, name or value of the service. An exception is
+named by the nearest built-in type, because a type of the service's own can carry any text.
+Nothing is printed.
 """
 
 from __future__ import annotations
 
+import _posixsubprocess
+import builtins
 import importlib
 import json
 import os
 import runpy
 import sys
-from typing import Any
+from typing import Any, NoReturn
 
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
 # An empty host is the wildcard a server binds to.
 OWN_NAMES = (*LOOPBACK, "0.0.0.0", "::", "", None)
-CHILDREN = ("subprocess.Popen", "os.posix_spawn", "os.fork", "os.forkpty", "os.system", "os.exec")
+# A family each: os.fork and os.forkpty, for example.
+CHILDREN = ("subprocess.", "os.fork", "os.exec", "os.spawn", "os.posix_spawn", "os.system")
+SENDING = ("socket.connect", "socket.sendto", "socket.sendmsg")
+# They send nothing. Every other event of a socket is taken for a lookup, a new one as well.
+LOCAL = (
+    *("socket.__new__", "socket.bind", "socket.gethostname"),
+    *("socket.getservbyname", "socket.getservbyport"),
+)
 
 
 def guard(record: int, port: int) -> None:
-    def refuse(what: str) -> None:
+    def refuse(what: str) -> NoReturn:
         os.write(record, f"{what}\n".encode())
         raise ConnectionRefusedError("the service run reaches only the service itself")
 
@@ -36,17 +48,29 @@ def guard(record: int, port: int) -> None:
         return isinstance(address, tuple) and address[:2] in [(host, port) for host in LOOPBACK]
 
     def hook(event: str, args: tuple[Any, ...]) -> None:
-        if event in ("socket.connect", "socket.sendto", "socket.sendmsg"):
+        if event in SENDING:
             if args[1] is not None and not own(args[1]):
                 refuse("connection")
-        elif event in ("socket.getaddrinfo", "socket.gethostbyname"):
-            host = args[0].decode("latin-1") if isinstance(args[0], bytes) else args[0]
-            if host not in OWN_NAMES:
+        elif event.startswith("socket.") and event not in LOCAL:
+            # a host, or for getnameinfo an address that begins with one
+            host: Any = args[0]
+            if isinstance(host, tuple):
+                host = host[0]  # pyright: ignore[reportUnknownVariableType]
+            if (host.decode("latin-1") if isinstance(host, bytes) else host) not in OWN_NAMES:
                 refuse("name_lookup")
-        elif event in CHILDREN:
+        elif event.startswith(CHILDREN):
             refuse("child_process")
 
+    def fork_exec(*_: Any) -> NoReturn:
+        refuse("child_process")
+
     sys.addaudithook(hook)
+    # multiprocessing starts its processes here, and Python raises no audit event for it.
+    _posixsubprocess.fork_exec = fork_exec
+
+
+def built_in(exc: BaseException) -> str:
+    return next(c.__name__ for c in type(exc).__mro__ if getattr(builtins, c.__name__, None) is c)
 
 
 def routes(target: str) -> Any:
@@ -81,7 +105,7 @@ def main(argv: list[str]) -> None:
         runpy.run_module("uvicorn", run_name="__main__", alter_sys=True)
     except Exception as exc:
         # The type alone: a message can hold an address or a value of the environment.
-        os.write(record, f"exception {type(exc).__name__}\n".encode())
+        os.write(record, f"exception {built_in(exc)}\n".encode())
         raise SystemExit(70) from None
 
 
