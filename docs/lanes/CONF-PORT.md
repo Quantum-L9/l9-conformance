@@ -37,5 +37,5 @@ of a sign-in, of a store and of an effect.
 `l9_conformance/local_call/composition_guard.py`, `l9_conformance/composed/composition.py`,
 `l9_conformance/composed/ports.py`, `l9_conformance/runner.py` (only to pass the record on),
 `docs/adr/ADR-006-proof-of-a-consumed-package-port.md`, this file, the new tests, and one line each
-in `Repo.mk` and `tests/test_composed_tools.py`. The row for ADR-006 in `docs/adr/README.md` follows once
-the row for ADR-005 (#59) is on `main`, because both belong at the same place.
+in `Repo.mk` and `tests/test_composed_tools.py`. The audit's tests are in
+`tests/test_composed_ports_audit.py`. The index `docs/adr/README.md` gets the row of ADR-006.
