@@ -40,6 +40,7 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_catalog.py \
 	tests/test_composed_closure.py \
 	tests/test_composed_ports.py \
+	tests/test_composed_ports_audit.py \
 	tests/test_composed_review.py \
 	tests/test_composed_tools.py \
 	tests/test_dependency_closure.py \

@@ -18,7 +18,8 @@ a record of which operations of the port a case called.
 ### 1. What stands behind a port decides which proofs it needs
 
 `l9_conformance/composed/ports.py` derives it from the verified package manifest and the behavior
-contracts the manifest binds. A product cannot choose a proof. A port may need several.
+contracts the manifest binds. A product cannot choose a proof. A port may need several. It keeps the
+class of each operation, `read`, `commit` or `external`, as the contract states it.
 
 | Behind the port | Read from | Proof today |
 |---|---|---|
@@ -28,6 +29,8 @@ contracts the manifest binds. A product cannot choose a proof. A port may need s
 | nobody | `l9.unbound-port/v1` | none |
 | not stated, or stated in two ways | everything else | none |
 | a sign-in, in addition to one of the above | nothing says it yet | none |
+
+An entry of another form than the compiler's leaves the port not stated and stops no run.
 
 The manifest does not say which port is the sign-in. Until it does, every port stays `unqualified`
 for that reason, because the list of proofs it needs may be incomplete. The proof of the consumed
@@ -41,12 +44,18 @@ many raised, and for those that came back: the outcome, and whether the package 
 same call. Sums would not do, since one call can reach the package and raise while another returns
 without it.
 
-*Reached* means that the operation itself called the function its file imports from the package, and
-that the package's code then started. A function put in that place, a wrapper around the real one, and
-another function of the same package do not count.
+*Reached* means that the operation itself called the function its file imports from the package, as
+the package's files have it. Which function that is, and its body, is read from the bound files before
+the case begins. The body is compared in the moment it starts, so an exchange that is put back counts
+as one. A function put in that place, a wrapper around the real one, another function of the same
+package and another body do not count. Where the files do not settle which function it is, for example
+because its name is given twice or it is decorated, no call is known to reach it and the port stays
+open.
 
-While a case runs the watcher makes no audited call: no frame, no `id`, no `__code__`, no file. A case
-may listen for audit events, and a watcher it can hear would change its verdict.
+Watching changes nothing for the case. While the case runs the watcher makes no audited call: no frame, no
+`id`, no `__code__`, no file, because a case may listen for audit events. It keeps no object of the case
+and runs no code of it: what belongs to the case is asked for its type and its identity only. An error
+of the watcher leaves no record, and the verdict of the case as it is.
 
 A subject without such an adapter is not watched, and its cases run as before.
 
@@ -60,6 +69,8 @@ A subject without such an adapter is not watched, and its cases run as before.
 | `unqualified` | anything else, with every reason |
 
 `failed` decides before `error`, and `error` before `unqualified`, as verdicts are ordered elsewhere.
+A call that is cancelled before it began is no call and disturbs nothing.
+
 These are the qualification words. A port is never `pass`.
 
 One call for each operation is enough; the outcomes are recorded, so a stricter rule needs no new
@@ -93,7 +104,7 @@ a run into one result for each port. The runner puts neither into a receipt.
 - Calls of one operation that wait at the same time cannot be told apart by Python. None of them
   counts.
 - A replacement deeper inside the consumed package, below the function the adapter calls, is not
-  noticed. The package's own receipt is about its behavior.
+  noticed, and neither are other default values of that function. The package's own receipt is about its behavior.
 - The case and the watcher share a process. The checks above notice what a case does to the watcher by
   mistake or in the open. Code written to deceive it can still do so, as it can with the import record of
   ADR-003.
@@ -122,6 +133,6 @@ It is for services only. Dependencies keep `@4` and websites keep `@5`.
 
 ## Evidence
 
-`tests/test_composed_ports.py`, on synthetic packages, through the real runner: the proof under both
+`tests/test_composed_ports.py` and the audit's `tests/test_composed_ports_audit.py`, on synthetic packages, through the real runner: the proof under both
 suite bindings, every way around the adapter and the watcher, the record, and what the manifest must
 say. Each check was taken out once and a test failed.

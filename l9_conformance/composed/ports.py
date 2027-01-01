@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, Literal, cast
 
@@ -43,6 +43,7 @@ SIGN_IN: Final = "sign_in"
 RECORD_STORE: Final = "l9.record-store/v1"
 UNBOUND_PORT: Final = "l9.unbound-port/v1"
 GENERATED: Final = "generated"
+CLASSES: Final = ("read", "commit", "external")
 GENERATED_ADAPTER: Final = "generated_adapter"
 
 SIGN_IN_NOT_NAMED: Final = (
@@ -72,6 +73,8 @@ class Port:
     problem: str | None = None  # why ``behind`` or the operations are not stated
     # None: the manifest does not say. It names no sign-in port yet.
     sign_in: bool | None = None
+    # operation -> read, commit or external, as the behavior contract states it
+    classes: Mapping[str, str] = field(default_factory=lambda: {})
 
     @property
     def required_proofs(self) -> tuple[str, ...]:
@@ -131,6 +134,12 @@ class PortResult:
 
 
 # ── what the manifest says ───────────────────────────────────────────────────
+# A package compiles and runs whatever its manifest says about a port. So an entry of another form
+# than the compiler's leaves the port unstated, and stops nothing.
+_ODD: Final = (
+    *(ArtifactRefused, OSError, ValueError, TypeError),
+    *(KeyError, AttributeError, RecursionError),
+)
 
 
 def _mappings(value: Any) -> list[Mapping[str, Any]]:
@@ -149,15 +158,15 @@ def _contract_operations(
 ) -> dict[str, dict[str, tuple[str, frozenset[str]]]] | None:
     """port -> operation -> (class, declared outcomes), from the behavior's bound contract."""
     path, bound = behavior.get("behavior_contract_path"), behavior.get("behavior_contract_digest")
-    if not isinstance(path, str) or not (directory / path).resolve().is_relative_to(
-        directory.resolve()
-    ):
-        return None
     try:
+        if not isinstance(path, str) or not (directory / path).resolve().is_relative_to(
+            directory.resolve()
+        ):
+            return None
         contract = load_yaml_mapping(directory / path, "behavior contract")
         if sha256_canonical(contract) != bound:
             return None
-    except (ArtifactRefused, OSError, ValueError):
+    except _ODD:
         return None
     return {
         str(port.get("port_ref")): {
@@ -190,12 +199,12 @@ def _adapter(
     digests = {m["path"]: m["sha256"] for m in package.modules}
     if relative == path or relative not in digests:
         return f"its adapter {path} is not a module of the package"
-    classes = {
+    recorded = [
         a.get("classification")
         for a in _mappings(emission.get("artifacts"))
         if a.get("path") == path
-    }
-    if classes != {GENERATED}:
+    ]
+    if recorded != [GENERATED]:
         return f"its adapter {path} is not recorded as generated"
     key = (str(entry.get("product_ref")), str(entry.get("package_manifest_digest")))
     if key not in {(p.product_ref, p.manifest_digest) for p in consumed}:
@@ -210,50 +219,64 @@ def read_ports(
     try:
         manifest = load_yaml_mapping(directory / MANIFEST_REL, "package manifest")
         readable = sha256_canonical(manifest) == package.manifest_digest
-    except (ArtifactRefused, OSError, ValueError):
+    except _ODD:
         manifest, readable = cast(Mapping[str, Any], {}), False
     if not readable:
         problem = "the package manifest changed after it was verified"
         return tuple(Port(ref, NOT_STATED, {}, problem=problem) for ref in package.ports)
+    out: list[Port] = []
+    for ref in package.ports:
+        try:
+            out.append(_port(ref, package, directory, manifest, consumed))
+        except _ODD:
+            out.append(
+                Port(ref, NOT_STATED, {}, problem="what the manifest says of it is not readable")
+            )
+    return tuple(out)
+
+
+def _port(
+    ref: str,
+    package: PackageArtifact,
+    directory: Path,
+    manifest: Mapping[str, Any],
+    consumed: Sequence[PackageArtifact],
+) -> Port:
     emission = _mapping(manifest.get("emission"))
     behaviors = _mappings(emission.get("generated_behavior"))
     contracts = [_contract_operations(directory, behavior) for behavior in behaviors]
     adapters = _mappings(emission.get("generated_outbound_adapters"))
     realizations = _mappings(manifest.get("port_realizations"))
-    out: list[Port] = []
-    for ref in package.ports:
-        uses = [
-            (port, contract)
-            for behavior, contract in zip(behaviors, contracts, strict=True)
-            for port in _mappings(behavior.get("ports"))
-            if port.get("port_ref") == ref
-        ]
-        operations, classes, unread = _operations(ref, uses)
-        listed = any(a.get("port_ref") == ref for a in adapters)
-        schemas = [
-            _mapping(r.get("document")).get("schema")
-            for r in realizations
-            if r.get("port_ref") == ref
-        ]
-        generated = {port.get("supplied_by") == GENERATED_ADAPTER for port, _ in uses}
-        adapter: Adapter | None = None
-        behind, problem = NOT_STATED, unread
-        if listed and not schemas and generated == {True}:
-            found = _adapter(package, emission, ref, adapters, consumed)
-            if isinstance(found, str):
-                problem = found
-            else:
-                behind, adapter = CONSUMED_PACKAGE, found
-        elif listed or True in generated:
-            problem = "the manifest contradicts itself about what stands behind it"
-        elif schemas == [UNBOUND_PORT]:
-            behind = NOBODY
-        elif schemas == [RECORD_STORE] and not unread:
-            behind = READ_PROVIDER if classes == {"read"} else WRITTEN_STORE_OR_EFFECT
-        elif not schemas:
-            problem = "the manifest does not say what stands behind it"
-        out.append(Port(ref, behind, operations, adapter, problem))
-    return tuple(out)
+    uses = [
+        (port, contract)
+        for behavior, contract in zip(behaviors, contracts, strict=True)
+        for port in _mappings(behavior.get("ports"))
+        if port.get("port_ref") == ref
+    ]
+    operations, classes, unread = _operations(ref, uses)
+    listed = any(a.get("port_ref") == ref for a in adapters)
+    schemas = [
+        _mapping(r.get("document")).get("schema") for r in realizations if r.get("port_ref") == ref
+    ]
+    generated = {port.get("supplied_by") == GENERATED_ADAPTER for port, _ in uses}
+    adapter: Adapter | None = None
+    behind, problem = NOT_STATED, unread
+    if listed and not schemas and generated == {True}:
+        # Without its contract nothing says what a call of it may answer: then it stays unstated.
+        found = unread or _adapter(package, emission, ref, adapters, consumed)
+        if isinstance(found, str):
+            problem = found
+        else:
+            behind, adapter = CONSUMED_PACKAGE, found
+    elif listed or True in generated:
+        problem = "the manifest contradicts itself about what stands behind it"
+    elif schemas == [UNBOUND_PORT]:
+        behind = NOBODY
+    elif schemas == [RECORD_STORE] and not unread:
+        behind = READ_PROVIDER if set(classes.values()) == {"read"} else WRITTEN_STORE_OR_EFFECT
+    elif not schemas:
+        problem = "the manifest does not say what stands behind it"
+    return Port(ref, behind, operations, adapter, problem, classes=classes)
 
 
 def _operations(
@@ -261,20 +284,21 @@ def _operations(
     uses: Sequence[
         tuple[Mapping[str, Any], Mapping[str, Mapping[str, tuple[str, frozenset[str]]]] | None]
     ],
-) -> tuple[dict[str, frozenset[str]], set[str], str | None]:
-    """(operation -> declared outcomes, classes, what is missing), over all behaviors."""
+) -> tuple[dict[str, frozenset[str]], dict[str, str], str | None]:
+    """(operation -> declared outcomes, operation -> class, what is missing), over all behaviors."""
     operations: dict[str, frozenset[str]] = {}
-    classes: set[str] = set()
+    classes: dict[str, str] = {}
     for port, contract in uses:
         names = port.get("operations")
         declared = contract.get(ref) if contract is not None else None
         if not isinstance(names, list) or not names or declared is None:
-            return {}, set(), "its operations are not stated by a bound behavior contract"
+            return {}, {}, "its operations are not stated by a bound behavior contract"
         for name in map(str, cast(list[Any], names)):
             if name not in declared or not declared[name][1]:
-                return {}, set(), f"its contract declares no outcome for the operation {name}"
+                return {}, {}, f"its contract declares no outcome for the operation {name}"
             kind, outcomes = declared[name]
-            classes.add(kind)
+            if kind not in CLASSES or classes.setdefault(name, kind) != kind:
+                return {}, {}, f"its contracts state no one class of the operation {name}"
             operations[name] = operations.get(name, outcomes) & outcomes
     return operations, classes, None
 

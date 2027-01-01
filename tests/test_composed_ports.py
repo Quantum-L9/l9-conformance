@@ -6,6 +6,7 @@ and the verdict from :mod:`l9_conformance.composed.ports`. Each way around the a
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 import json
 import runpy
@@ -15,7 +16,7 @@ import textwrap
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import composed_closure_golden as golden
 import composed_ports_golden as with_ports
@@ -26,6 +27,8 @@ import yaml
 from l9_conformance import resource_path, runner
 from l9_conformance.composed import ports
 from l9_conformance.composed.composition import GUARD_RESOURCE, Composition
+from l9_conformance.digests import sha256_canonical
+from l9_conformance.node_artifact import MANIFEST_REL
 from l9_conformance.runner import CATALOG_INDEX, CaseOutcome, ClosureRunRequest, run_closure
 
 Doc = dict[str, Any]
@@ -276,6 +279,42 @@ def test_an_operation_no_case_called_leaves_the_port_open(run: Run) -> None:
             + "\n            l9_syn_core.judge.__code__ = body",
             _returned(("judged", False, 1)),
             id="the body was replaced and put back",
+        ),
+        pytest.param(
+            """
+            import l9_syn_core, types
+            elsewhere = {**vars(l9_syn_core.behavior)}
+            adapter_1._provided_0 = types.FunctionType(l9_syn_core.judge.__code__, elsewhere)
+            """
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="the body of the package on other globals",
+        ),
+        pytest.param(
+            """
+            import l9_syn_core, types
+            body = l9_syn_core.judge.__code__
+            real = types.FunctionType(body, l9_syn_core.judge.__globals__)
+            l9_syn_core.behavior.real = real
+            l9_syn_core.judge.__code__ = (
+                lambda request: __import__('l9_syn_core.behavior').behavior.real(request)
+            ).__code__
+            """
+            + DIRECT.format("adapter_1.Adapter()")
+            + "\n            l9_syn_core.judge.__code__ = body",
+            _returned(("judged", False, 1)),
+            id="another body around the real one, and put back",
+        ),
+        pytest.param(
+            """
+            import importlib, l9_syn_core
+            real = l9_syn_core.judge
+            l9_syn_core.judge = lambda request: real(request)
+            importlib.reload(adapter_1)
+            """
+            + DIRECT.format("adapter_1.Adapter()"),
+            _returned(("judged", False, 1)),
+            id="the package was wrapped before the adapter was imported",
         ),
         pytest.param(
             """
@@ -589,6 +628,59 @@ def test_the_watcher_is_silent(run: Run) -> None:
     assert seen.operation("decide").started == 2
 
 
+# ── watching changes nothing ─────────────────────────────────────────────────
+
+# An object that answers nothing but a call. Whoever asks it anything else ends the case.
+TOUCHY = """
+def refuse(*_):
+    raise BaseException('touched')
+class Touchy:
+    __eq__ = __ne__ = __hash__ = __repr__ = __str__ = __bool__ = __len__ = __iter__ = refuse
+    __getattribute__ = __getattr__ = __format__ = __index__ = __contains__ = __getitem__ = refuse
+    def __call__(self, *given):
+        return {'accepted': True}
+"""
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "adapter_1._provided_0 = Touchy()\n" + DIRECT.format("adapter_1.Adapter()"),
+        "sys.modules['l9_syn_core.behavior'] = Touchy()\n" + with_ports.BOTH,
+        "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, Touchy())\n"
+        "sys.monitoring.register_callback(4, sys.monitoring.events.PY_START, Touchy())",
+        "for name in ('get_tool', 'get_events', 'get_local_events', 'register_callback', 'DISABLE',"
+        " 'restart_events', 'set_local_events', 'events'):\n"
+        "    setattr(sys.monitoring, name, Touchy())\n" + with_ports.BOTH,
+        "import _thread, json\njson.dumps = _thread.get_ident = Touchy()\n" + with_ports.BOTH,
+        "import os\nfor name in list(os.environ):\n"
+        "    if name.endswith(('_ADAPTERS', '_PORT_CALLS')):\n"
+        "        del os.environ[name]\n" + with_ports.BOTH,
+        "class Name(str):\n"
+        "    __hash__ = __eq__ = refuse\n"
+        "def quiet():\n    pass\n"
+        "quiet.__code__ = quiet.__code__.replace(co_filename=Name('x'), co_name=Name('y'))\n"
+        "quiet()",
+        "def deep(n):\n    return n and deep(n - 1)\n"
+        "try:\n    deep(10 ** 6)\nexcept RecursionError:\n    pass",
+    ],
+    ids=[
+        *("the package", "a module", "a callback", "the monitoring functions"),
+        *("the standard library", "the environment", "names", "the stack"),
+    ],
+)
+def test_a_case_is_as_it_would_be_unwatched(run: Run, tmp_path: Path, body: str) -> None:
+    watched = run(body=TOUCHY + body).outcomes[CASE]
+    if "register_callback(4" in body:
+        body = "sys.monitoring.use_tool_id(4, 'own')\n" + body
+    other = with_ports.app(tmp_path / "other", TOUCHY + body, change=_unlisted)
+    alone = run(other).outcomes[CASE]
+    assert watched.port_calls is not None and alone.port_calls is None
+    assert (watched.verdict, watched.detail) == (alone.verdict, alone.detail)
+    if "sys.modules" not in body:  # without that module no case can be judged, watched or not
+        assert watched.verdict == "pass", watched.detail
+
+
 def _guard_alone(tmp_path: Path, before: str) -> Doc:
     """The guard loaded outside pytest, after ``before`` ran in the same interpreter."""
     script = tmp_path / "alone.py"
@@ -613,6 +705,47 @@ def test_an_id_that_was_taken_before_the_case_is_an_error(tmp_path: Path) -> Non
     record = _guard_alone(tmp_path, "sys.monitoring.use_tool_id(4, 'other')")
     assert record["watched"] is True
     assert "held the watcher's id" in record["disturbed"]
+
+
+def test_an_adapter_that_cannot_be_read_is_an_error_and_stops_no_case(tmp_path: Path) -> None:
+    record = _guard_alone(tmp_path, "")
+    assert "could not be read" in record["disturbed"]
+
+
+@pytest.mark.parametrize(
+    ("files", "found"),
+    [
+        ({"__init__.py": "def judge(r):\n    return r\n"}, "pack"),
+        ({"__init__.py": "from .a import b as judge\n", "a.py": "def b(r): ...\n"}, "pack.a"),
+        ({"__init__.py": "from pack.a import judge\n", "a.py": "def judge(r): ...\n"}, "pack.a"),
+        (
+            {
+                "__init__.py": "from .s import judge\n",
+                "s/__init__.py": "from ..a import judge\n",
+                "a.py": "async def judge(r): ...\n",
+            },
+            "pack.a",
+        ),
+        ({"__init__.py": "def judge(r): ...\njudge = print\n"}, None),
+        ({"__init__.py": "if 1:\n    def judge(r): ...\n"}, None),
+        ({"__init__.py": "@print\ndef judge(r): ...\n"}, None),
+        ({"__init__.py": "from .missing import judge\n"}, None),
+        ({"__init__.py": "from . import judge\n"}, None),
+        ({"__init__.py": "def __getattr__(name): ...\n"}, None),
+        ({"__init__.py": "def judge(:\n"}, None),
+    ],
+)
+def test_the_function_of_the_package_is_read_from_its_files(
+    tmp_path: Path, files: dict[str, str], found: str | None
+) -> None:
+    """Where they do not settle which function it is, no call is known to reach it."""
+    for name, text in files.items():
+        path = tmp_path / "pack" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    guard = runpy.run_path(str(resource_path(GUARD_RESOURCE)))
+    bound = guard["_bound_function"](str(tmp_path), "pack", "judge")
+    assert (bound[0] if bound else None) == found
 
 
 def test_an_interpreter_that_cannot_watch_leaves_no_record_and_the_reason(
@@ -811,7 +944,74 @@ def test_an_outcome_counts_only_when_every_contract_that_uses_the_operation_decl
         (port, {DECISIONS: {"decide": ("read", frozenset({"judged", "other"}))}}),
     ]
     found = ports._operations(DECISIONS, uses)  # pyright: ignore[reportPrivateUsage]
-    assert found == ({"decide": frozenset({"judged"})}, {"read"}, None)
+    assert found == ({"decide": frozenset({"judged"})}, {"decide": "read"}, None)
+
+
+def _places(value: Any, at: tuple[Any, ...] = ()) -> list[tuple[Any, ...]]:
+    items: Any = ()
+    if isinstance(value, dict):
+        items = cast(Doc, value).items()
+    elif isinstance(value, list):
+        items = enumerate(cast(list[Any], value))
+    return [at, *(place for key, inner in items for place in _places(inner, (*at, key)))]
+
+
+def test_no_odd_value_anywhere_in_the_manifest_stops_anything(run: Run) -> None:
+    """Every place of the manifest and of the contract, with values of every other kind."""
+    composition = run().composition
+    assert composition is not None
+    consumed = [provider for _, provider in composition.consumed]
+    files = [composition.package_dir / n for n in (MANIFEST_REL, with_ports.CONTRACT_PATH)]
+    documents: list[Doc] = [yaml.safe_load(f.read_text()) for f in files]
+    package = composition.package
+    values: tuple[Any, ...] = (None, [], 7, "\0", ["generated"], {"a": []})
+    tried = 0
+    for which, document in enumerate(documents):
+        for i, place in enumerate(_places(document)[1:]):
+            for odd in values[i % 2 :: 2]:
+                changed = copy.deepcopy(documents)
+                target = changed[which]
+                for key in place[:-1]:
+                    target = target[key]
+                target[place[-1]] = odd
+                if which == 1:
+                    behaviors = changed[0]["emission"]["generated_behavior"]
+                    behaviors[0]["behavior_contract_digest"] = sha256_canonical(changed[1])
+                for file, content in zip(files, changed, strict=True):
+                    file.write_text(json.dumps(content))
+                digest = sha256_canonical(changed[0])
+                other = dataclasses.replace(package, manifest_digest=digest)
+                found = ports.read_ports(other, composition.package_dir, consumed)
+                assert [p.port_ref for p in found] == list(package.ports)
+                for result in ports.derive(found, [], {}):
+                    assert result.status in ("unqualified", "error")
+                tried += 1
+    assert tried > 500
+
+
+def test_a_port_keeps_the_class_of_each_operation(run: Run) -> None:
+    composition = run().composition
+    assert composition is not None
+    assert {p.port_ref: dict(p.classes) for p in composition.ports} == {
+        ref: {o["operation"]: o["class"] for o in operations}
+        for ref, operations in with_ports.OPERATIONS.items()
+    }
+
+
+def _no_class(manifest: Doc, contract: Doc) -> None:
+    contract["ports"][0]["operations"][0]["class"] = "write"
+
+
+def test_an_operation_of_no_known_class_leaves_the_port_unstated(run: Run) -> None:
+    result = run(change=_no_class).decisions()
+    assert (result.behind, result.status) == ("not_stated", "unqualified")
+    assert "no one class of the operation decide" in "\n".join(result.reasons)
+    uses = [
+        ({"operations": ["a"]}, {DECISIONS: {"a": (kind, frozenset({"b"}))}})
+        for kind in ("read", "commit")
+    ]
+    _, _, problem = ports._operations(DECISIONS, uses)  # pyright: ignore[reportPrivateUsage]
+    assert problem == "its contracts state no one class of the operation a"
 
 
 def test_the_guard_is_importable_without_any_adapter(monkeypatch: pytest.MonkeyPatch) -> None:
