@@ -159,3 +159,43 @@ def test_the_address_of_an_index_is_not_in_the_evidence(
     assert evidence["observation"]["stopped"]["step"] == "locked distributions"
     assert "127.0.0.1" not in json.dumps(evidence)
     assert {ended.end for ended in rules.judge(evidence, said).values()} == {"not_decidable"}
+
+
+# ── after the repair ─────────────────────────────────────────────────────────
+
+GUARDED = whole._guarded  # pyright: ignore[reportPrivateUsage]
+NAMED = {
+    "connect": "socket.socket().connect(('store.example', 1))",
+    "connect_ex": "socket.socket().connect_ex(('store.example', 1))",
+    "sendto": "socket.socket(type=socket.SOCK_DGRAM).sendto(b'x', ('store.example', 1))",
+    "sendmsg": "socket.socket(type=socket.SOCK_DGRAM).sendmsg([b'x'], [], 0, ('store.example', 1))",
+    "bind": "socket.socket().bind(('store.example', 0))",
+}
+
+
+@pytest.mark.parametrize("line", list(NAMED.values()), ids=list(NAMED))
+def test_a_name_in_an_address_is_not_looked_up_unseen(tmp_path: Path, line: str) -> None:
+    """F61-7. Python looks the name up before it raises the audit event of the call. Without an
+    answer there is no event at all."""
+    assert GUARDED(tmp_path, line) & {"name_lookup", "connection"}
+
+
+def test_a_start_that_fails_on_such_a_name_is_not_broken(tmp_path: Path) -> None:
+    """F61-7. What is missing is the other server, and the run gives none."""
+    assert rules.judge(*RUN(tmp_path, STARTUP(NAMED["connect"])))["R1"].end == "not_decidable"
+
+
+def test_another_interpreter_in_the_process_reaches_nothing(tmp_path: Path) -> None:
+    """F61-8. An audit hook is of one interpreter. The start of another one raises an event."""
+    with socket.create_server(("127.0.0.1", 0)) as other:
+        other.settimeout(1)
+        inner = f"import socket; socket.create_connection({other.getsockname()!r}, 5).close()"
+        name = "_xxsubinterpreters" if sys.version_info < (3, 13) else "_interpreters"
+        line = f"import {name} as more; more.run_string(more.create(), {inner!r})"
+        try:
+            refused = GUARDED(tmp_path, line)
+        except AssertionError:  # the refusal may reach the caller as another error than OSError
+            refused = set((tmp_path / "record").read_text().split())
+        with pytest.raises(TimeoutError):
+            other.accept()
+    assert refused
