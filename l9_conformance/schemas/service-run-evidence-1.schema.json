@@ -5,9 +5,13 @@
   "description": "What was observed when a compiled service was installed from its lock, started by its generated entrypoint, asked over HTTP and stopped. Produced outside the fixture harness by l9_conformance.service.run_probe. Observation only: it carries no verdict, states no expected result and grants no authority. It holds no address, no value of the environment and no credential. It is no evidence about a provider behind a port.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema", "subject", "producer", "toolchain", "valid_requests", "ports", "observation"],
+  "required": ["schema", "synthetic", "subject", "producer", "toolchain", "valid_requests", "ports", "observation"],
   "properties": {
     "schema": { "const": "l9-conformance/service-run-evidence@1" },
+    "synthetic": {
+      "description": "The caller's statement that the service is a made-up one. Evidence about such a service says nothing about a product.",
+      "type": "boolean"
+    },
     "subject": {
       "description": "The joined tree is identified by the first two digests: the package with the subject over its import root.",
       "type": "object",

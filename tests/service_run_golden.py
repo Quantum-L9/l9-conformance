@@ -325,6 +325,7 @@ def plan(root: Path, **changes: Any) -> Path:
     case, call = CASE
     document = {
         "schema": "l9-conformance/service-run-plan@1",
+        "synthetic": True,
         "environment": {VARIABLE: SESSION},
         "valid_requests": {"spend": {"case": case, "call": call}},
         **changes,

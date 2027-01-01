@@ -89,6 +89,7 @@ def test_the_evidence_holds_no_secret_and_no_address(
     text = json.dumps(evidence)
     for hidden in (SESSION, "127.0.0.1", "localhost", str(root), "l9-service-run-", "verdict"):
         assert hidden not in text
+    assert evidence["synthetic"] is True
     (port,) = evidence["ports"]
     assert port["server"] == "none_started_by_the_run"
 
@@ -320,7 +321,8 @@ def test_the_command_writes_the_evidence_and_prints_the_ends(
     assert run_probe.main([str(closure), str(synthetic.plan(tmp_path)), str(evidence)]) == 0
     printed = capsys.readouterr().out.splitlines()
     assert printed[0] == golden.sha256_file(evidence)
-    assert printed[1] == "R1: not_decidable"
+    assert printed[1].startswith("synthetic service")
+    assert printed[2] == "R1: not_decidable"
 
 
 # ── the declarations ─────────────────────────────────────────────────────────

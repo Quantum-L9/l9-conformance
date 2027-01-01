@@ -46,7 +46,8 @@ Everything it starts is stopped again, also after an error.
 
 What is never held against the service:
 
-- no lock, no value for a declared variable, a distribution of the lock that cannot be fetched;
+- no lock, no value for a declared variable, another Python than the service needs, a distribution of the lock that
+  cannot be fetched or has no wheel;
 - a start that ends by a signal or gives no answer in time;
 - a start that ends by itself after it asked for something the run does not give it: another server, a name lookup, a child
   process. The launcher refuses these and counts them. The same holds when native code is installed, because its
@@ -67,6 +68,9 @@ A start that ends by itself without any of this is broken.
 The valid request is a case of the bound suite. The plan names the case and the call; it cannot write a request of its own. Which
 member of the request is the credential follows from the bound behavior contract: the argument of its first port call.
 
+The plan also says whether the service is synthetic. The evidence repeats it, and the command prints it: evidence about a made-up
+service says nothing about a product.
+
 ## Left open, and not decided here
 
 1. **What makes a credential invalid.** The authentication contract has no form a program can read (Q5, R39). The four kinds
@@ -82,3 +86,11 @@ member of the request is the credential follows from the bound behavior contract
 ## Acceptance
 
 The conforming service meets all five, and one broken version for each rule breaks that rule and no other.
+
+`tests/test_service_run.py` runs a **synthetic** service written for this repository, with a stand-in for its server, because a
+test fetches nothing. It holds the broken versions, every case of "not decidable", and the evidence of the conforming run with
+one fact changed at a time. It was run with uv 0.13.8 and with 0.12.1, the version `Repo.mk` installs.
+
+By hand, and not in a test: the compiler's own **synthetic** order service, as l9-semantic-compiler 0.27.0 builds it, given a
+`uv.lock` and served by uvicorn 0.58.0 from the package index, meets all five. The lock was put into its package by a script,
+because no released compiler does that yet.

@@ -123,6 +123,7 @@ def _validate(document: Any, schema: str, what: str) -> None:
 
 @dataclass(frozen=True)
 class Plan:
+    synthetic: bool
     environment: Mapping[str, str]
     valid_requests: Mapping[str, tuple[str, str]]
 
@@ -143,7 +144,7 @@ class Plan:
             found = declared.cases.get(case)
             if found is None or found[0] != surface:
                 raise ProbeRefused(f"no bound case {case[0]} calls {surface} in {case[1]}")
-        return Plan(environment, requests)
+        return Plan(document["synthetic"], environment, requests)
 
 
 def require_tools() -> str:
@@ -609,6 +610,7 @@ def probe(closure_path: Path, plan_path: Path) -> tuple[Doc, Declared]:
     version = subprocess.run([uv, "--version"], capture_output=True, text=True, check=False)
     document: Doc = {
         "schema": EVIDENCE_SCHEMA,
+        "synthetic": plan.synthetic,
         "subject": {
             "product_ref": declared.product_ref,
             "package_manifest_digest": declared.composition.package.manifest_digest,
@@ -662,6 +664,8 @@ def main(argv: list[str] | None = None) -> int:
         json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
     print(sha256_file(args.evidence))
+    if document["synthetic"]:
+        print("synthetic service: this is no evidence about a product")
     for rule, end in rules.judge(document, declared).items():
         print(f"{rule}: {end.end}" + "".join(f"\n  {reason}" for reason in end.reasons))
     return 0
