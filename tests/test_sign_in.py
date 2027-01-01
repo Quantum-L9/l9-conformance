@@ -281,11 +281,23 @@ def test_a_failure_decides_before_an_error_and_an_error_before_an_open_point(goo
 
 NO_READABLE_PORT: list[tuple[Doc, str]] = [
     ({}, "does not say which port"),
-    ({"sign_in_ports": []}, "names no sign-in port"),
-    ({"sign_in_ports": {}}, "names no sign-in port"),
+    ({"sign_in_ports": None}, "leaves open which port"),
+    ({"sign_in_ports": []}, "no port is a sign-in"),
+    ({"sign_in_ports": {}}, "no readable sign_in_ports"),
+    ({"sign_in_ports": [7]}, "no readable port_ref"),
     ({"sign_in_ports": [{}]}, "no readable port_ref"),
     ({"sign_in_ports": [golden.entry(), golden.entry()]}, "twice"),
 ]
+
+
+def _open(name: str, *path: str) -> Doc:
+    """The entry with one value the compiler left open."""
+    entry = golden.entry()
+    at = entry
+    for key in path:
+        at = at[key]
+    at[name] = None
+    return entry
 
 
 def _without(name: str, *path: str) -> Doc:
@@ -310,6 +322,13 @@ def test_a_manifest_that_names_no_readable_port_is_not_decidable(
     [
         ({"port_ref": golden.PORT, "realized_by": "product_source"}, "realized by product_source"),
         ({**golden.entry(), "realized_by": "product_source"}, "realized by product_source"),
+        (_open("realized_by"), "leaves realized_by of the sign-in open"),
+        (_open("operation"), "leaves operation of the sign-in open"),
+        (_open("credential_parameter"), "leaves credential_parameter of the sign-in open"),
+        (_open("verdict"), "leaves verdict of the sign-in open"),
+        (_open("issuer", "environment"), "leaves issuer of the sign-in open"),
+        (_open("audience", "environment"), "leaves audience of the sign-in open"),
+        (_open("database", "environment"), "leaves database of the sign-in open"),
         (golden.entry(kind="password"), "no credential of the kind password"),
         (golden.entry(algorithms=["EdDSA"]), "cannot sign with EdDSA"),
         (golden.entry(algorithms=[]), "no readable algorithms"),

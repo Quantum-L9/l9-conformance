@@ -4,6 +4,9 @@
 authentication contract, which no program can read, nor of the Foundation. The generated check is
 built from the same constants, so a wrong constant would be wrong in both. The floor is this
 repository's own and does not move with the declaration.
+
+The field is read as the compiler's ADR-0047 defines it. A ``null`` there is an open point, and the
+compiler says so for a reason: here it ends in "not decidable", and is never filled in.
 """
 
 from __future__ import annotations
@@ -67,8 +70,12 @@ def read(emission: Mapping[str, Any]) -> dict[str, SignIn | NotDecidable]:
     if FIELD not in emission:
         raise NotDecidable("the package manifest does not say which port is the sign-in")
     entries: Any = emission[FIELD]
-    if not isinstance(entries, list) or not entries:
-        raise NotDecidable("the package manifest names no sign-in port")
+    if entries is None:
+        raise NotDecidable("the package manifest leaves open which port is the sign-in")
+    if entries == []:
+        raise NotDecidable("the package manifest says that no port is a sign-in")
+    if not isinstance(entries, list):
+        raise NotDecidable(f"the package manifest states no readable {FIELD}")
     found: dict[str, SignIn | NotDecidable] = {}
     for entry in cast(list[Any], entries):
         ref = _member(entry, "port_ref", str)
@@ -117,7 +124,10 @@ def _one(ref: str, entry: Mapping[str, Any]) -> SignIn:
 
 
 def _member(of: Any, name: str, sort: type[Any]) -> Any:
-    value = cast(Mapping[str, Any], of).get(name) if isinstance(of, Mapping) else None
+    members: Mapping[str, Any] = cast(Mapping[str, Any], of) if isinstance(of, Mapping) else {}
+    value = members.get(name)
+    if name in members and value is None:
+        raise NotDecidable(f"the package manifest leaves {name} of the sign-in open")
     if not isinstance(value, sort) or not value:
         raise NotDecidable(f"the package manifest states no readable {name} of the sign-in")
     return value
