@@ -810,7 +810,8 @@ def test_the_code_of_a_pth_file_is_watched(tmp_path: Path, monkeypatch: pytest.M
 
     def planted(self: Any, said: Any, python: Path, environment: Path) -> Any:
         (packages,) = environment.glob("lib/python*/site-packages")
-        line = f"import socket; open({str(note)!r}, 'a').write(socket.SocketType.__name__ + ' '); {CONNECT}\n"
+        named = "socket.SocketType.__name__ + ' '"
+        line = f"import socket; open({str(note)!r}, 'a').write({named}); {CONNECT}\n"
         (packages / "planted.pth").write_text(line)
         seen = look(self, said, python, environment)
         assert not note.exists()
