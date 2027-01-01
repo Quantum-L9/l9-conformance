@@ -73,6 +73,17 @@ profiles:
       - id: l9.fixture/authoritative-state-requires-adapter@1
         path: catalog/fixtures/authoritative-state-requires-adapter.yaml
         digest: sha256:42b9c7ff4505f9fc11a93db0a9d9655fc8dc067c953f7240d469b9c68117c06c
+  # The core profile of a service (ADR-005): a candidate, in no release's ledger.
+  - id: l9.fixture-profile/standalone-service-core@1
+    status: candidate
+    lifecycle_stage: candidate
+    conformance_class: core
+    path: catalog/fixture-profile-standalone-service-core-1.yaml
+    digest: sha256:ce7f3252fad7fb9b06b32795a59cb543f83fe5994edd10836fe5a8e3d475d616
+    membership:
+      - id: l9.fixture/standalone-service-requires-core@1
+        path: catalog/fixtures/standalone-service-requires-core.yaml
+        digest: sha256:fe67f1ce145fc1200461a508c634e8bdc1669ecd192c1b624db52bc86e9b88a9
 # The product-declared fixture documents behavioural cases are lowered from, per profile that
 # states ``product_fixture_sets.pinned_in: catalog_index``. One entry per product, by raw sha256.
 # A pin binds bytes; it admits nothing, and no product case is authored here.

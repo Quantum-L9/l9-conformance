@@ -1,0 +1,131 @@
+schema: l9-conformance/fixture-profile@1
+id: l9.fixture-profile/standalone-service-core@1
+status: candidate
+lifecycle_stage: candidate
+conformance_class: core
+scope:
+  product_kind: service
+  archetype_ref: l9.service-archetype/standalone-service@1
+owner: l9-conformance
+membership:
+- l9.fixture/standalone-service-requires-core@1
+membership_digests:
+  l9.fixture/standalone-service-requires-core@1: sha256:fe67f1ce145fc1200461a508c634e8bdc1669ecd192c1b624db52bc86e9b88a9
+governing_refs:
+- l9.product-kinds/global@1
+- l9.service-archetypes/global@1
+- l9.conformance-model/global@1
+- l9.contract/conformance-resolution@1
+draft:
+  status: draft_not_admitted
+  statement: Draft core profile for services (ADR-005). It is a catalog candidate only. It is not in the Quantum-L9/.github
+    admitted_profiles ledger and no admission has been requested or granted. Its bytes may be re-pinned while it is
+    a candidate; once published they are immutable and a change is standalone-service-core@2.
+  relation_to_runtime: The archetype requires the classes core and runtime. This profile is for core alone. No runtime
+    profile exists, so a service that binds this one still lacks a required class and cannot be birth-passable.
+obligation_source:
+  repository: Quantum-L9/.github
+  revision: d00784301547a2e3fd97ff2fbb36b22093d7deff
+  law_files:
+  - path: semantics/product_kinds.yaml
+    artifact_id: l9.product-kinds/global@1
+    sha256: sha256:d4ff8bd06935210519a0e5bc1afd451f801efc3f92a30a952b20b94b6c87510a
+  - path: semantics/service_archetypes.yaml
+    artifact_id: l9.service-archetypes/global@1
+    sha256: sha256:fbd13d92cde8df851a604a427485becc92e3602c7a3bfa966dcba697ff082f3e
+  - path: semantics/binding_catalog.yaml
+    artifact_id: l9.binding-catalog/global@1
+    sha256: sha256:c4d29208e8e5584826d2117a4246535c5421af6d4891f4ad80f2cf9143aaeb8d
+  - path: semantics/conformance_model.yaml
+    artifact_id: l9.conformance-model/global@1
+    sha256: sha256:e777a3cb7b8d94e044934d4778045d697bcdd85ecb2ebe241e95fe60bd7141c5
+  # Every other rule this profile names, as exactly one entry of the list at its selector.
+  cited_rules:
+  - path: semantics/service_archetypes.yaml
+    selector:
+    - archetypes
+    - id: l9.service-archetype/standalone-service@1
+    - forbidden
+    member: implicit_gate_registration
+  - path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - rules
+    member: emits_no_gate_sdk_transport_gate_registration_or_constellation_runtime_identity
+  - path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - rules
+    member: final_conformance_is_required_before_generated_artifacts_count_as_realized
+  - path: semantics/conformance_model.yaml
+    selector: ownership_boundary.l9_conformance_owns
+    member: executable_conformance
+obligations:
+- id: O-SERVICE-CORE-NO-IMPLICIT-GATE-REGISTRATION
+  law_ref: l9.product-kinds/global@1#kinds.service.forbidden.implicit_gate_registration
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.service.forbidden
+    member: implicit_gate_registration
+  statement: A service does not register with the Gate implicitly (kinds.service.forbidden implicit_gate_registration;
+    also forbidden by l9.service-archetype/standalone-service@1).
+  not_shown_by_the_binding: 'semantics/binding_catalog.yaml l9.binding/python-http-service@1 states only what it
+    emits itself (emits_no_gate_sdk_transport_gate_registration_or_constellation_runtime_identity). The product''s
+    own adapters are not its output, so the whole bound source is inspected.'
+  verification_class: static_inspection
+unresolved: []
+verification_class_ruling:
+  resolves: U-SERVICE-CORE-1
+  statement: Governing semantics state the law above and assign it no verification class. l9-conformance owns executable
+    conformance (semantics/conformance_model.yaml l9_conformance_owns) and assigns it. What the bound source does
+    not contain is decided by static_inspection. The obligation stays unresolved in every receipt and is qualified,
+    never passed, by l9-conformance/static-inspection-criteria/service@1.
+  ruled_by: l9-conformance (ADR-005; in force when the owner accepts it)
+kind_requirements_scope:
+  resolves: U-SERVICE-CORE-2
+  ruling: out_of_class_profile_scope
+  statement: Governing semantics name the conformance classes the archetype requires (core and runtime) but assign
+    none of the requirements below to either and state no verification class for them. This profile carries none of them
+    as an obligation. They remain requirements of the kind and the archetype; this profile neither verifies nor waives
+    them. What only a running service shows belongs to the runtime profile, which does not exist yet (ADR-005).
+  ruled_by: l9-conformance (ADR-005; in force when the owner accepts it)
+  unassigned_requirements:
+    kinds.service.requires:
+    - independent_runtime_identity
+    - independent_health_and_readiness
+    - declared_operated_endpoint
+    - declared_authentication_contract
+    - explicit_constellation_non_participation
+    - no_independent_constellation_identity
+    - every_invoked_l9_product_is_a_declared_relationship
+    - actor_identity_when_consequential_authorship_exists
+    - surface_identity_when_multiple_execution_surfaces_exist
+    kinds.service.forbidden:
+    - independent_constellation_identity_as_service
+    - direct_invocation_of_a_node_capability
+    - gate_admitted_capability_offered_at_a_direct_endpoint
+    - provider_identity_as_product_identity
+    l9.service-archetype/standalone-service@1.properties:
+    - bounded_capability
+    - independent_runtime_identity
+    - independent_health_and_readiness
+    - independent_release_identity
+    l9.service-archetype/standalone-service@1.forbidden:
+    - provider_becomes_semantic_owner
+product_fixture_sets:
+  pinned_in: catalog_index
+  statement: Behaviour through a product's public surfaces is product law, never law of this profile. It enters only
+    as the product-declared, digest-bound fixture document its behavioural cases are lowered from. l9-conformance pins
+    one document per product in its catalog index (catalog/INDEX.yaml product_fixture_sets), not here, as for
+    l9.fixture-profile/core@2. None is pinned for a service yet, so the runner refuses every real service that binds
+    this profile. Pinning admits nothing; its status is the product's.
+publication:
+  canonical_identity: l9.fixture-profile/standalone-service-core@1
+  immutable_prior_versions: true
+  admitted: false
+does_not_own:
+- global_constitutional_law
+- service_product_semantics
+- product_release_admission

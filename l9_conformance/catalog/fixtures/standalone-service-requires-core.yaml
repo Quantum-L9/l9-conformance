@@ -1,0 +1,25 @@
+schema: l9-conformance/fixture@1
+id: l9.fixture/standalone-service-requires-core@1
+kind: normative_fixture
+conformance_class: core
+governing_refs:
+  - l9.service-archetype/standalone-service@1
+  - l9.service-archetypes/global@1
+  - l9.conformance-model/global@1
+  - l9.contract/conformance-resolution@1
+source_law:
+  repository: Quantum-L9/.github
+  path: semantics/service_archetypes.yaml
+  sha256: sha256:fbd13d92cde8df851a604a427485becc92e3602c7a3bfa966dcba697ff082f3e
+  statement: >
+    l9.service-archetype/standalone-service@1 requires conformance classes core and runtime.
+observable:
+  archetype_id: l9.service-archetype/standalone-service@1
+  required_conformance_classes:
+    - core
+    - runtime
+expected:
+  conformance_class_present: core
+rules:
+  - fixture_traces_to_existing_global_law
+  - fixture_does_not_create_law

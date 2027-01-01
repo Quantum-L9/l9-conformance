@@ -62,6 +62,11 @@ CRITERIA: Final[Mapping[str, tuple[str, str, str]]] = {
         "criteria/static-inspection-dependency-1.yaml",
         "sha256:c44226cef6dd59b396d740ce14f70737c89c215fcfba17fa2964800eb1dcb6b0",
     ),
+    "kind:service": (
+        "l9-conformance/static-inspection-criteria/service@1",
+        "criteria/static-inspection-service-1.yaml",
+        "sha256:3cb6c2ab690d620136aa3b51ac3d8d2bd668243b643585043e5b6c69aee14ea1",
+    ),
 }
 
 
