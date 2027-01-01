@@ -51,6 +51,8 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_rehearse.py \
 	tests/test_repo_test_paths.py \
 	tests/test_runner.py \
+	tests/test_service_core_profile.py \
+	tests/test_service_criteria.py \
 	tests/test_site.py
 
 REPO_TEST_FULL_ONLY_PATHS := \

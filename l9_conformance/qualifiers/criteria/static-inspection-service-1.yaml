@@ -1,0 +1,159 @@
+# Static-inspection criteria for ProductKind service (candidate, ADR-005).
+#
+# Owner: l9-conformance. Kind-level: they apply to every product of the kind and name none.
+# Basis: Quantum-L9/.github v3.67.1 (d0078430) semantics/product_kinds.yaml
+# kinds.service.forbidden implicit_gate_registration, and semantics/service_archetypes.yaml
+# l9.service-archetype/standalone-service@1 forbidden implicit_gate_registration.
+#
+# The rules start from l9-conformance/static-inspection-criteria/dependency@1, each re-checked for a
+# service. Every difference is named in differences_to_dependency. What a rule can wrongly hit in a
+# legitimate service, and what none sees, is named in limitations.
+#
+# Each law entry binds the exact statement the profile gives the law; another statement is an
+# error, never reinterpreted. Immutable once a receipt cites it: a change is a new @N file.
+schema: l9-conformance/static-inspection-criteria@1
+id: l9-conformance/static-inspection-criteria/service@1
+owner: l9-conformance
+status: candidate
+product_kind: service
+limitations:
+  - The criteria inspect Python source by syntax tree (identifiers, imports, attribute names, keyword
+    names, and non-docstring string literals). Comments and docstrings are not inspected, and neither is a
+    file that is not Python.
+  - The criteria inspect the bound source of the service. Its consumed packages are inspected under their own
+    receipts, and a locked third-party distribution is not inspected.
+  - A module imported under a name computed at run time is not resolved, so the import machinery itself
+    is a finding, also in a service that uses it to load its own plugins. Reading package data and versions is
+    allowed as `import importlib.resources` or `importlib.metadata`; `from importlib import resources` names
+    only `importlib` and is a finding.
+  - Code that takes the name of a module as data and imports it is a finding when that is all it is for
+    (`zipimport`, `pkg_resources`, `pydoc`, entry points). It is none when a service has it for another purpose,
+    such as `logging.config`, which sets up logging and can import the classes its configuration names, `pickle`,
+    an ASGI server started with `module:application`, eval, exec, a child process, or a reference taken with
+    `getattr` under a computed name. A name of the SDK written out in one piece is a finding there as well,
+    because it is a string literal. One that is computed is not seen.
+  - Words decide, not meaning. A service whose own domain has nodes or gates that are registered, such as
+    `register_node` for a machine in a network, has a finding although it registers nothing with the Gate. So has
+    a text that mentions the Gate SDK, and a request to another system's own path `admin/register`.
+  - The path of the Gate's registration request is found where one string literal holds `admin/register` as
+    whole path segments, anywhere in it, be it a URL, a command, a request line, JSON, YAML or a sentence
+    about it. A longer path such as `admin/register/forms` is another one. A path put together from smaller
+    pieces is not seen.
+  - An import of the Gate SDK is a finding whatever it is used for, because the same package registers. The
+    law forbids a service to call a capability of a Node directly. It does not say whether a service may
+    reach one as a client of the Gate. Should it be allowed to, this rule needs a successor.
+  - A qualified outcome attests only that no rule below matched inside the bound bytes. It is never a
+    pass of the obligation.
+# Every difference between the rules below and those of dependency@1. The law, its statement, the scope's
+# description and the limitations are the kind's own.
+differences_to_dependency:
+  - rule: gate-sdk-import
+    field: description
+    reason: dependency@1 calls the SDK the only registration path. It is not. The Gate takes the request itself,
+      whoever sends it, and gate-registration-request is about that.
+  - rule: opaque-import
+    field: modules
+    added: [builtins, imp, pkg_resources, pydoc, zipimport]
+    reason: Each can import a module under a name given as data. `builtins` holds `__import__`, `imp` and
+      `zipimport` are older and narrower forms of importlib, `pkg_resources` loads entry points, and
+      `pydoc.locate` imports what a text names. None has another use in a service that importlib.metadata or
+      importlib.resources does not serve.
+  - rule: hidden-import
+    field: rule
+    reason: An import without an import statement was no finding, `__import__` and the `load` of an entry point among
+      them. The rule compares whole names and not words, so that `import_orders` is none.
+  - rule: gate-registration-name
+    field: terms
+    removed:
+      - [register, handler]
+    reason: A service registers handlers of its own, for signals, errors or events, and nothing about that
+      concerns the Gate. The term names a function of the Gate SDK, which cannot be called without the import
+      that gate-sdk-import finds.
+  - rule: gate-sdk-in-text
+    field: rule
+    reason: gate-sdk-import reads import statements. Here the same names are found in a string literal, whatever
+      code imports the module it names.
+  - rule: gate-registration-request
+    field: rule
+    reason: The SDK registers with the request `POST .../v1/admin/register`. A service can send it without the SDK.
+laws:
+  - law_ref: l9.product-kinds/global@1#kinds.service.forbidden.implicit_gate_registration
+    statement: A service does not register with the Gate implicitly (kinds.service.forbidden implicit_gate_registration;
+      also forbidden by l9.service-archetype/standalone-service@1).
+    scope:
+      description: Every Python module of the bound subject, compiled or written by the product.
+      include:
+        - '**/*.py'
+      exclude: []
+    rules:
+      - id: gate-sdk-import
+        kind: forbidden_imports
+        description: No import of the Gate SDK, which registers with the Gate and carries its transport.
+        modules:
+          - constellation_node_sdk
+          - constellation_gate
+          - gate_sdk
+        terms:
+          - [gate, sdk]
+          - [node, sdk]
+      - id: opaque-import
+        kind: forbidden_imports
+        description: No use of the import machinery, which would hide an import from this inspection.
+        modules:
+          - importlib
+          - runpy
+          - pkgutil
+          - builtins
+          - imp
+          - pkg_resources
+          - pydoc
+          - zipimport
+        except_modules:
+          - importlib.resources
+          - importlib.metadata
+        terms: []
+      - id: hidden-import
+        kind: forbidden_references
+        description: No reference to what imports a module without an import statement. importlib is allowed
+          only as far as its metadata and its resources, and its entry points are not.
+        names:
+          - __import__
+          - __builtins__
+          - __loader__
+          - __spec__
+          - meta_path
+          - path_hooks
+          - EntryPoint
+          - EntryPoints
+          - entry_points
+        modules:
+          - importlib
+        except_modules:
+          - importlib.resources
+          - importlib.metadata
+      - id: gate-registration-name
+        kind: forbidden_name_components
+        description: No identifier, attribute, keyword, or non-docstring string literal whose word
+          components name Gate registration, its SDK entry points, a transport packet, or an import
+          by computed name.
+        terms:
+          - [gate, registration]
+          - [register, node]
+          - [node, registration]
+          - [register, from, env]
+          - [create, node, app]
+          - [gate, client]
+          - [transport, packet]
+          - [import, module]
+      - id: gate-sdk-in-text
+        kind: forbidden_string_patterns
+        description: No string literal that names the Gate SDK.
+        patterns:
+          - '(?i)constellation[._-](?:node[._-]sdk|gate)'
+          - '(?i)gate[._-]sdk'
+          - '(?i)node[._-]sdk'
+      - id: gate-registration-request
+        kind: forbidden_string_patterns
+        description: No string literal that holds the path of the Gate's registration request.
+        patterns:
+          - '(?<![\w.~%-])admin/register/?(?![\w/~%-]|\.\w)'

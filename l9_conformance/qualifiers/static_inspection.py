@@ -42,6 +42,7 @@ RULE_KINDS: Final = frozenset(
         "forbidden_string_patterns",
         "forbidden_imports",
         "forbidden_path_components",
+        "forbidden_references",
     }
 )
 MATCH_LIMIT: Final = 160
@@ -61,6 +62,11 @@ CRITERIA: Final[Mapping[str, tuple[str, str, str]]] = {
         "l9-conformance/static-inspection-criteria/dependency@1",
         "criteria/static-inspection-dependency-1.yaml",
         "sha256:c44226cef6dd59b396d740ce14f70737c89c215fcfba17fa2964800eb1dcb6b0",
+    ),
+    "kind:service": (
+        "l9-conformance/static-inspection-criteria/service@1",
+        "criteria/static-inspection-service-1.yaml",
+        "sha256:06475440e125153333eff41b8ab9a4de79d83b0b074425e1b7234ccc96835fbe",
     ),
 }
 
@@ -208,6 +214,26 @@ class _Facts:
     names: list[tuple[int, str]]
     strings: list[tuple[int, str]]
     imports: list[tuple[int, str]]
+    # every name with the attributes taken from it, as written: ``a.b.c``, and ``a`` alone
+    references: list[tuple[int, str]]
+
+
+def _references(tree: ast.AST) -> list[tuple[int, str]]:
+    """The longest dotted chains. A chain on anything but a name keeps its attributes."""
+    inner = {id(n.value) for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+    found: list[tuple[int, str]] = []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Attribute | ast.Name) or id(node) in inner:
+            continue
+        parts: list[str] = []
+        at: ast.AST = node
+        while isinstance(at, ast.Attribute):
+            parts.append(at.attr)
+            at = at.value
+        if isinstance(at, ast.Name):
+            parts.append(at.id)
+        found.append((node.lineno, ".".join(reversed(parts))))
+    return found
 
 
 def _docstring_ids(tree: ast.AST) -> set[int]:
@@ -267,7 +293,7 @@ def _facts(tree: ast.AST) -> _Facts:
             # interpolated value standing in as ``{}``; its constant fragments are also
             # inspected as Constant nodes.
             strings.append((line, _joined_text(node)))
-    return _Facts(names=names, strings=strings, imports=imports)
+    return _Facts(names=names, strings=strings, imports=imports, references=_references(tree))
 
 
 def _joined_text(node: ast.JoinedStr) -> str:
@@ -327,6 +353,27 @@ def _apply(
                 _contains(components, t) for t in _terms(rule)
             ):
                 found.append((rid, path, line, _clip(module)))
+    elif kind == "forbidden_references":
+        found.extend((rid, path, line, _clip(text)) for line, text in _referred(rule, facts))
+    return found
+
+
+def _referred(rule: Mapping[str, Any], facts: _Facts) -> list[tuple[int, str]]:
+    """Exact spellings, unlike the word components of the other rules. ``names`` are found as an
+    identifier, attribute, imported name or whole string literal. ``modules`` are found wherever a
+    dotted reference reaches one, or a whole string literal names it, unless the reference goes on
+    into one of ``except_modules``."""
+    names = {str(n) for n in cast(list[Any], rule.get("names") or [])}
+    modules = {str(m) for m in cast(list[Any], rule.get("modules") or [])}
+    allowed = [str(m) for m in cast(list[Any], rule.get("except_modules") or [])]
+    found = [(line, text) for line, text in facts.names if text in names]
+    found += [(line, text) for line, text in facts.strings if text in names | modules]
+    for line, text in facts.references:
+        parts = text.split(".")
+        for i, part in enumerate(parts):
+            rest = ".".join(parts[i:])
+            if part in modules and not any(rest == a or rest.startswith(a + ".") for a in allowed):
+                found.append((line, text))
     return found
 
 
