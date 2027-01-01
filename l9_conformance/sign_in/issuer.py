@@ -94,6 +94,7 @@ class Issuer:
 
         self._server = _Server(("127.0.0.1", 0), Handler)
         context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.minimum_version = ssl.TLSVersion.TLSv1_2
         context.load_cert_chain(self.trusted, private)
         # The handshake waits for the handler's thread, so one that hangs holds up no other.
         self._server.socket = context.wrap_socket(
