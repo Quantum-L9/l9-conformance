@@ -74,7 +74,7 @@ SERVICE = {"l9_syn_app/adapters.py": ADAPTER, "l9_syn_app/asgi.py": ENTRYPOINT}
 EXTRA = "l9_syn_app/extra.py"
 BROKEN = {
     "gate-sdk-import": "from constellation_node_sdk import runtime\n",
-    "opaque-import": "import importlib\n\nhidden = importlib.reload\n",
+    "opaque-import": "import runpy\n\nhidden = runpy.run_module\n",
     "gate-registration-name": "def register_node(post):\n    post('https://gate.example')\n",
 }
 
@@ -265,21 +265,8 @@ def test_every_module_and_term_finds_its_line(rule: str, source: str) -> None:
     assert _rules(source + "\n") == {rule}
 
 
-def test_no_rule_names_something_the_lines_above_leave_out() -> None:
-    for rule in CRITERIA["laws"][0]["rules"]:
-        named = [*rule.get("modules", []), *(" ".join(t) for t in rule["terms"])]
-        assert sorted(named) == sorted(HITS[rule["id"]])
-
-
-def test_the_rules_are_a_dependency_s_except_what_is_named() -> None:
-    """A difference to the rules of a dependency is stated in the file, never left to a reader."""
-    rules = copy.deepcopy(CRITERIA["laws"][0]["rules"])
-    for left_out in CRITERIA["dependency_terms_not_carried"]:
-        assert left_out["reason"]
-        next(r for r in rules if r["id"] == left_out["rule"])["terms"].append(left_out["term"])
-    for rule in [*rules, *(theirs := DEPENDENCY_CRITERIA["laws"][0]["rules"])]:
-        rule["terms"] = sorted(rule["terms"])
-    assert rules == theirs
+# tests/test_service_criteria.py tests that every name of a rule has its line, and that every
+# difference to the rules of a dependency is named.
 
 
 # ── the profile and the law ──────────────────────────────────────────────────
@@ -419,3 +406,35 @@ def test_the_gate_s_own_registration_path_is_a_finding() -> None:
 def test_what_a_service_legitimately_has_stays_without_a_finding(source: str) -> None:
     """The other side of F59-1 and F59-2: orders are imported, and customers register."""
     assert _rules(source + "\n") == set()
+
+
+# ── audit of CONF-CORE, second look ──────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "run('curl -X POST https://gate.example/v1/admin/register -d @body.json')",
+        "send('POST /v1/admin/register HTTP/1.1\\r\\n')",
+        'spec = \'{"url": "https://gate.example/v1/admin/register"}\'',
+        "spec = '''\nurl: https://gate.example/v1/admin/register\nmethod: POST\n'''",
+    ],
+    ids=["command", "request line", "JSON", "YAML"],
+)
+def test_the_registration_path_is_found_wherever_one_literal_holds_it(source: str) -> None:
+    """F59-3. The criteria say so, and the rule found the path at the end of a literal only."""
+    assert _rules(source) == {"gate-registration-request"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "text = 'GET /v1/admin/registers HTTP/1.1'",
+        "text = 'see /v1/admin/register-office for the address'",
+        "text = 'POST /v1/register HTTP/1.1'",
+        "text = 'every admin registers at /v1/administrators'",
+    ],
+)
+def test_another_path_in_a_longer_text_is_no_finding(source: str) -> None:
+    """The other side of F59-3."""
+    assert _rules(source) == set()
