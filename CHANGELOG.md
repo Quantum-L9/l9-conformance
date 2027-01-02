@@ -11,10 +11,16 @@
   of a service run. Each of its five obligations can be `qualified`, `failed`, `unqualified` or an `error`.
   The profile is not admitted, no receipt takes that evidence yet, and the birth gate of a service stays
   closed.
-- Draft, not in effect (ADR-008): `l9-conformance/conformance-receipt@6` for a service, with its evidence
+- Proposed, not in effect (ADR-008): `l9-conformance/conformance-receipt@6` for a service, with its evidence
   embedded, a status for every port and proof, and a birth gate that is derived from it. A service gets it
   only when its caller asks for it in Python, and keeps `@4` otherwise. No service passes its gate today.
 - Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
+- Fixed: a port that its behavior contract states in two ways is not stated, and its proof is not
+  `qualified` (ADR-006).
+- Fixed: the record of port calls and the receipt of a consumed package are read strictly. A name that
+  stands twice in one object is an `error` of the port, or refuses the run.
+- Fixed: a watched case keeps its verdict when it gives a body, a module name or a built-in function of its
+  own, or leaves an audit listener that raises (ADR-006).
 - Fixed: evidence of every kind is read strictly. A name that stands twice in one object, `NaN` and
   `Infinity` are an `error`. Of two members the reader had kept the last one.
 - `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the

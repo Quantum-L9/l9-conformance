@@ -185,8 +185,7 @@ def sign_ins(made: Rebuilt, loaded: LoadedEvidence) -> dict[str, Result]:
     else:
         found = _whole(loaded.document, made, named)
     if found is None and loaded.document is not None:
-        judged = run_probe.judge(loaded.document, made.declared)
-        return {ref: _with_its_keys(ref, r, loaded.document) for ref, r in judged.items()}
+        return run_probe.judge(loaded.document, made.declared)
     return {
         # What the declaration leaves open stays open, whatever document is there.
         ref: Result("unqualified", (str(port),))
@@ -194,17 +193,6 @@ def sign_ins(made: Rebuilt, loaded: LoadedEvidence) -> dict[str, Result]:
         else cast(Result, found)
         for ref, port in named.items()
     }
-
-
-def _with_its_keys(ref: str, result: Result, document: Doc) -> Result:
-    """Who told a genuine token from a false one has read the keys, and the issuer counted that."""
-    if result.status != "qualified":
-        return result
-    starts = [s for p in document["ports"] if p["port_ref"] == ref for s in p["starts"]]
-    read = next(s["issuer_answered"] for s in starts if s["start"] == run_probe.RUNS)
-    if read["metadata"] and read["keys"]:
-        return result
-    return Result("error", ("every token was told apart, and nobody had read the issuer's keys",))
 
 
 def _whole(

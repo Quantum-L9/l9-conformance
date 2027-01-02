@@ -708,12 +708,12 @@ SIGN_IN_ODD: dict[str, tuple[Change, str, str]] = {
     "nobody read the keys": (
         _started(0, issuer_answered={"metadata": 1, "keys": 0}),
         "error",
-        "nobody had read the issuer's keys",
+        "although the issuer gave no key to anybody",
     ),
     "nobody read where the keys are": (
         _started(0, issuer_answered={"metadata": 0, "keys": 1}),
         "error",
-        "nobody had read the issuer's keys",
+        "although the issuer gave no key to anybody",
     ),
     "a stray distribution as bound": (
         _distributions(lambda d: d.append(STRAY)),
