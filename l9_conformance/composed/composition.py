@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import Any, Final, cast
 
 from l9_conformance import closure, ir_v1, node_artifact, resource_path
+from l9_conformance.composed import ports
 from l9_conformance.digests import sha256_file
 from l9_conformance.receipt import ReceiptInvalid, consumed_receipt_summary, verify_receipt
 
@@ -30,6 +31,9 @@ GUARD_RESOURCE: Final = "local_call/composition_guard.py"
 IMPORTS_ENV: Final = "L9_CONFORMANCE_IMPORTS"
 PACKAGES_ENV: Final = "L9_CONFORMANCE_PACKAGES"
 IMPORTS_FILE: Final = "imports.json"
+ADAPTERS_ENV: Final = "L9_CONFORMANCE_ADAPTERS"
+PORT_CALLS_ENV: Final = "L9_CONFORMANCE_PORT_CALLS"
+PORT_CALLS_FILE: Final = "port-calls.json"
 
 
 class CompositionRefused(ValueError):
@@ -46,6 +50,8 @@ class Composition:
     subject_files: Mapping[str, str]
     # product_ref -> what the consumed package's own receipt says about it
     receipts: Mapping[str, Mapping[str, Any]]
+    # every port of the package, with what stands behind it (ADR-006)
+    ports: tuple[ports.Port, ...] = ()
 
 
 def verify(
@@ -86,6 +92,7 @@ def verify(
         subject_packages=subject.packages,
         subject_files={f["path"]: f["sha256"] for f in subject.files},
         receipts=_receipts(receipt_paths, providers, bound.authority_revision),
+        ports=ports.read_ports(package, bound.package.directory, providers),
     )
 
 
@@ -137,6 +144,9 @@ class LaidOut:
     packages: Mapping[str, tuple[str, Path, Mapping[str, str]]]
     subject_ref: str
     compiled: frozenset[str]  # the subject files the compiler emitted
+    # the ports a generated adapter answers, and where the guard records their calls
+    ports: tuple[ports.Port, ...] = ()
+    port_calls: Path | None = None
 
 
 def lay_out(composition: Composition, case_dir: Path, artifact: Path, suite: Path) -> LaidOut:
@@ -161,7 +171,27 @@ def lay_out(composition: Composition, case_dir: Path, artifact: Path, suite: Pat
     imports = case_dir / IMPORTS_FILE
     env = {IMPORTS_ENV: str(imports), PACKAGES_ENV: ",".join(sorted(packages))}
     compiled = frozenset(m["path"] for m in composition.package.modules)
-    return LaidOut(tuple(roots), env, imports, packages, subject_ref, compiled)
+    package_roots = {ref: str(root) for ref, root, _ in packages.values()}
+    adapters = {
+        str(artifact / port.adapter.path): {
+            "port_ref": port.port_ref,
+            "operations": sorted(port.operations),
+            "package_root": package_roots[port.adapter.product_ref],
+        }
+        for port in composition.ports
+        if port.adapter is not None
+    }
+    port_calls = case_dir / PORT_CALLS_FILE if adapters else None
+    if port_calls is not None:
+        env |= {ADAPTERS_ENV: json.dumps(adapters), PORT_CALLS_ENV: str(port_calls)}
+    return LaidOut(
+        tuple(roots), env, imports, packages, subject_ref, compiled, composition.ports, port_calls
+    )
+
+
+def port_calls(laid: LaidOut) -> ports.PortCalls | None:
+    """What the guard saw of the generated adapters in this case, checked. None: none is bound."""
+    return None if laid.port_calls is None else ports.read_calls(laid.port_calls, laid.ports)
 
 
 def judge(laid: LaidOut) -> tuple[str | None, tuple[str, ...]]:
