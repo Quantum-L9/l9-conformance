@@ -49,7 +49,9 @@ Archetype `l9.service-archetype/standalone-service@1` requires the classes `core
 | `l9.fixture-profile/standalone-service-core@1` | `core` | candidate |
 | `l9.fixture-profile/standalone-service-runtime@1` | `runtime` | candidate |
 
-The first carries one obligation, qualified by static inspection. The second carries five, qualified from the evidence of a service run (`python -m l9_conformance.service.run_probe`). No receipt takes that evidence yet, so in receipt `@4` the five stay `unqualified` and the birth gate of a service stays closed.
+The first carries one obligation, qualified by static inspection. The second carries five, qualified from the evidence of a service run (`python -m l9_conformance.service.run_probe`). In receipt `@4` the five stay `unqualified` and the birth gate of a service stays closed.
+
+A receipt `@6` that takes this evidence is proposed and **not in effect** ([ADR-008](docs/adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md)). No command offers it.
 
 ## Conformance runner and receipts
 

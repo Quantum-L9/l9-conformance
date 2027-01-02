@@ -14,7 +14,8 @@ no evidence       ``unqualified``; so is a document that lacks a part of the run
 not usable        ``error``: unreadable, about another closure, or contradictory
 ================  ==============================================================
 
-No receipt calls this yet. Under receipt @4 these obligations stay ``unqualified``.
+Receipt @6 alone calls this, and that is a draft (ADR-008). Under receipt @4 these obligations stay
+``unqualified``.
 """
 
 from __future__ import annotations
@@ -26,7 +27,13 @@ from typing import Any, Final, cast
 
 from l9_conformance.closure import SUBJECT_SERVICE
 from l9_conformance.digests import canonical_json, file_set_digest, sha256_canonical, sha256_file
-from l9_conformance.qualifiers import PACKAGE_DIR, code_digest, derive_status, evidence_digest
+from l9_conformance.qualifiers import (
+    PACKAGE_DIR,
+    QualificationInvalid,
+    code_digest,
+    derive_status,
+    evidence_digest,
+)
 from l9_conformance.qualifiers.runtime_evidence import (
     Criteria,
     CriteriaInvalid,
@@ -59,7 +66,11 @@ class _Contradictory(ValueError):
 
 
 def load_input(evidence: EvidenceInput | None) -> LoadedEvidence:
-    loaded = load_bound(evidence, INPUT_SCHEMA_REF, INPUT_SCHEMA_PATH)
+    return load_document(evidence, INPUT_SCHEMA_REF, INPUT_SCHEMA_PATH)
+
+
+def load_document(evidence: EvidenceInput | None, ref: str, schema: Path) -> LoadedEvidence:
+    loaded = load_bound(evidence, ref, schema)
     try:
         canonical_json([loaded.document, loaded.errors])
     except ValueError:
@@ -244,3 +255,13 @@ def qualify_obligation(
             }
         )
     return out
+
+
+def check_record(record: Doc, obligation: Doc, receipt: Doc) -> None:
+    """The record's own form. Receipt @6 holds the evidence, and there the whole record is derived
+    again (:mod:`l9_conformance.service_receipt.receipt`)."""
+    oid = str(record["obligation_id"])
+    if record["qualifier"]["id"] != QUALIFIER_ID:
+        raise QualificationInvalid(f"{oid}: unknown qualifier {record['qualifier']['id']}")
+    if record["status"] != derive_status(record["evidence"]):
+        raise QualificationInvalid(f"{oid}: recorded status is not derived from its evidence")

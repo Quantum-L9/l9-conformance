@@ -160,6 +160,15 @@ class RunRequest:
 
 
 @dataclass(frozen=True)
+class ServiceEvidence:
+    """Asks for the draft receipt @6 of a service (ADR-008), which is not in effect, and binds the
+    evidence documents it embeds. Without it a service gets receipt @4."""
+
+    service_run: EvidenceInput | None = None
+    sign_in: EvidenceInput | None = None
+
+
+@dataclass(frozen=True)
 class ClosureRunRequest:
     """Run a compiler closure (``birth-closure`` output, v1 to v3) or a website closure (v4)."""
 
@@ -173,6 +182,7 @@ class ClosureRunRequest:
     qualify: bool = False
     runtime_evidence: EvidenceInput | None = None
     consumed_receipts: tuple[Path, ...] = ()
+    service_evidence: ServiceEvidence | None = None
 
 
 @dataclass(frozen=True)
@@ -184,7 +194,7 @@ class CaseOutcome:
     junit_digest: str | None
     # v3: the consumed products whose bound bytes this case imported.
     loaded_packages: tuple[str, ...] = ()
-    # v3: the calls of generated adapters, for ports.derive. No receipt records them (ADR-006).
+    # v3: the calls of generated adapters, for ports.derive. Only receipt @6 records them.
     port_calls: ports.PortCalls | None = None
 
 
@@ -669,6 +679,10 @@ def verify_closure(request: ClosureRunRequest) -> RunRequest:
 
 def run_closure(request: ClosureRunRequest, *, now: datetime | None = None) -> dict[str, Any]:
     """Verify and run a compiler closure; the receipt schema follows the closure's."""
+    if request.service_evidence is not None:
+        from l9_conformance.service_receipt.run import run_service
+
+        return run_service(request, request.service_evidence, now=now)
     if is_site_closure(request.closure_path):
         from l9_conformance.site.run import run_site
 
@@ -1071,7 +1085,13 @@ def _require_pytest(interpreter: str) -> None:
         raise RunnerRefusal(f"{interpreter} cannot run cases: pytest is not installed there")
 
 
-def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
+# Completes and seals a receipt body, given what each case did.
+Seal = Callable[[dict[str, Any], list[CaseOutcome]], dict[str, Any]]
+
+
+def run(
+    request: RunRequest, *, now: datetime | None = None, seal: Seal | None = None
+) -> dict[str, Any]:
     verified = verify_inputs(request)
     cir = verified.conformance_ir
     if request.runtime_evidence is not None and not request.qualify:
@@ -1093,6 +1113,7 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
         _require_pytest(_interpreter(request.python_executable))
     obligations_out: list[dict[str, Any]] = []
     case_records: list[dict[str, Any]] = []
+    outcomes: list[CaseOutcome] = []
     with tempfile.TemporaryDirectory(prefix="l9-conformance-run-") as work:
         work_root = Path(work)
         for obligation in cir.obligations:
@@ -1127,6 +1148,7 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
                     if outcome.junit_digest is not None:
                         case_entry["record_digest"] = outcome.junit_digest
                     cases_out.append(case_entry)
+                    outcomes.append(outcome)
                     case_records.append(
                         {
                             "case_id": outcome.case_id,
@@ -1288,7 +1310,7 @@ def run(request: RunRequest, *, now: datetime | None = None) -> dict[str, Any]:
         outcome_block = cast(dict[str, Any], body["observation_or_outcome"])
         outcome_block.update(composition_outcome(body, composed.receipts))
         outcome_block["birth_gate"] = composed_birth_gate(body)
-    return finalize(body)
+    return finalize(body) if seal is None else seal(body, outcomes)
 
 
 # ── Work-directory entry points ──────────────────────────────────────────────

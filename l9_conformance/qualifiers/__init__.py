@@ -39,6 +39,7 @@ _NON_QUALIFIED_ORDER: Final[tuple[Status, ...]] = ("failed", "error", "unqualifi
 
 QUALIFIED_CLASSES: Final = frozenset({"static_inspection", "external_runtime_evidence"})
 PACKAGE_DIR: Final = Path(__file__).resolve().parent
+SERVICE_RECEIPT: Final = "l9-conformance/conformance-receipt@6"
 
 
 class QualificationInvalid(ValueError):
@@ -169,6 +170,11 @@ def check_records(receipt: Mapping[str, Any]) -> None:
     }
     if website:
         checkers = dict.fromkeys(checkers, site.check_record)
+    if receipt["schema"] == SERVICE_RECEIPT:
+        # Receipt @6 derives these again from the evidence it embeds (service_receipt.receipt).
+        from l9_conformance.qualifiers import service_run
+
+        checkers["external_runtime_evidence"] = service_run.check_record
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     records = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
     obligations = {
@@ -238,6 +244,13 @@ def rederive(
 
     outcome = cast(Mapping[str, Any], receipt["observation_or_outcome"])
     recorded = cast(list[Mapping[str, Any]], outcome.get("qualifications") or [])
+    obligations = cast(list[Mapping[str, Any]], outcome["obligations"])
+    if receipt["schema"] == SERVICE_RECEIPT:
+        # What stands on embedded evidence was derived again when the receipt was verified.
+        recorded, obligations = (
+            [r for r in rows if r["verification_class"] == "static_inspection"]
+            for rows in (recorded, obligations)
+        )
     subject = cast(Mapping[str, Any], receipt["exact_subject_ref"])
     composed = subject if "subject" in subject else None
     artifact = cast(Mapping[str, Any], subject["subject" if composed else "node_artifact"])
@@ -256,7 +269,7 @@ def rederive(
         else EvidenceInput(runtime_evidence_path, cast(str | None, bound["bound_digest"]))
     )
     fresh = qualify(
-        cast(list[Mapping[str, Any]], outcome["obligations"]),
+        obligations,
         product_ref=str(subject["product_ref"]),
         artifact_dir=artifact_dir,
         artifact_files=cast(list[dict[str, str]], artifact["files"]),

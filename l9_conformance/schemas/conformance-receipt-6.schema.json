@@ -1,0 +1,2327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/conformance-receipt@6",
+  "title": "l9-conformance conformance receipt v6",
+  "description": "DRAFT, NOT IN EFFECT (ADR-008): whether a receipt of this form may let a service be born is undecided. The receipt of a compiled service: @4 with the facts the closure declares, the evidence documents embedded by role, and a status for every port and every proof it needs. Every status follows from this document alone. Not admission; grants no authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "receipt_type",
+    "receipt_identity",
+    "receipt_digest",
+    "exact_subject_ref",
+    "claim",
+    "governing_coordinates",
+    "observation_or_outcome",
+    "verification_basis",
+    "producer_identity",
+    "evidence_grade",
+    "authority",
+    "emitted_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "l9-conformance/conformance-receipt@6"
+    },
+    "receipt_type": {
+      "const": "l9.receipt/conformance@1"
+    },
+    "receipt_identity": {
+      "type": "string",
+      "pattern": "^l9-conformance/receipt:sha256:[0-9a-f]{64}$"
+    },
+    "receipt_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "exact_subject_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_ref",
+        "subject",
+        "implementation",
+        "package",
+        "consumed_packages"
+      ],
+      "properties": {
+        "product_ref": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "subject": {
+          "description": "The exact subject executed, bound as source files on the import path. Installability of a built artifact is not evidenced by this block.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "manifest_schema",
+            "manifest_digest",
+            "files",
+            "packages",
+            "archetype_ref",
+            "uncompiled_files"
+          ],
+          "properties": {
+            "kind": {
+              "const": "service"
+            },
+            "manifest_schema": {
+              "const": "l9-conformance/source-subject-manifest@0"
+            },
+            "manifest_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "files": {
+              "$ref": "#/$defs/fileDigests"
+            },
+            "packages": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            },
+            "archetype_ref": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "uncompiled_files": {
+              "description": "Subject files the compiler did not emit (product-authored). They were executed with the compiled package and are not part of it.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "implementation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_revision",
+            "source_revision_basis",
+            "bound_source_digest"
+          ],
+          "properties": {
+            "source_revision": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "bound_source_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "source_revision_basis": {
+              "const": "caller_supplied",
+              "description": "No compiler or conformance input attests the product source revision; it is recorded as supplied by the caller. Bound source identity is bound_source_digest."
+            }
+          }
+        },
+        "package": {
+          "description": "The compiled package the subject was built from. Every module it ships is in subject.files at the same sha256. ports are what the generated behaviour needs from its consumer.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "product_ref",
+            "manifest_schema",
+            "manifest_digest",
+            "compilation_receipt",
+            "target_binding",
+            "distribution",
+            "import_package",
+            "modules",
+            "public_surfaces",
+            "ports"
+          ],
+          "properties": {
+            "product_ref": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "manifest_schema": {
+              "const": "l9.semantic-compiler.package-artifact-manifest/v1"
+            },
+            "manifest_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "compilation_receipt": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "receipt_identity",
+                "receipt_digest"
+              ],
+              "properties": {
+                "receipt_identity": {
+                  "type": "string",
+                  "pattern": "^l9\\.receipt-instance/[0-9a-f]{64}$"
+                },
+                "receipt_digest": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            },
+            "target_binding": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "distribution": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "version"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                "version": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              }
+            },
+            "import_package": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "modules": {
+              "$ref": "#/$defs/fileDigests"
+            },
+            "public_surfaces": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            },
+            "ports": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "consumed_packages": {
+          "description": "The packages the subject was compiled against and composed with, in the order of the subject's own manifest; capabilities is the compiler's record of what is consumed.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_ref",
+              "manifest_schema",
+              "manifest_digest",
+              "compilation_receipt",
+              "target_binding",
+              "distribution",
+              "import_package",
+              "modules",
+              "capabilities"
+            ],
+            "properties": {
+              "product_ref": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "manifest_schema": {
+                "const": "l9.semantic-compiler.package-artifact-manifest/v1"
+              },
+              "manifest_digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "compilation_receipt": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "receipt_identity",
+                  "receipt_digest"
+                ],
+                "properties": {
+                  "receipt_identity": {
+                    "type": "string",
+                    "pattern": "^l9\\.receipt-instance/[0-9a-f]{64}$"
+                  },
+                  "receipt_digest": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              },
+              "target_binding": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "distribution": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "version": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                }
+              },
+              "import_package": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "modules": {
+                "$ref": "#/$defs/fileDigests"
+              },
+              "capabilities": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "claim": {
+      "const": "The exact subject was executed against the exact bound conformance closure and produced the recorded per-obligation outcomes. This receipt does not admit, authorize, or publish the subject."
+    },
+    "governing_coordinates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "canonical_authority",
+        "semantic_source_digests",
+        "conformance_ir",
+        "fixture_ir",
+        "rendered_suite",
+        "profiles",
+        "suite_executor",
+        "conformance_closure",
+        "profile_coverage",
+        "required_conformance_classes",
+        "service",
+        "law_statements",
+        "evidence"
+      ],
+      "properties": {
+        "canonical_authority": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "revision",
+            "admitted",
+            "release"
+          ],
+          "properties": {
+            "repository": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "admitted": {
+              "type": "boolean"
+            },
+            "release": {
+              "description": "The recorded admitted Foundation release that proves admitted; null exactly when admitted is false.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "release",
+                    "decision_digest",
+                    "hashes_digest"
+                  ],
+                  "properties": {
+                    "release": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "decision_digest": {
+                      "$ref": "#/$defs/digest"
+                    },
+                    "hashes_digest": {
+                      "$ref": "#/$defs/digest"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "semantic_source_digests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "digest"
+            ],
+            "properties": {
+              "ref": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "conformance_ir": {
+          "$ref": "#/$defs/irRef"
+        },
+        "fixture_ir": {
+          "$ref": "#/$defs/irRef"
+        },
+        "rendered_suite": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "files"
+          ],
+          "properties": {
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "files": {
+              "$ref": "#/$defs/fileDigests"
+            }
+          },
+          "description": "The bound suite: the local-call/v2 case table, or the local-witness/v1 index and witness modules, by raw sha256."
+        },
+        "profiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/refDigest"
+          }
+        },
+        "conformance_closure": {
+          "description": "The compiler closure the run consumed (l9.conformance-closure/v3), bound by the raw bytes of closure.json.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema",
+            "digest",
+            "suite_binding",
+            "authority_status",
+            "product_manifest_closure_digest",
+            "compiler"
+          ],
+          "properties": {
+            "schema": {
+              "const": "l9.conformance-closure/v3"
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "suite_binding": {
+              "enum": [
+                "local-call/v2",
+                "local-witness/v1"
+              ]
+            },
+            "authority_status": {
+              "enum": [
+                "admitted",
+                "candidate_not_admitted"
+              ]
+            },
+            "product_manifest_closure_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "compiler": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "version"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                "version": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              }
+            }
+          }
+        },
+        "suite_executor": {
+          "description": "The runner-owned code in each case's process: the suite executor and the composition guard, by raw sha256. The system under test supplies none of it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "binding",
+            "digest",
+            "files"
+          ],
+          "properties": {
+            "binding": {
+              "enum": [
+                "local-call/v2",
+                "local-witness/v1"
+              ]
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "files": {
+              "$ref": "#/$defs/fileDigests"
+            }
+          }
+        },
+        "profile_coverage": {
+          "description": "One entry per bound profile, in governing_coordinates.profiles order: the laws the profile's obligations carry (each was verified to be governed by a conformance IR obligation of the same verification class before anything executed; a missing one refuses the run) and the product fixture set the profile pins for this product, verified equal to the closure's. A run whose bound profiles declare no obligation is not birth-passable.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "declared_obligations",
+              "law_refs",
+              "conformance_class"
+            ],
+            "properties": {
+              "ref": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "declared_obligations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "law_refs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              },
+              "product_fixture_set": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ref",
+                  "digest"
+                ],
+                "properties": {
+                  "ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "digest": {
+                    "$ref": "#/$defs/digest"
+                  }
+                }
+              },
+              "conformance_class": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "required_conformance_classes": {
+          "description": "The conformance classes the subject's archetype requires at the authority revision, from the recorded admitted release; null when that revision is not recorded or its archetype states none.",
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "service": {
+          "description": "What the bound closure declares about the service. Names and digests; no request and no value.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "joined_tree",
+            "locked",
+            "required_environment",
+            "runtime_identity",
+            "surfaces",
+            "requests",
+            "ports",
+            "stores",
+            "sign_in_ports"
+          ],
+          "properties": {
+            "joined_tree": {
+              "description": "The files a service runs from: the package with the subject over its import root.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "import_root",
+                "lock_digest",
+                "digest",
+                "files"
+              ],
+              "properties": {
+                "import_root": {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                "lock_digest": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/digest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "files": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "path",
+                      "sha256"
+                    ],
+                    "properties": {
+                      "path": {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      "sha256": {
+                        "$ref": "#/$defs/digest"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "locked": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "version": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                }
+              }
+            },
+            "required_environment": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            },
+            "runtime_identity": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "surfaces": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "credential",
+                  "credential_unknown"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "credential": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/nonEmpty"
+                      }
+                    }
+                  },
+                  "credential_unknown": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "requests": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "case",
+                  "call",
+                  "surface"
+                ],
+                "properties": {
+                  "case": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "call": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "surface": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                }
+              }
+            },
+            "ports": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "port_ref",
+                  "behind",
+                  "problem",
+                  "operations",
+                  "behavior_contract_digests",
+                  "package_adapter"
+                ],
+                "properties": {
+                  "port_ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "behind": {
+                    "$ref": "#/$defs/behind"
+                  },
+                  "problem": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "operations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "operation",
+                        "class",
+                        "outcomes"
+                      ],
+                      "properties": {
+                        "operation": {
+                          "$ref": "#/$defs/nonEmpty"
+                        },
+                        "class": {
+                          "$ref": "#/$defs/operationClass"
+                        },
+                        "outcomes": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/$defs/nonEmpty"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "behavior_contract_digests": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/nonEmpty"
+                    }
+                  },
+                  "package_adapter": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "adapter_ref",
+                          "path",
+                          "sha256",
+                          "product_ref",
+                          "package_manifest_digest"
+                        ],
+                        "properties": {
+                          "adapter_ref": {
+                            "$ref": "#/$defs/nonEmpty"
+                          },
+                          "path": {
+                            "$ref": "#/$defs/nonEmpty"
+                          },
+                          "sha256": {
+                            "$ref": "#/$defs/digest"
+                          },
+                          "product_ref": {
+                            "$ref": "#/$defs/nonEmpty"
+                          },
+                          "package_manifest_digest": {
+                            "$ref": "#/$defs/digest"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "stores": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "port_ref",
+                  "provider_binding_ref",
+                  "document_digest",
+                  "files"
+                ],
+                "properties": {
+                  "port_ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "provider_binding_ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "document_digest": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "sha256"
+                      ],
+                      "properties": {
+                        "path": {
+                          "$ref": "#/$defs/nonEmpty"
+                        },
+                        "sha256": {
+                          "$ref": "#/$defs/nonEmpty"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "sign_in_ports": {
+              "description": "emission.sign_in_ports of the package manifest, as it stands there.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stated",
+                "value"
+              ],
+              "properties": {
+                "stated": {
+                  "type": "boolean"
+                },
+                "value": true
+              }
+            }
+          }
+        },
+        "law_statements": {
+          "description": "The statement of each law that external evidence is judged for, from the fixture IR.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "description": "The evidence by role. text is the exact content of the file the caller bound; digest is its sha256.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service_run",
+            "sign_in",
+            "port_calls"
+          ],
+          "properties": {
+            "service_run": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "schema_ref",
+                    "digest",
+                    "text"
+                  ],
+                  "properties": {
+                    "schema_ref": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/digest"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sign_in": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "schema_ref",
+                    "digest",
+                    "text"
+                  ],
+                  "properties": {
+                    "schema_ref": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "digest": {
+                      "$ref": "#/$defs/digest"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "port_calls": {
+              "description": "What the guard of each case recorded of the generated adapters (ADR-006). digest is over cases.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "digest",
+                "cases"
+              ],
+              "properties": {
+                "digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "cases": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "case_id",
+                      "record"
+                    ],
+                    "properties": {
+                      "case_id": {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      "record": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "watched",
+                              "python",
+                              "disturbed",
+                              "operations"
+                            ],
+                            "properties": {
+                              "watched": {
+                                "type": "boolean"
+                              },
+                              "python": {
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "disturbed": {
+                                "oneOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "operations": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "additionalProperties": false,
+                                  "required": [
+                                    "port_ref",
+                                    "operation",
+                                    "started",
+                                    "raised",
+                                    "returned"
+                                  ],
+                                  "properties": {
+                                    "port_ref": {
+                                      "$ref": "#/$defs/nonEmpty"
+                                    },
+                                    "operation": {
+                                      "$ref": "#/$defs/nonEmpty"
+                                    },
+                                    "started": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "raised": {
+                                      "type": "integer",
+                                      "minimum": 0
+                                    },
+                                    "returned": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                          "outcome",
+                                          "reached",
+                                          "calls"
+                                        ],
+                                        "properties": {
+                                          "outcome": {
+                                            "oneOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "reached": {
+                                            "type": "boolean"
+                                          },
+                                          "calls": {
+                                            "type": "integer",
+                                            "minimum": 0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "observation_or_outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligations",
+        "overall_verdict",
+        "birth_gate",
+        "qualifications",
+        "composition",
+        "ports",
+        "strange_sign_ins",
+        "synthetic"
+      ],
+      "properties": {
+        "obligations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "obligation_id",
+              "verification_class",
+              "required",
+              "verdict",
+              "cases"
+            ],
+            "properties": {
+              "obligation_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "verification_class": {
+                "enum": [
+                  "fixture_replay",
+                  "static_inspection",
+                  "external_runtime_evidence"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "verdict": {
+                "$ref": "#/$defs/verdict"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "cases": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "case_id",
+                    "verdict",
+                    "detail"
+                  ],
+                  "properties": {
+                    "case_id": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "verdict": {
+                      "$ref": "#/$defs/verdict"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "record_digest": {
+                      "$ref": "#/$defs/digest"
+                    }
+                  }
+                }
+              },
+              "governing_laws": {
+                "description": "The obligation's governing law refs and each law's verification_class as declared in the product's fixture IR law_index; null when the law is not in the index (unmapped).",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "law_ref",
+                    "verification_class"
+                  ],
+                  "properties": {
+                    "law_ref": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "verification_class": {
+                      "oneOf": [
+                        {
+                          "enum": [
+                            "fixture_replay",
+                            "static_inspection",
+                            "external_runtime_evidence"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "overall_verdict": {
+          "$ref": "#/$defs/verdict"
+        },
+        "birth_gate": {
+          "description": "Derived from this receipt alone and re-derived on verification (ADR-003). Evidence classification only: not admission, grants no authority, and never rewrites an unresolved verdict.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "birth_passable",
+            "reasons",
+            "open_evidence_obligations",
+            "rule"
+          ],
+          "properties": {
+            "birth_passable": {
+              "type": "boolean"
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "open_evidence_obligations": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "obligation_id",
+                  "law_refs",
+                  "verification_classes",
+                  "qualification"
+                ],
+                "properties": {
+                  "obligation_id": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "law_refs": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/nonEmpty"
+                    }
+                  },
+                  "verification_classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "enum": [
+                        "static_inspection",
+                        "external_runtime_evidence"
+                      ]
+                    }
+                  },
+                  "qualification": {
+                    "$ref": "#/$defs/qualificationStatus"
+                  }
+                }
+              }
+            },
+            "rule": {
+              "description": "The rule by name, and the digest of its text.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "digest"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^l9-conformance/birth-gate/service@[0-9]+$"
+                },
+                "digest": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            }
+          }
+        },
+        "composition": {
+          "description": "Whether the subject was executed with exactly the packages it was compiled against. A case that imported anything else is an error in obligations. Not evidence that a consumed package is itself correct: that is its own receipt.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "verdict",
+            "consumed_packages"
+          ],
+          "properties": {
+            "verdict": {
+              "enum": [
+                "pass",
+                "unresolved",
+                "not_applicable"
+              ]
+            },
+            "consumed_packages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "product_ref",
+                  "manifest_digest",
+                  "imported_in_cases",
+                  "verdict",
+                  "receipt"
+                ],
+                "properties": {
+                  "product_ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "manifest_digest": {
+                    "$ref": "#/$defs/digest"
+                  },
+                  "imported_in_cases": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "verdict": {
+                    "enum": [
+                      "pass",
+                      "unresolved"
+                    ]
+                  },
+                  "receipt": {
+                    "oneOf": [
+                      {
+                        "description": "What the consumed package's own receipt says. This run did not re-establish it.",
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "receipt_identity",
+                          "product_ref",
+                          "manifest_digest",
+                          "authority_revision",
+                          "overall_verdict",
+                          "evidence_grade",
+                          "birth_passable"
+                        ],
+                        "properties": {
+                          "receipt_identity": {
+                            "type": "string",
+                            "pattern": "^l9-conformance/receipt:sha256:[0-9a-f]{64}$"
+                          },
+                          "product_ref": {
+                            "$ref": "#/$defs/nonEmpty"
+                          },
+                          "manifest_digest": {
+                            "$ref": "#/$defs/digest"
+                          },
+                          "authority_revision": {
+                            "$ref": "#/$defs/nonEmpty"
+                          },
+                          "overall_verdict": {
+                            "$ref": "#/$defs/verdict"
+                          },
+                          "evidence_grade": {
+                            "enum": [
+                              "canonical",
+                              "candidate_authority_rehearsal",
+                              "synthetic_test"
+                            ]
+                          },
+                          "birth_passable": {
+                            "type": "boolean"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "qualifications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/qualification"
+          }
+        },
+        "ports": {
+          "type": "array",
+          "items": {
+            "description": "One port. Its status is never pass: a port is no obligation.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "port_ref",
+              "behind",
+              "adapter",
+              "operations",
+              "required_proofs",
+              "status",
+              "reasons",
+              "proofs"
+            ],
+            "properties": {
+              "port_ref": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "behind": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "product_ref",
+                  "package_manifest_digest",
+                  "provider_binding_ref",
+                  "store_document_digest"
+                ],
+                "properties": {
+                  "kind": {
+                    "$ref": "#/$defs/behind"
+                  },
+                  "product_ref": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "package_manifest_digest": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/digest"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "provider_binding_ref": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "store_document_digest": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "adapter": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "origin",
+                  "files"
+                ],
+                "properties": {
+                  "origin": {
+                    "enum": [
+                      "generated",
+                      "generated_then_changed",
+                      "not_stated"
+                    ]
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "path",
+                        "sha256"
+                      ],
+                      "properties": {
+                        "path": {
+                          "$ref": "#/$defs/nonEmpty"
+                        },
+                        "sha256": {
+                          "$ref": "#/$defs/digest"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "operations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "operation",
+                    "class"
+                  ],
+                  "properties": {
+                    "operation": {
+                      "$ref": "#/$defs/nonEmpty"
+                    },
+                    "class": {
+                      "$ref": "#/$defs/operationClass"
+                    }
+                  }
+                }
+              },
+              "required_proofs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "consumed_package",
+                    "read_provider",
+                    "written_store_or_effect",
+                    "nobody",
+                    "not_stated",
+                    "sign_in"
+                  ]
+                }
+              },
+              "status": {
+                "$ref": "#/$defs/qualificationStatus"
+              },
+              "reasons": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              },
+              "proofs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "status",
+                    "reasons",
+                    "evidence",
+                    "servers",
+                    "started_by_the_probe"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "consumed_package",
+                        "read_provider",
+                        "written_store_or_effect",
+                        "nobody",
+                        "not_stated",
+                        "sign_in"
+                      ]
+                    },
+                    "status": {
+                      "$ref": "#/$defs/qualificationStatus"
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/nonEmpty"
+                      }
+                    },
+                    "evidence": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "role",
+                            "digest"
+                          ],
+                          "properties": {
+                            "role": {
+                              "enum": [
+                                "port_calls",
+                                "sign_in"
+                              ]
+                            },
+                            "digest": {
+                              "$ref": "#/$defs/digest"
+                            }
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "servers": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "name",
+                          "version"
+                        ],
+                        "properties": {
+                          "name": {
+                            "$ref": "#/$defs/nonEmpty"
+                          },
+                          "version": {
+                            "$ref": "#/$defs/nonEmpty"
+                          }
+                        }
+                      }
+                    },
+                    "started_by_the_probe": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "strange_sign_ins": {
+          "description": "Sign-ins the package manifest names that are no port of the package.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmpty"
+          }
+        },
+        "synthetic": {
+          "description": "Whether each document says the service is a made-up one; null when none could be read.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "service_run",
+            "sign_in"
+          ],
+          "properties": {
+            "service_run": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sign_in": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "verification_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "isolation",
+        "case_records",
+        "reproduction"
+      ],
+      "properties": {
+        "isolation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requested",
+            "achieved",
+            "level",
+            "network",
+            "limitations"
+          ],
+          "properties": {
+            "requested": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "achieved": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "level": {
+              "enum": [
+                "process",
+                "container"
+              ]
+            },
+            "network": {
+              "enum": [
+                "best_effort_unrestricted",
+                "blocked"
+              ]
+            }
+          }
+        },
+        "case_records": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case_id",
+              "exit_code",
+              "junit_digest",
+              "loaded_packages"
+            ],
+            "properties": {
+              "case_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "exit_code": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "junit_digest": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/digest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "loaded_packages": {
+                "description": "The consumed products this case imported from their bound bytes.",
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/nonEmpty"
+                }
+              }
+            }
+          }
+        },
+        "reproduction": {
+          "$ref": "#/$defs/nonEmpty"
+        }
+      }
+    },
+    "producer_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runner",
+        "version",
+        "code_digest",
+        "receipt_schema_digest",
+        "composed_code_digest",
+        "service_code_digest"
+      ],
+      "properties": {
+        "runner": {
+          "const": "l9-conformance/runner"
+        },
+        "version": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "code_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "receipt_schema_digest": {
+          "description": "sha256 of this schema file's bytes as the producer shipped it.",
+          "$ref": "#/$defs/digest"
+        },
+        "composed_code_digest": {
+          "description": "Digest of l9_conformance/composed and the Foundation release record it recognizes admission by.",
+          "$ref": "#/$defs/digest"
+        },
+        "service_code_digest": {
+          "description": "Digest of l9_conformance/service_receipt, service and sign_in.",
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "evidence_grade": {
+      "enum": [
+        "canonical",
+        "candidate_authority_rehearsal",
+        "synthetic_test"
+      ]
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grants_semantic_authority",
+        "grants_execution_authority",
+        "is_admission"
+      ],
+      "properties": {
+        "grants_semantic_authority": {
+          "const": false
+        },
+        "grants_execution_authority": {
+          "const": false
+        },
+        "is_admission": {
+          "const": false
+        }
+      }
+    },
+    "emitted_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "$defs": {
+    "nonEmpty": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail",
+        "error",
+        "unresolved"
+      ]
+    },
+    "refDigest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "fileDigests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "#/$defs/nonEmpty"
+          },
+          "sha256": {
+            "$ref": "#/$defs/digest"
+          }
+        }
+      }
+    },
+    "irRef": {
+      "description": "An IR bound by raw file-byte digest and, when its format defines one, by its semantic digest (canonical JSON of the parsed document; ruling D8).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "digest"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "semantic_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "qualificationStatus": {
+      "enum": [
+        "qualified",
+        "failed",
+        "error",
+        "unqualified"
+      ]
+    },
+    "qualification": {
+      "description": "Independent qualification evidence for an obligation fixture replay can never prove (l9_conformance.qualifiers). Separate from the obligation verdict, which it never rewrites; status is derived from the evidence alone and re-checked on verification. Not admission; grants no authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "law_ref",
+        "verification_class",
+        "qualifier",
+        "status",
+        "detail",
+        "evidence",
+        "evidence_digest"
+      ],
+      "properties": {
+        "obligation_id": {
+          "$ref": "#/$defs/nonEmpty"
+        },
+        "law_ref": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "verification_class": {
+          "enum": [
+            "static_inspection",
+            "external_runtime_evidence"
+          ]
+        },
+        "qualifier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "code_digest",
+            "criteria_ref",
+            "criteria_digest"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/nonEmpty"
+            },
+            "code_digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "criteria_ref": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "criteria_digest": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "status": {
+          "$ref": "#/$defs/qualificationStatus"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "object"
+        },
+        "evidence_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verification_class": {
+                "const": "static_inspection"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/staticInspectionEvidence"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verification_class": {
+                "const": "external_runtime_evidence"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/serviceRunQualification"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "staticInspectionEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_digest",
+        "scope",
+        "inspected_files",
+        "rules",
+        "findings",
+        "errors"
+      ],
+      "properties": {
+        "statement_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "include",
+                "exclude"
+              ],
+              "properties": {
+                "include": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                },
+                "exclude": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/nonEmpty"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "inspected_files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "sha256"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "sha256": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "kind": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "path",
+              "line",
+              "match"
+            ],
+            "properties": {
+              "rule_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "path": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "line": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "match": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "behind": {
+      "enum": [
+        "consumed_package",
+        "read_provider",
+        "written_store_or_effect",
+        "nobody",
+        "not_stated"
+      ]
+    },
+    "operationClass": {
+      "enum": [
+        "read",
+        "commit",
+        "external"
+      ]
+    },
+    "serviceRunQualification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_digest",
+        "input",
+        "producer",
+        "toolchain",
+        "synthetic",
+        "rules_digest",
+        "rules",
+        "findings",
+        "undecided",
+        "errors"
+      ],
+      "properties": {
+        "statement_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "input": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema_ref",
+                "schema_digest",
+                "bound_digest",
+                "digest"
+              ],
+              "properties": {
+                "schema_ref": {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                "schema_digest": {
+                  "$ref": "#/$defs/digest"
+                },
+                "bound_digest": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/digest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "digest": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/digest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "producer": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "code_digest"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                "code_digest": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "toolchain": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "synthetic": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rules_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "kind": {
+                "$ref": "#/$defs/nonEmpty"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "detail"
+            ],
+            "properties": {
+              "rule_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "undecided": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule_id",
+              "detail"
+            ],
+            "properties": {
+              "rule_id": {
+                "$ref": "#/$defs/nonEmpty"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "errors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

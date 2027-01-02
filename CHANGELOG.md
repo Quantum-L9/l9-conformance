@@ -11,6 +11,9 @@
   of a service run. Each of its five obligations can be `qualified`, `failed`, `unqualified` or an `error`.
   The profile is not admitted, no receipt takes that evidence yet, and the birth gate of a service stays
   closed.
+- Draft, not in effect (ADR-008): `l9-conformance/conformance-receipt@6` for a service, with its evidence
+  embedded, a status for every port and proof, and a birth gate that is derived from it. A service gets it
+  only when its caller asks for it in Python, and keeps `@4` otherwise. No service passes its gate today.
 - Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
 - `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the
   interpreter that runs the cases. A subject with its own packages, such as State, can be judged in an

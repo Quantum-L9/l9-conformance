@@ -63,6 +63,13 @@ SCHEMA_V4_PATH: Final = resource_path(RECEIPT_SCHEMA_V4_RESOURCE)
 SCHEMA_ID_V5: Final = "l9-conformance/conformance-receipt@5"
 RECEIPT_SCHEMA_V5_RESOURCE: Final = "schemas/conformance-receipt-5.schema.json"
 SCHEMA_V5_PATH: Final = resource_path(RECEIPT_SCHEMA_V5_RESOURCE)
+# Draft successor @6 (ADR-008), NOT IN EFFECT: the receipt of a service whose caller asks for it.
+# @1 to @5 bytes are unchanged. l9_conformance.service_receipt builds and verifies it.
+SCHEMA_ID_V6: Final = qualifiers.SERVICE_RECEIPT
+RECEIPT_SCHEMA_V6_RESOURCE: Final = "schemas/conformance-receipt-6.schema.json"
+SCHEMA_V6_PATH: Final = resource_path(RECEIPT_SCHEMA_V6_RESOURCE)
+# The receipts of a compiled subject and what it consumes.
+COMPOSED: Final = frozenset({SCHEMA_ID_V4, SCHEMA_ID_V6})
 
 Verdict = Literal["pass", "fail", "error", "unresolved"]
 VERDICTS: Final[tuple[Verdict, ...]] = ("pass", "fail", "error", "unresolved")
@@ -100,9 +107,16 @@ def load_schema_v5() -> dict[str, Any]:
     return cast(dict[str, Any], json.loads(SCHEMA_V5_PATH.read_text(encoding="utf-8")))
 
 
+@cache
+def load_schema_v6() -> dict[str, Any]:
+    return cast(dict[str, Any], json.loads(SCHEMA_V6_PATH.read_text(encoding="utf-8")))
+
+
 def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
     if schema_id == SCHEMA_ID_V5:
         schema = load_schema_v5()
+    elif schema_id == SCHEMA_ID_V6:
+        schema = load_schema_v6()
     elif schema_id in (SCHEMA_ID_V3, SCHEMA_ID_V4):
         schema = load_schema_v3() if schema_id == SCHEMA_ID_V3 else load_schema_v4()
     else:
@@ -111,7 +125,7 @@ def _validator(schema_id: object = SCHEMA_ID) -> Draft202012Validator:
 
 
 def schema_errors(receipt: Mapping[str, Any]) -> list[str]:
-    """Validate against the schema the receipt names (@2 to @5), else @1."""
+    """Validate against the schema the receipt names (@2 to @6), else @1."""
     validator = _validator(receipt.get("schema"))
     raw_errors: list[ValidationError] = list(
         validator.iter_errors(cast(Any, receipt))  # pyright: ignore[reportUnknownMemberType]
@@ -330,6 +344,19 @@ def composition_outcome(
 
 def composed_birth_gate(body: Mapping[str, Any]) -> dict[str, Any]:
     """The @4 birth gate, derived from the receipt body alone."""
+    gate = composed_gate(body)
+    reasons = cast(list[str], gate["reasons"])
+    if _block(body, "exact_subject_ref", "subject", "kind") == "service":
+        for port in cast(list[Mapping[str, Any]], _block(body, *_PORTS)):
+            reasons.append(f"port {port['port_ref']}: no runtime evidence")
+    return {**gate, "birth_passable": not reasons, "rule": BIRTH_GATE_RULE_COMPOSED}
+
+
+_PORTS: Final = ("observation_or_outcome", "runtime", "ports")
+
+
+def composed_gate(body: Mapping[str, Any]) -> dict[str, Any]:
+    """What @4 and @6 ask alike: everything but the ports, with the reasons so far."""
     outcome = cast(Mapping[str, Any], body["observation_or_outcome"])
     coordinates = cast(Mapping[str, Any], body["governing_coordinates"])
     coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
@@ -361,10 +388,7 @@ def composed_birth_gate(body: Mapping[str, Any]) -> dict[str, Any]:
             reasons.append(f"consumed package {ref}: no receipt of its own is bound")
         elif not receipt["birth_passable"]:
             reasons.append(f"consumed package {ref}: its own receipt is not birth-passable")
-    if _block(body, "exact_subject_ref", "subject", "kind") == "service":
-        for port in cast(list[Mapping[str, Any]], _block(outcome, "runtime", "ports")):
-            reasons.append(f"port {port['port_ref']}: no runtime evidence")
-    return {**gate, "birth_passable": not reasons, "rule": BIRTH_GATE_RULE_COMPOSED}
+    return gate
 
 
 def consumed_receipt_summary(receipt: Mapping[str, Any]) -> dict[str, Any]:
@@ -403,7 +427,7 @@ def _verify_authority(receipt: Mapping[str, Any]) -> None:
         raise ReceiptInvalid(f"canonical_authority: {exc}") from exc
     if canonical["admitted"] != (release is not None):
         raise ReceiptInvalid("canonical_authority.admitted is not derived from authority_status")
-    if receipt["schema"] == SCHEMA_ID_V4 and canonical["release"] != (
+    if receipt["schema"] in COMPOSED and canonical["release"] != (
         release.basis() if release else None
     ):
         raise ReceiptInvalid("canonical_authority.release is not the recorded release")
@@ -456,7 +480,7 @@ def _verify_profile(
             raise ReceiptInvalid(
                 f"profile {ref} verifies {law_ref} by {vclass}; no obligation does"
             )
-    if receipt["schema"] != SCHEMA_ID_V4:
+    if receipt["schema"] not in COMPOSED:
         return
     if entry["conformance_class"] != held.conformance_class:
         raise ReceiptInvalid(f"profile_coverage {ref}: conformance_class is not the profile's")
@@ -492,6 +516,8 @@ def _verify_composed(receipt: Mapping[str, Any]) -> None:
     consumed = cast(list[Mapping[str, Any]], _block(outcome, "composition", "consumed_packages"))
     receipts = {str(c["product_ref"]): c["receipt"] for c in consumed if c["receipt"] is not None}
     derived = composition_outcome(receipt, receipts)
+    if receipt["schema"] == SCHEMA_ID_V6:
+        del derived["runtime"]  # @6 settles its ports itself
     if any(outcome[key] != derived[key] for key in derived):
         raise ReceiptInvalid("composition or runtime is not derived from the case records")
     for entry in consumed:
@@ -579,8 +605,8 @@ def _verify_verdicts(
 
 
 def _profile_coverage(receipt: Mapping[str, Any]) -> list[Mapping[str, Any]] | None:
-    """A @3 or @4 receipt's profile coverage, checked against its own profile list; else None."""
-    if receipt["schema"] not in (SCHEMA_ID_V3, SCHEMA_ID_V4):
+    """The profile coverage of @3, @4 or @6, checked against the receipt's profiles; else None."""
+    if receipt["schema"] not in {SCHEMA_ID_V3, *COMPOSED}:
         return None
     coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
     coverage = cast(list[Mapping[str, Any]], coordinates["profile_coverage"])
@@ -606,6 +632,14 @@ def _profile_coverage(receipt: Mapping[str, Any]) -> list[Mapping[str, Any]] | N
     return coverage
 
 
+def _gate_of(receipt: Mapping[str, Any]) -> dict[str, Any]:
+    if receipt["schema"] != SCHEMA_ID_V6:
+        return composed_birth_gate(receipt)
+    from l9_conformance.service_receipt.receipt import birth_gate as service_gate
+
+    return service_gate(receipt)
+
+
 def verify_receipt(receipt: Mapping[str, Any]) -> None:
     """Schema-validate and independently re-derive the receipt's verdicts and digest."""
     errors = schema_errors(receipt)
@@ -624,7 +658,8 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
         verify_body(receipt)
         return
     coverage = _profile_coverage(receipt)
-    composed = receipt["schema"] == SCHEMA_ID_V4
+    composed = receipt["schema"] in COMPOSED
+    service = receipt["schema"] == SCHEMA_ID_V6
     if coverage is not None:
         _verify_authority(receipt)
     if composed:
@@ -632,13 +667,17 @@ def verify_receipt(receipt: Mapping[str, Any]) -> None:
     _verify_verdicts(
         cast(Mapping[str, Any], receipt["observation_or_outcome"]),
         coverage,
-        composed_birth_gate(receipt) if composed else None,
+        _gate_of(receipt) if composed else None,
     )
     if "qualifications" in receipt["observation_or_outcome"]:
         try:
             qualifiers.check_records(receipt)
         except qualifiers.QualificationInvalid as exc:
             raise ReceiptInvalid(f"qualification: {exc}") from exc
+    if service:
+        from l9_conformance.service_receipt.receipt import verify_body
+
+        verify_body(receipt)
     coordinates = cast(Mapping[str, Any], receipt["governing_coordinates"])
     for block in ("rendered_suite", "harness", "suite_executor"):
         if block in coordinates:
@@ -677,6 +716,9 @@ def verify_receipt_inputs(
         cast(Mapping[str, Any], receipt["observation_or_outcome"]).get("qualifications") or [],
     )
     statements = law_index.statements(fixture_ir_bytes)
+    for law_ref, statement in coordinates.get("law_statements", {}).items():
+        if statements.get(law_ref) != statement:
+            raise ReceiptInvalid(f"{law_ref}: the statement is not the fixture IR's")
     for (oid, law_ref), digest in static_inspection.statement_digests(records).items():
         if digest is not None and (
             law_ref not in statements or sha256_canonical(statements[law_ref]) != digest
