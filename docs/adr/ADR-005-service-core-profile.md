@@ -1,7 +1,8 @@
 # ADR-005: The core profile of a service, and how its six proofs are divided
 
-- **Status:** Proposed (2027-01-01). It becomes Accepted when the owner merges it. The rulings
-  under "Owner-confirmable" take effect with that acceptance.
+- **Status:** Accepted. It was proposed on 2027-01-01, and its rulings were decided by the compiler CTO under delegated
+  authority (2027-01-02). They are listed in "Decided 2027-01-02" below. **Neither profile is admitted by that.** The
+  admission stays the owner's decision.
 - **Decision source:** campaign SCE-FULL-PRODUCT-REALIZATION-01, lane CONF-CORE. What a service has to
   show is worked out in
   [SERVICE-CONFORMANCE-SPEC.md](https://github.com/Quantum-L9/l9-semantic-compiler-engine/blob/0baa4bb904d9aca939c3a7e90d388f0e51631ab3/docs/campaigns/SCE-FULL-PRODUCT-REALIZATION-01/lanes/SERVICE-CONFORMANCE-SPEC.md)
@@ -102,6 +103,8 @@ bind the profile yet.
 
 ## Owner-confirmable
 
+Both hold since 2027-01-02, see "Decided 2027-01-02" below.
+
 - The verification class of C1 and of R1 to R5.
 - The laws left out of the class profile (`kind_requirements_scope`).
 
@@ -143,3 +146,27 @@ Evidence: `tests/test_service_runtime_profile.py`, and `tests/service_law_trace.
 Lane CONF-FIX-SERVICE. No decision changes. Point 5 above named the files that held the rules when it was written. Since then
 `l9_conformance/service/coherence.py` decides with them what a document can show, so the digest in a record covers `rules.py`,
 `coherence.py` and `declared.py`. Decision 5 stays: a record names the code its end follows from.
+
+## Decided 2027-01-02: which rulings hold
+
+Lane PROFILE-RULINGS. Each of these was decided by the compiler CTO under delegated authority (2027-01-02):
+
+| Ruling | In the profile |
+| --- | --- |
+| C1 is decided by reading the source, and R1 to R5 by observing a run | `verification_class_ruling` of both |
+| neither profile carries the other requirements of the kind and the archetype, and each lists them | `kind_requirements_scope` of both |
+| the four kinds of invalid credential the run tries (absent, empty, changed, replaced) are the least that is asked. A stricter version follows as `standalone-service-runtime@2` | `invalid_credential_ruling` of the runtime profile, was `U-SERVICE-RUNTIME-3` |
+| the runtime identity is compared with the module the compiler generated from the declared identity, and not with the topology | `runtime_identity_ruling` of the runtime profile, was `U-SERVICE-RUNTIME-4` |
+
+None of them changes what a rule asks. They write down what the rules ask already, and that nobody has to decide it again before an
+admission. So no service passes or fails that did not before.
+
+Three statements above are answered by this or by later decisions, and stay as they were written:
+
+- the sentence under "the runtime profile" that two meanings are open;
+- its point 6, that no receipt takes the evidence. Receipt `@6` of ADR-008 does, and is not in effect;
+- that the sentence of the core profile about a missing runtime profile keeps its bytes. It is corrected, with two others, because neither
+  profile was admitted yet.
+
+**Still the owner's:** whether both profiles are admitted, whether a synthetic service is enough for that, and whether the pull request for it
+may be opened. Both are candidates and in no release's ledger.

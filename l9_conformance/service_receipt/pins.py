@@ -21,7 +21,10 @@ from l9_conformance.digests import sha256_bytes
 
 # Every index this repository published since receipt @6 asks for it, the newest last. A receipt
 # made with an earlier one stays readable. Its pins are still compared with the newest alone.
-PUBLISHED: Final = ("sha256:e2529bb68323355ec979dc1abc569038aa5deee23b0b742b03357d480d06fad5",)
+PUBLISHED: Final = (
+    "sha256:e2529bb68323355ec979dc1abc569038aa5deee23b0b742b03357d480d06fad5",
+    "sha256:1e75a6247f6aa54a788a20a0dbd5bd8f3bcf94a6980a6aa1e9748675c52960c2",
+)
 
 Doc = Mapping[str, Any]
 
