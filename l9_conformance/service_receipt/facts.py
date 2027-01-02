@@ -21,8 +21,9 @@ from l9_conformance import closure, node_artifact
 from l9_conformance.composed import ports
 from l9_conformance.composed.composition import Composition
 from l9_conformance.digests import canonical_json, file_set_digest
+from l9_conformance.qualifiers.service_run import holds_credential
 from l9_conformance.receipt import ReceiptInvalid
-from l9_conformance.service.declared import LOCK, Declared, Surface, distribution
+from l9_conformance.service.declared import LOCK, Declared, Surface, distribution, is_complete
 from l9_conformance.sign_in import declaration, records
 from l9_conformance.sign_in.declaration import NotDecidable, SignIn
 
@@ -37,9 +38,11 @@ ODD: Final = (LookupError, TypeError, AttributeError, ValueError)
 
 def stated(declared: Declared) -> dict[str, Any]:
     composition = declared.composition
+    surfaces = {s.id: s for s in declared.surfaces}
     return {
         "joined_tree": _joined_tree(composition),
         "locked": [{"name": n, "version": v} for n, v in sorted(declared.locked)],
+        "entrypoint": declared.entrypoint,
         "required_environment": list(declared.required_environment),
         "runtime_identity": declared.runtime_identity,
         "surfaces": [
@@ -51,9 +54,17 @@ def stated(declared: Declared) -> dict[str, Any]:
             for s in declared.surfaces
         ],
         "requests": [
-            {"case": case, "call": call, "surface": surface}
-            for (case, call), (surface, _) in sorted(declared.cases.items())
+            {
+                **{"case": case, "call": call, "surface": surface},
+                "complete": is_complete(request),
+                "holds_credential": surface in surfaces
+                and holds_credential(request, surfaces[surface]),
+            }
+            for (case, call), (surface, request) in sorted(
+                declared.cases.items(), key=lambda entry: entry[0]
+            )
         ],
+        "supplied_by": [{"port_ref": ref, "supplied_by": by} for ref, by in declared.ports],
         "ports": [_port(p, _contracts(declared, p.port_ref)) for p in composition.ports],
         "stores": _stores(declared),
         "sign_in_ports": _sign_in_ports(declared),
@@ -174,6 +185,24 @@ def check(body: Doc) -> None:
     require(tree["lock_digest"] == files.get(LOCK), "the lock is not the one of the joined tree")
     refs = [p["port_ref"] for p in facts["ports"]]
     require(refs == list(package["ports"]), "the ports are not those of the package")
+    supplied = [p["port_ref"] for p in facts["supplied_by"]]
+    require(
+        len(set(supplied)) == len(supplied) and set(supplied) <= set(refs),
+        "a supplier is stated for no port of the package, or twice",
+    )
+    surfaces = {s["id"]: s for s in facts["surfaces"]}
+    require(len(surfaces) == len(facts["surfaces"]), "a surface is stated twice")
+    calls = [(r["case"], r["call"]) for r in facts["requests"]]
+    require(len(set(calls)) == len(calls), "a request is stated twice")
+    for request in facts["requests"]:
+        asked = surfaces.get(request["surface"])
+        require(
+            not request["holds_credential"]
+            or (
+                asked is not None and not asked["credential_unknown"] and bool(asked["credential"])
+            ),
+            f"{request['case']}: it holds a credential nothing names",
+        )
     modules = {m["path"]: m["sha256"] for m in package["modules"]}
     consumed = {(p["product_ref"], p["manifest_digest"]) for p in exact["consumed_packages"]}
     for port in facts["ports"]:
@@ -232,9 +261,26 @@ def rebuilt(body: Doc) -> Generator[Rebuilt]:
         )
 
 
+def _request(stated_: Doc, surfaces: Mapping[str, Surface]) -> Any:
+    """A request of the same shape as the bound one, for what a rule asks of it: whether it is
+    complete, and whether it holds a credential. What it says is not stated and not made up."""
+    if not stated_["complete"]:
+        return {"$not": "stated"}
+    made: Any = "<held>"
+    if not stated_["holds_credential"] or not surfaces[stated_["surface"]].credential:
+        return {}
+    for key in reversed(surfaces[stated_["surface"]].credential[0]):
+        made = {key: made}
+    return made
+
+
 def _declared(body: Doc, facts: Doc, work: Path) -> Declared:
     exact = cast(Doc, body["exact_subject_ref"])
     subject, tree = exact["subject"], facts["joined_tree"]
+    surfaces = {
+        s["id"]: Surface(s["id"], tuple(tuple(p) for p in s["credential"]), s["credential_unknown"])
+        for s in facts["surfaces"]
+    }
     return Declared(
         composition=Composition(
             package=_package(exact["package"], tree["import_root"]),
@@ -253,16 +299,15 @@ def _declared(body: Doc, facts: Doc, work: Path) -> Declared:
         lock_digest=tree["lock_digest"],
         locked=frozenset(distribution(d["name"], d["version"]) for d in facts["locked"]),
         registries=(),
-        entrypoint=None,
+        entrypoint=facts["entrypoint"],
         required_environment=tuple(facts["required_environment"]),
         requires_python=None,
         runtime_identity=facts["runtime_identity"],
-        surfaces=tuple(
-            Surface(s["id"], tuple(tuple(p) for p in s["credential"]), s["credential_unknown"])
-            for s in facts["surfaces"]
-        ),
-        ports=(),
-        cases={(r["case"], r["call"]): (r["surface"], None) for r in facts["requests"]},
+        surfaces=tuple(surfaces.values()),
+        ports=tuple((p["port_ref"], p["supplied_by"]) for p in facts["supplied_by"]),
+        cases={
+            (r["case"], r["call"]): (r["surface"], _request(r, surfaces)) for r in facts["requests"]
+        },
     )
 
 

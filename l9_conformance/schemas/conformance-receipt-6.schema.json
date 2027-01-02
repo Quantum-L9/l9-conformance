@@ -542,10 +542,12 @@
           "required": [
             "joined_tree",
             "locked",
+            "entrypoint",
             "required_environment",
             "runtime_identity",
             "surfaces",
             "requests",
+            "supplied_by",
             "ports",
             "stores",
             "sign_in_ports"
@@ -619,6 +621,16 @@
                 }
               }
             },
+            "entrypoint": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/nonEmpty"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "required_environment": {
               "type": "array",
               "items": {
@@ -674,12 +686,15 @@
             "requests": {
               "type": "array",
               "items": {
+                "description": "A call of the bound suite by name, and the two things about its request a rule asks.",
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
                   "case",
                   "call",
-                  "surface"
+                  "surface",
+                  "complete",
+                  "holds_credential"
                 ],
                 "properties": {
                   "case": {
@@ -689,6 +704,32 @@
                     "$ref": "#/$defs/nonEmpty"
                   },
                   "surface": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "holds_credential": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "supplied_by": {
+              "type": "array",
+              "items": {
+                "description": "What the manifest says supplies the port.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "port_ref",
+                  "supplied_by"
+                ],
+                "properties": {
+                  "port_ref": {
+                    "$ref": "#/$defs/nonEmpty"
+                  },
+                  "supplied_by": {
                     "$ref": "#/$defs/nonEmpty"
                   }
                 }

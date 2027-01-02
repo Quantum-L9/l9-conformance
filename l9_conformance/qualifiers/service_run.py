@@ -192,7 +192,7 @@ def _request(document: Doc, surface: Surface, declared: Declared) -> Any:
     return None
 
 
-def _credential(request: Any, surface: Surface) -> bool:
+def holds_credential(request: Any, surface: Surface) -> bool:
     if surface.credential_unknown:
         return False
     for key in surface.credential[0]:
@@ -210,7 +210,7 @@ def _asked(document: Doc, declared: Declared) -> set[tuple[str | None, str, str]
         if request is None or not is_complete(request):
             continue
         asks.add((surface.id, "POST", "valid_credential"))
-        if _credential(request, surface):
+        if holds_credential(request, surface):
             asks |= {(surface.id, "POST", what) for what in STRANGERS}
     return asks
 

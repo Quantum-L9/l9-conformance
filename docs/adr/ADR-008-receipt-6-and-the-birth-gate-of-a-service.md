@@ -32,7 +32,7 @@ Another kind is refused. Dependencies keep `@4` and websites keep `@5`.
 
 | Block | What |
 | --- | --- |
-| `governing_coordinates.service` | what the closure declares: the joined tree with its digest and its lock, the locked distributions, the names of the variables, the runtime identity, the surfaces, the ports, the stores and what the manifest says about the sign-in. No request and no value |
+| `governing_coordinates.service` | what the closure declares: the joined tree with its digest and its lock, the locked distributions, the names of the variables, the entrypoint, the runtime identity, the surfaces, the ports and their suppliers, the stores and what the manifest says about the sign-in. Of a request it says whether it is complete and whether it holds a credential. No request and no value |
 | `governing_coordinates.evidence` | the evidence by role: `service_run` and `sign_in` as the exact text of the bound file, `port_calls` as the record of every case |
 | `governing_coordinates.law_statements` | the statement of each law that external evidence is judged for |
 | `observation_or_outcome.ports` | for each port what stands behind it, its adapter with digest and origin, its operations with their class, the proofs it needs, and for each proof the status, the reasons, the evidence and what the probe started |
@@ -58,9 +58,11 @@ closure, or when the stated facts do not fit together.
 | | Status |
 | --- | --- |
 | a part of the run is missing | `unqualified` |
-| one fact is recorded twice, or two parts contradict each other | `error` |
+| one fact is recorded twice, a name stands twice in one object, or two parts contradict each other | `error` |
 | a sign-in document about another operation, store, file or contract than the bound one | `error` |
 | a call that reached a package the case never imported | `error` |
+
+The lane documents CONF-RUNTIME-PROFILE and CONF-RECEIPT-6 list which facts can contradict each other, and what is checked for each.
 
 ### 5. A port needs every proof
 

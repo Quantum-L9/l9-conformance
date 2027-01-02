@@ -21,6 +21,44 @@ This is the second half of step 7 of `lanes/SERVICE-CONFORMANCE-SPEC.md` in `Qua
 
 A service gets `@6` only when its caller asks for it. The tests that stand say that a service gets `@4`, and they pass unedited.
 
+## Which facts can contradict each other
+
+Three questions are asked of every document the receipt embeds: does a name stand twice in one object, does a part deny an outcome, and was
+it asked what the answer is taken for? For the service run the answers are in [CONF-RUNTIME-PROFILE](CONF-RUNTIME-PROFILE.md), and `@6`
+states the facts of the closure they need. A missing part is `unqualified`. Each line here is an `error`.
+
+The sign-in evidence:
+
+| Facts | What is checked |
+| --- | --- |
+| two members of one name in one object | refused while reading |
+| two entries about one port, start, server or distribution | each is recorded once |
+| the stop of the whole run or of one port, and its starts | who stopped asked nothing |
+| the outcome of a start, its answers and its exception | answers exactly when it answered, and then no exception |
+| all tokens told apart, and what the issuer counted | the metadata and the keys were read in the start with the issuer running. Otherwise nobody could tell |
+| `as_bound`, the distributions, and the closure | as bound: every bound distribution, and none that is neither bound nor locked |
+| the installation, and the lock and entrypoint of the closure | without one of them nothing is installed |
+| a port that was asked, and its store | one store, of the provider the probe has a server for |
+| the operation, the store document, the files, the contracts and the closure | the bound ones |
+| the questions and the declaration | exactly the questions the declaration gives (`sign_in.result.derive`) |
+
+The record of port calls:
+
+| Facts | What is checked |
+| --- | --- |
+| `watched`, `python`, `disturbed` and the operations | watched: no Python that cannot be watched. Not watched: nothing seen |
+| two entries about one operation, or one outcome of it | each is counted once |
+| the calls that started and those that ended | no more ended than started (`ports.read_calls`) |
+| a call that reached a package, and the imports of the case | the case imported it |
+
+Not checked, because nothing becomes `qualified` by it or no document can show it:
+
+- the step of a stop against its reason: whoever stopped qualifies nothing;
+- the installation of the service run against that of the sign-in: two runs, which may be on two machines;
+- what a credential was made of: the evidence names a question and holds no credential. That the name fits is the probe's own;
+- a name twice in the file the guard of a case writes: `ports.read_calls` reads it before the receipt is made, and the receipt holds what was
+  read (see below).
+
 ## Found in merged code, and not repaired here
 
 `sign_in.run_probe.judge` takes for granted that a document is one the probe wrote. The evidence schema allows more. Each of these was
@@ -29,13 +67,18 @@ A service gets `@6` only when its caller asks for it. The tests that stand say t
 - no installation, or no servers;
 - a port or a start recorded twice, where the first time everybody was let in;
 - another operation, another store document or other adapter files than those of the closure;
-- a port that could not be asked, with its starts.
+- a port that could not be asked, with its starts;
+- a run that stopped, with the starts of every port;
+- every token told apart while the issuer counts no answer for its keys;
+- a start that answered, with the exception that ended it.
 
 Without the port it raises a `KeyError`, and with a start that answered without answers a `TypeError`. The probe writes none of these. Receipt
 `@6` refuses or leaves open all of them. Those of `service/rules.py` are in the document of CONF-RUNTIME-PROFILE.
 
-The record of port calls is checked where it is read (`ports.read_calls`). One thing was open: a call that reached a package the case did not
-import. It is an error in `@6`.
+The record of port calls is checked where it is read (`ports.read_calls`). Three things are open there. A call may reach a package the case
+did not import, and a record may name a Python that cannot be watched and say that it was: both are errors in `@6`. And `json.loads` keeps the
+last of two members of one name: `{"disturbed": "moved", …, "disturbed": null}` reads as undisturbed. `composition.py` reads the receipt of a
+consumed package in the same way. Neither can be seen from a receipt `@6`, so the repair belongs there.
 
 ## Acceptance
 
@@ -50,7 +93,7 @@ import. It is an error in `@6`.
 | **AC-6** | `test_no_real_service_passes_until_a_release_admits_both_profiles` |
 | **AC-7** | `test_r1_to_r5_are_qualified_from_the_embedded_run_and_no_installation_is_asked` |
 | **AC-8** | ADR-006 is not in the diff. ADR-008 is Proposed and not in effect |
-| **AC-9** | each of 71 checks and parts of a check was taken out or turned once, and a test failed each time. One had survived at first and has its test now; a second repeated a check that stands elsewhere and was removed. The test file takes 20 seconds and stands in `REPO_TEST_FAST_PATHS` |
+| **AC-9** | each of 99 checks and parts of a check was taken out or turned once, and a test failed each time. Three had survived at first and have their tests now; a fourth repeated a check that stands elsewhere and was removed. The test file takes 20 seconds and stands in `REPO_TEST_FAST_PATHS` |
 
 Two tests need more than exists. For AC-5 and AC-6 `_provider_proven` stands in for the proof of a provider that is only read, and the release
 record is replaced by one that holds the profiles. The tests say so. The documents of AC-6 say "not synthetic", which is untrue.

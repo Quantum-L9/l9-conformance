@@ -30,7 +30,7 @@ from test_sign_in_run import postgresql
 
 from l9_conformance import receipt as receipts
 from l9_conformance.composed import authority, ports
-from l9_conformance.digests import sha256_bytes, sha256_canonical, sha256_file
+from l9_conformance.digests import file_set_digest, sha256_bytes, sha256_canonical, sha256_file
 from l9_conformance.qualifiers import static_inspection
 from l9_conformance.qualifiers.runtime_evidence import EvidenceInput
 from l9_conformance.receipt import ReceiptInvalid, verify_receipt
@@ -440,6 +440,13 @@ def _file_twice(body: Doc) -> None:
     files.insert(0, {**files[0], "sha256": "sha256:" + "0" * 64})
 
 
+def _twice_(name: str) -> Change:
+    def change(body: Doc) -> None:
+        facts.block(body)[name].append(facts.block(body)[name][0])
+
+    return change
+
+
 @pytest.mark.parametrize(
     ("change", "problem"),
     [
@@ -458,6 +465,13 @@ def _file_twice(body: Doc) -> None:
             _fact("ports", 0, "package_adapter", "product_ref", to="l9.another"),
             "is no module for a consumed package",
         ),
+        (_twice_("surfaces"), "a surface is stated twice"),
+        (_twice_("requests"), "a request is stated twice"),
+        (_twice_("supplied_by"), "a supplier is stated for no port of the package, or twice"),
+        (_fact("supplied_by", 0, "port_ref", to="urn:another"), "a supplier is stated for no port"),
+        (_fact("surfaces", to=[]), "it holds a credential nothing names"),
+        (_fact("surfaces", 0, "credential", to=[]), "it holds a credential nothing names"),
+        (_fact("surfaces", 0, "credential_unknown", to="x"), "it holds a credential nothing names"),
     ],
 )
 def test_facts_that_do_not_fit_together_are_refused(
@@ -520,6 +534,10 @@ RUN_CONTRADICTS = {
     "a start twice": profile._started_twice,  # pyright: ignore[reportPrivateUsage]
     "a package twice": profile._package_twice,  # pyright: ignore[reportPrivateUsage]
     "no request named": profile._no_request,  # pyright: ignore[reportPrivateUsage]
+    **{
+        name: profile._with(change, profile._complete)  # pyright: ignore[reportPrivateUsage]
+        for name, (change, _) in profile.DENIED.items()
+    },
 }
 
 
@@ -539,14 +557,78 @@ def test_a_contradictory_service_run_qualifies_nothing(world: World, name: str) 
 
 def test_a_closure_without_a_surface_qualifies_nothing(world: World) -> None:
     def change(body: Doc) -> None:
-        body["governing_coordinates"]["service"]["surfaces"] = []
+        stated = body["governing_coordinates"]["service"]
+        stated["surfaces"] = []
+        for request in stated["requests"]:
+            request["holds_credential"] = False
         _document(RUN, profile._without_its_surface)(body)  # pyright: ignore[reportPrivateUsage]
 
     assert _five(_again(world.receipt, change)) == _all("unqualified")
 
 
+@pytest.mark.parametrize("role", [RUN, SIGNED])
+@pytest.mark.parametrize("said", ['"synthetic": false, ', '"subject": null, '])
+def test_a_name_that_stands_twice_in_a_document_is_an_error(
+    world: World, role: str, said: str
+) -> None:
+    def change(body: Doc) -> None:
+        held = body["governing_coordinates"]["evidence"][role]
+        held["text"] = "{" + said + held["text"].removeprefix("{")
+        held["digest"] = sha256_bytes(held["text"].encode())
+
+    receipt = _again(world.receipt, change)
+    assert receipt["observation_or_outcome"]["synthetic"][role] is None
+    if role == RUN:
+        assert _five(receipt) == _all("error")
+    else:
+        assert _proof(receipt)["status"] == "error"
+        assert "a member twice" in _proof(receipt)["reasons"][0]
+
+
+def _stated(**changes: Any) -> Change:
+    return lambda body: body["governing_coordinates"]["service"].update(changes)
+
+
+def _requests(**changes: Any) -> Change:
+    def change(body: Doc) -> None:
+        for request in facts.block(body)["requests"]:
+            request.update(changes)
+
+    return change
+
+
+NOT_ALLOWED: dict[str, Change] = {
+    "entrypoint": _stated(entrypoint=None),
+    "suppliers": _stated(supplied_by=[]),
+    "complete": _requests(complete=False),
+    "credential": _requests(holds_credential=False),
+}
+
+
+@pytest.mark.parametrize("name", list(NOT_ALLOWED))
+def test_a_run_the_stated_facts_do_not_allow_is_an_error(world: World, name: str) -> None:
+    receipt = _again(world.receipt, NOT_ALLOWED[name])
+    assert _five(receipt) == _all("error")
+
+
 def _asked(change: Change) -> Change:
     return lambda document: change(document["ports"][0])
+
+
+def _started(at: int, **changes: Any) -> Change:
+    return _asked(lambda port: port["starts"][at].update(changes))
+
+
+def _whole_run_stopped(document: Doc) -> None:
+    reason = "PostgreSQL is not installed here"
+    document["stopped"] = {"step": "tools", "reason": reason, "about": None}
+
+
+def _distributions(change: Callable[[list[Doc]], None]) -> Change:
+    return lambda document: change(document["installation"]["distributions"])
+
+
+STRAY = {"name": "stray", "version": "1"}
 
 
 def _let_in(start: Doc) -> Doc:
@@ -609,6 +691,41 @@ SIGN_IN_ODD: dict[str, tuple[Change, str, str]] = {
         "error",
         "answers without having answered",
     ),
+    "stopped and everything asked": (
+        _whole_run_stopped,
+        "error",
+        "the run stopped, and a port was asked",
+    ),
+    "answered and raised": (
+        _started(0, exception="ValueError"),
+        "error",
+        "answered everything, and an exception ended it",
+    ),
+    "nobody read the keys": (
+        _started(0, issuer_answered={"metadata": 1, "keys": 0}),
+        "error",
+        "nobody had read the issuer's keys",
+    ),
+    "nobody read where the keys are": (
+        _started(0, issuer_answered={"metadata": 0, "keys": 1}),
+        "error",
+        "nobody had read the issuer's keys",
+    ),
+    "a stray distribution as bound": (
+        _distributions(lambda d: d.append(STRAY)),
+        "error",
+        "installed as bound, and lists other distributions",
+    ),
+    "a bound distribution less": (
+        _distributions(lambda d: d.clear()),
+        "error",
+        "installed as bound, and lists other distributions",
+    ),
+    "a distribution twice": (
+        _distributions(lambda d: d.append({**d[0], "name": d[0]["name"].upper()})),
+        "error",
+        "a distribution is recorded twice",
+    ),
     "stopped and asked": (_asked(_stopped_and_asked), "error", "could not be asked, and was asked"),
     "another port": (
         _asked(lambda p: p.update(port_ref="urn:another")),
@@ -648,6 +765,57 @@ def test_a_sign_in_document_no_run_wrote_qualifies_nothing(world: World, name: s
     assert reason in "\n".join(r for r in _gate(receipt)["reasons"] if r.startswith("port "))
 
 
+def _another_installation(document: Doc) -> None:
+    document["installation"]["as_bound"] = False
+    document["installation"]["distributions"].append(STRAY)
+
+
+def test_an_installation_that_says_it_is_not_as_bound_contradicts_nothing(world: World) -> None:
+    proof = _proof(_again(world.receipt, _document(SIGNED, _another_installation)))
+    assert proof["status"] == "unqualified"
+
+
+@pytest.mark.parametrize(
+    ("change", "reason"),
+    [
+        (_stated(entrypoint=None), "holds no lock or no entrypoint"),
+        (
+            _fact("stores", 0, "provider_binding_ref", to="another"),
+            "the probe has no server for its store",
+        ),
+    ],
+)
+def test_a_sign_in_the_stated_facts_do_not_allow_is_an_error(
+    world: World, change: Change, reason: str
+) -> None:
+    receipt = _again(world.receipt, change)
+    assert _proof(receipt)["status"] == "error"
+    assert reason in "\n".join(_proof(receipt)["reasons"])
+
+
+def test_a_port_the_probe_had_no_server_for_and_did_not_ask_stays_open(world: World) -> None:
+    def change(body: Doc) -> None:
+        _fact("stores", 0, "provider_binding_ref", to="another")(body)
+        why = {"step": "records", "reason": "the probe starts no server of its provider"}
+        stopped = {**why, "about": "another"}
+        _document(SIGNED, _asked(lambda port: port.update(stopped=stopped, starts=[])))(body)
+
+    assert _proof(_again(world.receipt, change))["status"] == "unqualified"
+
+
+def test_nothing_was_installed_from_a_closure_without_a_lock(world: World) -> None:
+    def change(body: Doc) -> None:
+        tree = body["governing_coordinates"]["service"]["joined_tree"]
+        tree["files"] = [f for f in tree["files"] if f["path"] != "uv.lock"]
+        tree.update(lock_digest=None, digest=file_set_digest(tree["files"]))
+        for role in (RUN, SIGNED):
+            _document(role, lambda d: d["subject"].update(lock_digest=None))(body)
+
+    receipt = _again(world.receipt, change)
+    assert _five(receipt) == _all("error")
+    assert "holds no lock or no entrypoint" in _proof(receipt)["reasons"][0]
+
+
 def _stranger(document: Doc) -> None:
     answers = document["ports"][0]["starts"][0]["answers"]
     answers["another audience"] = "true"
@@ -674,6 +842,15 @@ def _operation(**changes: Any) -> Change:
     return _calls(lambda case: case["record"]["operations"][0].update(changes))
 
 
+def _returned_twice(body: Doc) -> None:
+    def change(case: Doc) -> None:
+        (operation,) = case["record"]["operations"]
+        operation["returned"] *= 2
+        operation["started"] *= 2
+
+    _calls(change)(body)
+
+
 def _imported_nothing(body: Doc) -> None:
     body["verification_basis"]["case_records"][0]["loaded_packages"] = [base.SERVICE]
 
@@ -684,10 +861,31 @@ def _imported_nothing(body: Doc) -> None:
         (_calls(lambda c: c.update(record=None)), "error", "no record of port calls"),
         (_calls(lambda c: c["record"].update(disturbed="moved")), "error", "moved"),
         (
-            _calls(lambda c: c["record"].update(watched=False, python="3.11")),
+            _calls(lambda c: c["record"].update(watched=False, python="3.11", operations=[])),
             "unqualified",
             "Python 3.11",
         ),
+        (
+            _calls(lambda c: c["record"].update(watched=False, python="3.11")),
+            "error",
+            "was not watched, and what was seen",
+        ),
+        (
+            _calls(
+                lambda c: c["record"].update(
+                    watched=False, python="3.11", operations=[], disturbed="moved"
+                )
+            ),
+            "error",
+            "was not watched, and what was seen",
+        ),
+        (_calls(lambda c: c["record"].update(python="3.11")), "error", "its Python cannot be"),
+        (
+            _calls(lambda c: c["record"].update(watched=False, operations=[])),
+            "error",
+            "its Python cannot be",
+        ),
+        (_returned_twice, "error", "counts the same calls twice"),
         (
             _calls(lambda c: c["record"]["operations"].append(c["record"]["operations"][0])),
             "error",

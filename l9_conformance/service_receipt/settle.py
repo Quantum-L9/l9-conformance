@@ -14,9 +14,10 @@ from typing import Any, Final, cast
 from l9_conformance.composed import ports
 from l9_conformance.qualifiers import Status, aggregate
 from l9_conformance.qualifiers.runtime_evidence import LoadedEvidence
+from l9_conformance.service.declared import canonical_name, distribution
 from l9_conformance.service_receipt import evidence
 from l9_conformance.service_receipt.facts import Rebuilt, block
-from l9_conformance.sign_in import run_probe
+from l9_conformance.sign_in import records, run_probe
 from l9_conformance.sign_in.declaration import NotDecidable, SignIn
 from l9_conformance.sign_in.result import Result
 
@@ -160,7 +161,8 @@ def sign_ins(made: Rebuilt, loaded: LoadedEvidence) -> dict[str, Result]:
     else:
         found = _whole(loaded.document, made, named)
     if found is None and loaded.document is not None:
-        return run_probe.judge(loaded.document, made.declared)
+        judged = run_probe.judge(loaded.document, made.declared)
+        return {ref: _with_its_keys(ref, r, loaded.document) for ref, r in judged.items()}
     return {
         # What the declaration leaves open stays open, whatever document is there.
         ref: Result("unqualified", (str(port),))
@@ -168,6 +170,17 @@ def sign_ins(made: Rebuilt, loaded: LoadedEvidence) -> dict[str, Result]:
         else cast(Result, found)
         for ref, port in named.items()
     }
+
+
+def _with_its_keys(ref: str, result: Result, document: Doc) -> Result:
+    """Who told a genuine token from a false one has read the keys, and the issuer counted that."""
+    if result.status != "qualified":
+        return result
+    starts = [s for p in document["ports"] if p["port_ref"] == ref for s in p["starts"]]
+    read = next(s["issuer_answered"] for s in starts if s["start"] == run_probe.RUNS)
+    if read["metadata"] and read["keys"]:
+        return result
+    return Result("error", ("every token was told apart, and nobody had read the issuer's keys",))
 
 
 def _whole(
@@ -186,9 +199,26 @@ def _twice(names: Sequence[Any]) -> bool:
     return len(names) > len(set(names))
 
 
+def _installed(installation: Doc, made: Rebuilt) -> list[str]:
+    """What the run says it installed, against what the closure holds."""
+    declared, listed = made.declared, installation["distributions"]
+    found: list[str] = []
+    if declared.lock_digest is None or declared.entrypoint is None:
+        found.append("it was installed, and the closure holds no lock or no entrypoint")
+    if _twice([canonical_name(d["name"]) for d in listed]):
+        found.append("a distribution is recorded twice")
+    present = {distribution(d["name"], d["version"]) for d in listed}
+    own = declared.own_distributions()
+    if installation["as_bound"] and (present - own - declared.locked or own - present):
+        found.append("it says that it is installed as bound, and lists other distributions")
+    return found
+
+
 def _contradictions(document: Doc, made: Rebuilt, readable: Sequence[SignIn]) -> list[str]:
     """Two statements about one fact, or a statement about another port than the bound one."""
-    found: list[str] = []
+    found = _installed(document["installation"], made) if document["installation"] else []
+    if document["stopped"] and any(p["starts"] for p in document["ports"]):
+        found.append("the run stopped, and a port was asked")
     if _twice([p["port_ref"] for p in document["ports"]]):
         found.append("a port is recorded twice")
     if _twice([s["name"] for s in document["servers"]]):
@@ -204,9 +234,13 @@ def _contradictions(document: Doc, made: Rebuilt, readable: Sequence[SignIn]) ->
             found.append(f"{ref}: a start is recorded twice")
         if any((s["outcome"] == "answered") != (s["answers"] is not None) for s in starts):
             found.append(f"{ref}: a start has answers without having answered, or the reverse")
+        if any(s["outcome"] == "answered" and s["exception"] for s in starts):
+            found.append(f"{ref}: a start answered everything, and an exception ended it")
         if entry["stopped"] and starts:
             found.append(f"{ref}: it could not be asked, and was asked")
         stores = [s for s in made.stores if s.port_ref == ref]
+        if starts and [s.provider for s in stores] != [records.POSTGRESQL]:
+            found.append(f"{ref}: it was asked, and the probe has no server for its store")
         files = [
             {"path": p, "sha256": held[p]} for s in stores for p in sorted(s.files) if p in held
         ]

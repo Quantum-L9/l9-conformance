@@ -121,11 +121,26 @@ def cases(body: Doc, known: Sequence[ports.Port], work: Path) -> list[ports.Case
     ]
 
 
+def _denied(record: Doc) -> str | None:
+    """Two statements of one record of which :func:`ports.read_calls` reads only the first."""
+    if record["watched"] != (record["python"] is None):
+        return "the record says that the case was watched, and that its Python cannot be"
+    if not record["watched"] and (record["operations"] or record["disturbed"] is not None):
+        return "the record says that the case was not watched, and what was seen"
+    for operation in record["operations"]:
+        groups = [(r["outcome"], r["reached"]) for r in operation["returned"]]
+        if len(set(groups)) < len(groups):
+            return "the record counts the same calls twice"
+    return None
+
+
 def _calls(
     case: Doc, ran: Doc, record: Doc | None, known: Sequence[ports.Port], work: Path
 ) -> ports.PortCalls | None:
     if record is None:
         return None
+    if problem := _denied(record):
+        return ports.PortCalls(problem=problem)
     path = work / f"{PORT_CALLS}.json"
     path.write_text(json.dumps(record), encoding="utf-8")
     calls = ports.read_calls(path, known)

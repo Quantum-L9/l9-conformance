@@ -221,7 +221,14 @@ def sign_in_evidence(declared: Declared) -> Doc:
         "producer": {"id": run_probe.PRODUCER_ID, "code_digest": run_probe.code_digest()},
         "toolchain": {"python": "3.12.0"},
         "stopped": None,
-        "installation": {"as_bound": True, "distributions": [], "native_files": 0},
+        "installation": {
+            "as_bound": True,
+            "distributions": [
+                {"name": name, "version": version}
+                for name, version in sorted(declared.own_distributions() | declared.locked)
+            ],
+            "native_files": 0,
+        },
         "servers": [
             {"name": name, "version": "0", "started_by": "the_probe"}
             for name in ("postgresql", "l9-conformance/sign-in-issuer")
