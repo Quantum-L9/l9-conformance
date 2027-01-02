@@ -15,6 +15,10 @@
   installs a compiled service from its `uv.lock`, starts it, asks it over HTTP and stops it, and writes
   `l9-conformance/service-run-evidence@1`. Five rules follow from that, each met, broken or not
   decidable. No receipt reads it yet. The package needs `packaging` now, which pytest already brought.
+- Added: the proof of a generated sign-in, `python -m l9_conformance.sign_in.run_probe <closure> <plan>
+  <evidence>` (ADR-007). It starts the service with a PostgreSQL and an issuer of its own, asks the sign-in
+  port with good and bad tokens, and writes `l9-conformance/sign-in-evidence@1`. It needs the extra
+  `sign-in` and an installed PostgreSQL. No receipt reads it yet.
 
 ## 0.5.1 - 2026-12-30
 
