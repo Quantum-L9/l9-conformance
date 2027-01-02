@@ -23,6 +23,7 @@ import service_run_golden as base
 
 from l9_conformance import receipt as receipts
 from l9_conformance.composed import authority
+from l9_conformance.digests import sha256_file
 from l9_conformance.service_receipt import receipt as service
 
 Doc = dict[str, Any]
@@ -190,6 +191,22 @@ def test_a_run_that_is_no_refusal_is_an_error(
         full.verified(out / "first")
 
 
+def test_the_receipt_is_verified_alone(
+    out: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verifying it with its closure would do this as well, so that is taken away here."""
+
+    def nothing(*_: Any) -> None:
+        return None
+
+    monkeypatch.setattr(service, "verify_with_closure", nothing)
+    changed = json.loads((out / "first/receipt.json").read_text())
+    changed["emitted_at"] = "2000-01-01T00:00:00Z"
+    full.put(tmp_path / "receipt.json", changed)
+    with pytest.raises(receipts.ReceiptInvalid, match="receipt_digest mismatch"):
+        full.verified(tmp_path)
+
+
 def test_the_receipt_is_verified_alone_and_with_its_closure(out: Path, tmp_path: Path) -> None:
     at = tmp_path / "first"
     shutil.copytree(out / "first", at)
@@ -240,6 +257,28 @@ def test_an_attempt_that_is_let_through_ends_the_run(
         full.without_the_mark(out / "first", out / "work/first/judge")
 
 
+def test_a_gate_that_opens_without_the_mark_ends_the_run(
+    out: Path, receipt: Doc, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _opened(receipt)
+    verify = receipts.verify_receipt
+
+    def opens(_: Path, __: Path, evidence: Path, digest: str) -> Doc:
+        if sha256_file(evidence) != digest:
+            raise full.Refused("not the bound one")
+        return receipt
+
+    def believes_it(other: Doc) -> None:
+        if other is not receipt:
+            verify(other)
+
+    monkeypatch.setattr(full, "sealed", opens)
+    monkeypatch.setattr(full, "probed", _refuses)
+    monkeypatch.setattr(receipts, "verify_receipt", believes_it)
+    with pytest.raises(full.Refused, match="the gate opened for evidence that denies the mark"):
+        full.without_the_mark(out / "first", out / "work/first/judge")
+
+
 def _refuses(*_: Any) -> None:
     raise full.Refused("not asked here")
 
@@ -254,6 +293,44 @@ def test_two_runs_differ_only_where_a_clock_is_written(out: Path) -> None:
     assert "status" not in "".join(
         row[1] for row in _rows("**The repetition**" + text, "The repetition")
     )
+
+
+def test_a_slower_answer_differs_in_what_follows_from_the_evidence(
+    out: Path, tmp_path: Path
+) -> None:
+    made = tmp_path / "out"
+    shutil.copytree(out, made)
+    evidence = made / "second/service-run.json"
+    document = json.loads(evidence.read_text())
+    for path in ("health", "ready"):
+        document["observation"][path]["milliseconds"] += 1
+    start = document["observation"]["start"]
+    start["unready_seen"] = not start["unready_seen"]
+    full.put(evidence, document)
+    index = out / "work/second/judge/catalog/INDEX.yaml"
+    closure = made / "second/closure/closure.json"
+    other = full.sealed(closure, index, evidence, sha256_file(evidence))
+    full.put(made / "second/receipt.json", other)
+    rows = _rows("**The repetition**" + "\n".join(full.repeated(made)), "The repetition")
+    assert "Equal in both: `service-run.json`" not in "\n".join(full.repeated(made))
+    places = {row[1] for row in rows}
+    assert {
+        "observation.health.milliseconds",
+        "observation.ready.milliseconds",
+        "observation.start.unready_seen",
+        "governing_coordinates.evidence.service_run.text",
+        "observation_or_outcome.qualifications[].evidence_digest",
+    } <= places
+
+
+def test_the_second_receipt_is_verified_too(out: Path, tmp_path: Path) -> None:
+    made = tmp_path / "out"
+    shutil.copytree(out, made)
+    changed = json.loads((made / "second/receipt.json").read_text())
+    changed["emitted_at"] = "2000-01-01T00:00:00Z"
+    full.put(made / "second/receipt.json", changed)
+    with pytest.raises(receipts.ReceiptInvalid, match="receipt_digest mismatch"):
+        full.repeated(made)
 
 
 def test_another_closure_in_the_repetition_is_an_error(out: Path, tmp_path: Path) -> None:
@@ -276,7 +353,7 @@ def test_a_difference_nobody_explained_is_an_error(out: Path, receipt: Doc) -> N
 
 
 @pytest.mark.parametrize(
-    "other", [{"a": []}, {"a": [1, 2]}, {"a": [1], "b": None}, {"a": {"0": 1}}, {}]
+    "other", [{"a": []}, {"a": [1, 2]}, {"a": [1], "b": []}, {"a": {"0": 1}}, {}]
 )
 def test_an_empty_or_a_further_part_is_a_difference(other: Doc) -> None:
     with pytest.raises(full.Refused, match="two runs of the same commits differ"):
@@ -291,6 +368,7 @@ def checkout(tmp_path: Path) -> Path:
     at = tmp_path / "checkout"
     (at / "src").mkdir(parents=True)
     (at / "src/module.py").write_text("")
+    (at / "README").write_text("")
     who = ("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false")
     for command in (("init", "-q"), ("add", "."), (*who, "commit", "-q", "-m", "synthetic")):
         subprocess.run(["git", *command], cwd=at, check=True)
@@ -305,6 +383,10 @@ def test_a_checkout_is_named_by_its_commit_only_when_it_is_that_commit(checkout:
     with pytest.raises(full.Refused, match=r"another\.py"):
         full.commit_of(checkout, ("src",))
     (checkout / "src/another.py").unlink()
+    (checkout / "README").write_text("changed")
+    with pytest.raises(full.Refused, match="README"):
+        full.commit_of(checkout, ("src",))
+    (checkout / "README").write_text("")
     (checkout / "src/module.py").write_text("changed")
     with pytest.raises(full.Refused, match=r"module\.py"):
         full.commit_of(checkout, ("src",))

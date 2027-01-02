@@ -413,7 +413,9 @@ CLOCK: Final = "how long an answer took, or whether the start was seen before it
 RESTS: Final = "follows from the evidence document"
 # Where two runs of the same commits may differ, and why. Anything else ends the run.
 DIFFERS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
-    "service-run.json": ((r"observation\.(health\.milliseconds|start\.unready_seen)", CLOCK),),
+    "service-run.json": (
+        (r"observation\.((health|ready)\.milliseconds|start\.unready_seen)", CLOCK),
+    ),
     "receipt.json": (
         (r"emitted_at", "when the receipt was sealed"),
         (
@@ -425,7 +427,6 @@ DIFFERS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
             "covers what pytest wrote",
         ),
         (r"governing_coordinates\.evidence\.service_run\.(digest|text)", RESTS),
-        (r"observation_or_outcome\.ports\[\]\.proofs\[\]\.evidence\.digest", RESTS),
         (r"observation_or_outcome\.qualifications\[\]\.evidence\.input\.(bound_)?digest", RESTS),
         (r"observation_or_outcome\.qualifications\[\]\.evidence_digest", RESTS),
         (r"receipt_(digest|identity)", "covers all of the above"),
