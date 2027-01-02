@@ -8,6 +8,7 @@ from typing import Any
 
 from l9_conformance import closure, node_artifact
 from l9_conformance.composed.composition import CompositionRefused
+from l9_conformance.digests import sha256_file
 from l9_conformance.qualifiers import law_index
 from l9_conformance.receipt import ReceiptInvalid
 from l9_conformance.runner import (
@@ -47,10 +48,14 @@ def run_service(
         raise RunnerRefusal(f"receipt @6: {exc}") from exc
     inner = verify_closure(replace(request, qualify=True, service_evidence=None))
     statements = law_index.statements(inner.fixture_ir_path.read_bytes())
+    # The run reads it after this. Whoever changes it meanwhile has another catalog than recorded.
+    catalog = sha256_file(inner.catalog_index)
 
     def seal(body: dict[str, Any], outcomes: list[CaseOutcome]) -> dict[str, Any]:
+        if sha256_file(inner.catalog_index) != catalog:
+            raise RunnerRefusal("receipt @6: the catalog was changed during the run")
         try:
-            return sealed(body, outcomes, declared, documents, statements)
+            return sealed(body, outcomes, declared, documents, statements, catalog)
         except ReceiptInvalid as exc:
             raise RunnerRefusal(f"receipt @6: {exc}") from exc
 

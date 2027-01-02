@@ -12,6 +12,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any, Final, cast
 
+from l9_conformance import closure
 from l9_conformance.composed import authority
 from l9_conformance.digests import sha256_bytes, sha256_file
 from l9_conformance.qualifiers import service_run
@@ -28,13 +29,14 @@ from l9_conformance.receipt import (
 from l9_conformance.runner import CaseOutcome
 from l9_conformance.service import rules
 from l9_conformance.service.declared import Declared, load
-from l9_conformance.service_receipt import code_digest, evidence, facts, settle
+from l9_conformance.service_receipt import code_digest, evidence, facts, pins, settle
 
 Doc = Mapping[str, Any]
 EXTERNAL: Final = "external_runtime_evidence"
-RULE: Final = "l9-conformance/birth-gate/service@1"
+RULE: Final = "l9-conformance/birth-gate/service@2"
 # A receipt names its rule and the digest of this text, so that another rule is another name and
-# no receipt that was sealed under this one changes.
+# no receipt that was sealed under this one changes. service@1 did not ask for the pinned cases. It
+# was never in effect, and no receipt under it is read.
 RULES: Final[Mapping[str, str]] = {
     RULE: BIRTH_GATE_RULE_COVERAGE
     + "; and evidence_grade is canonical; and every conformance class the archetype requires has a "
@@ -45,8 +47,10 @@ RULES: Final[Mapping[str, str]] = {
     "manifest says which port is the sign-in, and lists every operation of a port that a bound "
     "behavior contract uses; and every "
     "bound profile is in the admitted ledger of the recorded Foundation release the service was "
-    "compiled at; and every evidence document can be read and says that the service is not a "
-    "synthetic one"
+    "compiled at; and for every bound profile the cases of the run are the one set that the "
+    "catalog inside the package reading the receipt pins for exactly this product, taken from a "
+    "catalog this repository published; and every evidence document can be read and says that the "
+    "service is not a synthetic one"
 }
 SYNTHETIC: Final = (
     "the evidence says that the service is synthetic, so it says nothing of a product"
@@ -111,6 +115,7 @@ def birth_gate(body: Doc) -> dict[str, Any]:
     ]
     reasons += outcome["left_open"]
     reasons += _not_admitted(body)
+    reasons += pins.problems(body)
     held = body["governing_coordinates"]["evidence"]
     reasons += [
         f"evidence {role}: nobody can read whether it says that the service is synthetic"
@@ -159,6 +164,7 @@ def sealed(
     declared: Declared,
     documents: Mapping[str, dict[str, Any] | None],
     statements: Mapping[str, str],
+    catalog_index_digest: str,
 ) -> dict[str, Any]:
     """Receipt @6 from the body the runner made for @4."""
     coordinates, outcome = body["governing_coordinates"], body["observation_or_outcome"]
@@ -174,6 +180,7 @@ def sealed(
         "service_code_digest": code_digest(),
     }
     coordinates |= {
+        "catalog_index_digest": catalog_index_digest,
         "service": facts.stated(declared),
         "law_statements": {ref: statements[ref] for ref in sorted(external & set(statements))},
         "evidence": {
@@ -226,3 +233,10 @@ def verify_with_closure(receipt: Doc, closure_path: Path) -> None:
         raise ReceiptInvalid("the receipt is about another closure")
     if facts.stated(declared) != facts.block(receipt):
         raise ReceiptInvalid("the service facts are not those of the closure")
+    declares = {
+        s.profile_ref: {"ref": s.ref, "digest": s.digest}
+        for s in closure.load(closure_path).fixture_case_sets
+    }
+    for entry in receipt["governing_coordinates"]["profile_coverage"]:
+        if entry.get("product_fixture_set") != declares.get(entry["ref"]):
+            raise ReceiptInvalid(f"{entry['ref']}: the pinned cases are not those of the closure")

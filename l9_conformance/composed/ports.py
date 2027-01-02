@@ -179,6 +179,9 @@ def _names_twice(document: bytes) -> bool:
     return False
 
 
+names_twice = _names_twice  # the catalog is read with the same question
+
+
 def _stated(operations: Sequence[Mapping[str, Any]]) -> Stated:
     """What one port of a contract states. An operation, or an outcome of one, that is listed twice
     has two statements, and taking either would settle silently which one holds."""

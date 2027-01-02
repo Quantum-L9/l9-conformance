@@ -293,6 +293,7 @@
         "suite_executor",
         "conformance_closure",
         "profile_coverage",
+        "catalog_index_digest",
         "required_conformance_classes",
         "service",
         "law_statements",
@@ -922,6 +923,10 @@
               }
             }
           }
+        },
+        "catalog_index_digest": {
+          "description": "The catalog index the run took the pinned cases from, by the sha256 of its bytes. Which cases count is never read from it, but from the catalog inside the package that makes or verifies the receipt.",
+          "$ref": "#/$defs/digest"
         },
         "law_statements": {
           "description": "The statement of each law that external evidence is judged for, from the fixture IR.",
