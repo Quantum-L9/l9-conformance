@@ -74,6 +74,9 @@ A service that ends by itself without any of this is broken, before it served or
 through `ctypes`. Installed native code is counted. The use of `ctypes` is not. Such code can reach another server or start
 a process, and the run does not know it.
 
+**Further ports.** A run that starts a server for the service can name its port to the launcher. The service run
+names none. The sign-in proof does (ADR-007).
+
 **What it refuses although it is harmless:** a Unix socket of the service's own, a second port of its own, shared memory
 of `multiprocessing`, which starts a process to clean up, and `platform.processor()`, which starts `uname`. A service that
 goes on without them is not broken, but each counts as a refusal. One that does this at import has a refusal in every

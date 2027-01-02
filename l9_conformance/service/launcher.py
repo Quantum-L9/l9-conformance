@@ -2,14 +2,16 @@
 
     python -I -S -B launcher.py serve  <record> <module:factory> <port>
     python -I -S -B launcher.py routes <record> <module:factory> <output>
+    python -I -S -B launcher.py script <record> <module:factory> <script> [<further port> ...]
 
 It is copied into the run's own directory and executed in the environment of the service.
 Before any code of the service runs it installs an audit hook, and only then adds the installed
 packages, whose ``.pth`` files can hold code. It refuses and counts every connection, name lookup,
 child process or further interpreter but a connection to the service's own port. So the
-service reaches itself and nothing else. An audit hook cannot be removed. It does not see what
-native code does by itself, be it an installed module or a C library called through ctypes. The
-probe records whether native code is installed, and not whether ctypes is used.
+service reaches itself and nothing else. A run that started a server of its own for the service
+names its port as a further one. An audit hook cannot be removed. It does not see what native code
+does by itself, be it an installed module or a C library called through ctypes. The probe records
+whether native code is installed, and not whether ctypes is used.
 
 The record holds one word per line and no address, name or value of the service. An exception is
 named by the nearest built-in type, because a type of the service's own can carry any text.
@@ -45,13 +47,15 @@ LOCAL = (
 )
 
 
-def guard(record: int, port: int) -> None:
+def guard(record: int, port: int, further: tuple[int, ...] = ()) -> None:
+    reached = tuple((host, p) for host in LOOPBACK for p in (port, *further))
+
     def refuse(what: str) -> NoReturn:
         os.write(record, f"{what}\n".encode())
         raise ConnectionRefusedError("the service run reaches only the service itself")
 
     def own(address: Any) -> bool:
-        return isinstance(address, tuple) and address[:2] in [(host, port) for host in LOOPBACK]
+        return isinstance(address, tuple) and address[:2] in reached
 
     def hook(event: str, args: tuple[Any, ...]) -> None:
         if event in SENDING:
@@ -154,15 +158,19 @@ def routes(target: str) -> Any:
 
 
 def main(argv: list[str]) -> None:
-    mode, record_path, target, last = argv
+    mode, record_path, target, last, *further = argv
     record = os.open(record_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    guard(record, int(last) if mode == "serve" else 0)
+    guard(record, int(last) if mode == "serve" else 0, tuple(int(p) for p in further))
     try:
         site.main()
         if mode == "routes":
             found = routes(target)
             with open(last, "w", encoding="utf-8") as out:
                 json.dump(found, out)
+            return
+        if mode == "script":  # the run's own, in the environment of the service
+            sys.argv = [last, target]
+            runpy.run_path(last, run_name="__main__")
             return
         sys.argv = [
             *("uvicorn", "--factory", "--host", "127.0.0.1", "--port", last),

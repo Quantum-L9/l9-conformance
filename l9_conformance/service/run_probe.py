@@ -25,6 +25,7 @@ import http.client
 import importlib.util
 import json
 import os
+import pwd
 import re
 import secrets
 import shutil
@@ -126,7 +127,7 @@ class InstallFailed(Exception):
         self.record = {"step": step, "reason": reason, "about": about}
 
 
-def _validate(document: Any, schema: str, what: str) -> None:
+def validate(document: Any, schema: str, what: str) -> None:
     checker = Draft202012Validator(json.loads(resource_path(f"schemas/{schema}").read_bytes()))
     if problem := next(iter(checker.iter_errors(document)), None):  # pyright: ignore[reportUnknownMemberType]
         # The message can hold a value of the plan; the place cannot.
@@ -145,7 +146,7 @@ class Plan:
             document = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as exc:
             raise ProbeRefused(f"the plan cannot be read: {type(exc).__name__}") from exc
-        _validate(document, "service-run-plan-1.schema.json", "the plan")
+        validate(document, "service-run-plan-1.schema.json", "the plan")
         environment = cast(dict[str, str], document["environment"])
         if extra := sorted(set(environment) - set(declared.required_environment)):
             raise ProbeRefused(f"the plan gives {extra}, which the entrypoint does not require")
@@ -321,8 +322,13 @@ class Interruption:
         self.waiting: int | None = None
 
     def start(
-        self, command: list[str], directory: Path, environment: Mapping[str, str]
+        self,
+        command: list[str],
+        directory: Path,
+        environment: Mapping[str, str],
+        user: str | None = None,
     ) -> subprocess.Popen[bytes]:
+        owner = pwd.getpwnam(user) if user else None
         self.holding = True
         try:
             child = subprocess.Popen(
@@ -333,6 +339,9 @@ class Interruption:
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
                 start_new_session=True,
+                user=owner and owner.pw_uid,
+                group=owner and owner.pw_gid,
+                extra_groups=[] if owner else None,
             )
             self.started.append(child)
         finally:
@@ -480,6 +489,7 @@ class Runner:
     python: Path
     work: Path
     target: str
+    further: tuple[int, ...] = ()  # ports of servers the run started for the service
 
     @contextmanager
     def process(self, mode: str, environment: Mapping[str, str], last: str) -> Generator[Process]:
@@ -493,6 +503,7 @@ class Runner:
             [
                 *(str(self.python), "-I", "-S", "-B"),
                 *(str(launcher), mode, str(record), self.target, last),
+                *(str(port) for port in self.further),
             ],
             empty,
             environment,
@@ -637,6 +648,21 @@ def _identity(answer: bytes, declared: Declared) -> Doc | None:
     return found
 
 
+def install(
+    declared: Declared, environment: Mapping[str, str], uv: str, work: Path
+) -> tuple[Path, Doc]:
+    """The interpreter the service is installed for, and what is in its environment."""
+    if declared.lock_digest is None:
+        raise Stopped("lock", f"the package holds no {LOCK}")
+    if declared.entrypoint is None:
+        raise Stopped("entrypoint", "the package holds no generated entrypoint")
+    if missing := sorted(set(declared.required_environment) - set(environment)):
+        raise Stopped("plan", "no value is given for a variable", ", ".join(missing))
+    if not SpecifierSet(declared.requires_python or "").contains(_python()):
+        raise Stopped("python", "it needs another Python", declared.requires_python)
+    return Installer(uv, work).install(declared)
+
+
 def observe(declared: Declared, plan: Plan, uv: str) -> Doc:
     """The observation. What could not be looked at is null, and ``stopped`` says why."""
     seen: Doc = {
@@ -646,19 +672,11 @@ def observe(declared: Declared, plan: Plan, uv: str) -> Doc:
     with tempfile.TemporaryDirectory(prefix="l9-service-run-") as raw:
         work = Path(raw).resolve()
         try:
-            if declared.lock_digest is None:
-                raise Stopped("lock", f"the package holds no {LOCK}")
-            if declared.entrypoint is None:
-                raise Stopped("entrypoint", "the package holds no generated entrypoint")
-            if missing := sorted(set(declared.required_environment) - set(plan.environment)):
-                raise Stopped("plan", "no value is given for a variable", ", ".join(missing))
-            if not SpecifierSet(declared.requires_python or "").contains(_python()):
-                raise Stopped("python", "it needs another Python", declared.requires_python)
-            python, installed = Installer(uv, work).install(declared)
+            python, installed = install(declared, plan.environment, uv, work)
             seen["installation"] = {"outcome": "installed", "failure": None, **installed}
             if SERVER not in {canonical_name(d["name"]) for d in installed["distributions"]}:
                 raise Stopped("server", "the locked distributions hold no server the run can start")
-            _run(seen, Runner(python, work, declared.entrypoint), declared, plan)
+            _run(seen, Runner(python, work, str(declared.entrypoint)), declared, plan)
         except Stopped as exc:
             seen["stopped"] = exc.record
         except InstallFailed as exc:
@@ -707,32 +725,27 @@ def code_digest() -> str:
     )
 
 
+def toolchain(uv: str) -> dict[str, str]:
+    said = subprocess.run([uv, "--version"], capture_output=True, text=True, check=False)
+    version = re.match(r"uv (\d+(?:\.\d+)+)", said.stdout)
+    return {
+        "python": _python(),
+        "platform": sys.platform,
+        "uv": version[1] if version else "unknown",
+        "setuptools": _version("setuptools"),
+    }
+
+
 def probe(closure_path: Path, plan_path: Path) -> tuple[Doc, Declared]:
     declared = load(closure_path)
     plan = Plan.read(plan_path, declared)
     uv = require_tools()
-    said = subprocess.run([uv, "--version"], capture_output=True, text=True, check=False)
-    version = re.match(r"uv (\d+(?:\.\d+)+)", said.stdout)
     document: Doc = {
         "schema": EVIDENCE_SCHEMA,
         "synthetic": plan.synthetic,
-        "subject": {
-            "product_ref": declared.product_ref,
-            "package_manifest_digest": declared.composition.package.manifest_digest,
-            "subject_manifest_digest": declared.subject_manifest_digest,
-            "lock_digest": declared.lock_digest,
-            "consumed_packages": [
-                {"product_ref": p.product_ref, "manifest_digest": p.manifest_digest}
-                for _, p in declared.composition.consumed
-            ],
-        },
+        "subject": rules.subject(declared),
         "producer": {"id": PRODUCER_ID, "code_digest": code_digest()},
-        "toolchain": {
-            "python": _python(),
-            "platform": sys.platform,
-            "uv": version[1] if version else "unknown",
-            "setuptools": _version("setuptools"),
-        },
+        "toolchain": toolchain(uv),
         "valid_requests": [
             {"surface": s, "case": case, "call": call}
             for s, (case, call) in sorted(plan.valid_requests.items())
@@ -744,7 +757,7 @@ def probe(closure_path: Path, plan_path: Path) -> tuple[Doc, Declared]:
         ],
         "observation": observe(declared, plan, uv),
     }
-    _validate(document, "service-run-evidence-1.schema.json", "the evidence")
+    validate(document, "service-run-evidence-1.schema.json", "the evidence")
     return document, declared
 
 

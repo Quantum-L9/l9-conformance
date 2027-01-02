@@ -52,7 +52,7 @@ def _excuse(start: Doc, native_files: int) -> str | None:
     return None
 
 
-def _why(record: Doc) -> str:
+def why(record: Doc) -> str:
     about = f" ({record['about']})" if record["about"] else ""
     return f"{record['step']}: {record['reason']}{about}"
 
@@ -60,7 +60,7 @@ def _why(record: Doc) -> str:
 def _serving(seen: Doc) -> str | None:
     """None when the service served; otherwise why nothing it says can be judged."""
     if seen["stopped"]:
-        return f"the run stopped at {_why(seen['stopped'])}"
+        return f"the run stopped at {why(seen['stopped'])}"
     if seen["start"] is None or seen["start"]["outcome"] != "serving":
         return "it did not serve; R1 says why"
     return None
@@ -69,10 +69,10 @@ def _serving(seen: Doc) -> str | None:
 def runs_by_itself(seen: Doc, declared: Declared, found: Findings) -> None:
     installation, start, stop = seen["installation"], seen["start"], seen["stop"]
     if installation and installation["outcome"] == "failed":
-        found.wrong.append(_why(installation["failure"]))
+        found.wrong.append(why(installation["failure"]))
         return
     if installation:
-        _installed(installation, declared, found)
+        as_bound(installation, declared, found)
     if seen["stopped"]:
         found.open.append(str(_serving(seen)))
         return
@@ -96,7 +96,7 @@ def _by_itself(what: str, start: Doc, installation: Doc, found: Findings) -> Non
     (found.open if excuse else found.wrong).append(f"{what}; {excuse}" if excuse else what)
 
 
-def _installed(installation: Doc, declared: Declared, found: Findings) -> None:
+def as_bound(installation: Doc, declared: Declared, found: Findings) -> None:
     held = {
         p["product_ref"]: {f["path"]: f["sha256"] for f in p["files"]}
         for p in installation["packages"]
@@ -231,10 +231,10 @@ RULES: Final[Mapping[str, Callable[[Doc, Declared, Findings], None]]] = {
 }
 
 
-def judge(evidence: Doc, declared: Declared) -> dict[str, Ended]:
-    """The end of each rule, with every reason."""
-    subject, package = evidence["subject"], declared.composition.package
-    about = {
+def subject(declared: Declared) -> dict[str, Any]:
+    """What an evidence document names as the thing it is about."""
+    package = declared.composition.package
+    return {
         "product_ref": package.product_ref,
         "package_manifest_digest": package.manifest_digest,
         "subject_manifest_digest": declared.subject_manifest_digest,
@@ -244,7 +244,11 @@ def judge(evidence: Doc, declared: Declared) -> dict[str, Ended]:
             for _, p in declared.composition.consumed
         ],
     }
-    if subject != about:
+
+
+def judge(evidence: Doc, declared: Declared) -> dict[str, Ended]:
+    """The end of each rule, with every reason."""
+    if evidence["subject"] != subject(declared):
         raise EvidenceOfAnother("the evidence names another subject than the closure")
     ends: dict[str, Ended] = {}
     for rule, look in RULES.items():

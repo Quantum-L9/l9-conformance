@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/sign-in-plan@1",
+  "title": "l9-conformance sign-in plan v1",
+  "description": "What a caller gives a sign-in probe. The issuer, the audience and the database are the probe's own and are not given. It can hold secrets. Nothing of it but whether the service is synthetic is written into the evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "synthetic",
+    "environment",
+    "store_documents"
+  ],
+  "properties": {
+    "schema": {
+      "const": "l9-conformance/sign-in-plan@1"
+    },
+    "synthetic": {
+      "description": "Whether the service is a made-up one and no product. The evidence repeats it.",
+      "type": "boolean"
+    },
+    "environment": {
+      "description": "A value for each variable the entrypoint requires and the probe does not set.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "store_documents": {
+      "description": "port_ref -> the store document the package manifest names by digest, as a path from the plan.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}
