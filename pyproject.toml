@@ -13,6 +13,10 @@ dependencies = [
     "packaging>=24",
 ]
 
+[project.optional-dependencies]
+# The issuer and the tokens of the sign-in probe (ADR-007). Nothing else imports it.
+sign-in = ["cryptography>=45"]
+
 [project.scripts]
 # Runs <cwd>/closure/closure.json against <cwd>/product and writes <cwd>/receipt.json.
 l9-conformance-run = "l9_conformance.runner:main"
@@ -45,6 +49,7 @@ dev = [
     "types-pyyaml>=6.0,<6.0.12.20261122",
     "types-jsonschema>=4.21",
     "types-defusedxml>=0.7",
+    "cryptography>=45",
 ]
 
 [tool.pytest.ini_options]

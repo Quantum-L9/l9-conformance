@@ -170,6 +170,7 @@ class Spec:
     locked: bool = True
     lock: Callable[[str], str] = lambda text: text
     contract: Callable[[Doc], None] = lambda _: None
+    manifest: Callable[[Doc], None] = lambda _: None  # what else the compiler states
     request: Any = field(default_factory=lambda: {"session": SESSION, "amount": 3})
     requires_python: str = ">=3.11"
 
@@ -262,6 +263,7 @@ def service(root: Path, spec: Spec | None = None) -> Path:
         emission["installable_artifact"]["fields"]["python_runtime_constraint"] = {
             "value": spec.requires_python
         }
+        spec.manifest(manifest)
 
     package = golden.Package(
         product=SERVICE,

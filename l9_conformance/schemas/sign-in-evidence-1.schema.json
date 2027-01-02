@@ -1,0 +1,478 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/sign-in-evidence@1",
+  "title": "l9-conformance sign-in evidence v1",
+  "description": "What the generated sign-in of a compiled service answered to credentials the probe made, with an issuer and a database the probe started. Produced outside the fixture harness by l9_conformance.sign_in.run_probe. Observation only: it carries no verdict, states no expected result and grants no authority. It holds no credential, no address, no password and no caller. It is no evidence about the issuer or the database a service is deployed with.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "synthetic",
+    "subject",
+    "producer",
+    "toolchain",
+    "stopped",
+    "installation",
+    "servers",
+    "ports"
+  ],
+  "properties": {
+    "schema": {
+      "const": "l9-conformance/sign-in-evidence@1"
+    },
+    "synthetic": {
+      "description": "The caller's statement that the service is a made-up one. Evidence about such a service says nothing about a product.",
+      "type": "boolean"
+    },
+    "subject": {
+      "description": "The joined tree is identified by the first two digests: the package with the subject over its import root.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "product_ref",
+        "package_manifest_digest",
+        "subject_manifest_digest",
+        "lock_digest",
+        "consumed_packages"
+      ],
+      "properties": {
+        "product_ref": {
+          "$ref": "#/$defs/text"
+        },
+        "package_manifest_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "subject_manifest_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "lock_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "consumed_packages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "product_ref",
+              "manifest_digest"
+            ],
+            "properties": {
+              "product_ref": {
+                "$ref": "#/$defs/text"
+              },
+              "manifest_digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "code_digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "code_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "toolchain": {
+      "description": "Recorded, not judged. The run adds the others when it finds its tools.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python"
+      ],
+      "properties": {
+        "python": {
+          "$ref": "#/$defs/version"
+        },
+        "platform": {
+          "$ref": "#/$defs/version"
+        },
+        "uv": {
+          "$ref": "#/$defs/version"
+        },
+        "setuptools": {
+          "$ref": "#/$defs/version"
+        },
+        "cryptography": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    },
+    "stopped": {
+      "description": "Why the whole run could not go on. It says nothing against the service.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/stopped"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "installation": {
+      "oneOf": [
+        {
+          "description": "What was installed. The digests of the files are in the evidence of a service run.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "as_bound",
+            "distributions",
+            "native_files"
+          ],
+          "properties": {
+            "as_bound": {
+              "description": "Every installed file of the bound packages has its bound digest, and no distribution is there that is neither bound nor locked.",
+              "type": "boolean"
+            },
+            "distributions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "version"
+                ],
+                "properties": {
+                  "name": {
+                    "$ref": "#/$defs/text"
+                  },
+                  "version": {
+                    "$ref": "#/$defs/text"
+                  }
+                }
+              }
+            },
+            "native_files": {
+              "description": "Installed files of native code. The run cannot see what these connect to.",
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "servers": {
+      "description": "The servers behind the port. Real ones, and not the deployed ones.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version",
+          "started_by"
+        ],
+        "properties": {
+          "name": {
+            "enum": [
+              "postgresql",
+              "l9-conformance/sign-in-issuer"
+            ]
+          },
+          "version": {
+            "$ref": "#/$defs/version"
+          },
+          "started_by": {
+            "const": "the_probe"
+          }
+        }
+      }
+    },
+    "ports": {
+      "description": "The sign-in ports the manifest names in a form that can be read.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "port_ref",
+          "operation",
+          "behavior_contract_digests",
+          "store_document_digest",
+          "adapter_files",
+          "valid_credential_stated_by",
+          "stopped",
+          "starts"
+        ],
+        "properties": {
+          "port_ref": {
+            "$ref": "#/$defs/text"
+          },
+          "operation": {
+            "$ref": "#/$defs/text"
+          },
+          "behavior_contract_digests": {
+            "description": "The behavior contracts that state the operation.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/digest"
+            }
+          },
+          "store_document_digest": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "adapter_files": {
+            "description": "The bound files of the store behind the port.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "#/$defs/text"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            }
+          },
+          "valid_credential_stated_by": {
+            "description": "What makes a credential valid is what the compiler states about the check it wrote. Neither the authentication contract of the product nor the Foundation states it in a form a program can read.",
+            "const": "compiler"
+          },
+          "stopped": {
+            "description": "Why this port could not be asked.",
+            "oneOf": [
+              {
+                "$ref": "#/$defs/stopped"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starts": {
+            "description": "One for each of the three issuers; empty when the port could not be asked.",
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/start"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9A-Za-z.+_-]+$"
+    },
+    "stopped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "reason",
+        "about"
+      ],
+      "properties": {
+        "step": {
+          "enum": [
+            "plan",
+            "records",
+            "tools",
+            "database",
+            "lock",
+            "entrypoint",
+            "python",
+            "environment",
+            "locked distributions",
+            "build",
+            "install",
+            "check",
+            "look"
+          ]
+        },
+        "reason": {
+          "description": "A closed list: what a tool says can hold an address.",
+          "enum": [
+            "its store document is not given",
+            "its store document cannot be read",
+            "the package manifest lists no one store for it",
+            "the probe starts no server of its provider",
+            "no bound contract states its operation",
+            "its store reads no token from the credential",
+            "its verdict is no column of the record of a caller",
+            "a row of its store is not one of the plain form",
+            "a column needs a value the probe does not know",
+            "it looks a caller up under another claim",
+            "uv, setuptools or /proc is not here",
+            "the optional extra sign-in is not installed",
+            "PostgreSQL is not installed here",
+            "PostgreSQL did not start",
+            "it did not take the tables of a store",
+            "it did not take the record of a caller",
+            "no value is given for a variable",
+            "the package holds no uv.lock",
+            "this uv does not read the lock",
+            "the package holds no generated entrypoint",
+            "it needs another Python",
+            "no environment was made",
+            "one was not fetched, has no wheel or has another hash",
+            "the new environment could not be read",
+            "no result in the time the run waits",
+            "a signal ended the installer",
+            "the disk is full",
+            "the bound bytes give no wheel",
+            "the wheel does not install",
+            "the lock does not hold what is needed"
+          ]
+        },
+        "about": {
+          "description": "Words of the closure: a port, a column, a claim, a provider, a product, the names of variables.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        }
+      }
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "outcome",
+        "exception",
+        "refused",
+        "issuer_answered",
+        "answers"
+      ],
+      "properties": {
+        "start": {
+          "enum": [
+            "issuer_runs",
+            "issuer_stopped",
+            "issuer_named_wrongly"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "answered",
+            "ended",
+            "ended_by_signal",
+            "too_slow",
+            "not_started",
+            "no_port"
+          ]
+        },
+        "exception": {
+          "description": "The nearest built-in type of what ended the process, never its message.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "refused": {
+          "$ref": "#/$defs/refused"
+        },
+        "issuer_answered": {
+          "description": "How often the issuer of the probe answered for each of its two documents.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "metadata",
+            "keys"
+          ],
+          "properties": {
+            "metadata": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "keys": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "answers": {
+          "oneOf": [
+            {
+              "description": "The name of a question to what the operation answered. A name says what is right or wrong with the credential and is made of words of the declaration; the credential itself is nowhere.",
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "true",
+                  "not_true",
+                  "no_answer"
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "refused": {
+      "description": "How often the process asked for something the run does not give it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connection",
+        "name_lookup",
+        "child_process"
+      ],
+      "properties": {
+        "connection": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "name_lookup": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "child_process": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

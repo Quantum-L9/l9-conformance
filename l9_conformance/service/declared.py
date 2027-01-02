@@ -203,6 +203,11 @@ def _constant(module: ast.Module | None, name: str) -> Any:
     return None
 
 
+def constant(path: Path, name: str) -> Any:
+    """The literal a module of the service gives a name, or None."""
+    return _constant(_module(path), name)
+
+
 def _text(module: ast.Module | None, name: str) -> str | None:
     value = _constant(module, name)
     return value if isinstance(value, str) and value else None
