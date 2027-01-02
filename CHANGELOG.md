@@ -30,6 +30,11 @@
   <evidence>` (ADR-007). It starts the service with a PostgreSQL and an issuer of its own, asks the sign-in
   port with good and bad tokens, and writes `l9-conformance/sign-in-evidence@1`. It needs the extra
   `sign-in` and an installed PostgreSQL. No receipt reads it yet.
+- Fixed, after the audit of both: a rule is never met and a sign-in never `qualified` from evidence that lacks a part,
+  says a fact twice or denies itself. No text of the service or of a build reaches the evidence. A silent `/health` or a
+  port somebody held for a moment is no fault of the service. The sign-in is asked with tokens just beyond the declared
+  clock skew and with a list of other audiences. A command that is told to end leaves no process of a build and no shared
+  memory of PostgreSQL behind.
 
 ## 0.5.1 - 2026-12-30
 

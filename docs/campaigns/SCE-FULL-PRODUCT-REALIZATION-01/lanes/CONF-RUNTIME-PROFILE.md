@@ -49,8 +49,8 @@ compared.
 | the closure declares no surface | `unqualified` where the rule would be met |
 | it cannot be read, is about another closure, says two things about one fact, or names a request the bound suite does not hold | `error`, all five |
 
-Every record repeats whether the service is synthetic, as soon as the document could be read. It also holds the digest of `rules.py`
-and `declared.py`, because the digest of the qualifiers does not cover them.
+Every record repeats whether the service is synthetic, as soon as the document could be read. It also holds the digest of `rules.py`,
+`coherence.py` and `declared.py`, because the digest of the qualifiers does not cover them.
 
 ## Which facts can contradict each other
 
@@ -88,22 +88,24 @@ Two facts can also disagree where no obligation can become `qualified` by it, an
 - the producer and the toolchain: recorded and not judged, as the schema says. Nobody can tell from a document who wrote it.
 
 Five documents of `tests/test_service_runtime_profile.py` contradicted themselves in this way. Each has now the facts a run records with the
-one it is about, and expects what it expected before; where `/health` is silent, R2 ends as `failed` as well.
+one it is about, and expects what it expected before. Where `/health` is silent, R2 and R3 are both `unqualified`.
 
-## Found in merged code, and not repaired here
+## Found in merged code, and repaired since
 
-`rules.judge` takes for granted that a document is one the run wrote. The evidence schema allows more. Each of these had five times `met`:
+Repaired by [CONF-FIX-SERVICE](CONF-FIX-SERVICE.md), which says what each ends as now.
+
+`rules.judge` took for granted that a document is one the run wrote. The evidence schema allows more. Each of these had five times `met`:
 
 - the installation is `null`;
 - one question is recorded twice, and the first time a stranger was answered 200;
 - no valid request is named, although one was answered;
 - the closure declares no surface.
 
-`names_its_runtime` calls R2 `broken` when `/health` gave no answer: the run then records no identity, and nothing is not the declared
-product. R3 has the same silence as not decidable.
+`names_its_runtime` called R2 `broken` when `/health` gave no answer: the run then records no identity, and nothing is not the declared
+product. R3 had the same silence as not decidable, and R2 has it now too.
 
-With `null` for the start, `/health`, `/ready` or the stop it raises a `TypeError`. The run itself writes none of these documents. Only the
-closure without a surface can reach it, because `declared.load` accepts one. The qualifier refuses or leaves open all of them.
+With `null` for the start, `/health`, `/ready` or the stop it raised a `TypeError`. The run itself writes none of these documents. Only the
+closure without a surface can reach it, because `declared.load` accepts one. The qualifier refused or left open all of them before the repair.
 
 ## Acceptance
 

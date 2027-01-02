@@ -39,3 +39,6 @@ of a sign-in, of a store and of an effect.
 `docs/adr/ADR-006-proof-of-a-consumed-package-port.md`, this file, the new tests, and one line each
 in `Repo.mk` and `tests/test_composed_tools.py`. The audit's tests are in
 `tests/test_composed_ports_audit.py`. The index `docs/adr/README.md` gets the row of ADR-006.
+
+The findings of the audits after the merge are repaired in
+[CONF-FIX-PORT](../campaigns/SCE-FULL-PRODUCT-REALIZATION-01/lanes/CONF-FIX-PORT.md).

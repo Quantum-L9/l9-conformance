@@ -20,7 +20,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Generator
-from contextlib import contextmanager, suppress
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
@@ -38,6 +38,10 @@ DIRECTORY_VARIABLE: Final = "L9_POSTGRES_BIN"
 USERS: Final = ("postgres", "nobody")  # who runs the server when the probe runs as root
 SECONDS: Final = 60.0
 POLL_SECONDS: Final = 0.05
+# Killed, a server leaves its shared memory on the machine. So it is told first: to end at once and
+# to clear up. What initdb starts clears up only when it is done, and that takes a moment.
+TOLD: Final = signal.SIGQUIT
+LET_FINISH: Final = 0
 ADMIN, OWNER, SERVICE = "postgres", "l9_owner", "l9_service"
 
 
@@ -96,14 +100,11 @@ class Database:
         command = [str(self.programs / "psql"), "-X", "-q", "-h", "127.0.0.1", "-p"]
         command += [str(self.port), "-U", role, "-d", "postgres", "-c"]
         try:
-            done = subprocess.run(
+            done = INTERRUPTION.run(
                 [*command, f"SET client_encoding = 'UTF8'; {statements}"],
-                env={"PGPASSWORD": self.passwords[role], "PGCONNECT_TIMEOUT": "5", "HOME": "/"},
-                capture_output=True,
-                text=True,
-                errors="replace",
-                timeout=SECONDS,
-                check=False,
+                Path("/"),
+                {"PGPASSWORD": self.passwords[role], "PGCONNECT_TIMEOUT": "5", "HOME": "/"},
+                SECONDS,
             )
         except subprocess.TimeoutExpired:
             return False
@@ -172,21 +173,23 @@ def started() -> Generator[Database]:
             command += ["-p", str(server.port), "-c", "listen_addresses=127.0.0.1"]
             command += ["-c", "unix_socket_directories=", "-c", "fsync=off"]
             command += ["-c", "logging_collector=off"]
-            child = _begin(command, home, "", user)
+            child = _begin(command, home, "", user, TOLD)
             try:
                 if _answers(server, child):
                     yield server
                     return
             finally:
-                _stop(child)
+                INTERRUPTION.stop(child)
         raise Stopped("database", "PostgreSQL did not start")
     finally:
         shutil.rmtree(home, ignore_errors=True)
 
 
-def _begin(command: list[str], home: Path, path: str, user: str | None) -> subprocess.Popen[bytes]:
+def _begin(
+    command: list[str], home: Path, path: str, user: str | None, tell: int
+) -> subprocess.Popen[bytes]:
     try:
-        return INTERRUPTION.start(command, home, {"PATH": path}, user)
+        return INTERRUPTION.start(command, home, {"PATH": path}, user, tell)
     except OSError as exc:  # the user it runs as may not reach the program
         raise Stopped("database", "PostgreSQL did not start") from exc
 
@@ -194,7 +197,7 @@ def _begin(command: list[str], home: Path, path: str, user: str | None) -> subpr
 def _initialised(made: Database, word: Path, user: str | None) -> None:
     command = [str(made.programs / "initdb"), "-D", str(made.home / "data"), "-U", ADMIN]
     command += ["-A", "scram-sha-256", "--pwfile", str(word), "-E", "UTF8", "--locale=C"]
-    child = _begin([*command, "--no-sync"], made.home, "/usr/bin:/bin", user)
+    child = _begin([*command, "--no-sync"], made.home, "/usr/bin:/bin", user, LET_FINISH)
     try:
         code = child.wait(SECONDS)
     except subprocess.TimeoutExpired:
@@ -213,12 +216,3 @@ def _answers(server: Database, child: subprocess.Popen[bytes]) -> bool:
             return server.make_roles()
         time.sleep(POLL_SECONDS)
     return False
-
-
-def _stop(child: subprocess.Popen[bytes]) -> None:
-    """At once, and told so that it clears up after itself."""
-    if child.poll() is None:
-        child.send_signal(signal.SIGQUIT)
-        with suppress(subprocess.TimeoutExpired):
-            child.wait(10)
-    INTERRUPTION.stop(child)

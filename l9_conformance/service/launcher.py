@@ -13,6 +13,9 @@ names its port as a further one. An audit hook cannot be removed. It does not se
 does by itself, be it an installed module or a C library called through ctypes. The probe records
 whether native code is installed, and not whether ctypes is used.
 
+It also notes when the port of the service was held by somebody at the moment the service asked
+for it, because it can be free again when the run looks.
+
 The record holds one word per line and no address, name or value of the service. An exception is
 named by the nearest built-in type, because a type of the service's own can carry any text.
 Nothing is printed.
@@ -24,6 +27,7 @@ import _posixsubprocess
 import _socket
 import builtins
 import contextlib
+import errno
 import importlib
 import json
 import os
@@ -81,6 +85,10 @@ def guard(record: int, port: int, further: tuple[int, ...] = ()) -> None:
         if isinstance(host, str) and host not in OWN_NAMES and not numeric(host):
             refuse("name_lookup")
 
+    def asked_for(address: Any, exc: OSError) -> None:
+        if exc.errno == errno.EADDRINUSE and isinstance(address, tuple) and port in address[1:2]:
+            os.write(record, b"port_taken\n")
+
     class Socket(_socket.socket):
         """What ``socket.socket`` and every socket of the standard library is made of."""
 
@@ -88,7 +96,18 @@ def guard(record: int, port: int, further: tuple[int, ...] = ()) -> None:
 
         def bind(self, address: Any, /) -> None:
             addressed(address)
-            super().bind(address)
+            try:
+                super().bind(address)
+            except OSError as exc:
+                asked_for(address, exc)
+                raise
+
+        def listen(self, *backlog: Any) -> None:
+            try:
+                super().listen(*backlog)
+            except OSError as exc:
+                asked_for(super().getsockname(), exc)
+                raise
 
         def connect(self, address: Any, /) -> None:
             addressed(address)

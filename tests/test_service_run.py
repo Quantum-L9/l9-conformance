@@ -542,7 +542,6 @@ ONE_FACT: dict[str, tuple[Callable[[Doc], None], str, str]] = {
         "R3 not_decidable",
         "/ready answers 503; it asked for what the run does not give it",
     ),
-    "health_silent": (_set("health", "status", to=None), "R3 not_decidable", "gave no answer"),
     "serves_without": (
         _set("without_variable", 0, "outcome", to="serving"),
         "R3 broken",
