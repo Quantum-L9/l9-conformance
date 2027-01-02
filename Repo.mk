@@ -56,6 +56,7 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_service_core_profile.py \
 	tests/test_service_criteria.py \
 	tests/test_sign_in.py \
+	tests/test_sign_in_run.py \
 	tests/test_site.py
 
 REPO_TEST_FULL_ONLY_PATHS := \
