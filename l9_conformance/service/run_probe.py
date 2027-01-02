@@ -28,7 +28,6 @@ import json
 import os
 import pwd
 import re
-import resource
 import secrets
 import shutil
 import signal
@@ -343,7 +342,7 @@ class Interruption:
         self.holding = False
         self.waiting: int | None = None
         self.ending = False
-        self.mark: int | None = None  # what the processes of this run carry; see _marked
+        self.others: set[int] = set()  # what ran below this process before the command began
 
     def start(
         self,
@@ -400,8 +399,7 @@ class Interruption:
     ) -> subprocess.Popen[bytes]:
         self.holding = True
         try:
-            with _marking(self.mark):
-                child = begin()
+            child = begin()
             self.started[child] = tell
         finally:
             self.holding = False
@@ -427,14 +425,13 @@ class Interruption:
         raise SystemExit(128 + number)
 
     def end_detached(self) -> None:
-        """A process that left its parent and its group is a child of the command by now. So is one
-        that a child the caller already had left behind, which is none of this run's."""
-        _kill(lambda: _marked(_family(os.getpid(), itself=False), self.mark))
+        """A process that left its parent and its group is a child of the command by now."""
+        _kill(lambda: _family(os.getpid(), itself=False) - self.others)
 
     @contextmanager
     def heard(self) -> Generator[None]:
         self.ending, self.waiting = False, None
-        self.mark = _new_mark()
+        self.others = _family(os.getpid(), itself=False)
         _adopt(True)
         before = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
         before = {s: h for s, h in before.items() if h is not signal.SIG_IGN}
@@ -444,7 +441,6 @@ class Interruption:
             yield
         finally:
             self.end_detached()
-            self.mark = None
             _adopt(False)
             for number, handler in before.items():
                 signal.signal(number, handler)
@@ -459,44 +455,6 @@ def _adopt(on: bool) -> None:
     """Whether a process below this one that loses its parent becomes a child of this one, and not
     of the first process of the machine, where nobody would find it."""
     ctypes.CDLL(None).prctl(ADOPTS, int(on), 0, 0, 0)
-
-
-# Whose a process is gets lost when it leaves its parent, its group and its session. Its limits do
-# not: it has those of the process that started it, also with another environment or user. This one
-# counts only for a process with a realtime schedule, and the mark is thousands of years high.
-MARKED_BY: Final = resource.RLIMIT_RTTIME
-MARK_LINE: Final = "Max realtime timeout"
-
-
-def _new_mark() -> int:
-    _, most = resource.getrlimit(MARKED_BY)
-    highest = 2**62 if most == resource.RLIM_INFINITY else most
-    return highest - secrets.randbelow(highest // 2 + 1)
-
-
-@contextmanager
-def _marking(mark: int | None) -> Generator[None]:
-    """What is started in here has the mark, and so has whatever it starts."""
-    if mark is None:
-        yield
-        return
-    before, most = resource.getrlimit(MARKED_BY)
-    resource.setrlimit(MARKED_BY, (mark, most))
-    try:
-        yield
-    finally:
-        resource.setrlimit(MARKED_BY, (before, most))
-
-
-def _marked(pids: set[int], mark: int | None) -> set[int]:
-    found: set[int] = set()
-    for pid in pids:
-        with suppress(OSError):
-            lines = (PROC / str(pid) / "limits").read_text("ascii").splitlines()
-            held = [line.removeprefix(MARK_LINE).split() for line in lines if MARK_LINE in line]
-            if held and held[0][0] == str(mark):
-                found.add(pid)
-    return found
 
 
 def _ended(pid: int) -> bool:

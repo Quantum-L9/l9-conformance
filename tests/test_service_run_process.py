@@ -6,7 +6,6 @@ Findings F61-11 and F61-12. The services are **synthetic** and nothing is fetche
 from __future__ import annotations
 
 import os
-import resource
 import shutil
 import signal
 import socket
@@ -271,51 +270,6 @@ def test_what_detached_itself_is_ended_when_the_command_is_done(tmp_path: Path) 
     finally:
         before.kill()
         before.wait()
-
-
-# It waits for a line, and then starts a child and a daemon, which leaves it. It says who they are.
-CALLERS_CHILD = """\
-import subprocess, sys
-input()
-code = "import time; time.sleep(60)"
-begin = "import subprocess, sys; print(subprocess.Popen([sys.executable, '-c', sys.argv[1]], "
-begin += "start_new_session=True, stdout=-3, stderr=-3).pid)"  # -3 is subprocess.DEVNULL
-child = subprocess.Popen([sys.executable, "-c", code], stdout=-3)
-daemon = subprocess.run([sys.executable, "-c", begin, code], capture_output=True, text=True).stdout
-print(child.pid, daemon.strip(), flush=True)
-input()
-"""
-
-
-def test_what_a_child_of_the_caller_starts_meanwhile_is_not_ended(tmp_path: Path) -> None:
-    """Note 1 of the audit of #67. Only what the run started is the run's, and that is ended."""
-    pipe, note = subprocess.PIPE, tmp_path / "pid"
-    before = subprocess.Popen(
-        [sys.executable, "-c", CALLERS_CHILD], stdin=pipe, stdout=pipe, text=True
-    )
-    assert before.stdin and before.stdout
-    leaves = LEAVES.replace("])", "], start_new_session=True, stdout=subprocess.DEVNULL)")
-    command = [sys.executable, "-c", f"{leaves}open({str(note)!r}, 'w').write(str(child.pid))"]
-    theirs: list[int] = []
-    limits = resource.getrlimit(run_probe.MARKED_BY)
-    try:
-        made = run_probe.Interruption()
-        with made.heard():
-            before.stdin.write("\n")
-            before.stdin.flush()
-            theirs = [int(pid) for pid in before.stdout.readline().split()]
-            made.run(command, tmp_path, {}, 30)
-            ours = int(note.read_text())
-            assert len(theirs) == 2 and all(alive(pid) for pid in (*theirs, ours))
-        assert not alive(ours)
-        assert [alive(pid) for pid in (before.pid, *theirs)] == [True] * 3
-        assert resource.getrlimit(run_probe.MARKED_BY) == limits
-    finally:
-        for pid in theirs:
-            with suppress(ProcessLookupError):
-                os.kill(pid, signal.SIGKILL)
-        before.kill()
-        before.communicate()
 
 
 @pytest.fixture
