@@ -18,11 +18,13 @@ from l9_conformance.service.declared import canonical_name, distribution
 from l9_conformance.service_receipt import evidence
 from l9_conformance.service_receipt.facts import Rebuilt, block
 from l9_conformance.sign_in import records, run_probe
-from l9_conformance.sign_in.declaration import NotDecidable, SignIn
+from l9_conformance.sign_in.declaration import NoneIsOne, NotDecidable, SignIn
 from l9_conformance.sign_in.result import Result
 
 Doc = Mapping[str, Any]
 SERVERS: Final = ("postgresql", "l9-conformance/sign-in-issuer")
+# The run finds these before it asks a port, and writes them down.
+TOOLS: Final = ("platform", "uv", "setuptools", "cryptography")
 STAND_IN: Final = (
     "the cases answered this port with a stand-in, which is no evidence about what stands behind it"
 )
@@ -70,7 +72,7 @@ def _entry(
         )
     found: list[tuple[Status, str]] = [(p["status"], r) for p in proofs for r in p["reasons"]]
     if port.sign_in is None:
-        found.append(("unqualified", f"{ports.SIGN_IN_NOT_NAMED}: {made.sign_ins}"))
+        found.append(("unqualified", _not_named(made.sign_ins)))
     exercised = signed is not None and signed.status == "qualified"
     if _stand_in(body) and not exercised and port.behind in (*PROVIDERS, ports.NOT_STATED):
         found.append(("unqualified", STAND_IN))
@@ -139,12 +141,19 @@ def _adapter(port: ports.Port, made: Rebuilt) -> dict[str, Any]:
 # ── the sign-in ──────────────────────────────────────────────────────────────
 
 
+def _not_named(why: object) -> str:
+    """Why nobody knows whether a port is the sign-in."""
+    if isinstance(why, NoneIsOne):
+        return f"{why}, which nothing here can check, so one may be and may need that proof too"
+    return f"{ports.SIGN_IN_NOT_NAMED}: {why}"
+
+
 def left_open(body: Doc, made: Rebuilt) -> list[str]:
     """What is open about the package as a whole. No port carries it, so a manifest that lists no
     port would pass without a word."""
     found: list[str] = []
     if isinstance(made.sign_ins, NotDecidable):
-        found.append(f"{ports.SIGN_IN_NOT_NAMED}: {made.sign_ins}")
+        found.append(_not_named(made.sign_ins))
     used = cast(list[Doc] | None, block(body)["used_by_contracts"])
     if used is None:
         found.append("a behavior contract cannot be read, so nobody knows which ports it uses")
@@ -276,6 +285,7 @@ def _absent(document: Doc, readable: Sequence[SignIn]) -> list[str]:
     names = {s["name"] for s in document["servers"]}
     if asked:
         found += [f"the server {name}" for name in SERVERS if name not in names]
+        found += [f"the tool {name}" for name in TOOLS if name not in document["toolchain"]]
     found += [
         f"the behavior contract of {p['port_ref']}"
         for p in asked

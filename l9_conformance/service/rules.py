@@ -6,6 +6,7 @@ with neither is ``met``. Nothing here runs anything, so a reader can derive the 
 
 A document can lack a part, record a fact twice or deny itself. What :mod:`coherence` finds of that
 is open, and no rule that reads the fact is met. Of a fact that is recorded twice both are read.
+A number or a name that no run can write is not read at all, and leaves the rules open.
 """
 
 from __future__ import annotations
@@ -286,18 +287,26 @@ def judge(evidence: Doc, declared: Declared) -> dict[str, Ended]:
     if evidence.get("subject") != subject(declared):
         raise EvidenceOfAnother("the evidence names another subject than the closure")
     problem = coherence.form(evidence, SCHEMA)
-    gaps = {} if problem else coherence.gaps(evidence, declared)
+    seen: Any = evidence.get("observation")
+    strange: coherence.Gaps = {}
+    gaps: coherence.Gaps = {}
+    if problem:
+        with suppress(LookupError, TypeError, AttributeError, ValueError):
+            seen, _ = coherence.readable(seen)
+    else:
+        seen, strange = coherence.readable(seen)
+        gaps = coherence.gaps({**evidence, "observation": seen}, declared)
     ends: dict[str, Ended] = {}
     for rule, look in RULES.items():
         found = Findings()
         if problem:
             # What can be read of it may still show that something is wrong.
             with suppress(LookupError, TypeError, AttributeError, ValueError):
-                look(evidence["observation"], declared, found)
+                look(seen, declared, found)
             found.open.append(f"the evidence is not of its form at {problem[0]}")
         else:
-            look(evidence["observation"], declared, found)
-            found.open += gaps[rule]
+            look(seen, declared, found)
+            found.open += strange[rule] + gaps[rule]
         if found.wrong:
             ends[rule] = Ended("broken", tuple(found.wrong))
         elif found.open:

@@ -7,6 +7,7 @@ a reason that leaves the rules open that read the fact. Nothing here says that a
 
 from __future__ import annotations
 
+import builtins
 import json
 from collections import Counter
 from collections.abc import Iterable, Mapping
@@ -29,6 +30,13 @@ READ_BY: Final[Mapping[str, tuple[str, ...]]] = {
         ("R5",),
     ),
 }
+# What a status can be: http.client takes 100 to 999 from a status line, and reads on after a 100.
+STATUSES: Final = range(101, 1000)
+# What an exit code can be: the byte a process ends with, or less than 0 the signal that ended it.
+# These signals of Linux stop a process, let it go on or do nothing: CHLD, CONT, STOP, TSTP, TTIN,
+# TTOU, URG, WINCH.
+END_NOBODY: Final = (17, 18, 19, 20, 21, 22, 23, 28)
+EXIT_CODES: Final = frozenset({*range(256), *(-n for n in range(1, 65) if n not in END_NOBODY)})
 
 Doc = Mapping[str, Any]
 Gaps = dict[str, list[str]]
@@ -40,6 +48,56 @@ def form(document: Any, schema: str) -> tuple[str, str] | None:
     checker = Draft202012Validator(json.loads(resource_path(f"schemas/{schema}").read_bytes()))
     problem = next(iter(checker.iter_errors(document)), None)  # pyright: ignore[reportUnknownMemberType]
     return (problem.json_path, str(problem.validator)) if problem else None
+
+
+def built_in(name: str) -> str | None:
+    """The name of a built-in exception; None for any other text."""
+    kind = getattr(builtins, name, None)
+    return name if isinstance(kind, type) and issubclass(kind, BaseException) else None
+
+
+def readable(seen: Doc) -> tuple[Doc, Gaps]:
+    """What was seen without what no run can write, and for each rule that reads it why it is left
+    out. Such an answer is none, and a start or a stop with such an end says nothing at all."""
+    found: Gaps = {rule: [] for rule in ALL}
+
+    def answer(about: str, entry: Doc | None, rules: Iterable[str]) -> Doc | None:
+        if not entry or entry["status"] is None or entry["status"] in STATUSES:
+            return entry
+        for rule in rules:
+            found[rule].append(f"{about}: {entry['status']} is no status an answer can have")
+        return {**entry, "status": None}
+
+    def end(about: str, entry: Doc | None, rules: Iterable[str]) -> Doc | None:
+        if not entry:
+            return entry
+        code, exception = entry["exit_code"], entry.get("exception")
+        odd: list[str] = []
+        if code is not None and code not in EXIT_CODES:
+            odd.append(f"{about}: {code} is no exit code a process can have")
+        if exception is not None and built_in(exception) is None:
+            odd.append(f"{about}: the exception it names is no built-in one")  # not repeated
+        for rule in rules:
+            found[rule] += odd
+        return None if odd else entry
+
+    left = {
+        **seen,
+        "start": end("the start", seen["start"], ALL),
+        "health": answer("/health", seen["health"], ("R2", "R3")),
+        "ready": answer("/ready", seen["ready"], ("R3",)),
+        "without_variable": [
+            start
+            for start in seen["without_variable"]
+            if end(f"the start without {start['name']}", start, ("R3",))
+        ],
+        "questions": [
+            answer(f"{q['surface'] or 'the service'}: {q['asked']}", q, READ_BY[q["asked"]])
+            for q in seen["questions"]
+        ],
+        "stop": end("the stop", seen["stop"], ("R1",)),
+    }
+    return left, found
 
 
 def twice(names: Iterable[Any]) -> list[Any]:
