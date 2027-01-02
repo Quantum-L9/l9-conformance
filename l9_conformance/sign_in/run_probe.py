@@ -208,7 +208,7 @@ def _written(path: Path, asked: Mapping[str, Any]) -> Doc | None:
             whole = set(answers) == set(asked) and set(answers.values()) <= ANSWERS
             return {"outcome": outcome, "answers": answers} if whole else None
         return {"outcome": outcome, "answers": None} if outcome in WHY else None
-    except (OSError, ValueError, LookupError, TypeError, AttributeError):
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
         return None
 
 

@@ -21,6 +21,7 @@ refuses, writing no evidence, where one is missing.
 from __future__ import annotations
 
 import argparse
+import builtins
 import http.client
 import importlib.util
 import json
@@ -56,6 +57,7 @@ from l9_conformance.service.declared import (
     Declared,
     NotAService,
     canonical_name,
+    distribution,
     is_complete,
     load,
 )
@@ -81,6 +83,7 @@ FREE_BYTES: Final = 16 * 1024 * 1024
 # Said instead of a text the service wrote
 ANOTHER: Final = "<another>"
 UNDECLARED: Final = "<undeclared>"
+METHODS: Final = ("GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE", "CONNECT")
 # What fetching the locked distributions may take from the caller. No credential is among them.
 _FETCH_ENV: Final = (
     *("PATH", "HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "NO_PROXY", "no_proxy"),
@@ -300,13 +303,34 @@ class Installer:
             raise Stopped("look", "the new environment could not be read")
         seen = json.loads(done.stdout)
         return {
-            "distributions": seen["distributions"],
+            "distributions": _known(seen["distributions"], declared),
             "packages": [
-                {"product_ref": ref, "files": files}
+                {"product_ref": ref, "files": [_named(f, products[ref]) for f in files]}
                 for ref, files in zip(products, seen["files"], strict=True)
             ],
             "native_files": seen["native_files"],
         }
+
+
+def _known(distributions: list[Doc], declared: Declared) -> list[Doc]:
+    """The code that builds a package can name one as it likes. What is neither bound nor locked is
+    said to be there, and its text is not repeated."""
+    known = declared.own_distributions() | declared.locked
+    names = {name for name, _ in known}
+    found: list[Doc] = []
+    for each in distributions:
+        name, version = distribution(str(each["name"]), str(each["version"]))
+        found.append(
+            {
+                "name": each["name"] if name in names else ANOTHER,
+                "version": each["version"] if (name, version) in known else ANOTHER,
+            }
+        )
+    return found
+
+
+def _named(file: Doc, bound: Mapping[str, str]) -> Doc:
+    return file if file["path"] in bound else {**file, "path": ANOTHER}
 
 
 # ── the process ──────────────────────────────────────────────────────────────
@@ -421,7 +445,11 @@ class Process:
         }
 
     def _words(self) -> list[str]:
-        return self.record.read_text("utf-8").splitlines() if self.record.is_file() else []
+        """The service can write here too: nothing but words that are known goes on from here."""
+        try:
+            return self.record.read_text("utf-8", "replace").splitlines()
+        except OSError:
+            return []
 
     def ended(self) -> Doc:
         """How a process that is gone ended by itself."""
@@ -430,7 +458,7 @@ class Process:
         return {
             "outcome": "ended_by_signal" if code < 0 else "ended",
             "exit_code": code,
-            "exception": exceptions[-1] if exceptions else None,
+            "exception": _built_in(exceptions[-1]) if exceptions else None,
             "refused": self.refused(),
         }
 
@@ -466,6 +494,11 @@ class Process:
             connection.close()
         after = round((time.monotonic() - began) * 1000)
         return (status, answer, after) if self.listens() else (None, b"", after)
+
+
+def _built_in(name: str) -> str | None:
+    kind = getattr(builtins, name, None)
+    return name if isinstance(kind, type) and issubclass(kind, BaseException) else None
 
 
 def _free_port() -> int:
@@ -556,14 +589,27 @@ class Runner:
                 code = process.child.wait(START_SECONDS)
             except subprocess.TimeoutExpired:
                 return None
-        return json.loads(out.read_text("utf-8")) if code == 0 and out.is_file() else None
+        return _table(out) if code == 0 else None
+
+
+def _table(path: Path) -> list[Doc] | None:
+    """The table the launcher wrote, or None for any other text: the service can write there too."""
+    try:
+        found = json.loads(path.read_text("utf-8"))
+        table = [{"method": r["method"], "path": r["path"]} for r in found]
+    except (OSError, ValueError, LookupError, TypeError, RecursionError):
+        return None
+    return table if all(isinstance(v, str) for r in table for v in r.values()) else None
 
 
 def _declared(routes: list[Doc] | None, declared: Declared) -> list[Doc] | None:
-    """A path nobody declared is a text of the service's own and is not repeated."""
+    """A route nobody declared is a text of the service's own and is not repeated."""
     known = declared.routes()
     return routes and [
-        r if (r["method"], r["path"]) in known else {**r, "path": UNDECLARED} for r in routes
+        r
+        if (r["method"], r["path"]) in known
+        else {"method": r["method"] if r["method"] in METHODS else ANOTHER, "path": UNDECLARED}
+        for r in routes
     ]
 
 
@@ -632,11 +678,11 @@ def ask_all(process: Process, declared: Declared, plan: Plan) -> list[Doc]:
 
 
 def _identity(answer: bytes, declared: Declared) -> Doc | None:
-    """The three members R2 reads. Another text than the declared one is not repeated: it can
-    hold a value the caller gave in confidence, or an address."""
+    """The three members R2 reads, as declared when they say the same. Another text is not repeated:
+    it can hold a value the caller gave in confidence, or an address."""
     try:
         document = json.loads(answer)
-    except ValueError:
+    except (ValueError, RecursionError):
         return None
     if not isinstance(document, dict):
         return None
@@ -644,7 +690,7 @@ def _identity(answer: bytes, declared: Declared) -> Doc | None:
     for name, expected in rules.identity(declared).items():
         value = cast(Doc, document).get(name)
         said = expected is not None and rules.same(name, value, expected)
-        found[name] = value if said or value is None else ANOTHER
+        found[name] = expected if said else None if value is None else ANOTHER
     return found
 
 
