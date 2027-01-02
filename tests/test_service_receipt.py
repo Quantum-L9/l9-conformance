@@ -926,7 +926,7 @@ def test_a_sign_in_that_was_really_asked(world: World, tmp_path: Path, postgresq
     path = signed.service(tmp_path)
     asked, _ = sign_in_probe.probe(path, signed.plan(tmp_path))
     given = dict.fromkeys(signed.VARIABLES, "https://synthetic.invalid/")
-    given["DATABASE_URL"] = "postgresql://synthetic:synthetic@127.0.0.1:1/synthetic"
+    given["DATABASE_URL"] = "postgresql://127.0.0.1:1/synthetic"
     ran, _ = run_probe.probe(path, base.plan(tmp_path, environment=given))
     bound = ServiceEvidence(_put(tmp_path / "a", ran), _put(tmp_path / "b", asked))
     six.bind_profiles(path)
