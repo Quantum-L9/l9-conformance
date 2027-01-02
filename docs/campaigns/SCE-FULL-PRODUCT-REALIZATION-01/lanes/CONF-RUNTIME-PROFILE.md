@@ -72,6 +72,7 @@ same? A part that is `null` says nothing. It is missing, and contradicts nothing
 | the status of `/health` and the identity | no identity without an answer |
 | a question's surface, method and name, the closure, and the bound valid request | it is one the run asks: this method, a declared surface, a complete request, and a stranger only where the request holds a credential |
 | a start without a variable, and the entrypoint | the entrypoint requires the variable |
+| every valid request, asked or not, the suite and the declared surfaces | the surface is declared, and the case calls it |
 | the ports and the closure | the same ports with the same suppliers |
 | the subject and the closure | the same |
 
@@ -81,7 +82,9 @@ Two facts can also disagree where no obligation can become `qualified` by it, an
 - the step of a failed installation against its reason: R1 is broken by either;
 - a text the run would have masked (`<another>`, `<undeclared>`): any other text than the declared one is a finding;
 - the route table against an answer: R4 compares each with the closure;
-- a valid request nobody sent: R4 and R5 stay open;
+- a valid request of the bound suite that nobody sent: R4 and R5 stay open;
+- a route that is recorded twice: it says the same twice;
+- a stop that is `ended` with the exit code of a signal: a real run can record it;
 - the producer and the toolchain: recorded and not judged, as the schema says. Nobody can tell from a document who wrote it.
 
 Five documents of `tests/test_service_runtime_profile.py` contradicted themselves in this way. Each has now the facts a run records with the
@@ -129,7 +132,8 @@ CI's fast list does not hold these files. Each was run once on the final code:
 | `tests/test_qualifiers_static.py` | 61 passed |
 | `tests/test_receipt_golden.py` | 4 passed |
 
-`make test-fast`: 1305 passed. `make check` and `make validate` pass.
+`make test-fast`: 1305 passed. `make check` and `make validate` pass. After these runs only the check of every valid request (F65-4) was added;
+`tests/test_service_runtime_profile.py` and `tests/test_service_run.py` were run again with it: 317 passed.
 
 ## Not covered
 

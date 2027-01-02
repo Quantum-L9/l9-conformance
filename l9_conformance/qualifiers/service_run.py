@@ -230,16 +230,16 @@ def _contradictions(document: Doc, declared: Declared) -> list[str]:
         "an installed file": [(p["product_ref"], f["path"]) for p in packages for f in p["files"]],
     }
     problems = [f"{w} is recorded twice" for w, said in facts.items() if len(said) > len(set(said))]
-    bound = {
+    bound = {s.id for s in declared.surfaces if _request(document, s, declared) is not None}
+    # Every entry, asked or not: the run refuses a plan that names another request.
+    named = [
         r["surface"]
         for r in requests
-        if declared.cases.get((r["case"], r["call"]), (None,))[0] == r["surface"]
-    }
-    unbound = [
-        surface
-        for surface, asked in facts["a question"]
-        if asked == "valid_credential" and surface not in bound
+        if r["surface"] not in {s.id for s in declared.surfaces}
+        or declared.cases.get((r["case"], r["call"]), (None,))[0] != r["surface"]
     ]
+    answered = [s for s, asked in facts["a question"] if asked == "valid_credential"]
+    unbound = list(dict.fromkeys([*named, *(s for s in answered if s not in bound)]))
     problems += [f"{s}: the valid request is no call of the bound suite" for s in unbound]
     asks = _asked(document, declared)
     problems += [
