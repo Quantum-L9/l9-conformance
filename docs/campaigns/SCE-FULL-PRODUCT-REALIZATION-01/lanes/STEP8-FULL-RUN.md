@@ -178,6 +178,9 @@ out of the list it installs from the lock. But it still gives uv every registry 
   judged where that registry cannot be reached.
 - Not repaired here, because nothing in `l9_conformance/` belongs to this lane. The run uses a registry that stays where it is, as a real one
   does.
+- **Repaired after this run.** uv gets only the registries that the lock names for the packages it installs from it. So the registry of a consumed
+  package is not asked, and neither is one that only a package for development needs. A package also cannot be taken from a registry that the
+  lock names only for another one; until then it could be, with the right hash. The report above is of the run before the repair.
 
 ## What step 9 needs from this run
 
@@ -205,8 +208,8 @@ An admission packet can quote, each from the report above:
 - a port with every proof. The pricing port was called and reached its package, but that package has no receipt of its own;
 - a store, a provider that is only read, or an effect outside. This service has none, so neither of the two parked proofs was needed;
 - an admitted profile, or a grade of `canonical`;
-- a service whose consumed package lies in a registry the run cannot reach. R1 to R5 stay undecided for it, because of the defect under
-  "Found". The defect is known and parked: it can leave a rule open and never gives a false pass;
+- a service whose consumed package lies in a registry the run cannot reach. At the time of this run R1 to R5 stayed undecided for it. The defect is
+  repaired since (see "Found"), and `tests/test_service_run_audit.py` shows it on the service written for this repository;
 - another machine, another Python or another uv than those in the report.
 
 ## Acceptance

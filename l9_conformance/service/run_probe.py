@@ -94,6 +94,8 @@ _FETCH_ENV: Final = (
     *("SSL_CERT_FILE", "SSL_CERT_DIR", "UV_SYSTEM_CERTS", "UV_NATIVE_TLS"),
 )
 
+# One line of what uv writes out of a lock: a distribution and its exact version.
+_REQUIRED: Final = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==([^\s;\\]+)", re.MULTILINE)
 _LOOK: Final = """
 import hashlib, json, pathlib, sys, sysconfig
 from importlib import metadata
@@ -240,13 +242,15 @@ class Installer:
         )
         if not read:
             raise Stopped("lock", "this uv does not read the lock")
-        if not any(
-            line.strip() and not line.startswith("#")
-            for line in requirements.read_text(encoding="utf-8").splitlines()
-        ):
+        text = requirements.read_text(encoding="utf-8")
+        if not any(line.strip() and not line.startswith("#") for line in text.splitlines()):
             return
-        remote = [r for r in declared.registries if "://" in r]
-        local = [str((joined / r).resolve()) for r in declared.registries if "://" not in r]
+        # Only where these packages come from. A registry that only a consumed package needs is not
+        # asked: its bytes are in the closure, and the run may not reach where it was published.
+        wanted = {distribution(name, version) for name, version in _REQUIRED.findall(text)}
+        registries = declared.registries_of(wanted)
+        remote = [r for r in registries if "://" in r]
+        local = [str((joined / r).resolve()) for r in registries if "://" not in r]
         index = ["--default-index", remote[0]] if remote else ["--no-index"]
         held = self.run(
             "locked distributions",

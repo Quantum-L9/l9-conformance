@@ -45,7 +45,7 @@ class Declared:
     subject_manifest_digest: str
     lock_digest: str | None
     locked: frozenset[tuple[str, str]]  # (distribution, version), the lock's own packages
-    registries: tuple[str, ...]
+    registries: tuple[tuple[tuple[str, str], str], ...]  # (distribution, version), its registry
     entrypoint: str | None  # module:factory
     required_environment: tuple[str, ...]
     requires_python: str | None
@@ -69,6 +69,10 @@ class Declared:
             for _, p in self.composition.consumed
         }
         return {self.product_ref: dict(self.composition.subject_files), **consumed}
+
+    def registries_of(self, wanted: set[tuple[str, str]]) -> list[str]:
+        """Where the lock says that these packages come from, each place once, in its order."""
+        return list(dict.fromkeys(r for package, r in self.registries if package in wanted))
 
     def own_distributions(self) -> set[tuple[str, str]]:
         packages = [self.composition.package, *(p for _, p in self.composition.consumed)]
@@ -172,12 +176,15 @@ def _locked(document: Mapping[str, Any]) -> frozenset[tuple[str, str]]:
     )
 
 
-def _registries(document: Mapping[str, Any]) -> tuple[str, ...]:
-    found: dict[str, None] = {}
+def _registries(document: Mapping[str, Any]) -> tuple[tuple[tuple[str, str], str], ...]:
+    found: list[tuple[tuple[str, str], str]] = []
     for package in _packages(document):
         source = package.get("source")
-        if isinstance(source, Mapping) and "registry" in source:
-            found[str(cast(Mapping[str, Any], source)["registry"])] = None
+        if isinstance(source, Mapping) and "registry" in source and "version" in package:
+            registry = str(cast(Mapping[str, Any], source)["registry"])
+            found.append(
+                (distribution(str(package.get("name")), str(package["version"])), registry)
+            )
     return tuple(found)
 
 
