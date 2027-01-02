@@ -14,6 +14,8 @@
 - Proposed, not in effect (ADR-008): `l9-conformance/conformance-receipt@6` for a service, with its evidence
   embedded, a status for every port and proof, and a birth gate that is derived from it. A service gets it
   only when its caller asks for it in Python, and keeps `@4` otherwise. No service passes its gate today.
+- Fixed: the service run asks only the registries that the lock names for the packages it installs from it. The
+  registry of a consumed package, whose bytes are in the closure, could stop the run when nobody reached it.
 - Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
 - Fixed: a port that its behavior contract states in two ways is not stated, and its proof is not
   `qualified` (ADR-006).

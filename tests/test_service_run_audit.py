@@ -14,7 +14,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 from contextlib import contextmanager, suppress
 from pathlib import Path
 
@@ -158,6 +158,58 @@ def test_the_address_of_an_index_is_not_in_the_evidence(
         evidence, said = RUN(tmp_path, Spec(lock=lock))
     assert evidence["observation"]["stopped"]["step"] == "locked distributions"
     assert "127.0.0.1" not in json.dumps(evidence)
+    assert {ended.end for ended in rules.judge(evidence, said).values()} == {"not_decidable"}
+
+
+# ── found by the full run ────────────────────────────────────────────────────
+
+NOWHERE = "http://127.0.0.1:9/simple"  # nothing listens there
+
+
+def _of(name: str, registry: str) -> Callable[[str], str]:
+    """The lock, saying that *name* came from *registry*."""
+
+    def change(text: str) -> str:
+        before, entry = text.split(f'name = "{name}"\nversion', 1)
+        _, _, after = entry.partition('registry = "')
+        kept = entry[: len(entry) - len(after)]
+        return f'{before}name = "{name}"\nversion{kept}{registry}"{after.partition(chr(34))[2]}'
+
+    return change
+
+
+def test_the_registry_of_a_consumed_package_is_not_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The bytes of that package are in the closure. Nobody has to reach where it was published."""
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    evidence, said = RUN(tmp_path, Spec(lock=_of("l9-syn-core", NOWHERE)))
+    assert evidence["observation"]["stopped"] is None
+    assert {ended.end for ended in rules.judge(evidence, said).values()} == {"met"}
+
+
+def test_the_registry_of_a_package_that_is_not_installed_is_not_asked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    tool = f"""
+[[package]]
+name = "only-a-tool"
+version = "1.0.0"
+source = {{ registry = "{NOWHERE}" }}
+wheels = [{{ url = "{NOWHERE}/only_a_tool-1.0.0-py3-none-any.whl", hash = "sha256:{"1" * 64}" }}]
+"""
+    evidence, _ = RUN(tmp_path, Spec(lock=lambda text: text + tool))
+    assert evidence["observation"]["stopped"] is None
+
+
+def test_a_locked_package_is_not_taken_from_where_only_a_consumed_one_was_published(
+    tmp_path: Path,
+) -> None:
+    """Its wheel lies there, with the right hash. The lock says that it comes from another place."""
+    (tmp_path / "empty").mkdir()
+    evidence, said = RUN(tmp_path, Spec(lock=_of("uvicorn", str(tmp_path / "empty"))))
+    assert evidence["observation"]["stopped"]["step"] == "locked distributions"
     assert {ended.end for ended in rules.judge(evidence, said).values()} == {"not_decidable"}
 
 
