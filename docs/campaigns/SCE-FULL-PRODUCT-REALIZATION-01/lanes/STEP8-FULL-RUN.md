@@ -3,10 +3,10 @@ Brief-SHA256: 6fdd850ca063e06eb09063ce00ed0e5a2e2313c1ccf4b54d8434df1ba51ea3e3
 
 This is the full run of step 8 in section 5.3 of `lanes/SERVICE-CONFORMANCE-SPEC.md` in `Quantum-L9/l9-semantic-compiler-engine`. The
 service is the order service of the compiler's own tests. **It is synthetic.** The run shows that the parts fit together, and nothing about
-any product. Receipt `@6` is a draft and not in effect ([ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md)).
+any product. Receipt `@6` is proposed and not in effect ([ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md)).
 
-**This is the rehearsal.** It ran on the draft of receipt `@6`. The run is repeated, and the report below replaced, once that draft and the
-repairs it waits for are on `main`.
+The run is the final one. The commit of l9-conformance in the report is `main` at `b92f998a67cff92ce3666ae540cffad6c2649113`, which holds
+receipt `@6` and the repairs before it, with the files of this lane merged in. They change nothing in `l9_conformance/`.
 
 ## How to run it
 
@@ -45,8 +45,8 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| l9-conformance | `d017baac1f6683f566427fe87380591f33d8c34a` |
-| l9-semantic-compiler-engine | `6ea0fa53986aa716be6819996722d66a038827ca` (0.27.0) |
+| l9-conformance | `ba5356e02cb6f240646e407a4973e83818db79ea` |
+| l9-semantic-compiler-engine | `1f5bac5731c885d7893be9fde34783715dad2834` (0.27.0) |
 | Foundation | `d00784301547a2e3fd97ff2fbb36b22093d7deff` |
 | Python, uv | 3.12.16, 0.13.8 |
 | `l9.fixture-profile/standalone-service-core@1` | candidate_not_admitted, `sha256:ce7f3252fad7fb9b06b32795a59cb543f83fe5994edd10836fe5a8e3d475d616`, read at `00e020463950f23ab24a5c2baf572c941d61b006` |
@@ -56,12 +56,12 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| `closure/closure.json` | `sha256:db00f978e4af45ab33bcececf96bea02ab71b22ceb3e7c6c3c8f4e1a365242b8` |
-| the package manifest | `sha256:da277587e6ea85ad9de0982ca61f6563cf3cce491a8841c1a6cb40c18c204118` |
-| the subject manifest | `sha256:0e2e112790ff51d1d2558d3795797c571dda7b52b98ffef6ac3708d6f4af79ee` |
-| the lock | `sha256:375a067595803d8975aa884357bab3c23e6fa8bf7fbdfee8094581e9cf7b81b6` |
-| the evidence, `service-run.json` | `sha256:2ee915811c7e67b9ff1edcfb2d1b4ef3a16229c41cfc2774316c2e43dc71ad1b` |
-| receipt `@6`, `receipt_digest` | `sha256:5b25ef48072213aac4b538cd003b3f075c5451bfe3540aeff0e117f6afba30ca` |
+| `closure/closure.json` | `sha256:6e4a1974c3f083bfadd181ff1221e5e53bfab0c3d5bbcbded0aa3a45ccb5eb62` |
+| the package manifest | `sha256:240c97454eb10f82e102cfec68e059b72f7605cf33cfee940d377d7bc74b142a` |
+| the subject manifest | `sha256:552718499623f798f10a8b92d52fc4235f2d4e900e52d78afd4ca932005f0176` |
+| the lock | `sha256:a55ae0f192ddc310ce1e22add25e87cb80fb6ce0ef4e58e4ee929dd9929e5ea2` |
+| the evidence, `service-run.json` | `sha256:a0750f80ac8985b21ba1e94027dbbae479daef059f57dbf17cb12a9edb69605f` |
+| receipt `@6`, `receipt_digest` | `sha256:78a44fb6a8ee7c343fc86efcd6f65d2f0d77fc94a22bf38b2bcfaa4fa1c14eda` |
 | `l9-conformance/service-run-criteria/service@1` | `sha256:d9cc3d28cc1cd642a58878c13129c4ae429dc9ceea5ed851072b156d868e5aff` |
 | `l9-conformance/static-inspection-criteria/service@1` | `sha256:06475440e125153333eff41b8ab9a4de79d83b0b074425e1b7234ccc96835fbe` |
 
@@ -98,7 +98,7 @@ The receipt was verified from its body alone, and then with its closure.
 |  |  |
 | --- | --- |
 | `birth_passable` | false |
-| rule | `l9-conformance/birth-gate/service@1`, `sha256:a6d34314b2ccc5a01f8acc964104cabcb9ba50c0956e032da89c9f413ad99db5` |
+| rule | `l9-conformance/birth-gate/service@1`, `sha256:47562b1b1384294f605cec8626fc2ac215ba362976d83ab172bfaad86cb3cdd8` |
 | overall verdict | unresolved |
 | evidence grade | candidate_authority_rehearsal |
 | synthetic | `service_run`: True, `sign_in`: None |
@@ -181,7 +181,7 @@ out of the list it installs from the lock. But it still gives uv every registry 
 
 ## What step 9 needs from this run
 
-An admission packet can quote, each from the report above and from the final run only:
+An admission packet can quote, each from the report above:
 
 - the commits of l9-conformance and of the compiler, and the Foundation revision;
 - both profiles by name and digest: `l9_conformance/catalog/fixture-profile-standalone-service-core-1.yaml` and
