@@ -29,6 +29,7 @@ from l9_conformance.sign_in import credentials, database, run_probe
 admitted_release = whole.admitted_release
 postgresql = whole.postgresql
 honest = whole.honest
+hangup_ignored = processes.hangup_ignored
 RUN = whole._run  # pyright: ignore[reportPrivateUsage]
 STATUS = whole._status  # pyright: ignore[reportPrivateUsage]
 
@@ -127,7 +128,8 @@ def test_no_shared_memory_of_the_database_is_left(
         place.chmod(0o755)
         command = [sys.executable, "-m", "l9_conformance.sign_in.run_probe", str(path)]
         command += [str(golden.plan(tmp_path)), str(tmp_path / "evidence.json")]
-        run = subprocess.Popen(command, env={**os.environ, "TMPDIR": raw})
+        with processes.heard(number):
+            run = subprocess.Popen(command, env={**os.environ, "TMPDIR": raw})
         until = time.monotonic() + 60
         while not list(place.glob("*/script-*/record")) and time.monotonic() < until:
             time.sleep(0.05)
@@ -139,6 +141,15 @@ def test_no_shared_memory_of_the_database_is_left(
         assert run.wait(30) == 128 + number
     assert [f for f in files if Path(f).exists()] == []
     assert segments & _segments() == set()
+
+
+@pytest.mark.parametrize(
+    "same", [test_a_build_ends_with_the_command, test_no_shared_memory_of_the_database_is_left]
+)
+def test_both_end_also_under_nohup(
+    hangup_ignored: None, postgresql: None, tmp_path: Path, same: Callable[..., None]
+) -> None:
+    same(None, tmp_path, signal.SIGHUP)
 
 
 @pytest.mark.parametrize(
