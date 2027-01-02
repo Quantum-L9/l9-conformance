@@ -1404,6 +1404,7 @@ def test_the_newest_published_catalog_is_the_one_of_this_package() -> None:
     one instead of adding to them is seen: add to both lists, and take nothing out of either."""
     assert REALLY_PUBLISHED == (
         "sha256:e2529bb68323355ec979dc1abc569038aa5deee23b0b742b03357d480d06fad5",
+        "sha256:1e75a6247f6aa54a788a20a0dbd5bd8f3bcf94a6980a6aa1e9748675c52960c2",
     )
     assert REALLY_PUBLISHED[-1] == sha256_file(golden.REAL_CATALOG)
 

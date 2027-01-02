@@ -1060,16 +1060,39 @@ def test_the_profile_is_a_candidate_with_five_obligations_and_claims_no_admissio
     assert check(law.ROOT) == []
 
 
-def test_every_obligation_cites_its_law_and_every_open_meaning_an_obligation() -> None:
+def test_every_obligation_cites_its_law_and_every_settled_meaning_an_obligation() -> None:
     """R4 and R5 stand on one rule of the binding each; the others on a law and what realizes it."""
     ids = {o["id"] for o in PROFILE["obligations"]}
     cited = [c.get("obligation") for c in PROFILE["obligation_source"]["cited_rules"]]
     assert {c for c in cited if c} == ids
-    assert {u["obligation"] for u in PROFILE["unresolved"]} <= ids
-    assert {u["id"] for u in PROFILE["unresolved"]} == {
-        "U-SERVICE-RUNTIME-3",
-        "U-SERVICE-RUNTIME-4",
+    settled = {
+        PROFILE[name]["resolves"]: PROFILE[name]["obligation"]
+        for name in ("invalid_credential_ruling", "runtime_identity_ruling")
     }
+    assert set(settled.values()) <= ids
+    assert set(settled) == {"U-SERVICE-RUNTIME-3", "U-SERVICE-RUNTIME-4"}
+
+
+DECIDED = "decided by the compiler CTO under delegated authority (2027-01-02)"
+
+
+@pytest.mark.parametrize("profile", [CORE, PROFILE], ids=["core", "runtime"])
+def test_nothing_is_open_in_a_service_profile_and_each_ruling_says_who_decided(
+    profile: Doc,
+) -> None:
+    """Each meaning once open is settled once. The Foundation's check refuses an open one."""
+    assert profile["unresolved"] == []
+    rulings = [profile[k] for k in profile if k.endswith(("_ruling", "_requirements_scope"))]
+    name = profile["conformance_class"].upper()
+    settled = [f"U-SERVICE-{name}-{n}" for n in range(1, len(rulings) + 1)]
+    assert sorted(r["resolves"] for r in rulings) == settled
+    assert {r["ruled_by"] for r in rulings} == {f"l9-conformance (ADR-005; {DECIDED})"}
+
+
+def test_the_least_that_is_asked_is_what_the_run_asks() -> None:
+    """The ruling names the four kinds of credential in words, and the rules hold them by name."""
+    kinds = [name.removesuffix("_credential") for name in rules.INVALID]
+    assert f"({', '.join(kinds)})" in PROFILE["invalid_credential_ruling"]["statement"]
 
 
 def _law_root(root: Path) -> Path:

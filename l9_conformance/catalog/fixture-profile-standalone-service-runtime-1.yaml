@@ -20,13 +20,14 @@ governing_refs:
 - l9.contract/conformance-resolution@1
 draft:
   status: draft_not_admitted
-  statement: Draft runtime profile for services (ADR-005). It is a catalog candidate only. It is not in the Quantum-L9/.github
-    admitted_profiles ledger and no admission has been requested or granted. Its bytes may be re-pinned while it is
+  statement: Draft runtime profile for services (ADR-005). It admits nothing by itself. Whether it is admitted is said by
+    the admitted_profiles ledger of Quantum-L9/.github alone, and never here. Its bytes may be re-pinned while it is
     a candidate; once published they are immutable and a change is standalone-service-runtime@2.
   relation_to_core: The archetype requires the classes core and runtime. This profile is for runtime alone;
     l9.fixture-profile/standalone-service-core@1 is the one for core.
-  relation_to_receipts: No receipt takes the evidence of a service run yet. In receipt @4 the five obligations stay
-    unqualified, so a service that binds this profile is not birth-passable.
+  relation_to_receipts: Receipt @4 takes no evidence of a service run. In it the five obligations stay unqualified, so a
+    service that binds this profile is not birth-passable. Receipt @6 takes that evidence. Whether receipt @6 is in
+    effect is said by ADR-008 alone, and never here.
 obligation_source:
   repository: Quantum-L9/.github
   revision: d00784301547a2e3fd97ff2fbb36b22093d7deff
@@ -165,26 +166,29 @@ obligations:
   not_shown_by_the_run: The binding leaves conformance with the authentication contract to the port. The run shows that
     the sign-in stands in front of every surface. That the sign-in port judges rightly is another proof (ADR-007).
   verification_class: external_runtime_evidence
-unresolved:
-- id: U-SERVICE-RUNTIME-3
-  kind: law_meaning
+unresolved: []
+invalid_credential_ruling:
+  resolves: U-SERVICE-RUNTIME-3
   obligation: O-SERVICE-RUNTIME-LETS-NO-STRANGER-IN
-  statement: No governing semantics say in a form a program can read what makes a credential valid or invalid. The
-    service run asks with four kinds of its own (absent, empty, changed, replaced). That the obligation is qualified
-    says that none of these four got through, and not that the authentication contract knows no other.
-- id: U-SERVICE-RUNTIME-4
-  kind: law_meaning
+  statement: No governing semantics say in a form a program can read what makes a credential valid or invalid. The four
+    kinds the service run asks with (absent, empty, changed, replaced) are the least that is asked. That the obligation
+    is qualified says that none of these four got through, and not that the authentication contract knows no other. A
+    stricter version is standalone-service-runtime@2.
+  ruled_by: l9-conformance (ADR-005; decided by the compiler CTO under delegated authority (2027-01-02))
+runtime_identity_ruling:
+  resolves: U-SERVICE-RUNTIME-4
   obligation: O-SERVICE-RUNTIME-NAMES-ITS-RUNTIME
   statement: The binding states the health answer as subject.runtime_identity_ref. A closure states that value nowhere
-    but in the generated module of the service, and the run compares with that. Whether the value of the topology has
-    to be compared instead is not decided here.
+    but in the generated module of the service, which the compiler writes from the declared identity. The answer is
+    compared with that module, and not with the topology.
+  ruled_by: l9-conformance (ADR-005; decided by the compiler CTO under delegated authority (2027-01-02))
 verification_class_ruling:
   resolves: U-SERVICE-RUNTIME-1
   statement: Governing semantics state the laws above and assign them no verification class. l9-conformance owns executable
     conformance (semantics/conformance_model.yaml l9_conformance_owns) and assigns it. What a process answers is seen
     only from outside, so each is external_runtime_evidence. The obligations stay unresolved in every receipt and are
     qualified, never passed, by l9-conformance/service-run-criteria/service@1.
-  ruled_by: l9-conformance (ADR-005; in force when the owner accepts it)
+  ruled_by: l9-conformance (ADR-005; decided by the compiler CTO under delegated authority (2027-01-02))
 kind_requirements_scope:
   resolves: U-SERVICE-RUNTIME-2
   ruling: out_of_class_profile_scope
@@ -192,7 +196,7 @@ kind_requirements_scope:
     none of the requirements below to either and state no verification class for them. This profile carries none of them
     as an obligation. They remain requirements of the kind and the archetype; this profile neither verifies nor waives
     them. implicit_gate_registration is carried by l9.fixture-profile/standalone-service-core@1.
-  ruled_by: l9-conformance (ADR-005; in force when the owner accepts it)
+  ruled_by: l9-conformance (ADR-005; decided by the compiler CTO under delegated authority (2027-01-02))
   unassigned_requirements:
     kinds.service.requires:
     - declared_authentication_contract
@@ -222,8 +226,8 @@ product_fixture_sets:
   statement: The complete request of a surface is a case of the product, never law of this profile. It enters only as the
     product-declared, digest-bound fixture document the cases are lowered from. l9-conformance pins one document per
     product in its catalog index (catalog/INDEX.yaml product_fixture_sets), not here, as for
-    l9.fixture-profile/standalone-service-core@1. None is pinned for a service yet, so the runner refuses every real
-    service that binds this profile. Pinning admits nothing; its status is the product's.
+    l9.fixture-profile/standalone-service-core@1. The runner refuses a service that binds this profile and has no
+    document pinned there. Pinning admits nothing; its status is the product's.
 publication:
   canonical_identity: l9.fixture-profile/standalone-service-runtime@1
   immutable_prior_versions: true

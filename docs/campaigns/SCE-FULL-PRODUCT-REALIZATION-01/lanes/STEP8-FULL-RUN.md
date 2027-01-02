@@ -5,8 +5,10 @@ This is the full run of step 8 in section 5.3 of `lanes/SERVICE-CONFORMANCE-SPEC
 service is the order service of the compiler's own tests. **It is synthetic.** The run shows that the parts fit together, and nothing about
 any product. Receipt `@6` is proposed and not in effect ([ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md)).
 
-The run is the final one. The commit of l9-conformance in the report is `main` at `b92f998a67cff92ce3666ae540cffad6c2649113`, which holds
-receipt `@6` and the repairs before it, with the files of this lane merged in. They change nothing in `l9_conformance/`.
+**The report is of the second run, by the lane [PROFILE-RULINGS](PROFILE-RULINGS.md).** It ran on both profiles in the form that is proposed for
+admission, with the lanes CONF-NOTES and CATALOG-PIN in it. The first run, on `ba5356e02cb6f240646e407a4973e83818db79ea`, stood here before.
+Every status is the same in both. What differs is listed in that lane's document: the two profiles, the rule of the gate and its ninth reason,
+and the digests that follow.
 
 ## How to run it
 
@@ -45,23 +47,23 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| l9-conformance | `ba5356e02cb6f240646e407a4973e83818db79ea` |
+| l9-conformance | `8822edd5d9da99a0106f02c69b6203a493ab8ee9` |
 | l9-semantic-compiler-engine | `1f5bac5731c885d7893be9fde34783715dad2834` (0.27.0) |
 | Foundation | `d00784301547a2e3fd97ff2fbb36b22093d7deff` |
 | Python, uv | 3.12.16, 0.13.8 |
-| `l9.fixture-profile/standalone-service-core@1` | candidate_not_admitted, `sha256:ce7f3252fad7fb9b06b32795a59cb543f83fe5994edd10836fe5a8e3d475d616`, read at `00e020463950f23ab24a5c2baf572c941d61b006` |
-| `l9.fixture-profile/standalone-service-runtime@1` | candidate_not_admitted, `sha256:6ed1f6869b9cdc6c1ebbd0d005b9da0f69ae4ad126c5f1668fa6c16139a2eebc`, read at `00e020463950f23ab24a5c2baf572c941d61b006` |
+| `l9.fixture-profile/standalone-service-core@1` | candidate_not_admitted, `sha256:0fec7d854a9d870530a266b24fa0bb9ecf64a601a73021524e3d61f194dc2e79`, read at `2c8839a27253ec1cdb5d8b1b2db84f64d5ed2b8e` |
+| `l9.fixture-profile/standalone-service-runtime@1` | candidate_not_admitted, `sha256:c82c41be843c99ed21756b654d0b12f9087e63eb419d98c97398384b56a9ba98`, read at `2c8839a27253ec1cdb5d8b1b2db84f64d5ed2b8e` |
 
 **Digests**
 
 |  |  |
 | --- | --- |
-| `closure/closure.json` | `sha256:6e4a1974c3f083bfadd181ff1221e5e53bfab0c3d5bbcbded0aa3a45ccb5eb62` |
-| the package manifest | `sha256:240c97454eb10f82e102cfec68e059b72f7605cf33cfee940d377d7bc74b142a` |
-| the subject manifest | `sha256:552718499623f798f10a8b92d52fc4235f2d4e900e52d78afd4ca932005f0176` |
-| the lock | `sha256:a55ae0f192ddc310ce1e22add25e87cb80fb6ce0ef4e58e4ee929dd9929e5ea2` |
-| the evidence, `service-run.json` | `sha256:a0750f80ac8985b21ba1e94027dbbae479daef059f57dbf17cb12a9edb69605f` |
-| receipt `@6`, `receipt_digest` | `sha256:78a44fb6a8ee7c343fc86efcd6f65d2f0d77fc94a22bf38b2bcfaa4fa1c14eda` |
+| `closure/closure.json` | `sha256:eb23c089550ecfde826b4aca0c14d59f07154cdcbd334d085272ddd6157efcc4` |
+| the package manifest | `sha256:3671c4ba2432ad0c61af9baaeacf1ce8deed81d13de6070be48c01c3dd52dcee` |
+| the subject manifest | `sha256:cf73eda70a6c1b731d3640c1b92fe7983bb8aac553075c06c3b6b6cd911db9b4` |
+| the lock | `sha256:bf5f940163f7dc1e749b539b5b8d0c5463818820e350bf7f777d1015118fa2c1` |
+| the evidence, `service-run.json` | `sha256:dbced9a881a09cb63d706cbdd6be72fc855471bc3f9ef8d5d0d70287d57e46b0` |
+| receipt `@6`, `receipt_digest` | `sha256:f81ed5bc838982efd068459310b0c5560041634779a9a3cd522075659c03ace6` |
 | `l9-conformance/service-run-criteria/service@1` | `sha256:d9cc3d28cc1cd642a58878c13129c4ae429dc9ceea5ed851072b156d868e5aff` |
 | `l9-conformance/static-inspection-criteria/service@1` | `sha256:06475440e125153333eff41b8ab9a4de79d83b0b074425e1b7234ccc96835fbe` |
 
@@ -98,7 +100,7 @@ The receipt was verified from its body alone, and then with its closure.
 |  |  |
 | --- | --- |
 | `birth_passable` | false |
-| rule | `l9-conformance/birth-gate/service@1`, `sha256:47562b1b1384294f605cec8626fc2ac215ba362976d83ab172bfaad86cb3cdd8` |
+| rule | `l9-conformance/birth-gate/service@2`, `sha256:9cc87b2fd85cecee65f861d6e4f6f794693fb91046bbf54b769abd6e99b4b07b` |
 | overall verdict | unresolved |
 | evidence grade | candidate_authority_rehearsal |
 | synthetic | `service_run`: True, `sign_in`: None |
@@ -110,7 +112,8 @@ The receipt was verified from its body alone, and then with its closure.
 5. port example.port/pricing: no receipt of example/pricing was supplied
 6. profile l9.fixture-profile/standalone-service-core@1 is in the ledger of no recorded Foundation release
 7. profile l9.fixture-profile/standalone-service-runtime@1 is in the ledger of no recorded Foundation release
-8. the evidence says that the service is synthetic, so it says nothing of a product
+8. the published catalog pins no cases of example.order-service (l9.fixture-profile/standalone-service-core@1, l9.fixture-profile/standalone-service-runtime@1)
+9. the evidence says that the service is synthetic, so it says nothing of a product
 
 **Taking out the mark**
 
@@ -121,7 +124,7 @@ The receipt was verified from its body alone, and then with its closure.
 | the reason taken out of the gate, and every digest made again | refused | birth_gate is not derived from the recorded obligations |
 | the mark denied in the outcome and the gate, and every digest made again | refused | synthetic: not what follows from the embedded evidence |
 | the mark denied in the embedded evidence, under its old digest | refused | evidence service_run: the text is not the one its digest names |
-| a whole new receipt over evidence that denies it and is bound as it is | sealed, and its gate refuses | 7 other reasons are left |
+| a whole new receipt over evidence that denies it and is bound as it is | sealed, and its gate refuses | 8 other reasons are left |
 
 **The repetition**
 
@@ -166,25 +169,22 @@ is not so. It also takes a candidate, and says that it is one (ADR-0035 of the c
 service, so the runner refuses one. And with a pin the gate stays closed, because the profiles are in no ledger and the grade is not canonical.
 A real product waits for the admission of both profiles (step 9) and for a release of l9-conformance (step 10).
 
-**Since this run the gate asks for the pin itself** ([CATALOG-PIN](CATALOG-PIN.md)). A pin in a copy counts for nothing. The same run now has nine
-reasons under the rule `service@2`, and the new one is that the published catalog pins no cases of `example.order-service`. The report above is
-of the run before that, under `service@1`.
+**The gate asks for the pin itself** since [CATALOG-PIN](CATALOG-PIN.md), by the rule `service@2`. A pin in a copy counts for nothing, and reason 8
+of the report says so. The first run had eight reasons, under `service@1`.
 
 ## Found
 
-**A registry that only a consumed package needs can stop the service run.** The run installs a consumed package from the closure and takes it
-out of the list it installs from the lock. But it still gives uv every registry the lock names (`declared.registries`, used in
-`service/run_probe.py`, `Installer._locked`). Without access to that one, uv installs nothing.
+**In the first run: a registry that only a consumed package needs could stop the service run.** It is repaired, and the report above is of a run
+after the repair. The run installs a consumed package from the closure and takes it out of the list it installs from the lock. But it still
+gave uv every registry the lock names (`declared.registries`, used in `service/run_probe.py`, `Installer._locked`). Without access to that one,
+uv installed nothing.
 
 - Witness: the same service, locked with the index of the pricing package under a relative path, `../index`. In the joined tree no such folder
-  exists. The run stops at "locked distributions", and R1 to R5 are not decidable. With a registry that is there, all five are met.
-- It is never held against the service, so no wrong status follows. A service whose consumed package lies in a private registry cannot be
-  judged where that registry cannot be reached.
-- Not repaired here, because nothing in `l9_conformance/` belongs to this lane. The run uses a registry that stays where it is, as a real one
-  does.
-- **Repaired after this run.** uv gets only the registries that the lock names for the packages it installs from it. So the registry of a consumed
+  exists. The run stopped at "locked distributions", and R1 to R5 were not decidable. With a registry that is there, all five were met.
+- It was never held against the service, so no wrong status followed.
+- **Repaired by #72.** uv gets only the registries that the lock names for the packages it installs from it. So the registry of a consumed
   package is not asked, and neither is one that only a package for development needs. A package also cannot be taken from a registry that the
-  lock names only for another one; until then it could be, with the right hash. The report above is of the run before the repair.
+  lock names only for another one; until then it could be, with the right hash.
 
 ## What step 9 needs from this run
 
@@ -212,8 +212,8 @@ An admission packet can quote, each from the report above:
 - a port with every proof. The pricing port was called and reached its package, but that package has no receipt of its own;
 - a store, a provider that is only read, or an effect outside. This service has none, so neither of the two parked proofs was needed;
 - an admitted profile, or a grade of `canonical`;
-- a service whose consumed package lies in a registry the run cannot reach. At the time of this run R1 to R5 stayed undecided for it. The defect is
-  repaired since (see "Found"), and `tests/test_service_run_audit.py` shows it on the service written for this repository;
+- a service whose consumed package lies in a registry the run cannot reach. This one's registry can be reached. That such a service is judged is
+  shown by `tests/test_service_run_audit.py`, on the service written for this repository;
 - another machine, another Python or another uv than those in the report.
 
 ## Acceptance

@@ -68,10 +68,29 @@ def test_each_obligation_has_the_source_its_profile_states() -> None:
     assert found == expected
 
 
-def test_it_names_every_open_entry_of_the_profiles() -> None:
+def test_it_names_every_entry_that_was_open_and_none_is_left() -> None:
+    settled: list[str] = []
     for profile, _ in law.PROFILES.values():
-        for entry in law.load(law.ROOT / profile)["unresolved"]:
-            assert PACKET.count(entry["id"]) >= 2, entry["id"]
+        document = law.load(law.ROOT / profile)
+        assert document["unresolved"] == []
+        settled += [
+            document[name]["resolves"]
+            for name in ("invalid_credential_ruling", "runtime_identity_ruling")
+            if name in document
+        ]
+    assert settled == ["U-SERVICE-RUNTIME-3", "U-SERVICE-RUNTIME-4"]
+    for entry in settled:
+        assert PACKET.count(entry) >= 2, entry
+
+
+def test_only_the_owner_s_questions_are_asked_of_the_owner() -> None:
+    """The numbers stay those under which the questions were asked first."""
+    words = "decided by the compiler CTO under delegated authority (2027-01-02)"
+    asked = _rows(PACKET, "## 6. What only the owner can decide")
+    decided = _rows(PACKET, "### What is decided")
+    assert [row[0] for row in asked] == ["1", "6", "8"]
+    assert [row[0] for row in decided] == ["2", "3", "4", "5", "7"]
+    assert words in PACKET.partition("### What is decided")[2].partition("\n|")[0]
 
 
 def test_each_status_is_the_one_of_the_report_of_step_8() -> None:

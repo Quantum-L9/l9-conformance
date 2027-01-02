@@ -9,8 +9,11 @@
 - Candidate `l9.fixture-profile/standalone-service-runtime@1`, the runtime profile of a service (ADR-005),
   with the criteria `l9-conformance/service-run-criteria/service@1` and a qualifier that reads the evidence
   of a service run. Each of its five obligations can be `qualified`, `failed`, `unqualified` or an `error`.
-  The profile is not admitted, no receipt takes that evidence yet, and the birth gate of a service stays
-  closed.
+  The profile is not admitted, no receipt in effect takes that evidence, and the birth gate of a service
+  stays closed.
+- The two open meanings of that profile are settled as rulings, and outdated sentences of both service
+  profiles are corrected (ADR-005, accepted). Both have other digests now and stay candidates. No rule
+  changes.
 - Proposed, not in effect (ADR-008): `l9-conformance/conformance-receipt@6` for a service, with its evidence
   embedded, a status for every port and proof, and a birth gate that is derived from it. A service gets it
   only when its caller asks for it in Python, and keeps `@4` otherwise. No service passes its gate today.
