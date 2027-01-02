@@ -1,0 +1,234 @@
+schema: l9-conformance/fixture-profile@1
+id: l9.fixture-profile/standalone-service-runtime@1
+status: candidate
+lifecycle_stage: candidate
+conformance_class: runtime
+scope:
+  product_kind: service
+  archetype_ref: l9.service-archetype/standalone-service@1
+owner: l9-conformance
+membership:
+- l9.fixture/standalone-service-requires-runtime@1
+membership_digests:
+  l9.fixture/standalone-service-requires-runtime@1: sha256:e941000a3e0e30964a99cab195a51f7dd4ae01f632bfa0ba023b078800a87396
+governing_refs:
+- l9.product-kinds/global@1
+- l9.service-archetypes/global@1
+- l9.architecture-rules/global@1
+- l9.binding-catalog/global@1
+- l9.conformance-model/global@1
+- l9.contract/conformance-resolution@1
+draft:
+  status: draft_not_admitted
+  statement: Draft runtime profile for services (ADR-005). It is a catalog candidate only. It is not in the Quantum-L9/.github
+    admitted_profiles ledger and no admission has been requested or granted. Its bytes may be re-pinned while it is
+    a candidate; once published they are immutable and a change is standalone-service-runtime@2.
+  relation_to_core: The archetype requires the classes core and runtime. This profile is for runtime alone;
+    l9.fixture-profile/standalone-service-core@1 is the one for core.
+  relation_to_receipts: No receipt takes the evidence of a service run yet. In receipt @4 the five obligations stay
+    unqualified, so a service that binds this profile is not birth-passable.
+obligation_source:
+  repository: Quantum-L9/.github
+  revision: d00784301547a2e3fd97ff2fbb36b22093d7deff
+  law_files:
+  - path: semantics/product_kinds.yaml
+    artifact_id: l9.product-kinds/global@1
+    sha256: sha256:d4ff8bd06935210519a0e5bc1afd451f801efc3f92a30a952b20b94b6c87510a
+  - path: semantics/service_archetypes.yaml
+    artifact_id: l9.service-archetypes/global@1
+    sha256: sha256:fbd13d92cde8df851a604a427485becc92e3602c7a3bfa966dcba697ff082f3e
+  - path: semantics/architecture_rules.yaml
+    artifact_id: l9.architecture-rules/global@1
+    sha256: sha256:a3304c7bedcab6ffe49230ef72cf2213a49ff2a46c34e8a7ca93ca8d09fa1cd0
+  - path: semantics/vocabulary.yaml
+    artifact_id: l9.vocabulary/global@1
+    sha256: sha256:4df9e5aac2fc9d2119e6d3f0a73730eb63461fbddf984224233fa1c3d1a34f1c
+  - path: semantics/binding_catalog.yaml
+    artifact_id: l9.binding-catalog/global@1
+    sha256: sha256:c4d29208e8e5584826d2117a4246535c5421af6d4891f4ad80f2cf9143aaeb8d
+  - path: semantics/conformance_model.yaml
+    artifact_id: l9.conformance-model/global@1
+    sha256: sha256:e777a3cb7b8d94e044934d4778045d697bcdd85ecb2ebe241e95fe60bd7141c5
+  # Every other rule this profile names: exactly one entry of the list, one key of the mapping, or
+  # the one value at its selector. `obligation` names the obligation it says more about.
+  cited_rules:
+  - obligation: O-SERVICE-RUNTIME-RUNS-BY-ITSELF
+    path: semantics/product_kinds.yaml
+    selector: kinds.service.deployment_model
+    member: independent_runtime
+  - obligation: O-SERVICE-RUNTIME-RUNS-BY-ITSELF
+    path: semantics/vocabulary.yaml
+    selector: terms
+    member: independent_runtime
+  - obligation: O-SERVICE-RUNTIME-NAMES-ITS-RUNTIME
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - maps
+    member: runtime_identity
+  - obligation: O-SERVICE-RUNTIME-LIVES-AND-IS-READY
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - maps
+    member: health
+  - obligation: O-SERVICE-RUNTIME-LIVES-AND-IS-READY
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - maps
+    member: readiness
+  - obligation: O-SERVICE-RUNTIME-LIVES-AND-IS-READY
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - maps
+    member: process_entrypoint
+  - obligation: O-SERVICE-RUNTIME-SERVES-WHAT-IT-DECLARES
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - rules
+    member: the_routed_surfaces_are_exactly_the_implementation_ir_interfaces_public_programmatic_surfaces
+  - obligation: O-SERVICE-RUNTIME-LETS-NO-STRANGER-IN
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - maps
+    member: authentication_boundary
+  - path: semantics/conformance_model.yaml
+    selector: ownership_boundary.l9_conformance_owns
+    member: executable_conformance
+obligations:
+- id: O-SERVICE-RUNTIME-RUNS-BY-ITSELF
+  rule: R1
+  law_ref: l9.architecture-rules/global@1#rules.product-kind-service@1.derive.architecture_obligations.independent_runtime
+  law_source:
+    path: semantics/architecture_rules.yaml
+    selector:
+    - rules
+    - id: l9.arch-rule/product-kind-service@1
+    - derive
+    - architecture_obligations
+    member: independent_runtime
+  statement: A service is a runtime of its own (l9.arch-rule/product-kind-service@1 derives independent_runtime, the
+    kinds.service deployment_model).
+  verification_class: external_runtime_evidence
+- id: O-SERVICE-RUNTIME-NAMES-ITS-RUNTIME
+  rule: R2
+  law_ref: l9.product-kinds/global@1#kinds.service.requires.independent_runtime_identity
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.service.requires
+    member: independent_runtime_identity
+  statement: A service has a runtime identity of its own (kinds.service.requires independent_runtime_identity).
+  verification_class: external_runtime_evidence
+- id: O-SERVICE-RUNTIME-LIVES-AND-IS-READY
+  rule: R3
+  law_ref: l9.product-kinds/global@1#kinds.service.requires.independent_health_and_readiness
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.service.requires
+    member: independent_health_and_readiness
+  statement: A service has health and readiness of its own (kinds.service.requires independent_health_and_readiness).
+  not_shown_by_the_run: What the target binding maps is asked, and nothing more. A health contract of the product that
+    asks for more is in its text, and the product answers it. The 503 of the readiness path before the start is
+    complete is recorded when it was seen, and its absence counts for nothing.
+  verification_class: external_runtime_evidence
+- id: O-SERVICE-RUNTIME-SERVES-WHAT-IT-DECLARES
+  rule: R4
+  law_ref: l9.product-kinds/global@1#kinds.service.requires.declared_operated_endpoint
+  law_source:
+    path: semantics/product_kinds.yaml
+    selector: kinds.service.requires
+    member: declared_operated_endpoint
+  statement: A service operates the endpoint it declares (kinds.service.requires declared_operated_endpoint).
+  verification_class: external_runtime_evidence
+- id: O-SERVICE-RUNTIME-LETS-NO-STRANGER-IN
+  rule: R5
+  law_ref: l9.binding-catalog/global@1#bindings.python-http-service@1.rules.a_surface_whose_behavior_does_not_meet_the_authentication_boundary_is_refused
+  law_source:
+    path: semantics/binding_catalog.yaml
+    selector:
+    - bindings
+    - id: l9.binding/python-http-service@1
+    - rules
+    member: a_surface_whose_behavior_does_not_meet_the_authentication_boundary_is_refused
+  statement: A surface whose behavior does not meet the authentication boundary is refused
+    (l9.binding/python-http-service@1 rules).
+  not_shown_by_the_run: The binding leaves conformance with the authentication contract to the port. The run shows that
+    the sign-in stands in front of every surface. That the sign-in port judges rightly is another proof (ADR-007).
+  verification_class: external_runtime_evidence
+unresolved:
+- id: U-SERVICE-RUNTIME-3
+  kind: law_meaning
+  obligation: O-SERVICE-RUNTIME-LETS-NO-STRANGER-IN
+  statement: No governing semantics say in a form a program can read what makes a credential valid or invalid. The
+    service run asks with four kinds of its own (absent, empty, changed, replaced). That the obligation is qualified
+    says that none of these four got through, and not that the authentication contract knows no other.
+- id: U-SERVICE-RUNTIME-4
+  kind: law_meaning
+  obligation: O-SERVICE-RUNTIME-NAMES-ITS-RUNTIME
+  statement: The binding states the health answer as subject.runtime_identity_ref. A closure states that value nowhere
+    but in the generated module of the service, and the run compares with that. Whether the value of the topology has
+    to be compared instead is not decided here.
+verification_class_ruling:
+  resolves: U-SERVICE-RUNTIME-1
+  statement: Governing semantics state the laws above and assign them no verification class. l9-conformance owns executable
+    conformance (semantics/conformance_model.yaml l9_conformance_owns) and assigns it. What a process answers is seen
+    only from outside, so each is external_runtime_evidence. The obligations stay unresolved in every receipt and are
+    qualified, never passed, by l9-conformance/service-run-criteria/service@1.
+  ruled_by: l9-conformance (ADR-005; in force when the owner accepts it)
+kind_requirements_scope:
+  resolves: U-SERVICE-RUNTIME-2
+  ruling: out_of_class_profile_scope
+  statement: Governing semantics name the conformance classes the archetype requires (core and runtime) but assign
+    none of the requirements below to either and state no verification class for them. This profile carries none of them
+    as an obligation. They remain requirements of the kind and the archetype; this profile neither verifies nor waives
+    them. implicit_gate_registration is carried by l9.fixture-profile/standalone-service-core@1.
+  ruled_by: l9-conformance (ADR-005; in force when the owner accepts it)
+  unassigned_requirements:
+    kinds.service.requires:
+    - declared_authentication_contract
+    - explicit_constellation_non_participation
+    - no_independent_constellation_identity
+    - every_invoked_l9_product_is_a_declared_relationship
+    - actor_identity_when_consequential_authorship_exists
+    - surface_identity_when_multiple_execution_surfaces_exist
+    kinds.service.forbidden:
+    - implicit_gate_registration
+    - independent_constellation_identity_as_service
+    - direct_invocation_of_a_node_capability
+    - gate_admitted_capability_offered_at_a_direct_endpoint
+    - provider_identity_as_product_identity
+    l9.service-archetype/standalone-service@1.properties:
+    - bounded_capability
+    - independent_release_identity
+    l9.service-archetype/standalone-service@1.forbidden:
+    - implicit_gate_registration
+    - provider_becomes_semantic_owner
+    l9.arch-rule/product-kind-service@1.derive.architecture_obligations:
+    - direct_service_invocation
+    - declared_authentication_contract
+    - no_independent_constellation_identity
+product_fixture_sets:
+  pinned_in: catalog_index
+  statement: The complete request of a surface is a case of the product, never law of this profile. It enters only as the
+    product-declared, digest-bound fixture document the cases are lowered from. l9-conformance pins one document per
+    product in its catalog index (catalog/INDEX.yaml product_fixture_sets), not here, as for
+    l9.fixture-profile/standalone-service-core@1. None is pinned for a service yet, so the runner refuses every real
+    service that binds this profile. Pinning admits nothing; its status is the product's.
+publication:
+  canonical_identity: l9.fixture-profile/standalone-service-runtime@1
+  immutable_prior_versions: true
+  admitted: false
+does_not_own:
+- global_constitutional_law
+- service_product_semantics
+- product_release_admission

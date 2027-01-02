@@ -139,3 +139,14 @@ It is for services only. Dependencies keep `@4` and websites keep `@5`.
 `tests/test_composed_ports.py` and the audit's `tests/test_composed_ports_audit.py`, on synthetic packages, through the real runner: the proof under both
 suite bindings, every way around the adapter and the watcher, the record, and what the manifest must
 say. Each check was taken out once. A test failed each time but one, where a second check leads to the same result.
+
+## Amendment (2027-01-02): two ways, and nothing of a case
+
+From the audits after the merge. Neither changes a decision above; both make the code do what it says.
+
+- **Stated in two ways** (decision 1) holds for the behavior contract as well. A port, an operation or an outcome that it lists twice, or a
+  name it gives twice in one mapping, leaves the port not stated.
+- **No code of the case** (decision 2) includes a body whose tables, names or constants are of a class of the case's own, a module under such
+  a name, and built-in functions the case replaced. Bodies are compared part by part, and only values of one built-in type.
+- **An error of the watcher leaves the verdict as it is** (decision 2) includes whatever an audit listener of the case raises when the watcher
+  ends, also what is no `Exception`. There is no record then, which is an `error` of the port. A listener that ends the process cannot be held back.

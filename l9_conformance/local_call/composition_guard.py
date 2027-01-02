@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import _thread
 import ast
-import contextlib
+import builtins
 import dis
 import hashlib
 import json
@@ -30,6 +30,10 @@ IMPORTS_ENV = "L9_CONFORMANCE_IMPORTS"
 PACKAGES_ENV = "L9_CONFORMANCE_PACKAGES"
 ADAPTERS_ENV = "L9_CONFORMANCE_ADAPTERS"
 PORT_CALLS_ENV = "L9_CONFORMANCE_PORT_CALLS"
+
+# Every function below takes its built-in functions from here. A case can put its own ones into
+# ``builtins``, and this file would call them.
+globals()["__builtins__"] = dict(vars(builtins))
 
 _BEFORE = {name.partition(".")[0] for name in sys.modules}
 _SUITE = Path(__file__).resolve().parent
@@ -103,17 +107,65 @@ def imported() -> list[dict[str, object]]:
 #   ``==``, looked up by attribute, hashed, iterated or printed. Types and identities are asked, and
 #   members of built-in types read;
 # * what is used of ``sys.monitoring`` and the standard library is taken before the case can
-#   patch it.
+#   patch it, and so are the built-in functions;
+# * what a case or its listeners raise at the end stays in here, ``BaseException`` included.
 
 TOOL_NAME = "l9-conformance"
 _TOOL = 4  # 0, 1, 2 and 5 are reserved for debuggers, coverage, profilers and optimizers
 _MODULES = sys.modules
-_get: Any = dict[str, Any].get
+_items: Any = dict[str, Any].items
 _Module: Any = ModuleType
 _names_of: Any = _Module.__dict__["__dict__"].__get__
 _ident = _thread.get_ident
 _dumps = json.dumps
 _open = open
+
+
+# What ``==`` of two code objects compares, by the names Python gives it.
+_PARTS = (
+    *("co_name", "co_argcount", "co_posonlyargcount", "co_kwonlyargcount", "co_flags"),
+    *("co_firstlineno", "co_code", "co_consts", "co_names", "co_varnames", "co_cellvars"),
+    *("co_freevars", "co_linetable", "co_exceptiontable"),
+)
+_PLAIN = (str, bytes, int)  # True and False are one object each
+_hex: Any = float.hex
+_type_of: Any = type
+
+
+def _same(one: Any, other: Any) -> bool:
+    """Whether two bodies are equal, as ``==`` says, without the ``==`` of anything in them.
+
+    Python lets a body hold text, bytes and constants of a class of the case's own. Here two values
+    are equal only when both have the same built-in type. ``other`` is a bound body, so this ends.
+    """
+    left: list[tuple[Any, Any]] = [(one, other)]
+    while left:
+        a, b = left.pop()
+        kind = _type_of(a)
+        if a is b:
+            continue
+        if kind is not type(b):
+            return False
+        if kind in _PLAIN:
+            if a != b:
+                return False
+        elif kind is CodeType:
+            left += [(getattr(a, part), getattr(b, part)) for part in _PARTS]
+        elif kind is tuple:
+            if len(a) != len(b):
+                return False
+            left += zip(a, b, strict=True)
+        elif kind is float:
+            if _hex(a) != _hex(b):  # 0.0 and -0.0 are two constants
+                return False
+        elif kind is complex:
+            left += [(a.real, b.real), (a.imag, b.imag)]
+        elif kind is frozenset:
+            if len(a) != len(b) or any(all(not _same(x, y) for y in b) for x in a):
+                return False
+        else:
+            return False
+    return True
 
 
 _UNREADABLE = (OSError, ValueError, SyntaxError, RecursionError)
@@ -302,13 +354,13 @@ class _Watcher:
         if running and running[-1].expected is not None:
             # A function of Python was called, so this is its body and nothing ran before it.
             call = running[-1]
-            if type(code.co_name) is str:  # comparing it would run code of another type
-                call.reached = call.reached or any(code == body for body in call.expected or ())
+            for body in call.expected or ():
+                call.reached = call.reached or _same(code, body)
             call.expected = None
         operation = self.operation(code)
         if operation is None:
             return self.disable
-        if code != operation.body:
+        if not _same(code, operation.body):
             self.disturb("another body ran under the name of an adapter operation")
             return None
         if not any(ref() is code for ref in self.ran):
@@ -448,11 +500,12 @@ class _Watcher:
 
 
 def _globals(module: str) -> Any:
-    """The names of a loaded module, read past whatever its class does with attributes."""
-    loaded = _get(_MODULES, module)
-    if not issubclass(type(loaded), ModuleType):
-        return None
-    return _names_of(loaded)
+    """The names of a loaded module, read past whatever its class does with attributes. The modules
+    are gone through: looking one up would ask a name of the case's own class whether it is it."""
+    for name, loaded in list(_items(_MODULES)):
+        if type(name) is str and name == module:
+            return _names_of(loaded) if issubclass(type(loaded), ModuleType) else None
+    return None
 
 
 _MONITORING: Any = getattr(sys, "monitoring", None)
@@ -472,8 +525,11 @@ def pytest_sessionfinish() -> None:
         json.dump(imported(), handle, sort_keys=True, indent=1)
     if _ADAPTERS:
         # An error here is the guard's, not the case's. It leaves no record, which the runner
-        # reports as an error of the port.
-        with contextlib.suppress(Exception):
+        # reports as an error of the port. A listener the case left can raise what it likes, and
+        # what ``pytest.fail`` raises is no ``Exception``.
+        try:
             calls = _dumps(port_calls(), sort_keys=True, indent=1)
             with _open(_PORT_CALLS, "w", encoding="utf-8") as handle:
                 handle.write(calls)
+        except BaseException:
+            return

@@ -40,6 +40,17 @@ python3 scripts/check_catalog.py --law-root <.github>  # plus trace to pinned la
 
 `l9.fixture-profile/core@2` is the successor for the same scope as `core@1` (issue #13, [ADR-002](docs/adr/ADR-002-dependency-subject-and-in-process-suite-binding.md)). `.github` v3.67.1 admits it; its file still says `candidate`, because the ledger pins its bytes. It carries two obligations that cite `semantics/product_kinds.yaml` (`implicit_gate_registration`, `installable_artifact`), neither provable by fixture replay, both open in every receipt and qualified by the static-inspection and installation qualifiers ([ADR-003](docs/adr/ADR-003-compiled-and-composed-subjects.md)). Product fixture sets are pinned in `catalog/INDEX.yaml`, not in the profile. `core@1` is unchanged.
 
+## Service profiles (candidates, not admitted)
+
+Archetype `l9.service-archetype/standalone-service@1` requires the classes `core` and `runtime` ([ADR-005](docs/adr/ADR-005-service-core-profile.md)).
+
+| Profile | Class | Status |
+|---|---|---|
+| `l9.fixture-profile/standalone-service-core@1` | `core` | candidate |
+| `l9.fixture-profile/standalone-service-runtime@1` | `runtime` | candidate |
+
+The first carries one obligation, qualified by static inspection. The second carries five, qualified from the evidence of a service run (`python -m l9_conformance.service.run_probe`). No receipt takes that evidence yet, so in receipt `@4` the five stay `unqualified` and the birth gate of a service stays closed.
+
 ## Conformance runner and receipts
 
 `scripts/run_conformance.py` verifies every bound digest (conformance IR, fixture IR, catalog profiles, rendered suite, node artifact), runs each case in a fresh temporary directory and process, and emits an `l9-conformance/conformance-receipt@1` receipt (`l9_conformance/schemas/conformance-receipt-1.schema.json`). A receipt is evidence only: it is not admission and grants no authority.
