@@ -343,7 +343,7 @@ def read_calls(path: Path, ports: Iterable[Port]) -> PortCalls:
         if len({(o.port_ref, o.operation) for o in operations}) != len(operations):
             raise ValueError("an operation is recorded twice")
         return PortCalls(operations)
-    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError):
         return PortCalls(problem="no readable record of port calls")
 
 
