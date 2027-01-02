@@ -45,7 +45,7 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| l9-conformance | `f998d02ae351211e8eb3a9f54d10f38ef1ebb8bf` |
+| l9-conformance | `d017baac1f6683f566427fe87380591f33d8c34a` |
 | l9-semantic-compiler-engine | `6ea0fa53986aa716be6819996722d66a038827ca` (0.27.0) |
 | Foundation | `d00784301547a2e3fd97ff2fbb36b22093d7deff` |
 | Python, uv | 3.12.16, 0.13.8 |
@@ -56,12 +56,12 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| `closure/closure.json` | `sha256:493de44922de45b808d20d908dacedcbfc355f93b85eecda94d436625fb6dd1c` |
-| the package manifest | `sha256:a7f8d64df4735d25d0fd7a9fa6fd4127a96298bb4de422fd63658776def74106` |
-| the subject manifest | `sha256:476528c3f7c971820d7eb6363a33ba913221d4dc4f7a8dffb7838ba4afdae383` |
-| the lock | `sha256:e72cbdca4e64448de244ec1a81caffa9a13752e5f513570bdd5c831cc06d0c79` |
-| the evidence, `service-run.json` | `sha256:2b8dd4ddb85887db38555a7042baea0c4071f6e112c304341450e41ad9737d57` |
-| receipt `@6`, `receipt_digest` | `sha256:9412035b3f4f55dde7cece9876f850d92967507f2924cf4ef951ce93f1c2469f` |
+| `closure/closure.json` | `sha256:db00f978e4af45ab33bcececf96bea02ab71b22ceb3e7c6c3c8f4e1a365242b8` |
+| the package manifest | `sha256:da277587e6ea85ad9de0982ca61f6563cf3cce491a8841c1a6cb40c18c204118` |
+| the subject manifest | `sha256:0e2e112790ff51d1d2558d3795797c571dda7b52b98ffef6ac3708d6f4af79ee` |
+| the lock | `sha256:375a067595803d8975aa884357bab3c23e6fa8bf7fbdfee8094581e9cf7b81b6` |
+| the evidence, `service-run.json` | `sha256:2ee915811c7e67b9ff1edcfb2d1b4ef3a16229c41cfc2774316c2e43dc71ad1b` |
+| receipt `@6`, `receipt_digest` | `sha256:5b25ef48072213aac4b538cd003b3f075c5451bfe3540aeff0e117f6afba30ca` |
 | `l9-conformance/service-run-criteria/service@1` | `sha256:d9cc3d28cc1cd642a58878c13129c4ae429dc9ceea5ed851072b156d868e5aff` |
 | `l9-conformance/static-inspection-criteria/service@1` | `sha256:06475440e125153333eff41b8ab9a4de79d83b0b074425e1b7234ccc96835fbe` |
 
