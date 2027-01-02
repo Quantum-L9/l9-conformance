@@ -21,6 +21,7 @@ from l9_conformance.service.run_probe import Stopped
 from l9_conformance.sign_in.declaration import SignIn
 
 STORE: Final = "l9.record-store/v1"
+BEHAVIOR: Final = "generated_behavior"
 POSTGRESQL: Final = "l9.binding/provider/postgresql@1"
 EXAMPLES: Final[Mapping[str, Any]] = {
     "string": "probe",
@@ -58,6 +59,11 @@ class Realized:
         """Files of the subject that are not the ones the compiler wrote."""
         held = declared.composition.subject_files
         return tuple(sorted(p for p, digest in self.files.items() if held.get(p) != digest))
+
+    def held(self, declared: Declared) -> list[dict[str, str]]:
+        """Its files as the closure binds them."""
+        held = declared.composition.subject_files
+        return [{"path": p, "sha256": held[p]} for p in sorted(self.files) if p in held]
 
     def schema(self, declared: Declared) -> str | None:
         """The statements that make its tables, from the constant of the generated module."""
@@ -109,7 +115,7 @@ def operation_of(port: SignIn, declared: Declared) -> Operation:
     digests: list[str] = []
     arguments: dict[str, Any] = {}
     returned: dict[str, None] = {}
-    for behavior in node_artifact.record_list(emission(declared), "generated_behavior"):
+    for behavior in node_artifact.record_list(emission(declared), BEHAVIOR):
         path = declared.composition.package_dir / str(behavior["behavior_contract_path"])
         document = cast(Doc, yaml.safe_load(path.read_bytes()))
         enums = {e["id"]: e["values"][0] for e in document.get("enums", [])}

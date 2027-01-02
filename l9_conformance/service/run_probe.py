@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import builtins
+import ctypes
 import http.client
 import importlib.util
 import json
@@ -36,20 +37,20 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Generator, Mapping, Sequence
+from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
-from typing import Any, Final, cast
+from typing import IO, Any, Final, cast
 
-from jsonschema import Draft202012Validator
 from packaging.specifiers import SpecifierSet
 
-from l9_conformance import closure, node_artifact, resource_path
+from l9_conformance import closure, node_artifact
 from l9_conformance.composed.composition import CompositionRefused
 from l9_conformance.digests import file_set_digest, sha256_file
-from l9_conformance.service import rules
+from l9_conformance.service import coherence, rules
+from l9_conformance.service.coherence import SERVER
 from l9_conformance.service.declared import (
     HEALTH,
     LOCK,
@@ -67,8 +68,8 @@ EVIDENCE_SCHEMA: Final = "l9-conformance/service-run-evidence@1"
 PLAN_SCHEMA: Final = "l9-conformance/service-run-plan@1"
 SERVICE_DIR: Final = Path(__file__).resolve().parent
 LAUNCHER: Final = SERVICE_DIR / "launcher.py"
-SERVER: Final = "uvicorn"  # what the launcher starts
-TCP: Final = Path("/proc/self/net/tcp")
+PROC: Final = Path("/proc")
+TCP: Final = PROC / "self/net/tcp"
 LISTENING: Final = "0A"
 # 127.0.0.1 and the wildcard, as the kernel writes them
 HERE: Final = (f"{int.from_bytes(bytes([127, 0, 0, 1]), sys.byteorder):08X}", "0" * 8)
@@ -78,6 +79,9 @@ STOP_SECONDS: Final = 30.0  # the grace the compiler's deployment gives a contai
 ANSWER_SECONDS: Final = 30.0
 LOOK_SECONDS: Final = 2.0  # while it starts
 POLL_SECONDS: Final = 0.05
+GRACE_SECONDS: Final = 10.0  # for what has to clear up after itself when the command is told to end
+ADOPTS: Final = 36  # PR_SET_CHILD_SUBREAPER of prctl(2)
+GONE_SECONDS: Final = 5.0  # a killed process is gone at once, unless the machine is very busy
 START_ATTEMPTS: Final = 3
 FREE_BYTES: Final = 16 * 1024 * 1024
 # Said instead of a text the service wrote
@@ -131,10 +135,8 @@ class InstallFailed(Exception):
 
 
 def validate(document: Any, schema: str, what: str) -> None:
-    checker = Draft202012Validator(json.loads(resource_path(f"schemas/{schema}").read_bytes()))
-    if problem := next(iter(checker.iter_errors(document)), None):  # pyright: ignore[reportUnknownMemberType]
-        # The message can hold a value of the plan; the place cannot.
-        raise ProbeRefused(f"{what} is not valid at {problem.json_path} ({problem.validator})")
+    if problem := coherence.form(document, schema):
+        raise ProbeRefused(f"{what} is not valid at {problem[0]} ({problem[1]})")
 
 
 @dataclass(frozen=True)
@@ -188,17 +190,9 @@ class Installer:
         environment = {k: os.environ[k] for k in _FETCH_ENV if k in os.environ}
         environment |= {"HOME": str(self.work), "UV_NO_CONFIG": "1", "UV_NO_CACHE": "1"}
         environment |= {"UV_PYTHON_DOWNLOADS": "never", "UV_NO_PROGRESS": "1"}
+        command = [self.uv, *arguments]
         try:
-            done = subprocess.run(
-                [self.uv, *arguments],
-                cwd=cwd or self.work,
-                env=environment,
-                capture_output=True,
-                text=True,
-                errors="replace",
-                timeout=INSTALL_SECONDS,
-                check=False,
-            )
+            done = INTERRUPTION.run(command, cwd or self.work, environment, INSTALL_SECONDS)
         except subprocess.TimeoutExpired as exc:
             raise Stopped(step, "no result in the time the run waits") from exc
         if done.returncode < 0:
@@ -289,16 +283,12 @@ class Installer:
     def _look(self, declared: Declared, python: Path, environment: Path) -> Doc:
         products = declared.files()
         tops = [sorted({path.partition("/")[0] for path in files}) for files in products.values()]
-        done = subprocess.run(
-            # -S: a .pth file of an installed package is code, and nothing watches it here
-            [str(python), *("-I", "-S", "-B", "-c"), _LOOK, json.dumps(tops), str(environment)],
-            cwd=self.work,
-            env={},
-            capture_output=True,
-            text=True,
-            timeout=INSTALL_SECONDS,
-            check=False,
-        )
+        # -S: a .pth file of an installed package is code, and nothing watches it here
+        command = [str(python), *("-I", "-S", "-B", "-c"), _LOOK, json.dumps(tops)]
+        try:
+            done = INTERRUPTION.run([*command, str(environment)], self.work, {}, INSTALL_SECONDS)
+        except subprocess.TimeoutExpired as exc:
+            raise Stopped("look", "no result in the time the run waits") from exc
         if done.returncode != 0:
             raise Stopped("look", "the new environment could not be read")
         seen = json.loads(done.stdout)
@@ -338,12 +328,18 @@ def _named(file: Doc, bound: Mapping[str, str]) -> Doc:
 
 class Interruption:
     """A signal that ends the command stops what it started first. Between the start of a process
-    and its entry here the signal waits, so that none is missed."""
+    and its entry here the signal waits, so that none is missed.
+
+    A process is ended with everything it started. ``tell`` is what it is told before that, when it
+    has to clear up after itself: a signal, or 0 to let it finish. Then it has some time.
+    """
 
     def __init__(self) -> None:
-        self.started: list[subprocess.Popen[bytes]] = []
+        self.started: dict[subprocess.Popen[bytes], int | None] = {}
         self.holding = False
         self.waiting: int | None = None
+        self.ending = False
+        self.others: set[int] = set()  # what ran below this process before the command began
 
     def start(
         self,
@@ -351,11 +347,12 @@ class Interruption:
         directory: Path,
         environment: Mapping[str, str],
         user: str | None = None,
+        tell: int | None = None,
     ) -> subprocess.Popen[bytes]:
         owner = pwd.getpwnam(user) if user else None
-        self.holding = True
-        try:
-            child = subprocess.Popen(
+
+        def begin() -> subprocess.Popen[bytes]:
+            return subprocess.Popen(
                 command,
                 cwd=directory,
                 env=dict(environment),
@@ -367,29 +364,72 @@ class Interruption:
                 group=owner and owner.pw_gid,
                 extra_groups=[] if owner else None,
             )
-            self.started.append(child)
+
+        return self._entered(begin, tell)
+
+    def run(
+        self, command: list[str], directory: Path, environment: Mapping[str, str], seconds: float
+    ) -> subprocess.CompletedProcess[str]:
+        """A tool the run waits for. Nothing it started is left when it is done or out of time."""
+        with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
+
+            def begin() -> subprocess.Popen[bytes]:
+                return subprocess.Popen(
+                    command,
+                    cwd=directory,
+                    env=dict(environment),
+                    stdin=subprocess.DEVNULL,
+                    stdout=out,
+                    stderr=err,
+                    process_group=0,  # of its own, so that what it started can be found
+                )
+
+            child = self._entered(begin, None)
+            try:
+                code = child.wait(seconds)
+            finally:
+                self.stop(child)
+            return subprocess.CompletedProcess(command, code, _text(out), _text(err))
+
+    def _entered(
+        self, begin: Callable[[], subprocess.Popen[bytes]], tell: int | None
+    ) -> subprocess.Popen[bytes]:
+        self.holding = True
+        try:
+            child = begin()
+            self.started[child] = tell
         finally:
             self.holding = False
-        if self.waiting is not None:
-            self.told(self.waiting)
+            if self.waiting is not None:  # also when nothing was started
+                self.told(self.waiting)
         return child
 
     def stop(self, child: subprocess.Popen[bytes]) -> None:
         if child in self.started:
-            _kill(child)
+            _end(child.pid, self.started[child])
             child.wait()
-            self.started.remove(child)
+            del self.started[child]
 
     def told(self, number: int, _: object = None) -> None:
         if self.holding:
             self.waiting = number
             return
-        for child in self.started:
-            _kill(child)
+        if self.ending:
+            return  # a second signal does not disturb the clearing up after the first
+        self.ending = True
+        for child, tell in reversed(self.started.items()):
+            _end(child.pid, tell)
         raise SystemExit(128 + number)
+
+    def end_detached(self) -> None:
+        """A process that left its parent and its group is a child of the command by now."""
+        _kill(lambda: _family(os.getpid(), itself=False) - self.others)
 
     @contextmanager
     def heard(self) -> Generator[None]:
+        self.ending, self.waiting = False, None
+        self.others = _family(os.getpid(), itself=False)
+        _adopt(True)
         before = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP)}
         before = {s: h for s, h in before.items() if h is not signal.SIG_IGN}
         for number in before:
@@ -397,13 +437,85 @@ class Interruption:
         try:
             yield
         finally:
+            self.end_detached()
+            _adopt(False)
             for number, handler in before.items():
                 signal.signal(number, handler)
 
 
-def _kill(child: subprocess.Popen[bytes]) -> None:
-    with suppress(ProcessLookupError):
-        os.killpg(child.pid, signal.SIGKILL)
+def _text(file: IO[bytes]) -> str:
+    file.seek(0)
+    return file.read().decode("utf-8", "replace")
+
+
+def _adopt(on: bool) -> None:
+    """Whether a process below this one that loses its parent becomes a child of this one, and not
+    of the first process of the machine, where nobody would find it."""
+    ctypes.CDLL(None).prctl(ADOPTS, int(on), 0, 0, 0)
+
+
+def _ended(pid: int) -> bool:
+    """Whether a child is no longer running. It is not waited for: a signal can come in the middle
+    of a wait, and then its handler cannot wait for the same child."""
+    try:
+        return os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+    except ChildProcessError:
+        return True
+
+
+def _end(pid: int, tell: int | None) -> None:
+    """End a child and all it started; one that has to clear up is told first, and given time."""
+    if tell is not None and not _ended(pid):
+        with suppress(ProcessLookupError):
+            os.kill(pid, tell)
+        until = time.monotonic() + GRACE_SECONDS
+        while not _ended(pid) and time.monotonic() < until:
+            time.sleep(POLL_SECONDS)
+    _kill(lambda: _family(pid))
+
+
+def _running() -> dict[int, tuple[int, int]]:
+    """pid -> (the process that started it, its group), of everything that is not gone."""
+    found: dict[int, tuple[int, int]] = {}
+    for entry in PROC.iterdir():
+        if entry.name.isdigit():
+            with suppress(OSError):
+                # The name of the program is in brackets and can hold anything.
+                state, parent, group = (
+                    (entry / "stat").read_text("utf-8", "replace").rpartition(")")[2].split()[:3]
+                )
+                if state not in "ZX":
+                    found[int(entry.name)] = (int(parent), int(group))
+    return found
+
+
+def _family(pid: int, itself: bool = True) -> set[int]:
+    """A process, its group, and whatever these started, in a group of its own as well; or only
+    what the process started."""
+    running = _running()
+    first = {p for p, (_, group) in running.items() if pid in (p, group)}
+    family = first if itself else {p for p, (parent, _) in running.items() if parent == pid}
+    while more := {p for p, (parent, _) in running.items() if parent in family} - family:
+        family |= more
+    return family
+
+
+def _kill(who: Callable[[], set[int]]) -> None:
+    """Hold everyone first: one that runs could start another one between the look and the end."""
+    held: set[int] = set()
+    while more := who() - held:
+        _signal(more, signal.SIGSTOP)
+        held |= more
+    _signal(held, signal.SIGKILL)
+    until = time.monotonic() + GONE_SECONDS
+    while held & _running().keys() and time.monotonic() < until:
+        time.sleep(POLL_SECONDS / 10)
+
+
+def _signal(pids: set[int], number: int) -> None:
+    for pid in pids:
+        with suppress(ProcessLookupError, PermissionError):
+            os.kill(pid, number)
 
 
 INTERRUPTION: Final = Interruption()
@@ -451,6 +563,10 @@ class Process:
         except OSError:
             return []
 
+    def port_was_taken(self) -> bool:
+        """Somebody held the port when the service asked for it, and may be gone since."""
+        return "port_taken" in self._words() or not _is_free(self.port)
+
     def ended(self) -> Doc:
         """How a process that is gone ended by itself."""
         code = self.child.wait()
@@ -469,7 +585,7 @@ class Process:
         try:
             code = self.child.wait(STOP_SECONDS)
         except subprocess.TimeoutExpired:
-            _kill(self.child)
+            _kill(lambda: _family(self.child.pid))
             return {"outcome": "killed", "exit_code": self.child.wait()}
         return {"outcome": "ended", "exit_code": code}
 
@@ -554,10 +670,10 @@ class Runner:
             port = _free_port()
             with self.process("serve", environment, str(port)) as process:
                 start = self._wait(process)
-                taken = start["outcome"] == "ended" and not _is_free(port)
+                taken = start["outcome"] == "ended" and process.port_was_taken()
                 if not taken or attempt == START_ATTEMPTS - 1:
                     if taken:
-                        start["outcome"] = "no_answer"
+                        start |= {"outcome": "no_answer", "exit_code": None, "exception": None}
                     yield process, start
                     return
 

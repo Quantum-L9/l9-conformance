@@ -46,6 +46,8 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_dependency_closure.py \
 	tests/test_service_run.py \
 	tests/test_service_run_audit.py \
+	tests/test_service_run_evidence.py \
+	tests/test_service_run_process.py \
 	tests/test_service_run_text.py \
 	tests/test_harness.py \
 	tests/test_ir_v1.py \
@@ -58,6 +60,8 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_service_criteria.py \
 	tests/test_sign_in.py \
 	tests/test_sign_in_run.py \
+	tests/test_sign_in_run_evidence.py \
+	tests/test_sign_in_run_process.py \
 	tests/test_sign_in_run_text.py \
 	tests/test_site.py
 

@@ -22,6 +22,10 @@ Expected = Literal["true", "not_true", "recorded"]
 Make = Callable[["Forge"], str]
 
 HOUR: Final = 3600
+# A question beyond the declared skew has to stay beyond it until it is asked. What has ended only
+# gets older. What is not valid yet comes nearer, so it starts later than the run can ask.
+JUST: Final = 5
+LATER: Final = 600
 # Types of signed tokens that are no access token, each from the document that defines it.
 OTHER_TYPES: Final = ("logout+jwt", "secevent+jwt", "id+jwt", "dpop+jwt")
 
@@ -100,6 +104,11 @@ def _floor(port: SignIn) -> list[Question]:
         bad(audience, "audience with more behind it", lambda f: f.token(aud=f.audience + "/x")),
         bad(audience, "audience in capitals", lambda f: f.token(aud=f.audience.upper())),
         bad(audience, "no audience in the list", lambda f: f.token(aud=[])),
+        bad(
+            audience,
+            "a list of other audiences",
+            lambda f: f.token(aud=[f.other_audience, f"{f.other_audience}/more"]),
+        ),
         bad(audience, "no audience", lambda f: f.token(aud=None)),
         bad(expiry, "ended an hour ago", lambda f: f.token(iat=f.at(-2 * HOUR), exp=f.at(-HOUR))),
         bad(expiry, "no end", lambda f: f.token(exp=None)),
@@ -165,7 +174,15 @@ def _declared(port: SignIn) -> list[Question]:
 
     floor = {"iss", "aud", "exp", port.subject_claim}
     record = "the caller is on record, and the record is in force"
+    clock = "a clock may differ by the declared skew, and by no more"
+    skew = port.clock_skew_seconds
     return [
+        bad(clock, "ended beyond the declared skew", lambda f: f.token(exp=f.at(-skew - JUST))),
+        bad(
+            clock,
+            "early beyond the declared skew",
+            lambda f: f.token(nbf=f.at(skew + LATER), exp=f.at(skew + LATER + HOUR)),
+        ),
         *(
             bad("it states every required claim", f"no {claim}", without(claim))
             for claim in port.required_claims
