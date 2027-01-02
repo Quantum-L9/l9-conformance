@@ -33,7 +33,6 @@ CHANGED: Final = (
     "the catalog inside the package that reads this is not the newest one this repository "
     "published, so nobody can say who let in what it pins"
 )
-)
 
 Doc = Mapping[str, Any]
 
