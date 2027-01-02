@@ -20,6 +20,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, Literal, cast
 
+import yaml
+
 from l9_conformance.digests import sha256_canonical
 from l9_conformance.node_artifact import (
     MANIFEST_REL,
@@ -153,10 +155,45 @@ def _mapping(value: Any) -> Mapping[str, Any]:
     return cast(Mapping[str, Any], value) if isinstance(value, Mapping) else {}
 
 
-def _contract_operations(
-    directory: Path, behavior: Mapping[str, Any]
-) -> dict[str, dict[str, tuple[str, frozenset[str]]]] | None:
-    """port -> operation -> (class, declared outcomes), from the behavior's bound contract."""
+# operation -> (class, declared outcomes); None where a contract states it in two ways.
+Stated = dict[str, tuple[str, frozenset[str]]] | None
+
+
+def _names_twice(document: bytes) -> bool:
+    """Whether a mapping in this text gives one name twice. Reading it keeps the last of the two."""
+    left: list[yaml.Node | None] = [yaml.compose(document, yaml.SafeLoader)]
+    seen: set[int] = set()
+    while left:
+        node = left.pop()
+        if id(node) in seen:  # a part can be repeated by reference, and hold itself
+            continue
+        seen.add(id(node))
+        if isinstance(node, yaml.MappingNode):
+            pairs = cast(list[tuple[yaml.Node, yaml.Node]], node.value)
+            names = [(k.tag, k.value) for k, _ in pairs if isinstance(k, yaml.ScalarNode)]
+            if len(set(names)) < len(names):
+                return True
+            left += [n for pair in pairs for n in pair]
+        elif isinstance(node, yaml.SequenceNode):
+            left += cast(list[yaml.Node], node.value)
+    return False
+
+
+def _stated(operations: Sequence[Mapping[str, Any]]) -> Stated:
+    """What one port of a contract states. An operation, or an outcome of one, that is listed twice
+    has two statements, and taking either would settle silently which one holds."""
+    found: dict[str, tuple[str, frozenset[str]]] = {}
+    for operation in operations:
+        name = str(operation.get("operation"))
+        outcomes = [str(o.get("outcome")) for o in _mappings(operation.get("outcomes"))]
+        if name in found or len(set(outcomes)) < len(outcomes):
+            return None
+        found[name] = (str(operation.get("class")), frozenset(outcomes))
+    return found
+
+
+def _contract_operations(directory: Path, behavior: Mapping[str, Any]) -> dict[str, Stated] | None:
+    """What the behavior's bound contract states of each port."""
     path, bound = behavior.get("behavior_contract_path"), behavior.get("behavior_contract_digest")
     try:
         if not isinstance(path, str) or not (directory / path).resolve().is_relative_to(
@@ -166,18 +203,15 @@ def _contract_operations(
         contract = load_yaml_mapping(directory / path, "behavior contract")
         if sha256_canonical(contract) != bound:
             return None
-    except _ODD:
+        twice = _names_twice((directory / path).read_bytes())
+    except (*_ODD, yaml.YAMLError):
         return None
-    return {
-        str(port.get("port_ref")): {
-            str(operation.get("operation")): (
-                str(operation.get("class")),
-                frozenset(str(o.get("outcome")) for o in _mappings(operation.get("outcomes"))),
-            )
-            for operation in _mappings(port.get("operations"))
-        }
-        for port in _mappings(contract.get("ports"))
-    }
+    found: dict[str, Stated] = {}
+    for port in _mappings(contract.get("ports")):
+        ref = str(port.get("port_ref"))
+        stated = _stated(_mappings(port.get("operations")))
+        found[ref] = None if twice or ref in found else stated
+    return found
 
 
 def _adapter(
@@ -282,7 +316,10 @@ def _port(
 def _operations(
     ref: str,
     uses: Sequence[
-        tuple[Mapping[str, Any], Mapping[str, Mapping[str, tuple[str, frozenset[str]]]] | None]
+        tuple[
+            Mapping[str, Any],
+            Mapping[str, Mapping[str, tuple[str, frozenset[str]]] | None] | None,
+        ]
     ],
 ) -> tuple[dict[str, frozenset[str]], dict[str, str], str | None]:
     """(operation -> declared outcomes, operation -> class, what is missing), over all behaviors."""
@@ -291,6 +328,8 @@ def _operations(
     for port, contract in uses:
         names = port.get("operations")
         declared = contract.get(ref) if contract is not None else None
+        if contract is not None and ref in contract and declared is None:
+            return {}, {}, "its contract states it, or an operation of it, in two ways"
         if not isinstance(names, list) or not names or declared is None:
             return {}, {}, "its operations are not stated by a bound behavior contract"
         for name in map(str, cast(list[Any], names)):
