@@ -59,7 +59,18 @@ record is replaced by one that holds the profiles. The tests say so. The documen
 
 ## Run by hand
 
-HANDRUN
+CI's fast list does not hold these files. Each was run once on the final code:
+
+| File | Result |
+| --- | --- |
+| `tests/test_closure.py` | 90 passed |
+| `tests/test_closure_data_files.py` | 15 passed |
+| `tests/test_packaging.py` | 19 passed |
+| `tests/test_qualifiers_runtime.py` | 42 passed |
+| `tests/test_qualifiers_static.py` | 61 passed |
+| `tests/test_receipt_golden.py` | 4 passed |
+
+`make test-fast`: 1337 passed. `make check` and `make validate` pass.
 
 ## Not covered
 
