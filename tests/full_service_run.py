@@ -100,8 +100,13 @@ def commit_of(checkout: Path, code: Sequence[str]) -> str:
 
 
 def held_by(checkout: Path) -> str:
-    """Every file git sees beside the commit, ignored ones too, to compare before and after."""
-    return told("git", "status", "--porcelain", "--ignored", "--untracked-files=all", cwd=checkout)
+    """Every file git sees beside the commit, ignored ones too, to compare before and after. The
+    environment of this interpreter is none of them: Python keeps compiled modules there."""
+    every = ("git", "status", "--porcelain", "--ignored", "--untracked-files=all", "--", ".")
+    own = Path(sys.prefix)
+    inside = own.is_relative_to(checkout)
+    left_out = [f":(exclude){own.relative_to(checkout).as_posix()}"] if inside else []
+    return told(*every, *left_out, cwd=checkout)
 
 
 # ── the compiler's half, in the compiler's own environment ───────────────────

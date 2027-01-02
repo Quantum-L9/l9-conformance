@@ -14,8 +14,9 @@ repairs it waits for are on `main`.
     uv run python tests/full_service_run.py compare --out <that folder> --document <this file>
 
 It takes about half a minute and no step by hand. Both checkouts have to be at a commit without changes. Nothing is written into either: the
-compiler runs from a clone in the new folder, and the script compares what git sees in both repositories before and after. It needs `uv`, and
-a package index for the distributions the two locks name.
+compiler runs from a clone in the new folder, and the script compares what git sees in both repositories before and after. Only the
+environment of the interpreter that runs it is left out, because Python keeps compiled modules there. It needs `uv`, and a package index for
+the distributions the two locks name.
 
 | Step | By |
 | --- | --- |

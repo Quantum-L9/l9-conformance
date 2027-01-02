@@ -302,10 +302,11 @@ def test_a_slower_answer_differs_in_what_follows_from_the_evidence(
     shutil.copytree(out, made)
     evidence = made / "second/service-run.json"
     document = json.loads(evidence.read_text())
+    observed = json.loads((made / "first/service-run.json").read_text())["observation"]
     for path in ("health", "ready"):
-        document["observation"][path]["milliseconds"] += 1
-    start = document["observation"]["start"]
-    start["unready_seen"] = not start["unready_seen"]
+        slower = observed[path]["milliseconds"] + 1
+        document["observation"][path]["milliseconds"] = slower
+    document["observation"]["start"]["unready_seen"] = not observed["start"]["unready_seen"]
     full.put(evidence, document)
     index = out / "work/second/judge/catalog/INDEX.yaml"
     closure = made / "second/closure/closure.json"
@@ -390,6 +391,21 @@ def test_a_checkout_is_named_by_its_commit_only_when_it_is_that_commit(checkout:
     (checkout / "src/module.py").write_text("changed")
     with pytest.raises(full.Refused, match=r"module\.py"):
         full.commit_of(checkout, ("src",))
+
+
+def test_a_file_left_in_a_repository_is_seen_and_the_own_environment_is_not(
+    checkout: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (checkout / ".git/info/exclude").write_text("*.pyc\nenvironment/\n")
+    monkeypatch.setattr(full.sys, "prefix", str(checkout / "environment"))
+    before = full.held_by(checkout)
+    (checkout / "environment").mkdir()
+    (checkout / "environment/module.pyc").write_text("")
+    assert full.held_by(checkout) == before
+    for left in ("src/module.pyc", "notes"):
+        (checkout / left).write_text("")
+        assert full.held_by(checkout) != before
+        (checkout / left).unlink()
 
 
 def test_the_folder_is_a_new_one_outside_of_both_repositories(
