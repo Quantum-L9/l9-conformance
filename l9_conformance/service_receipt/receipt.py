@@ -48,9 +48,9 @@ RULES: Final[Mapping[str, str]] = {
     "behavior contract uses; and every "
     "bound profile is in the admitted ledger of the recorded Foundation release the service was "
     "compiled at; and for every bound profile the cases of the run are the one set that the "
-    "catalog inside the package reading the receipt pins for exactly this product, taken from a "
-    "catalog this repository published; and every evidence document can be read and says that the "
-    "service is not a synthetic one"
+    "catalog inside the package reading the receipt pins for exactly this product, that catalog "
+    "being the newest this repository published, and the run took them from one it published; "
+    "and every evidence document can be read and says that the service is not a synthetic one"
 }
 SYNTHETIC: Final = (
     "the evidence says that the service is synthetic, so it says nothing of a product"
