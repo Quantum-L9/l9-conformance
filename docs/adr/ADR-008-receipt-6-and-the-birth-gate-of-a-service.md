@@ -77,7 +77,9 @@ the product's own witnesses, a port nobody provides, a port the manifest says no
 Everything `@4` asks, with the ports as above. In addition:
 
 - every bound profile is in the ledger of the recorded Foundation release the service was compiled at;
-- no document says the service is synthetic, at least one says that it is not, and they agree.
+- no document says the service is synthetic, at least one says that it is not, they agree, and none is bound whose word nobody can read;
+- the manifest says which port is the sign-in, also when it lists no port;
+- the manifest lists every operation of a port that a bound behavior contract uses, and every such contract can be read.
 
 ## Consequences
 
@@ -88,7 +90,8 @@ Everything `@4` asks, with the ports as above. In addition:
   3. The service run starts no database. A service with a generated sign-in cannot start in it, or cannot answer a valid request, so
      R5 stays open for it, and mostly R1 to R4 as well.
 - A receipt is larger, because it holds its evidence.
-- The digest of the top-level code in a new receipt differs from that of an earlier version. Nothing else in `@1` to `@5` does.
+- The digest of the top-level code in a new receipt differs from that of an earlier version, and so does `qualifier.code_digest` in each
+  qualification record. Nothing else in `@1` to `@5` does.
 
 ## Open, and not decided here
 
@@ -96,7 +99,8 @@ Everything `@4` asks, with the ports as above. In addition:
   ended and one without. Section 4.4 also asks for the answer while the store is stopped, and that nothing was changed.
 - **Whether the service run may start a database for a service.** Point 3 above needs an answer before R5 can be met by such a service.
 - **Whether a port may count as proven on a server the probe started** (R38 of the specification). The receipt says for each proof whether
-  the probe started it, so that either answer can be read from it.
+  the probe started it, so that either answer can be read from it. The rule `service@1` as drafted counts such a server, because it asks
+  only that each proof is `qualified`.
 - **What makes a credential invalid** (R39), as ADR-005 and ADR-007 say.
 
 ## Limits

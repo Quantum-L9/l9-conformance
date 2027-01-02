@@ -139,6 +139,30 @@ def _adapter(port: ports.Port, made: Rebuilt) -> dict[str, Any]:
 # ── the sign-in ──────────────────────────────────────────────────────────────
 
 
+def left_open(body: Doc, made: Rebuilt) -> list[str]:
+    """What is open about the package as a whole. No port carries it, so a manifest that lists no
+    port would pass without a word."""
+    found: list[str] = []
+    if isinstance(made.sign_ins, NotDecidable):
+        found.append(f"{ports.SIGN_IN_NOT_NAMED}: {made.sign_ins}")
+    used = cast(list[Doc] | None, block(body)["used_by_contracts"])
+    if used is None:
+        found.append("a behavior contract cannot be read, so nobody knows which ports it uses")
+    listed = {p.port_ref: p.operations for p in made.ports}
+    for use in used or []:
+        ref, operation = use["port_ref"], use["operation"]
+        if ref not in listed:
+            found.append(
+                f"a behavior contract uses the port {ref}, which the manifest does not list"
+            )
+        elif listed[ref] and operation not in listed[ref]:
+            # A port without operations is one the manifest does not state, and is open itself.
+            found.append(
+                f"a behavior contract uses {operation} of the port {ref}, not listed there"
+            )
+    return list(dict.fromkeys(found))
+
+
 def strangers(body: Doc, made: Rebuilt) -> list[str]:
     """Sign-in ports the manifest names that the package does not have."""
     named = made.sign_ins

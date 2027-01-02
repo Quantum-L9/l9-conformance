@@ -92,8 +92,9 @@ consumed package in the same way. Neither can be seen from a receipt `@6`, so th
 | **AC-5** | `test_a_synthetic_service_is_refused_by_exactly_that_reason`, `test_taking_the_mark_out_of_one_document_does_not_help` |
 | **AC-6** | `test_no_real_service_passes_until_a_release_admits_both_profiles` |
 | **AC-7** | `test_r1_to_r5_are_qualified_from_the_embedded_run_and_no_installation_is_asked` |
+| after the audit (F66-1) | `test_a_manifest_that_lists_no_port_says_why_it_does_not_pass` (really run), `test_a_mark_nobody_can_read_is_a_reason`, `test_what_is_open_about_the_package_closes_the_gate`, `test_a_contract_that_is_not_the_bound_one_is_not_read` |
 | **AC-8** | ADR-006 is not in the diff. ADR-008 is Proposed and not in effect |
-| **AC-9** | each of 99 checks and parts of a check was taken out or turned once, and a test failed each time. Three had survived at first and have their tests now; a fourth repeated a check that stands elsewhere and was removed. The test file takes 20 seconds and stands in `REPO_TEST_FAST_PATHS` |
+| **AC-9** | each of 109 checks and parts of a check was taken out or turned once, and a test failed each time. Three had survived at first and have their tests now; a fourth repeated a check that stands elsewhere and was removed. The test file takes 20 seconds and stands in `REPO_TEST_FAST_PATHS` |
 
 Two tests need more than exists. For AC-5 and AC-6 `_provider_proven` stands in for the proof of a provider that is only read, and the release
 record is replaced by one that holds the profiles. The tests say so. The documents of AC-6 say "not synthetic", which is untrue.
@@ -114,6 +115,14 @@ CI's fast list does not hold these files. Each was run once on the final code:
 | `tests/test_receipt_golden.py` | 4 passed |
 
 `make test-fast`: 1454 passed. `make check` and `make validate` pass.
+
+These ran before the repair of F66-1. With it these were run again: `test_service_receipt.py`, `test_service_runtime_profile.py` and
+`test_repo_test_paths.py` 333 passed; `test_receipt_golden.py`, `test_composed_closure.py` and `test_composed_ports.py` 193 passed.
+
+## Parked
+
+- F66-2, `l9_conformance/service_receipt/settle.py`: sign-in evidence without the probe's own tools (`platform`, `uv`, `setuptools`,
+  `cryptography`) is `qualified`. Witness: the document of `tests/service_receipt_golden.py`. Every answer is there, so nothing unproven counts.
 
 ## Not covered
 

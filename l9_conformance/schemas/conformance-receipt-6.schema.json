@@ -549,6 +549,7 @@
             "requests",
             "supplied_by",
             "ports",
+            "used_by_contracts",
             "stores",
             "sign_in_ports"
           ],
@@ -835,6 +836,33 @@
                 }
               }
             },
+            "used_by_contracts": {
+              "description": "Every operation of a port the bound behavior contracts use; null when one cannot be read.",
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "port_ref",
+                      "operation"
+                    ],
+                    "properties": {
+                      "port_ref": {
+                        "$ref": "#/$defs/nonEmpty"
+                      },
+                      "operation": {
+                        "$ref": "#/$defs/nonEmpty"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "stores": {
               "type": "array",
               "items": {
@@ -1114,6 +1142,7 @@
         "composition",
         "ports",
         "strange_sign_ins",
+        "left_open",
         "synthetic"
       ],
       "properties": {
@@ -1639,6 +1668,13 @@
         },
         "strange_sign_ins": {
           "description": "Sign-ins the package manifest names that are no port of the package.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/nonEmpty"
+          }
+        },
+        "left_open": {
+          "description": "What is open about the package as a whole, whichever ports its manifest lists.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/nonEmpty"
