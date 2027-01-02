@@ -11,7 +11,10 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+import os
 import shutil
+import subprocess
+import sys
 from collections.abc import Callable, Generator
 from dataclasses import dataclass
 from pathlib import Path
@@ -44,7 +47,7 @@ from l9_conformance.runner import (
 )
 from l9_conformance.service import run_probe
 from l9_conformance.service.declared import Declared
-from l9_conformance.service_receipt import evidence, facts, pins
+from l9_conformance.service_receipt import code_digest, evidence, facts, pins
 from l9_conformance.service_receipt import receipt as service
 from l9_conformance.service_receipt import run as running
 from l9_conformance.service_receipt import settle as settling
@@ -86,10 +89,17 @@ def _patched(patch: pytest.MonkeyPatch, index: Path, admitted: dict[str, str]) -
     patch.setattr(golden, "RELEASE", release)
     patch.setattr(golden, "REVISION", release.coordinate)
     patch.setattr(authority, "releases", lambda: {release.coordinate: release})
+    _holds(patch, index)
+
+
+def _holds(patch: pytest.MonkeyPatch, index: Path) -> None:
+    """As if this repository had published this catalog last, and the package held it."""
     patch.setattr(authority, "catalog_index", lambda: index)
+    patch.setattr(pins, "PUBLISHED", (*pins.PUBLISHED, sha256_file(index)))
 
 
 RELEASES = dict(authority.releases())
+REALLY_PUBLISHED = pins.PUBLISHED
 
 
 def _put(path: Path, document: Any) -> EvidenceInput:
@@ -1171,7 +1181,7 @@ def _published(
     document = yaml.safe_load(index.read_text())
     change(document["product_fixture_sets"])
     index.write_text(yaml.safe_dump(document) + more)
-    patch.setattr(authority, "catalog_index", lambda: index)
+    _holds(patch, index)
     return index
 
 
@@ -1187,6 +1197,11 @@ def _pins(*entries: Doc) -> Callable[[Sets], Any]:
 NONE = f"the published catalog pins no cases of {base.SERVICE}"
 UNREAD = "the published catalog cannot be read, or gives a name twice, so it pins nothing"
 LOUD, SPACED = base.SERVICE.upper(), f"{base.SERVICE} "
+# On a screen these three are the name of the service, or nearly: a full-width e, one that takes
+# no room, and a Cyrillic e.
+WIDE = base.SERVICE.replace("e", "\uff45", 1)
+HIDDEN = f"{base.SERVICE}\u200b"
+ALIKE = base.SERVICE.replace("e", "\u0435", 1)
 # name -> (what the package's catalog pins, and the reason)
 OTHER_PINS: dict[str, tuple[Callable[[Sets], Any], str]] = {
     "none": (_pins(), NONE),
@@ -1205,7 +1220,7 @@ OTHER_PINS: dict[str, tuple[Callable[[Sets], Any], str]] = {
     ),
     "another_product": (
         _pins(_pin(product_ref="l9.product-a")),
-        f"the published catalog pins these cases for l9.product-a, and not for {base.SERVICE}",
+        f"the published catalog pins these cases for 'l9.product-a', and not for {base.SERVICE!r}",
     ),
     "two_entries": (
         _pins(_pin(), _pin(digest="sha256:" + "8" * 64)),
@@ -1222,6 +1237,18 @@ OTHER_PINS: dict[str, tuple[Callable[[Sets], Any], str]] = {
     "a_space_more": (
         _pins(_pin(product_ref=SPACED)),
         f"the published catalog pins cases for {SPACED!r}, and the product is {base.SERVICE!r}",
+    ),
+    "another_form_of_a_letter": (
+        _pins(_pin(product_ref=WIDE)),
+        f"the published catalog pins cases for {WIDE!a}, and the product is {base.SERVICE!r}",
+    ),
+    "a_letter_nobody_sees": (
+        _pins(_pin(product_ref=HIDDEN)),
+        f"the published catalog pins cases for {HIDDEN!a}, and the product is {base.SERVICE!r}",
+    ),
+    "a_letter_of_another_script": (
+        _pins(_pin(product_ref=ALIKE)),
+        f"the published catalog pins these cases for {ALIKE!a}, and not for {base.SERVICE!r}",
     ),
     "not_a_list": (lambda sets: sets.update(dict.fromkeys(PAIR, "all")), UNREAD),
     "nothing_after_the_name": (lambda sets: sets.update(dict.fromkeys(PAIR)), UNREAD),
@@ -1277,6 +1304,7 @@ def test_a_catalog_that_gives_a_name_twice_pins_nothing(
     else:
         text += "owner: somebody\n"
     index.write_text(text)
+    _holds(monkeypatch, index)
     assert yaml.safe_load(text)["product_fixture_sets"][law.PROFILE_ID] == [_pin()]
     receipt = _again(world.receipt, _marked(**REAL))
     assert _gate(receipt)["reasons"] == [f"{UNREAD} {BOTH}"]
@@ -1294,7 +1322,8 @@ def test_another_catalog_than_a_published_one_is_named(
     world: World, everything_else: Change, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """It pins the same cases, and nobody published it. One that was published earlier is fine."""
-    _published(world, tmp_path, monkeypatch, more="# another text\n")
+    index = _published(world, tmp_path, monkeypatch, more="# another text\n")
+    monkeypatch.setattr(pins, "PUBLISHED", (sha256_file(index),))
     receipt = _again(world.receipt, _marked(**REAL))
     (reason,) = _gate(receipt)["reasons"]
     assert reason.endswith("the run took them from a catalog that was never published")
@@ -1339,7 +1368,6 @@ def test_the_pinned_cases_of_a_receipt_are_those_of_its_closure(
     """Somebody writes the cases into a receipt that the catalog pins, and the run had others."""
     true = {**six.CASES, "digest": "sha256:" + "8" * 64}
     _published(world, tmp_path, monkeypatch, _pins(_pin(**true)), "")
-    monkeypatch.setattr(pins, "PUBLISHED", (sha256_file(world.index),))
     receipt = _again(world.receipt, _cases_of(true))
     assert _gate(receipt)["birth_passable"] is True  # alone it cannot show it
     with pytest.raises(ReceiptInvalid, match="the pinned cases are not those of the closure"):
@@ -1372,9 +1400,91 @@ def test_a_catalog_that_changes_during_the_run_gives_no_receipt(
 
 def test_the_newest_published_catalog_is_the_one_of_this_package() -> None:
     """When the index changes, its new digest goes to the end of the list. The earlier ones stay, so
-    that receipts made with them can still be read."""
-    assert pins.PUBLISHED[-1] == sha256_file(golden.REAL_CATALOG)
-    assert len(set(pins.PUBLISHED)) == len(pins.PUBLISHED)
+    that receipts made with them can still be read. They stand here once more, so that replacing
+    one instead of adding to them is seen: add to both lists, and take nothing out of either."""
+    assert REALLY_PUBLISHED == (
+        "sha256:e2529bb68323355ec979dc1abc569038aa5deee23b0b742b03357d480d06fad5",
+        "sha256:1e75a6247f6aa54a788a20a0dbd5bd8f3bcf94a6980a6aa1e9748675c52960c2",
+    )
+    assert REALLY_PUBLISHED[-1] == sha256_file(golden.REAL_CATALOG)
+
+
+def test_a_catalog_changed_inside_the_package_is_not_the_published_one(
+    world: World, everything_else: Change, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It pins the product, and its digest is none this repository published: an editable install of
+    a branch nobody reviewed, or a changed file. Every other reason is removed."""
+    monkeypatch.setattr(pins, "PUBLISHED", REALLY_PUBLISHED)
+    receipt = _again(world.receipt, _marked(**REAL))
+    gate = _gate(receipt)
+    assert gate["birth_passable"] is False
+    never, changed = gate["reasons"]
+    assert never.endswith("the run took them from a catalog that was never published")
+    assert changed == pins.CHANGED
+    # The digest of a published one written over it takes away the first, and not the second.
+
+    def claims(body: Doc) -> None:
+        _marked(**REAL)(body)
+        body["governing_coordinates"]["catalog_index_digest"] = REALLY_PUBLISHED[-1]
+
+    assert _gate(_again(receipt, claims))["reasons"] == [pins.CHANGED]
+    # An earlier one of this repository is not enough either: what it pinned may be taken out since.
+    old = (sha256_file(world.index), *REALLY_PUBLISHED)
+    monkeypatch.setattr(pins, "PUBLISHED", old)
+    assert _gate(_again(world.receipt, _marked(**REAL)))["reasons"] == [pins.CHANGED]
+
+
+def test_it_stands_beside_the_other_reasons(
+    world: World, everything_else: Change, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _published(world, tmp_path, monkeypatch, _pins())
+    monkeypatch.setattr(pins, "PUBLISHED", REALLY_PUBLISHED)
+    receipt = _again(world.receipt, _marked(**REAL))
+    assert _gate(receipt)["reasons"] == [f"{NONE} {BOTH}", pins.CHANGED]
+
+
+READS = """
+import json, pathlib, sys
+import l9_conformance
+from l9_conformance.service_receipt import code_digest, pins
+body = json.loads(pathlib.Path(sys.argv[1]).read_text())
+print(json.dumps([l9_conformance.__file__, code_digest(), pins.problems(body)]))
+"""
+
+
+@pytest.mark.parametrize("way", ["PYTHONPATH", "working directory"])
+def test_a_changed_copy_of_the_package_found_first_is_seen(
+    world: World, tmp_path: Path, way: str
+) -> None:
+    """A whole copy whose catalog pins the product, read by a process of its own. The digest of the
+    code is the same, so only the gate shows it."""
+    package = Path(pins.__file__).parents[1]
+    copied = tmp_path / "copy/l9_conformance"
+    shutil.copytree(package, copied, ignore=shutil.ignore_patterns("__pycache__"))
+    receipt, script = tmp_path / "receipt.json", tmp_path / "reads.py"
+    receipt.write_text(json.dumps(world.receipt))
+    script.write_text(READS)
+
+    def asked() -> Any:
+        environment = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        command = [sys.executable, "-c", READS, str(receipt)]
+        if way == "PYTHONPATH":
+            environment["PYTHONPATH"] = str(copied.parent)
+            command[1:3] = [str(script)]
+        where = copied.parent if way == "working directory" else tmp_path
+        done = subprocess.run(
+            command, cwd=where, env=environment, capture_output=True, text=True, check=True
+        )
+        file, code, reasons = json.loads(done.stdout)
+        assert Path(file).parent == copied
+        assert code == code_digest()
+        return reasons
+
+    assert pins.CHANGED not in asked()
+    shutil.copytree(world.index.parent, copied / "catalog", dirs_exist_ok=True)
+    never, changed = asked()
+    assert never.endswith("the run took them from a catalog that was never published")
+    assert changed == pins.CHANGED
 
 
 def test_the_published_catalog_pins_no_service() -> None:

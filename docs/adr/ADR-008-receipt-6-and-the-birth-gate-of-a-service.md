@@ -92,15 +92,20 @@ refused for that word alone. So the gate also asks for a pin, and a pin is a rev
 That the rule asks for it was decided by the compiler CTO under delegated authority (2027-01-02). When receipt `@6` takes effect stays the
 owner's decision.
 
-- **Which catalog.** The one inside the package that makes or verifies the receipt. No argument, file, variable or field of a document can name
-  another for this question. A caller may run the cases with another catalog. Its digest is recorded, and its pins count for nothing.
+- **Which catalog.** The one inside the package that makes or verifies the receipt. No argument and no field of a document names another. A
+  caller may run the cases with another catalog. Its digest is recorded, and its pins count for nothing.
+- **It has to be the published one.** A file can be changed in place, an editable install shows a branch nobody reviewed, and `PYTHONPATH` or
+  the working directory can put a changed copy of the package first. So the code names the digest of the newest published catalog, as it does
+  for the release record, and the gate is closed when the package holds another.
+- **What the gate cannot see** is a package whose code was changed as well. Then `service_code_digest` in the receipt is another one, for whoever
+  compares it. And an unchanged package refuses the receipt.
 - **An older receipt read by a newer package.** The newer catalog counts, as the newer release record does. A pin that was taken out or changed
   must stop counting at once, also for receipts that exist. Such a receipt is refused, and so is one that was made before its pin was added: it
   has to be made again. A change of the catalog that does not touch the pins of the product changes nothing, because the package knows the
   digest of every catalog published since this rule.
 - **What closes the gate,** each with words of its own: no pin; other cases; the cases of another product; two entries for the product; a name
-  that differs in case or in spaces; a catalog that cannot be read or gives a name twice; the right cases taken from a catalog nobody
-  published.
+  that only looks the same; a catalog that cannot be read or gives a name twice; the right cases taken from a catalog nobody published; a
+  catalog in the package that is not the newest published one.
 
 **What the rule says is who let a product in. It does not say who ran it.** Somebody who has the pinned cases of a real product can still run
 them against something else of the same name. Only signed evidence would show that, and there is none.

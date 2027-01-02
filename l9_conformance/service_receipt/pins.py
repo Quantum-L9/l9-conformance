@@ -2,7 +2,9 @@
 
 The catalog that counts is the one inside this package, and it is read here, when a receipt is made
 and whenever it is verified. A caller may run the cases with another catalog. That one is recorded
-by its digest, and nothing it says is taken from it.
+by its digest, and nothing it says is taken from it. The package's own catalog counts only with the
+digest this code names, as the release record does. Otherwise a catalog that was changed in place,
+or the one of a copy found first, would let in a product nobody reviewed.
 
 A pin says that somebody let the cases of a product in, in a reviewed change. It does not say who
 ran them.
@@ -10,6 +12,7 @@ ran them.
 
 from __future__ import annotations
 
+import unicodedata
 from collections.abc import Mapping
 from typing import Any, Final, cast
 
@@ -19,21 +22,35 @@ from l9_conformance.composed import authority
 from l9_conformance.composed.ports import names_twice
 from l9_conformance.digests import sha256_bytes
 
-# Every index this repository published since receipt @6 asks for it, the newest last. A receipt
-# made with an earlier one stays readable. Its pins are still compared with the newest alone.
+# Every index this repository published since receipt @6 asks for it, the newest last: add, never
+# replace. A receipt made with an earlier one stays readable. Its pins are still compared with the
+# newest alone, and the catalog inside this package has to be that one.
 PUBLISHED: Final = (
     "sha256:e2529bb68323355ec979dc1abc569038aa5deee23b0b742b03357d480d06fad5",
     "sha256:1e75a6247f6aa54a788a20a0dbd5bd8f3bcf94a6980a6aa1e9748675c52960c2",
+)
+CHANGED: Final = (
+    "the catalog inside the package that reads this is not the newest one this repository "
+    "published, so nobody can say who let in what it pins"
+)
 )
 
 Doc = Mapping[str, Any]
 
 
 def problems(body: Doc) -> list[str]:
+    """Why the cases are not pinned by the published catalog."""
+    index = authority.catalog_index().read_bytes()
+    reasons = _differences(body, index)
+    if sha256_bytes(index) != PUBLISHED[-1]:
+        reasons.append(CHANGED)
+    return reasons
+
+
+def _differences(body: Doc, index: bytes) -> list[str]:
     """Why the cases are not the pinned ones, once for all profiles it holds for."""
     coordinates = body["governing_coordinates"]
     product = str(body["exact_subject_ref"]["package"]["product_ref"])
-    index = authority.catalog_index().read_bytes()
     found: dict[str, list[str]] = {}
     for entry in coordinates["profile_coverage"]:
         if why := _why(index, entry["ref"], product, entry.get("product_fixture_set")):
@@ -41,7 +58,7 @@ def problems(body: Doc) -> list[str]:
     if not coordinates["profile_coverage"]:
         return [f"no profile is bound, so no cases of {product} were pinned"]
     reasons = [f"{why} ({', '.join(refs)})" for why, refs in found.items()]
-    if not reasons and coordinates["catalog_index_digest"] not in {sha256_bytes(index), *PUBLISHED}:
+    if not reasons and coordinates["catalog_index_digest"] not in PUBLISHED:
         reasons.append(
             f"the cases are those the published catalog pins for {product}, and the run took them "
             "from a catalog that was never published"
@@ -64,11 +81,11 @@ def _why(index: bytes, profile: str, product: str, used: Doc | None) -> str | No
     for pin in pins:
         other = str(pin.get("product_ref"))
         if _folded(other) == _folded(product):
-            return f"the published catalog pins cases for {other!r}, and the product is {product!r}"
+            return f"the published catalog pins cases for {other!a}, and the product is {product!a}"
     for pin in pins:
         if pin.get("digest") == used["digest"]:
-            owner = pin.get("product_ref")
-            return f"the published catalog pins these cases for {owner}, and not for {product}"
+            owner = str(pin.get("product_ref"))
+            return f"the published catalog pins these cases for {owner!a}, and not for {product!a}"
     return f"the published catalog pins no cases of {product}"
 
 
@@ -89,4 +106,6 @@ def _pins(index: bytes, profile: str) -> list[Doc] | None:
 
 
 def _folded(name: str) -> str:
-    return "".join(name.split()).casefold()
+    """Names that look alike. Only the words of a reason depend on it, and never the answer."""
+    seen = unicodedata.normalize("NFKC", name).casefold()
+    return "".join(c for c in seen if not c.isspace() and unicodedata.category(c) != "Cf")

@@ -133,8 +133,9 @@ What could be asked for:
 | C | Leave it, and say so | No work | One untrue word is enough |
 
 **A is decided and built** (section 6, question 7). The gate of receipt `@6` compares the pinned cases with the published catalog (rule
-`service@2`, [ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md) section 7). The run of section 3 is the witness: it pins
-its cases in a copy, and the gate says so. Building A put nothing into effect. **B is recommended** when the first real service is born.
+`service@2`, [ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md) section 7). It also asks that the catalog in the package is
+the published one, and not one that was changed there. The run of section 3 is the witness for the pin: it pins its cases in a copy, and the
+gate says so. Building A put nothing into effect. **B is recommended** when the first real service is born.
 
 ## 5. What an admission would change
 
