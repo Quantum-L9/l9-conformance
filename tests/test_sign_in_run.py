@@ -219,7 +219,7 @@ def test_evidence_that_is_not_of_its_form_is_not_written(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     def observe(*_: Any) -> Doc:
-        return {"stopped": None, "token": "eyJhbGciOiJub25lIn0"}
+        return {"stopped": None, "token": "one"}
 
     monkeypatch.setattr(run_probe, "observe", observe)
     out = tmp_path / "evidence.json"
