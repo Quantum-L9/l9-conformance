@@ -14,7 +14,6 @@ not an obligation, and no receipt or gate reads these results yet.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,6 +28,7 @@ from l9_conformance.node_artifact import (
     PackageArtifact,
     load_yaml_mapping,
 )
+from l9_conformance.qualifiers.runtime_evidence import strict_json
 
 Status = Literal["qualified", "failed", "error", "unqualified"]
 # What decides first when several proofs or cases disagree, as receipt.aggregate orders verdicts.
@@ -371,7 +371,7 @@ def read_calls(path: Path, ports: Iterable[Port]) -> PortCalls:
     """Check the guard's record. Whatever is not exactly readable is a problem, never an absence."""
     known = {p.port_ref: p for p in ports if p.adapter is not None}
     try:
-        record = json.loads(path.read_text(encoding="utf-8"))
+        record = strict_json(path.read_text(encoding="utf-8"))
         if record["watched"] is False:
             return PortCalls(unwatched=str(record["python"]))
         if record["watched"] is not True:

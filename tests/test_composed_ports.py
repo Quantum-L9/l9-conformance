@@ -1109,6 +1109,60 @@ def test_a_record_that_is_not_exactly_readable_is_an_error(tmp_path: Path, recor
     assert ports.read_calls(path, known).problem is not None
 
 
+@pytest.mark.parametrize(
+    ("said", "instead"),
+    [
+        ('"disturbed": null', '"disturbed": "moved", "disturbed": null'),
+        ('"watched": true', '"watched": false, "python": "3.11", "watched": true'),
+        ('"reached": true', '"reached": false, "reached": true'),
+        ('"started": 1', '"started": 1, "more": NaN'),
+        ('"started": 1', '"started": 1, "more": Infinity'),
+        ('"started": 1', '"started": 1, "more": -Infinity'),
+    ],
+)
+def test_a_record_that_says_two_things_is_an_error(tmp_path: Path, said: str, instead: str) -> None:
+    """A lenient reader keeps the last of two equal names, and that one looks right."""
+    adapter = ports.Adapter("a", "l9_syn_app/adapter_1.py", "d", CORE, "m")
+    operations = {"decide": frozenset({"judged"})}
+    known = [ports.Port(DECISIONS, ports.CONSUMED_PACKAGE, operations, adapter, None, False)]
+    path, text = tmp_path / "calls.json", json.dumps(GOOD)
+    path.write_text(text)
+    assert ports.read_calls(path, known).problem is None
+    assert text.count(said) == 1
+    path.write_text(text.replace(said, instead))
+    calls = ports.read_calls(path, known)
+    assert calls == ports.PortCalls(problem="no readable record of port calls")
+    receipts = {CORE: {"manifest_digest": "m", "birth_passable": True}}
+    (result,) = ports.derive(known, [ports.Case("c", "pass", calls)], receipts)
+    assert result.status == "error"
+
+
+@pytest.mark.parametrize(
+    ("more", "why"),
+    [
+        ('"schema": "another", ', "names a member twice in one object"),
+        ('"more": NaN, ', "holds a number that is not JSON"),
+        ('"more": Infinity, ', "holds a number that is not JSON"),
+    ],
+)
+def test_a_receipt_of_a_consumed_package_is_read_strictly(
+    run: Run, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, more: str, why: str
+) -> None:
+    """A receipt that is valid, and the same with one thing more in it."""
+    monkeypatch.setattr(golden, "CORE_SOURCE", with_ports.CORE_SOURCE)
+    core = golden.core(tmp_path / "core", golden.Spec())
+    receipt = run_closure(ClosureRunRequest(core, core.parent, catalog_index=CATALOG_INDEX))
+    path = tmp_path / "core-receipt.json"
+    path.write_text(json.dumps(receipt))
+    app = with_ports.app(tmp_path)
+    composition = run(app, receipts=(path,)).composition
+    assert composition is not None
+    assert set(composition.receipts) == {CORE}
+    path.write_text(json.dumps(receipt).replace("{", "{" + more, 1))
+    with pytest.raises(runner.RunnerRefusal, match=why):
+        run(app, receipts=(path,))
+
+
 def test_a_case_without_a_record_is_an_error(run: Run) -> None:
     seen = run()
     seen.outcomes[CASE] = dataclasses.replace(seen.outcomes[CASE], port_calls=None)
