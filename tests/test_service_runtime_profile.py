@@ -257,6 +257,7 @@ def test_a_whole_record_of_a_run_that_came_less_far_is_judged(
 
 
 def _without_its_surface(document: Doc) -> None:
+    document["valid_requests"] = []
     seen = document["observation"]
     seen["questions"] = [q for q in seen["questions"] if q["surface"] is None]
     seen["routes"] = [r for r in seen["routes"] if r["path"] != "/spend"]
@@ -360,6 +361,16 @@ def _request_twice(document: Doc) -> None:
     requests.insert(0, {**requests[0], "case": "another"})
 
 
+def _stray_request(surface: str, case: str | None = None) -> Change:
+    """One more request, which nobody sent: for this surface, and a case that is or is not bound."""
+
+    def change(document: Doc) -> None:
+        requests = document["valid_requests"]
+        requests.append({**requests[0], "surface": surface, "case": case or requests[0]["case"]})
+
+    return change
+
+
 def _no_request(document: Doc) -> None:
     document["valid_requests"] = []
 
@@ -379,10 +390,22 @@ def _request_of_another_surface(document: Doc) -> None:
         (_started_twice, "a start without a variable is recorded twice"),
         (_package_twice, "a package is recorded twice"),
         (_file_twice, "an installed file is recorded twice"),
-        (_request_twice, "a valid request is recorded twice"),
+        (
+            _request_twice,
+            "a valid request is recorded twice; "
+            "spend: the valid request is no call of the bound suite",
+        ),
         (_no_request, "spend: the valid request is no call of the bound suite"),
         (_request_of_another_suite, "spend: the valid request is no call of the bound suite"),
-        (_request_of_another_surface, "spend: the valid request is no call of the bound suite"),
+        (
+            _request_of_another_surface,
+            "another: the valid request is no call of the bound suite; "
+            "spend: the valid request is no call of the bound suite",
+        ),
+        (
+            _stray_request("stray", "no such case"),
+            "stray: the valid request is no call of the bound suite",
+        ),
     ],
 )
 def test_a_document_that_contradicts_itself_or_the_suite_is_an_error(
@@ -722,6 +745,23 @@ def test_a_number_json_does_not_have_is_an_error(
 def test_the_server_is_the_one_the_run_starts() -> None:
     assert service_run.SERVER == run_probe.SERVER
     assert service_run.SERVER_STEP == "server"
+
+
+def test_a_request_nobody_sent_is_compared_too(tmp_path: Path, conforming: Conforming) -> None:
+    """A surface nobody declares, with a call the suite does have; and a declared one, unasked."""
+    evidence, said, _ = conforming
+    (at, (_, request)) = next(iter(said.cases.items()))
+    stray = {"surface": "stray", "case": "stray case", "call": at[1]}
+    more = {**said.cases, ("stray case", at[1]): ("stray", request)}
+    changed = _changed(evidence, lambda d: d["valid_requests"].append(stray))
+    records = _qualify(tmp_path, changed, dataclasses.replace(said, cases=more))
+    assert _statuses(records) == _all("error")
+
+    def unasked(document: Doc) -> None:
+        document["valid_requests"][0]["case"] = "no such case"
+        document["observation"]["questions"] = []
+
+    assert _statuses(_qualify(tmp_path, _changed(evidence, unasked), said)) == _all("error")
 
 
 def test_a_request_whose_case_calls_another_surface_is_an_error(
