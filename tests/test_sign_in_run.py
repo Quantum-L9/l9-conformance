@@ -259,6 +259,10 @@ def _alive(port: int) -> bool:
 def test_the_database_is_private_and_gone_afterwards(postgresql: None) -> None:
     with database.started() as server:
         assert stat.S_IMODE(server.home.stat().st_mode) == 0o700
+        # No file holds a password, and what PostgreSQL was given instead lets the probe in.
+        held = [f.read_bytes() for f in server.home.glob("*") if f.is_file()]
+        assert held and not any(p.encode() in f for p in server.passwords.values() for f in held)
+        assert server.accepts(database.ADMIN, "SELECT 1;")
         # Nobody reaches it from another machine.
         rows = [line.split() for line in service_run.TCP.read_text().splitlines()[1:]]
         at = [r[1] for r in rows if r[1].endswith(f":{server.port:04X}") and r[3] == "0A"]

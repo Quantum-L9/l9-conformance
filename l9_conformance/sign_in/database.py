@@ -7,6 +7,9 @@ security binds.
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
 import os
 import re
 import secrets
@@ -137,6 +140,16 @@ class Database:
         return self.accepts(OWNER, "".join(dict.fromkeys(statements)))
 
 
+def _verifier(password: str) -> str:
+    """What PostgreSQL keeps of a password (RFC 5803), so that no file holds the password itself."""
+    salt, rounds = secrets.token_bytes(16), 4096
+    salted = hashlib.pbkdf2_hmac("sha256", password.encode(), salt, rounds)
+    client, server = (hmac.digest(salted, key, "sha256") for key in (b"Client Key", b"Server Key"))
+    stored = hashlib.sha256(client).digest()
+    said = (base64.b64encode(part).decode() for part in (salt, stored, server))
+    return "SCRAM-SHA-256${}:{}${}:{}".format(rounds, *said)
+
+
 @contextmanager
 def started() -> Generator[Database]:
     """An empty server with its roles, stopped and removed when the block is left."""
@@ -148,7 +161,7 @@ def started() -> Generator[Database]:
         made = Database(programs, home, 0)
         word = home / "password"
         word.touch(0o600)
-        word.write_text(made.passwords[ADMIN])
+        word.write_text(_verifier(made.passwords[ADMIN]))
         if user:
             for path in (home, word):
                 shutil.chown(path, user)

@@ -65,6 +65,17 @@ evidence about a product.
 Python 3.14.10, uv 0.13.8, PostgreSQL 16.16, PyJWT 2.15.1, psycopg 3.3.11. The changed versions are copies of the closure with
 one text of one subject file replaced and its digests set again.
 
+### A real product, in scratch
+
+On 2027-01-02 the probe also asked the sign-in of Advertising-Bot (`Quantum-L9/l9-wip@14b5e3e1`), compiled by the same compiler
+with its store document unchanged: **`qualified`**. With the issuer running 11 tokens signed in, and none in the other two starts.
+Nothing was refused by the launcher, and what was installed was what is bound. A copy whose check compares no audience is
+`failed`, with the same four tokens as above.
+
+That product has no `uv.lock`, so one was made for the run. Its settings were those of its own start check
+(`authoring/run_started.py`), with no key and no address that leads anywhere. The evidence is not kept: it is about a closure that
+only existed for the run. To have it for good the product needs a lock of its own.
+
 ## Tests
 
 `tests/test_sign_in_run.py` runs a synthetic service of this repository. It fetches nothing and its database client is
