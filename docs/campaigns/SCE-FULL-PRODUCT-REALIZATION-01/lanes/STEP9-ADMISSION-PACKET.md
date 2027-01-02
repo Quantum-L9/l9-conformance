@@ -135,7 +135,9 @@ What the owner could ask for:
 **Recommended: A, before receipt `@6` takes effect**, and B when the first real service is born. Until then nothing can pass, so an admission
 does not have to wait for A. When this was written, a receipt recorded which cases were pinned, and nothing compared that with the published
 catalog. **The gate of receipt `@6` compares it now** (rule `service@2`, [ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md)
-section 7). Step 8 is the witness: it pins its cases in a copy, and the gate says so. Building A put nothing into effect.
+section 7). It also asks that the catalog in the package is the published one, and not one that was changed there. The audit of CATALOG-PIN
+found that gap. The text of the rule says both, and its digest stands in [CATALOG-PIN](CATALOG-PIN.md). Step 8 is the witness for the pin: it
+pins its cases in a copy, and the gate says so. Building A put nothing into effect.
 
 ## 5. What an admission would change
 

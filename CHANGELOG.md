@@ -15,7 +15,8 @@
   embedded, a status for every port and proof, and a birth gate that is derived from it. A service gets it
   only when its caller asks for it in Python, and keeps `@4` otherwise. No service passes its gate today.
   The gate also asks that the catalog inside this package pins the cases of the run for exactly this
-  product, so a made-up service needs a reviewed change here. Its rule is called `service@2`.
+  product, and that this catalog is the newest published one, so a made-up service needs a reviewed
+  change here. Its rule is called `service@2`.
 - Fixed: the service run asks only the registries that the lock names for the packages it installs from it. The
   registry of a consumed package, whose bytes are in the closure, could stop the run when nobody reached it.
 - Fixed: a status, an exit code or the name of an exception that no service run can write is not read, and leaves
