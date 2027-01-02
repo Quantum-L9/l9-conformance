@@ -9,6 +9,8 @@ dependencies = [
     "defusedxml>=0.7.1",
     # The runner starts every case as ``python -m pytest``.
     "pytest>=9.1",
+    # A service states the Python it runs on as a version specifier.
+    "packaging>=24",
 ]
 
 [project.scripts]
@@ -32,6 +34,8 @@ include = ["/l9_conformance", "/README.md", "/CHANGELOG.md", "/SHA256SUMS"]
 dev = [
     "pytest==9.1.1",
     "ruff==0.16.1",
+    # The service run builds packages with the interpreter it runs on.
+    "setuptools>=75",
     "pyright>=1.1.380",
     # Held below 6.0.12.20261122: from that release the stubs import
     # _typeshed.FloatInt, which pyright 1.1.414's bundled typeshed lacks, so

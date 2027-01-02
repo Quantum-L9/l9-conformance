@@ -11,6 +11,10 @@
   environment built from its own lock. Without the option nothing changes.
 - Fixed: the install probe refuses an environment without `pip` or `setuptools` and names what is
   missing. It recorded that as a failed installation of the package, so the receipt blamed the product.
+- Added: the service run, `python -m l9_conformance.service.run_probe <closure> <plan> <evidence>`. It
+  installs a compiled service from its `uv.lock`, starts it, asks it over HTTP and stops it, and writes
+  `l9-conformance/service-run-evidence@1`. Five rules follow from that, each met, broken or not
+  decidable. No receipt reads it yet. The package needs `packaging` now, which pytest already brought.
 
 ## 0.5.1 - 2026-12-30
 
