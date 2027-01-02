@@ -166,6 +166,11 @@ def _unnamed(receipt: Doc) -> None:
     full.gate_of(receipt)["reasons"].remove(service.SYNTHETIC)
 
 
+def _pinned(receipt: Doc) -> None:
+    gate = full.gate_of(receipt)
+    gate["reasons"] = [r for r in gate["reasons"] if not r.startswith(full.NOT_PINNED)]
+
+
 def _older(receipt: Doc) -> None:
     receipt["schema"] = receipts.SCHEMA_ID_V4
 
@@ -176,6 +181,7 @@ def _older(receipt: Doc) -> None:
         (_opened, "the gate opened"),
         (_older, "no receipt @6"),
         (_unnamed, "does not name that the service is synthetic"),
+        (_pinned, "does not name that the published catalog pins no such cases"),
     ],
 )
 def test_a_run_that_is_no_refusal_is_an_error(

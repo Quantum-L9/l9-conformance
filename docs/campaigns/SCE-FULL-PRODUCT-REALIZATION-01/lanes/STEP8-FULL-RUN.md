@@ -166,6 +166,10 @@ is not so. It also takes a candidate, and says that it is one (ADR-0035 of the c
 service, so the runner refuses one. And with a pin the gate stays closed, because the profiles are in no ledger and the grade is not canonical.
 A real product waits for the admission of both profiles (step 9) and for a release of l9-conformance (step 10).
 
+**Since this run the gate asks for the pin itself** ([CATALOG-PIN](CATALOG-PIN.md)). A pin in a copy counts for nothing. The same run now has nine
+reasons under the rule `service@2`, and the new one is that the published catalog pins no cases of `example.order-service`. The report above is
+of the run before that, under `service@1`.
+
 ## Found
 
 **A registry that only a consumed package needs can stop the service run.** The run installs a consumed package from the closure and takes it

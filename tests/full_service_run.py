@@ -317,6 +317,9 @@ def judged(at: Path, plan: Doc, work: Path) -> None:
     verified(at)
 
 
+NOT_PINNED: Final = "the published catalog pins no cases of "
+
+
 def verified(at: Path) -> Doc:
     """The receipt as the file holds it: alone, then with its closure. It has to be a refusal."""
     from l9_conformance.receipt import SCHEMA_ID_V6, verify_receipt
@@ -330,6 +333,8 @@ def verified(at: Path) -> Doc:
         raise Refused("the gate opened for a made-up service, or the receipt is no receipt @6")
     if SYNTHETIC not in gate["reasons"]:
         raise Refused("the gate does not name that the service is synthetic")
+    if not any(reason.startswith(NOT_PINNED) for reason in gate["reasons"]):
+        raise Refused("the gate does not name that the published catalog pins no such cases")
     return receipt
 
 
