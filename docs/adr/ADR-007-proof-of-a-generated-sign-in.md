@@ -117,3 +117,20 @@ that leaves the proof open. It is skipped where no PostgreSQL is installed.
 
 By hand, and not in a test: the compiler's own synthetic sign-in service. See
 [the lane](../lanes/CONF-SIGNIN.md).
+
+## Addendum, 2027-01-02: after the audit of the merged change
+
+The decision stands. The audit showed that the run did not keep to it in four places
+([the repair](../campaigns/SCE-FULL-PRODUCT-REALIZATION-01/lanes/CONF-FIX-SERVICE.md)):
+
+- **Section 4, what is asked.** A token that ended just beyond the declared clock skew, one that is valid only later than the skew allows,
+  and one with a list of other audiences are asked as well. The first two are judged by the declaration, the third by the floor. A token
+  inside the skew is still recorded and not judged.
+- **Section 5, the status.** It is derived from whole evidence only. What is missing is `unqualified`. Two statements that cannot both hold
+  are an `error`. A credential that was let in is `failed` before either, in whichever record it stands.
+- **Section 6, the evidence.** The name of an exception is that of a built-in type or null, because the service can write where the run
+  reads it.
+- **The servers.** When the command is told to end, PostgreSQL is told first and killed only when it does not end, so that no shared memory
+  stays.
+
+Evidence from before this has no answer to the new questions. Its form is accepted, and its status is `error`.

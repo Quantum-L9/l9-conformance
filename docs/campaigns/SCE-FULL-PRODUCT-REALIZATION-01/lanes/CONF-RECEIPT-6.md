@@ -1,4 +1,4 @@
-# CONF-RECEIPT-6: receipt @6 and the birth gate of a service. DRAFT, not in effect
+# CONF-RECEIPT-6: receipt @6 and the birth gate of a service. Proposed, not in effect
 Brief-SHA256: 822a56589feed3ad75d3194687bc919f1826d37134ca705c977a1de7caa7168e
 
 This is the second half of step 7 of `lanes/SERVICE-CONFORMANCE-SPEC.md` in `Quantum-L9/l9-semantic-compiler-engine`. It stands on
@@ -59,7 +59,10 @@ Not checked, because nothing becomes `qualified` by it or no document can show i
 - a name twice in the file the guard of a case writes: `ports.read_calls` reads it before the receipt is made, and the receipt holds what was
   read (see below).
 
-## Found in merged code, and not repaired here
+## Found in merged code
+
+Repaired since, by #67 (the judge and the keys), #68 and #70 (strict reading). `@6` keeps its own checks, but for one: that the issuer's keys
+were read is asked by the judge itself now, and was taken out of `settle.py`.
 
 `sign_in.run_probe.judge` takes for granted that a document is one the probe wrote. The evidence schema allows more. Each of these was
 `qualified`:
@@ -78,7 +81,7 @@ Without the port it raises a `KeyError`, and with a start that answered without 
 The record of port calls is checked where it is read (`ports.read_calls`). Three things are open there. A call may reach a package the case
 did not import, and a record may name a Python that cannot be watched and say that it was: both are errors in `@6`. And `json.loads` keeps the
 last of two members of one name: `{"disturbed": "moved", …, "disturbed": null}` reads as undisturbed. `composition.py` reads the receipt of a
-consumed package in the same way. Neither can be seen from a receipt `@6`, so the repair belongs there.
+consumed package in the same way. Neither could be seen from a receipt `@6`, so the repair belonged there.
 
 ## Acceptance
 
@@ -92,8 +95,9 @@ consumed package in the same way. Neither can be seen from a receipt `@6`, so th
 | **AC-5** | `test_a_synthetic_service_is_refused_by_exactly_that_reason`, `test_taking_the_mark_out_of_one_document_does_not_help` |
 | **AC-6** | `test_no_real_service_passes_until_a_release_admits_both_profiles` |
 | **AC-7** | `test_r1_to_r5_are_qualified_from_the_embedded_run_and_no_installation_is_asked` |
+| after the audit (F66-1) | `test_a_manifest_that_lists_no_port_says_why_it_does_not_pass` (really run), `test_a_mark_nobody_can_read_is_a_reason`, `test_what_is_open_about_the_package_closes_the_gate`, `test_a_contract_that_is_not_the_bound_one_is_not_read` |
 | **AC-8** | ADR-006 is not in the diff. ADR-008 is Proposed and not in effect |
-| **AC-9** | each of 99 checks and parts of a check was taken out or turned once, and a test failed each time. Three had survived at first and have their tests now; a fourth repeated a check that stands elsewhere and was removed. The test file takes 20 seconds and stands in `REPO_TEST_FAST_PATHS` |
+| **AC-9** | each of 109 checks and parts of a check was taken out or turned once, and a test failed each time. Three had survived at first and have their tests now; a fourth repeated a check that stands elsewhere and was removed. The test file takes 20 seconds and stands in `REPO_TEST_FAST_PATHS` |
 
 Two tests need more than exists. For AC-5 and AC-6 `_provider_proven` stands in for the proof of a provider that is only read, and the release
 record is replaced by one that holds the profiles. The tests say so. The documents of AC-6 say "not synthetic", which is untrue.
@@ -113,7 +117,14 @@ CI's fast list does not hold these files. Each was run once on the final code:
 | `tests/test_qualifiers_static.py` | 61 passed |
 | `tests/test_receipt_golden.py` | 4 passed |
 
-`make test-fast`: 1454 passed. `make check` and `make validate` pass.
+`make test-fast`: 1707 passed. `make check` and `make validate` pass. All of this ran on the code with #65, #67, #68 and #70 merged in.
+
+## Parked
+
+- F66-2, `l9_conformance/service_receipt/settle.py`: sign-in evidence without the probe's own tools (`platform`, `uv`, `setuptools`,
+  `cryptography`) is `qualified`. Witness: the document of `tests/service_receipt_golden.py`. Every answer is there, so nothing unproven counts.
+- `l9_conformance/service_receipt/settle.py`, `left_open`: a manifest that says that no port is a sign-in is refused with words that begin
+  "does not say which port is the sign-in". The reason after them is the right one. Witness: `sign_in_ports: []`.
 
 ## Not covered
 

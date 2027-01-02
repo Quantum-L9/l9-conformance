@@ -388,6 +388,7 @@ def _external(change: Change) -> Change:
         (_outcome("ports", 1, "proofs", 1, "servers", to=[]), "ports: not what follows"),
         (_outcome("synthetic", to={RUN: False, SIGNED: False}), "synthetic: not what follows"),
         (_outcome("strange_sign_ins", to=["another"]), "strange_sign_ins: not what follows"),
+        (_outcome("left_open", to=["another"]), "left_open: not what follows"),
         (_qualified_anyway, "a qualification does not follow"),
         (_external(lambda r: r.update(detail="better")), "a qualification does not follow"),
         (_external(lambda r: r.update(status="failed")), "status is not derived"),
@@ -534,6 +535,9 @@ RUN_CONTRADICTS = {
     "a start twice": profile._started_twice,  # pyright: ignore[reportPrivateUsage]
     "a package twice": profile._package_twice,  # pyright: ignore[reportPrivateUsage]
     "no request named": profile._no_request,  # pyright: ignore[reportPrivateUsage]
+    "a request nobody sent": profile._stray_request(  # pyright: ignore[reportPrivateUsage]
+        "stray", "no such case"
+    ),
     **{
         name: profile._with(change, profile._complete)  # pyright: ignore[reportPrivateUsage]
         for name, (change, _) in profile.DENIED.items()
@@ -704,12 +708,12 @@ SIGN_IN_ODD: dict[str, tuple[Change, str, str]] = {
     "nobody read the keys": (
         _started(0, issuer_answered={"metadata": 1, "keys": 0}),
         "error",
-        "nobody had read the issuer's keys",
+        "although the issuer gave no key to anybody",
     ),
     "nobody read where the keys are": (
         _started(0, issuer_answered={"metadata": 0, "keys": 1}),
         "error",
-        "nobody had read the issuer's keys",
+        "although the issuer gave no key to anybody",
     ),
     "a stray distribution as bound": (
         _distributions(lambda d: d.append(STRAY)),
@@ -922,7 +926,7 @@ def test_a_sign_in_that_was_really_asked(world: World, tmp_path: Path, postgresq
     path = signed.service(tmp_path)
     asked, _ = sign_in_probe.probe(path, signed.plan(tmp_path))
     given = dict.fromkeys(signed.VARIABLES, "https://synthetic.invalid/")
-    given["DATABASE_URL"] = "postgresql://synthetic:synthetic@127.0.0.1:1/synthetic"
+    given["DATABASE_URL"] = "postgresql://127.0.0.1:1/synthetic"
     ran, _ = run_probe.probe(path, base.plan(tmp_path, environment=given))
     bound = ServiceEvidence(_put(tmp_path / "a", ran), _put(tmp_path / "b", asked))
     six.bind_profiles(path)
@@ -1134,6 +1138,116 @@ def test_no_real_service_passes_until_a_release_admits_both_profiles(
         assert not {law.PROFILE_ID, law.RUNTIME_PROFILE_ID} & set(release.conformance_profiles)
     _patched(monkeypatch, world.index, world.digests)
     assert _gate(_again(world.receipt, real))["birth_passable"] is True
+
+
+def _no_port(manifest: Doc) -> None:
+    """Everything the manifest says of a port is gone; the contract and the code still use two."""
+    emission = manifest["emission"]
+    emission["generated_behavior"][0]["ports"] = []
+    emission["generated_outbound_adapters"] = []
+    emission["sign_in_ports"] = None
+    manifest["port_realizations"] = []
+
+
+NO_SIGN_IN = "leaves open which port is the sign-in"
+NOT_LISTED = [
+    f"a behavior contract uses the port {ref}, which the manifest does not list"
+    for ref in sorted((six.LIMITS, six.SIGN_IN))
+]
+
+
+def test_a_manifest_that_lists_no_port_says_why_it_does_not_pass(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Really run. Every other reason is removed, and the run is marked as not synthetic."""
+    path = six.service(tmp_path, manifest=_no_port)
+    ran, _ = run_probe.probe(path, base.plan(tmp_path))
+    ran["synthetic"] = False
+    _patched(monkeypatch, world.index, world.digests)
+    run = _put(tmp_path / "run.json", ran)
+    receipt = _run(world, closure_path=path, service_evidence=ServiceEvidence(run))
+    assert receipt["observation_or_outcome"]["ports"] == []
+    assert receipt["evidence_grade"] == "canonical"
+    open_, *rest = _gate(receipt)["reasons"]
+    assert NO_SIGN_IN in open_
+    assert rest == NOT_LISTED
+    assert _gate(receipt)["birth_passable"] is False
+    service.verify_with_closure(receipt, path)
+    twice = json.dumps(world.documents[SIGNED]).replace("{", '{"synthetic": true, ', 1).encode()
+    both = ServiceEvidence(run, _put(tmp_path / "signed.json", twice))
+    receipt = _run(world, closure_path=path, service_evidence=both)
+    assert _gate(receipt)["reasons"][1:] == [*NOT_LISTED, UNREADABLE.format(SIGNED)]
+
+
+UNREADABLE = "evidence {}: nobody can read whether it says that the service is synthetic"
+
+
+@pytest.mark.parametrize("role", [RUN, SIGNED])
+def test_a_mark_nobody_can_read_is_a_reason(
+    world: World, everything_else: Change, role: str
+) -> None:
+    def unread(body: Doc) -> None:
+        _marked(**{RUN: False, SIGNED: False})(body)
+        held = body["governing_coordinates"]["evidence"][role]
+        held.update(text="{", digest=sha256_bytes(b"{"))
+
+    assert UNREADABLE.format(role) in _gate(_again(world.receipt, unread))["reasons"]
+    absent = _again(world.receipt, _without(role))
+    assert UNREADABLE.format(role) not in _gate(absent)["reasons"]
+
+
+USED: dict[str, tuple[Change, str]] = {
+    "the sign-in is left open": (_fact("sign_in_ports", "value", to=None), NO_SIGN_IN),
+    "no contract can be read": (
+        _fact("used_by_contracts", to=None),
+        "a behavior contract cannot be read",
+    ),
+    "a port more": (
+        _fact("used_by_contracts", 0, "port_ref", to="urn:more"),
+        "uses the port urn:more, which the manifest does not list",
+    ),
+    "an operation more": (
+        _fact("used_by_contracts", 0, "operation", to="more"),
+        "a behavior contract uses more of the port",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", list(USED))
+def test_what_is_open_about_the_package_closes_the_gate(
+    world: World, everything_else: Change, name: str
+) -> None:
+    real = _marked(**{RUN: False, SIGNED: False})
+    change, reason = USED[name]
+
+    def both(body: Doc) -> None:
+        real(body)
+        change(body)
+
+    receipt = _again(world.receipt, both)
+    assert reason in "\n".join(receipt["observation_or_outcome"]["left_open"])
+    assert reason in "\n".join(_gate(receipt)["reasons"])
+    assert _again(world.receipt, real)["observation_or_outcome"]["left_open"] == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"behavior_contract_digest": "sha256:0"},
+        {"behavior_contract_path": "evidence/none.yaml"},
+        {"behavior_contract_path": None},
+    ],
+)
+def test_a_contract_that_is_not_the_bound_one_is_not_read(
+    world: World, tmp_path: Path, change: Doc
+) -> None:
+    def other(manifest: Doc) -> None:
+        manifest["emission"]["generated_behavior"][0].update(change)
+
+    declared = run_probe.load(six.service(tmp_path, manifest=other))
+    assert facts.stated(declared)["used_by_contracts"] is None
+    uses = facts.block(world.receipt)["used_by_contracts"]
+    assert [u["port_ref"] for u in uses] == sorted((six.LIMITS, six.SIGN_IN))
 
 
 def test_another_release_than_the_service_s_own_does_not_count(

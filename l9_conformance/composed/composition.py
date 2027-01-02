@@ -25,6 +25,7 @@ from typing import Any, Final, cast
 from l9_conformance import closure, ir_v1, node_artifact, resource_path
 from l9_conformance.composed import ports
 from l9_conformance.digests import sha256_file
+from l9_conformance.qualifiers.runtime_evidence import strict_json
 from l9_conformance.receipt import ReceiptInvalid, consumed_receipt_summary, verify_receipt
 
 GUARD_RESOURCE: Final = "local_call/composition_guard.py"
@@ -107,7 +108,7 @@ def _receipts(
     out: dict[str, Mapping[str, Any]] = {}
     for path in paths:
         try:
-            receipt = json.loads(path.read_text(encoding="utf-8"))
+            receipt = strict_json(path.read_text(encoding="utf-8"))
             if not isinstance(receipt, dict):
                 raise ReceiptInvalid("not a receipt document")
             receipt = cast(Mapping[str, Any], receipt)

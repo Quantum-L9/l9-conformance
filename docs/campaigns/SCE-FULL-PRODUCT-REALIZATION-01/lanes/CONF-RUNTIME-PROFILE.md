@@ -49,8 +49,8 @@ compared.
 | the closure declares no surface | `unqualified` where the rule would be met |
 | it cannot be read, is about another closure, says two things about one fact, or names a request the bound suite does not hold | `error`, all five |
 
-Every record repeats whether the service is synthetic, as soon as the document could be read. It also holds the digest of `rules.py`
-and `declared.py`, because the digest of the qualifiers does not cover them.
+Every record repeats whether the service is synthetic, as soon as the document could be read. It also holds the digest of `rules.py`,
+`coherence.py` and `declared.py`, because the digest of the qualifiers does not cover them.
 
 ## Which facts can contradict each other
 
@@ -72,6 +72,7 @@ same? A part that is `null` says nothing. It is missing, and contradicts nothing
 | the status of `/health` and the identity | no identity without an answer |
 | a question's surface, method and name, the closure, and the bound valid request | it is one the run asks: this method, a declared surface, a complete request, and a stranger only where the request holds a credential |
 | a start without a variable, and the entrypoint | the entrypoint requires the variable |
+| every valid request, asked or not, the suite and the declared surfaces | the surface is declared, and the case calls it |
 | the ports and the closure | the same ports with the same suppliers |
 | the subject and the closure | the same |
 
@@ -81,26 +82,30 @@ Two facts can also disagree where no obligation can become `qualified` by it, an
 - the step of a failed installation against its reason: R1 is broken by either;
 - a text the run would have masked (`<another>`, `<undeclared>`): any other text than the declared one is a finding;
 - the route table against an answer: R4 compares each with the closure;
-- a valid request nobody sent: R4 and R5 stay open;
+- a valid request of the bound suite that nobody sent: R4 and R5 stay open;
+- a route that is recorded twice: it says the same twice;
+- a stop that is `ended` with the exit code of a signal: a real run can record it;
 - the producer and the toolchain: recorded and not judged, as the schema says. Nobody can tell from a document who wrote it.
 
 Five documents of `tests/test_service_runtime_profile.py` contradicted themselves in this way. Each has now the facts a run records with the
-one it is about, and expects what it expected before; where `/health` is silent, R2 ends as `failed` as well.
+one it is about, and expects what it expected before. Where `/health` is silent, R2 and R3 are both `unqualified`.
 
-## Found in merged code, and not repaired here
+## Found in merged code, and repaired since
 
-`rules.judge` takes for granted that a document is one the run wrote. The evidence schema allows more. Each of these had five times `met`:
+Repaired by [CONF-FIX-SERVICE](CONF-FIX-SERVICE.md), which says what each ends as now.
+
+`rules.judge` took for granted that a document is one the run wrote. The evidence schema allows more. Each of these had five times `met`:
 
 - the installation is `null`;
 - one question is recorded twice, and the first time a stranger was answered 200;
 - no valid request is named, although one was answered;
 - the closure declares no surface.
 
-`names_its_runtime` calls R2 `broken` when `/health` gave no answer: the run then records no identity, and nothing is not the declared
-product. R3 has the same silence as not decidable.
+`names_its_runtime` called R2 `broken` when `/health` gave no answer: the run then records no identity, and nothing is not the declared
+product. R3 had the same silence as not decidable, and R2 has it now too.
 
-With `null` for the start, `/health`, `/ready` or the stop it raises a `TypeError`. The run itself writes none of these documents. Only the
-closure without a surface can reach it, because `declared.load` accepts one. The qualifier refuses or leaves open all of them.
+With `null` for the start, `/health`, `/ready` or the stop it raised a `TypeError`. The run itself writes none of these documents. Only the
+closure without a surface can reach it, because `declared.load` accepts one. The qualifier refused or left open all of them before the repair.
 
 ## Acceptance
 
@@ -129,7 +134,8 @@ CI's fast list does not hold these files. Each was run once on the final code:
 | `tests/test_qualifiers_static.py` | 61 passed |
 | `tests/test_receipt_golden.py` | 4 passed |
 
-`make test-fast`: 1305 passed. `make check` and `make validate` pass.
+`make test-fast`: 1305 passed. `make check` and `make validate` pass. After these runs only the check of every valid request (F65-4) was added;
+`tests/test_service_runtime_profile.py` and `tests/test_service_run.py` were run again with it: 317 passed.
 
 ## Not covered
 

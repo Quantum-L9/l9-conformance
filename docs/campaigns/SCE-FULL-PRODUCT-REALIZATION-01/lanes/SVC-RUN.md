@@ -41,20 +41,23 @@ An answer counts only when the started process, and no other, holds the listenin
 run reads that from `/proc`, and refuses a machine without one.
 
 Everything it starts is stopped again, also after an error and when the command itself is told to end (`SIGTERM`, `SIGINT`,
-`SIGHUP`). Nothing can be done after a `SIGKILL`.
+`SIGHUP`). That holds for the installer and what it started as well. Nothing can be done after a `SIGKILL`.
+
+A start that ends because somebody held its port is repeated on another one. The launcher notes that the port was refused, because
+it can be free again when the run looks.
 
 ## What the evidence may say
 
 No text that a foreign program or the service wrote, because it can hold an address or a secret. Why a run stopped or an
 installation failed is a closed list in the schema. What the installer said goes to stderr and nowhere else. An exception is
-named by its nearest built-in type. A value of `/health` that is not the declared one is `<another>`, and a route nothing
-declares has the path `<undeclared>`.
+named by its nearest built-in type, or not at all. A value of `/health` that is not the declared one is `<another>`, and a route nothing
+declares has the path `<undeclared>`. Every field and what bounds it is listed in [the repair](CONF-FIX-SERVICE.md).
 
 ## Three ends
 
 | End | When |
 | --- | --- |
-| met | every part of the rule was seen and is as the rule says |
+| met | every part of the rule was seen and is as the rule says. Evidence that lacks a part, says a fact twice or denies itself is never enough (see [the repair](CONF-FIX-SERVICE.md)) |
 | broken | a part was seen and is not. This goes before "not decidable" |
 | not decidable | a part was not seen, and the reason is named |
 
@@ -88,10 +91,10 @@ and counts for nothing.
 | | Measured | Broken when | Not decidable when |
 | --- | --- | --- | --- |
 | R1 | installation, start, end after `SIGTERM` within 30 seconds | it does not install from its lock, holds other files or distributions than the bound and locked ones, ends by itself, also while it is asked, or has to be killed | see above |
-| R2 | the three members of `/health` | one differs from the declaration | it does not serve, or the closure states no runtime identity |
+| R2 | the three members of `/health` | one differs from the declaration | it does not serve, `/health` gives no answer, or the closure states no runtime identity |
 | R3 | `/health`, `/ready`, and one start without each required variable | another status than 200, or it serves without the variable | the start without the variable neither ends nor answers, or ends after it was refused something |
-| R4 | each surface with `GET`, with a body that is no JSON, and with a complete request; a path nobody declared; the route table | 405, 400 or 404 is missing, the complete request does not reach the behavior, or the table differs | no complete request, or no readable table |
-| R5 | each surface with the valid credential, and with it absent, empty, changed and replaced | an invalid one is answered 200 | the valid one is not, or no valid request is declared |
+| R4 | each surface with `GET`, with a body that is no JSON, and with a complete request; a path nobody declared; the route table | 405, 400 or 404 is missing, the complete request does not reach the behavior, or the table differs | no complete request, no readable table, or no surface |
+| R5 | each surface with the valid credential, and with it absent, empty, changed and replaced | an invalid one is answered 200 | the valid one is not, no valid request is declared, or no surface |
 
 The valid request is a case of the bound suite. The plan names the case and the call; it cannot write a request of its own. Which
 member of the request is the credential follows from the bound behavior contract: the argument of its first port call.

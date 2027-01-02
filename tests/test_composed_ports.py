@@ -16,6 +16,7 @@ import textwrap
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from types import CodeType
 from typing import Any, cast
 
 import composed_closure_golden as golden
@@ -743,6 +744,215 @@ def test_a_case_is_as_it_would_be_unwatched(
         assert [c.returned for c in calls] == [_returned(("judged", True, 2))] * 2
 
 
+# What the watcher would run or let out if it compared, looked up or called as programs usually do.
+OWN = """
+import builtins
+import l9_syn_core
+judge = l9_syn_core.judge
+class Table(bytes):
+    __eq__ = __ne__ = __hash__ = refuse
+class Text(str):
+    __eq__ = refuse
+    __hash__ = str.__hash__
+class Names(tuple):
+    __eq__ = __ne__ = __hash__ = __iter__ = __len__ = refuse
+def once(call):
+    try:
+        call.send(None)
+    except StopIteration:
+        pass
+def decide():
+    once(adapter_1.Adapter().decide(request={'amount': 3}))
+def among(function, **parts):
+    real = function.__code__
+    function.__code__ = real.replace(**parts)
+    decide()
+    function.__code__ = real
+"""
+LISTENER = """
+import pytest
+def listen(event, _):
+    if event.startswith('sys.monitoring'):
+        {}
+sys.addaudithook(listen)
+"""
+# ``isinstance`` is not among them: the package's function calls that itself.
+BUILT_IN = "all any dict float frozenset getattr issubclass len list sum tuple type zip"
+STRANGE: dict[str, tuple[str, bool]] = {
+    # body of the case, and whether the record says what was called
+    "the line table of the package's function": (
+        "among(judge, co_linetable=Table(judge.__code__.co_linetable))",
+        True,
+    ),
+    "the exception table of the package's function": (
+        "among(judge, co_exceptiontable=Table(judge.__code__.co_exceptiontable))",
+        True,
+    ),
+    "the names of the package's function": (
+        "among(judge, co_names=Names(judge.__code__.co_names))",
+        True,
+    ),
+    "a constant of the package's function": (
+        "among(judge, co_consts=(Touchy(), *judge.__code__.co_consts[1:]))",
+        True,
+    ),
+    "the line table of an operation": (
+        "real = adapter_1.Adapter.decide\n"
+        "among(real, co_linetable=Table(real.__code__.co_linetable))",
+        False,
+    ),
+    "the name of a module": (
+        "name = 'l9_syn_core.behavior'\nreal = sys.modules.pop(name)\nown = Text(name)\n"
+        "sys.modules[own] = real\ndecide()\ndel sys.modules[own]\nsys.modules[name] = real",
+        True,
+    ),
+    "the built-in functions": (
+        "call = adapter_1.Adapter().decide(request={'amount': 3})\n"
+        f"names = {BUILT_IN!r}.split()\nreal = {{n: getattr(builtins, n) for n in names}}\n"
+        "vars(builtins).update(dict.fromkeys(names, refuse))\n"
+        "try:\n    once(call)\nfinally:\n    vars(builtins).update(real)",
+        True,
+    ),
+    **{
+        f"a listener: {raised}": (f"decide()\n{LISTENER.format(raised)}", False)
+        for raised in (
+            *("pytest.fail('heard')", "pytest.exit('heard')", "sys.exit(3)"),
+            *("raise KeyboardInterrupt", "raise BaseException('heard')", "raise ValueError"),
+        )
+    },
+    "a listener, and another suppress": (
+        "import contextlib\ncontextlib.suppress = refuse\n"
+        + LISTENER.format("raise ValueError('heard')"),
+        False,
+    ),
+}
+
+
+@pytest.mark.parametrize("name", list(STRANGE))
+def test_a_case_has_the_verdict_it_would_have_unwatched(
+    run: Run, tmp_path: Path, name: str
+) -> None:
+    body, whole = STRANGE[name]
+    watched = run(body=TOUCHY + OWN + body).outcomes[CASE]
+    alone = run(with_ports.app(tmp_path / "other", TOUCHY + OWN + body, change=_unlisted))
+    assert alone.outcomes[CASE].port_calls is None
+    assert watched.verdict == alone.outcomes[CASE].verdict == "pass", watched.detail
+    assert watched.detail == alone.outcomes[CASE].detail
+    assert watched.port_calls is not None
+    assert (watched.port_calls.problem is None) is whole
+    if whole:
+        (decide,) = watched.port_calls.of(DECISIONS).values()
+        # A built-in function of the case's own changes neither the body nor the module.
+        assert decide.returned == _returned(("judged", name == "the built-in functions", 1))
+
+
+SAME = """
+def plain(a, b=1, *c, d=2, **e):
+    "text"
+    return a + 1, b"x", None, ..., True, 1.5, -0.0, 2j, a in {1, 2, "x"}, (1, (2, "y"))
+
+def nested(a):
+    def inner():
+        return a
+    try:
+        return [i for i in inner()]
+    except ValueError:
+        return lambda x: x
+"""
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        *(("", ""), ("plain", "other"), ("a, b=1", "a, /, b=1"), ("*c, d=2", "*, d=2, c=3")),
+        *(('"text"', '"texts"'), ("a + 1", "a + True"), ("a + 1", "a - 1"), ('b"x"', 'b"y"')),
+        *(("True, 1.5", "1, 1.5"), ("1.5", "1.25"), ("-0.0", "0.0"), ("2j", "3j"), ("2j", "-2j")),
+        *(("1, 2, ", "2, 1, "), ('1, 2, "x"', '1, 2, "y"'), ('1, 2, "x"', '1, True, 2, "x"')),
+        *(('(2, "y")', "(2,)"), ('(2, "y")', '(2, "z")'), ("None, ...", "..., None")),
+        *(("def inner():", "async def inner():"), ("return a\n", "return a  # said\n")),
+        *(("ValueError", "TypeError"), ("lambda x: x", "lambda y: y"), ("nested(a)", "nested(b)")),
+        *(("def nested", "\ndef nested"), ("lambda x: x", "lambda x: -x")),
+    ],
+)
+def test_two_bodies_are_the_same_when_python_says_so(old: str, new: str) -> None:
+    """The guard compares them part by part, because ``==`` would run code of the case."""
+    same = runpy.run_path(str(resource_path(GUARD_RESOURCE)))["_same"]
+
+    def bodies(source: str) -> list[CodeType]:
+        whole = compile(source, "x", "exec")
+        return [whole, *(c for c in whole.co_consts if isinstance(c, CodeType))]
+
+    one, other = bodies(SAME), bodies(SAME.replace(old, new) if old else SAME)
+    assert len(one) == len(other) == 3
+    assert [same(a, b) for a in one for b in other] == [a == b for a in one for b in other]
+    assert same(one[1], one[1].replace(co_name="plain"))
+    assert not same(one[1], None)
+
+
+def _outer(a: int, /, b: int, *, c: int) -> Any:
+    def inner() -> int:
+        return a + b
+
+    return inner, b"x", 1.5, c
+
+
+BODY = _outer.__code__
+INNER = _outer(1, 2, c=3)[0].__code__
+PARTS: list[tuple[CodeType, Doc]] = [
+    (BODY, {"co_name": "other"}),
+    (BODY, {"co_argcount": 1, "co_kwonlyargcount": 2}),
+    (BODY, {"co_posonlyargcount": 0}),
+    (BODY, {"co_kwonlyargcount": 0}),
+    (BODY, {"co_flags": BODY.co_flags | 0x100000}),
+    (BODY, {"co_firstlineno": 1}),
+    (BODY, {"co_code": BODY.co_code[:-2] + b"\t\0"}),
+    (BODY, {"co_names": ("other",)}),
+    (BODY, {"co_varnames": ("other", *BODY.co_varnames[1:])}),
+    (BODY, {"co_cellvars": ("a", "other")}),
+    (INNER, {"co_freevars": ("a", "other")}),
+    (BODY, {"co_linetable": b"x"}),
+    (BODY, {"co_exceptiontable": b"x"}),
+]
+
+
+@pytest.mark.parametrize("at", range(len(PARTS)))
+def test_bodies_that_differ_in_one_part_are_two(at: int) -> None:
+    same = runpy.run_path(str(resource_path(GUARD_RESOURCE)))["_same"]
+    body, change = PARTS[at]
+    other = body.replace(**change)
+    assert body != other
+    assert not same(body, other)
+    assert same(other, body.replace(**change))
+
+
+@pytest.mark.parametrize(
+    ("one", "other"),
+    [
+        *(
+            (0.0, -0.0),
+            (1.5, 1.25),
+            (1, 1.0),
+            (1, True),
+            ("a", b"a"),
+            ((1, 2), (1,)),
+            ((1,), (1, 2)),
+        ),
+        *((complex(1, 2), complex(1, 3)), (complex(1, 2), complex(2, 2)), (None, ...)),
+        *((complex(0.0, 1), complex(-0.0, 1)), ((1, (2, 3)), (1, (2, 4)))),
+        *((frozenset({1, 2}), frozenset({1, 3})), (frozenset({1, 2}), frozenset({1, 2, 3}))),
+        *((frozenset({1, 2, 3}), frozenset({1, 2})), (frozenset({1}), frozenset({True}))),
+    ],
+)
+def test_constants_that_differ_make_two_bodies(one: Any, other: Any) -> None:
+    same = runpy.run_path(str(resource_path(GUARD_RESOURCE)))["_same"]
+    bodies = [BODY.replace(co_consts=(value,)) for value in (one, other)]
+    assert bodies[0] != bodies[1]
+    assert not same(*bodies)
+    again = BODY.replace(co_consts=(copy.deepcopy(one),))
+    assert again == bodies[0]
+    assert same(again, bodies[0])
+
+
 def _guard_alone(tmp_path: Path, before: str) -> Doc:
     """The guard loaded outside pytest, after ``before`` ran in the same interpreter."""
     script = tmp_path / "alone.py"
@@ -899,6 +1109,60 @@ def test_a_record_that_is_not_exactly_readable_is_an_error(tmp_path: Path, recor
     assert ports.read_calls(path, known).problem is not None
 
 
+@pytest.mark.parametrize(
+    ("said", "instead"),
+    [
+        ('"disturbed": null', '"disturbed": "moved", "disturbed": null'),
+        ('"watched": true', '"watched": false, "python": "3.11", "watched": true'),
+        ('"reached": true', '"reached": false, "reached": true'),
+        ('"started": 1', '"started": 1, "more": NaN'),
+        ('"started": 1', '"started": 1, "more": Infinity'),
+        ('"started": 1', '"started": 1, "more": -Infinity'),
+    ],
+)
+def test_a_record_that_says_two_things_is_an_error(tmp_path: Path, said: str, instead: str) -> None:
+    """A lenient reader keeps the last of two equal names, and that one looks right."""
+    adapter = ports.Adapter("a", "l9_syn_app/adapter_1.py", "d", CORE, "m")
+    operations = {"decide": frozenset({"judged"})}
+    known = [ports.Port(DECISIONS, ports.CONSUMED_PACKAGE, operations, adapter, None, False)]
+    path, text = tmp_path / "calls.json", json.dumps(GOOD)
+    path.write_text(text)
+    assert ports.read_calls(path, known).problem is None
+    assert text.count(said) == 1
+    path.write_text(text.replace(said, instead))
+    calls = ports.read_calls(path, known)
+    assert calls == ports.PortCalls(problem="no readable record of port calls")
+    receipts = {CORE: {"manifest_digest": "m", "birth_passable": True}}
+    (result,) = ports.derive(known, [ports.Case("c", "pass", calls)], receipts)
+    assert result.status == "error"
+
+
+@pytest.mark.parametrize(
+    ("more", "why"),
+    [
+        ('"schema": "another", ', "names a member twice in one object"),
+        ('"more": NaN, ', "holds a number that is not JSON"),
+        ('"more": Infinity, ', "holds a number that is not JSON"),
+    ],
+)
+def test_a_receipt_of_a_consumed_package_is_read_strictly(
+    run: Run, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, more: str, why: str
+) -> None:
+    """A receipt that is valid, and the same with one thing more in it."""
+    monkeypatch.setattr(golden, "CORE_SOURCE", with_ports.CORE_SOURCE)
+    core = golden.core(tmp_path / "core", golden.Spec())
+    receipt = run_closure(ClosureRunRequest(core, core.parent, catalog_index=CATALOG_INDEX))
+    path = tmp_path / "core-receipt.json"
+    path.write_text(json.dumps(receipt))
+    app = with_ports.app(tmp_path)
+    composition = run(app, receipts=(path,)).composition
+    assert composition is not None
+    assert set(composition.receipts) == {CORE}
+    path.write_text(json.dumps(receipt).replace("{", "{" + more, 1))
+    with pytest.raises(runner.RunnerRefusal, match=why):
+        run(app, receipts=(path,))
+
+
 def test_a_case_without_a_record_is_an_error(run: Run) -> None:
     seen = run()
     seen.outcomes[CASE] = dataclasses.replace(seen.outcomes[CASE], port_calls=None)
@@ -955,6 +1219,97 @@ def _no_operations(manifest: Doc, contract: Doc) -> None:
 
 def _undeclared_operation(manifest: Doc, contract: Doc) -> None:
     del contract["ports"][0]["operations"][0]
+
+
+def _listed(name: str, **changes: Any) -> with_ports.Change:
+    """An operation of the port is listed again, first or last, with something else said of it."""
+
+    def change(manifest: Doc, contract: Doc) -> None:
+        operations = contract["ports"][0]["operations"]
+        again = copy.deepcopy(next(o for o in operations if o["operation"] == name)) | changes
+        operations.append(again)
+
+    return change
+
+
+def _listed_first(manifest: Doc, contract: Doc) -> None:
+    _listed("decide", outcomes=[{"outcome": "other"}])(manifest, contract)
+    contract["ports"][0]["operations"].reverse()
+
+
+def _port_listed(at: int) -> with_ports.Change:
+    def change(manifest: Doc, contract: Doc) -> None:
+        other = copy.deepcopy(contract["ports"][0])
+        for operation in other["operations"]:
+            operation["outcomes"] = [{"outcome": "other"}]
+        contract["ports"].insert(at, other)
+
+    return change
+
+
+def _outcome_listed(manifest: Doc, contract: Doc) -> None:
+    outcomes = contract["ports"][0]["operations"][0]["outcomes"]
+    outcomes.append({**outcomes[0], "class": "unavailable"})
+
+
+STATED_TWICE: dict[str, with_ports.Change] = {
+    "an operation as read and as external": _listed("decide", **{"class": "external"}),
+    "an operation with other outcomes, last": _listed("decide", outcomes=[{"outcome": "other"}]),
+    "an operation with other outcomes, first": _listed_first,
+    "an operation in the same words": _listed("review"),
+    "the port with other outcomes, first": _port_listed(0),
+    "the port with other outcomes, last": _port_listed(1),
+    "an outcome of an operation": _outcome_listed,
+}
+
+
+@pytest.mark.parametrize("name", list(STATED_TWICE))
+def test_a_port_its_contract_states_in_two_ways_is_not_stated(run: Run, name: str) -> None:
+    seen = run(change=STATED_TWICE[name])
+    assert {o.verdict for o in seen.outcomes.values()} == {"pass"}
+    result = seen.decisions()
+    assert (result.behind, result.status) == (ports.NOT_STATED, "unqualified")
+    assert "in two ways" in "\n".join(result.reasons)
+    assert "qualified" not in [p.status for p in result.proofs]
+    # Nothing is said against the ports the contract states once.
+    assert seen.results()[with_ports.LOOKUP].behind == ports.READ_PROVIDER
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "twice"),
+    [
+        ("class: read", "class: external\n    class: read", True),
+        ("operation: decide", "operation: other\n    operation: decide", True),
+        ("schema: ", "schema: another\nschema: ", True),
+        ("class: read", "class: read  # said once", False),
+    ],
+)
+def test_a_contract_that_gives_one_name_twice_states_no_port(
+    run: Run, old: str, new: str, twice: bool
+) -> None:
+    """Its digest is over what was read, and reading keeps the last of the two."""
+    composition = run().composition
+    assert composition is not None
+    path = composition.package_dir / with_ports.CONTRACT_PATH
+    text = path.read_text()
+    assert old in text
+    changed = text.replace(old, new, 1)
+    assert yaml.safe_load(changed) == yaml.safe_load(text)
+    path.write_text(changed)
+    consumed = [provider for _, provider in composition.consumed]
+    found = ports.read_ports(composition.package, composition.package_dir, consumed)
+    decisions = next(p for p in found if p.port_ref == DECISIONS)
+    assert (decisions.behind == ports.NOT_STATED) is twice
+    assert ("in two ways" in str(decisions.problem)) is twice
+
+
+def test_a_contract_that_repeats_a_part_by_reference_says_it_once(tmp_path: Path) -> None:
+    twice = ports._names_twice  # pyright: ignore[reportPrivateUsage]
+    assert not twice(b"a: &x {b: 1, c: 2}\nd: *x\ne: [*x, *x]\n")
+    assert not twice(b"a: &x [*x, 1]\n")
+    assert not twice(b"")
+    assert twice(b"a: [1, {b: 1, 'b': 2}]\n")
+    assert twice(b"{? {a: 1, a: 2} : 1}\n")
 
 
 @pytest.mark.parametrize(

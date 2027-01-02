@@ -41,9 +41,12 @@ RULES: Final[Mapping[str, str]] = {
     "bound profile of that class that declares an obligation; and every open evidence obligation a "
     "bound profile declares is qualified; and every consumed package was imported from its bound "
     "bytes and has its own birth-passable receipt; and every port has every proof it needs "
-    "qualified, and every sign-in the package manifest names is a port of the package; and every "
+    "qualified, and every sign-in the package manifest names is a port of the package; and the "
+    "manifest says which port is the sign-in, and lists every operation of a port that a bound "
+    "behavior contract uses; and every "
     "bound profile is in the admitted ledger of the recorded Foundation release the service was "
-    "compiled at; and every evidence document says that the service is not a synthetic one"
+    "compiled at; and every evidence document can be read and says that the service is not a "
+    "synthetic one"
 }
 SYNTHETIC: Final = (
     "the evidence says that the service is synthetic, so it says nothing of a product"
@@ -66,6 +69,7 @@ def derived(body: Doc) -> dict[str, Any]:
             "qualifications": _qualifications(body, made, documents[evidence.SERVICE_RUN]),
             "ports": settle.results(body, made, documents),
             "strange_sign_ins": settle.strangers(body, made),
+            "left_open": settle.left_open(body, made),
             "synthetic": _synthetic(documents),
         }
 
@@ -105,7 +109,14 @@ def birth_gate(body: Doc) -> dict[str, Any]:
         f"the package manifest names the sign-in {ref}, which is no port of the package"
         for ref in outcome["strange_sign_ins"]
     ]
+    reasons += outcome["left_open"]
     reasons += _not_admitted(body)
+    held = body["governing_coordinates"]["evidence"]
+    reasons += [
+        f"evidence {role}: nobody can read whether it says that the service is synthetic"
+        for role, mark in outcome["synthetic"].items()
+        if mark is None and held[role] is not None
+    ]
     marks = {mark for mark in outcome["synthetic"].values() if mark is not None}
     if True in marks:
         reasons.append(SYNTHETIC)
@@ -191,7 +202,7 @@ def verify_body(receipt: Doc) -> None:
     recorded = [q for q in outcome["qualifications"] if q["verification_class"] == EXTERNAL]
     if [_comparable(q) for q in recorded] != [_comparable(q) for q in found["qualifications"]]:
         raise ReceiptInvalid("a qualification does not follow from the embedded evidence")
-    for key in ("ports", "strange_sign_ins", "synthetic"):
+    for key in ("ports", "strange_sign_ins", "left_open", "synthetic"):
         if outcome[key] != found[key]:
             raise ReceiptInvalid(f"{key}: not what follows from the embedded evidence")
 

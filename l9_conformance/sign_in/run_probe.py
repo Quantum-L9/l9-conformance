@@ -39,6 +39,7 @@ import yaml
 from l9_conformance import closure, node_artifact
 from l9_conformance.composed.composition import CompositionRefused
 from l9_conformance.digests import file_set_digest, sha256_file
+from l9_conformance.service import coherence as service_coherence
 from l9_conformance.service import rules
 from l9_conformance.service.declared import Declared, NotAService, load
 from l9_conformance.service.run_probe import (
@@ -53,16 +54,17 @@ from l9_conformance.service.run_probe import (
     toolchain,
     validate,
 )
-from l9_conformance.sign_in import asker, database, declaration, records
+from l9_conformance.sign_in import asker, coherence, database, declaration, records
 from l9_conformance.sign_in.credentials import questions
 from l9_conformance.sign_in.declaration import NotDecidable, SignIn
-from l9_conformance.sign_in.result import ANSWERS, Asked, Result, Seen, derive
+from l9_conformance.sign_in.result import ANSWERS, Asked, Result, Seen, derive, worst
 
 if TYPE_CHECKING:
     from l9_conformance.sign_in.forge import Forge
 
 PRODUCER_ID: Final = "l9-conformance/sign-in-probe@1"
 EVIDENCE_SCHEMA: Final = "l9-conformance/sign-in-evidence@1"
+SCHEMA: Final = "sign-in-evidence-1.schema.json"
 SIGN_IN_DIR: Final = Path(__file__).resolve().parent
 ASKER: Final = SIGN_IN_DIR / "asker.py"
 ASK_SECONDS: Final = 300.0
@@ -208,7 +210,7 @@ def _written(path: Path, asked: Mapping[str, Any]) -> Doc | None:
             whole = set(answers) == set(asked) and set(answers.values()) <= ANSWERS
             return {"outcome": outcome, "answers": answers} if whole else None
         return {"outcome": outcome, "answers": None} if outcome in WHY else None
-    except (OSError, ValueError, LookupError, TypeError, AttributeError):
+    except (OSError, ValueError, LookupError, TypeError, AttributeError, RecursionError):
         return None
 
 
@@ -260,11 +262,8 @@ def _about(port: SignIn, declared: Declared) -> Doc:
     }
     for store in records.realized(declared):
         if store.port_ref == port.port_ref:
-            held = declared.composition.subject_files
             found["store_document_digest"] = store.document_digest
-            found["adapter_files"] = [
-                {"path": p, "sha256": held[p]} for p in sorted(store.files) if p in held
-            ]
+            found["adapter_files"] = store.held(declared)
     return found
 
 
@@ -313,8 +312,12 @@ def _run(
         database.started() as server,
     ):
         seen["servers"] = [
-            _server("postgresql", server.version),
-            _server("l9-conformance/sign-in-issuer", metadata.version("l9-conformance")),
+            _server(name, version)
+            for name, version in zip(
+                coherence.SERVERS,
+                (server.version, metadata.version("l9-conformance")),
+                strict=True,
+            )
         ]
         environment = {**plan.environment}
         for port in ports:
@@ -343,7 +346,7 @@ def _installation(installed: Doc, declared: Declared) -> Doc:
     found = rules.Findings()
     rules.as_bound(installed, declared, found)
     return {
-        "as_bound": not found.wrong,
+        "as_bound": not (found.wrong or service_coherence.installed(installed, declared)),
         "distributions": installed["distributions"],
         "native_files": installed["native_files"],
     }
@@ -371,52 +374,89 @@ def probe(closure_path: Path, plan_path: Path) -> tuple[Doc, Declared]:
         "producer": {"id": PRODUCER_ID, "code_digest": code_digest()},
         **observe(declared, plan),
     }
-    validate(document, "sign-in-evidence-1.schema.json", "the evidence")
+    validate(document, SCHEMA, "the evidence")
     return document, declared
 
 
 def judge(evidence: Mapping[str, Any], declared: Declared) -> dict[str, Result]:
-    """The status of the proof of each sign-in port, derived again from the evidence."""
-    if evidence["subject"] != rules.subject(declared):
+    """The status of the proof of each sign-in port, derived again from the evidence. Only evidence
+    about another closure is refused."""
+    if evidence.get("subject") != rules.subject(declared):
         raise rules.EvidenceOfAnother("the evidence names another subject than the closure")
     try:
         ports = sign_ins(declared)
     except NotDecidable as exc:
         return {NO_PORT: Result("unqualified", (str(exc),))}
-    seen = {p["port_ref"]: p for p in evidence["ports"]}
     return {
         ref: Result("unqualified", (str(port),))
         if isinstance(port, NotDecidable)
-        else _status(port, evidence, seen[ref], declared)
+        else _status(port, evidence, declared)
         for ref, port in ports.items()
     }
 
 
-def _status(port: SignIn, evidence: Mapping[str, Any], seen: Doc, declared: Declared) -> Result:
+def _status(port: SignIn, evidence: Mapping[str, Any], declared: Declared) -> Result:
+    """A port and a start that are recorded twice are read twice."""
+    if problem := service_coherence.form(evidence, SCHEMA):
+        return _unseen(port, f"the evidence is not of its form at {problem[0]}")
+    strangers = {p["port_ref"] for p in evidence["ports"]} - {
+        p.port_ref for p in readable(declared)
+    }
+    found: list[Result] = []
+    for entry in (p for p in evidence["ports"] if p["port_ref"] == port.port_ref):
+        denied = coherence.denied(evidence, entry, port, declared)
+        denied += [f"{ref} is no sign-in the closure lets be asked" for ref in sorted(strangers)]
+        found += [
+            _one(port, evidence, {**entry, "starts": starts}, declared, denied)
+            for starts in _readings(entry["starts"])
+        ]
+    return worst(found) if found else _unseen(port, "the evidence says nothing about this port")
+
+
+def _unseen(port: SignIn, why: str) -> Result:
+    return derive(port, Seen(None, None, None, stopped=why))
+
+
+def _readings(starts: list[Doc]) -> list[list[Doc]]:
+    """The starts with each at most once, in as many ways that every record is read."""
+    by_name = {which: [s for s in starts if s["start"] == which] for which in STARTS}
+    most = max(1, *(len(same) for same in by_name.values()))
+    return [[same[min(i, len(same) - 1)] for same in by_name.values() if same] for i in range(most)]
+
+
+def _one(
+    port: SignIn, evidence: Mapping[str, Any], seen: Doc, declared: Declared, denied: list[str]
+) -> Result:
     starts = {s["start"]: s for s in seen["starts"]}
     asked = {
-        which: Asked(s["answers"], s["issuer_answered"]["metadata"], s["issuer_answered"]["keys"])
+        which: Asked(
+            s["answers"] or {}, s["issuer_answered"]["metadata"], s["issuer_answered"]["keys"]
+        )
         for which, s in starts.items()
-        if s["outcome"] == "answered"
+        if s["outcome"] == "answered" or s["answers"] is not None
     }
     stopped = evidence["stopped"] or seen["stopped"]
     silent = [f"{w} ({WHY[s['outcome']]})" for w, s in starts.items() if w not in asked]
     why = rules.why(stopped) if stopped else "; ".join(silent) or None
-    found = derive(port, Seen(*(asked.get(which) for which in STARTS), stopped=why))
     open_ = [
         f"in the start {which}, the service asked for what the run does not give it"
         f" ({', '.join(n for n, count in s['refused'].items() if count)})"
         for which, s in starts.items()
         if any(s["refused"].values())
     ]
+    open_ += [
+        f"the start {which} has answers, and {WHY[s['outcome']]}"
+        for which, s in starts.items()
+        if which in asked and s["outcome"] != "answered"
+    ]
     if evidence["installation"] and not evidence["installation"]["as_bound"]:
         open_.append("what was installed is not exactly what is bound and locked")
     for store in records.realized(declared):
         if store.port_ref == port.port_ref and (edited := store.edited(declared)):
             open_.append(f"these are not the files the compiler wrote: {', '.join(edited)}")
-    if open_ and found.status in ("qualified", "unqualified"):
-        return Result("unqualified", (*found.reasons, *open_))
-    return found
+    open_ += coherence.missing(evidence, seen, port, declared)
+    starts_seen = (asked.get(which) for which in STARTS)
+    return derive(port, Seen(*starts_seen, stopped=why, denied=tuple(denied), missing=tuple(open_)))
 
 
 def main(argv: list[str] | None = None) -> int:

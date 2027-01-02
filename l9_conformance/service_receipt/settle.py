@@ -139,6 +139,30 @@ def _adapter(port: ports.Port, made: Rebuilt) -> dict[str, Any]:
 # ── the sign-in ──────────────────────────────────────────────────────────────
 
 
+def left_open(body: Doc, made: Rebuilt) -> list[str]:
+    """What is open about the package as a whole. No port carries it, so a manifest that lists no
+    port would pass without a word."""
+    found: list[str] = []
+    if isinstance(made.sign_ins, NotDecidable):
+        found.append(f"{ports.SIGN_IN_NOT_NAMED}: {made.sign_ins}")
+    used = cast(list[Doc] | None, block(body)["used_by_contracts"])
+    if used is None:
+        found.append("a behavior contract cannot be read, so nobody knows which ports it uses")
+    listed = {p.port_ref: p.operations for p in made.ports}
+    for use in used or []:
+        ref, operation = use["port_ref"], use["operation"]
+        if ref not in listed:
+            found.append(
+                f"a behavior contract uses the port {ref}, which the manifest does not list"
+            )
+        elif listed[ref] and operation not in listed[ref]:
+            # A port without operations is one the manifest does not state, and is open itself.
+            found.append(
+                f"a behavior contract uses {operation} of the port {ref}, not listed there"
+            )
+    return list(dict.fromkeys(found))
+
+
 def strangers(body: Doc, made: Rebuilt) -> list[str]:
     """Sign-in ports the manifest names that the package does not have."""
     named = made.sign_ins
@@ -161,8 +185,7 @@ def sign_ins(made: Rebuilt, loaded: LoadedEvidence) -> dict[str, Result]:
     else:
         found = _whole(loaded.document, made, named)
     if found is None and loaded.document is not None:
-        judged = run_probe.judge(loaded.document, made.declared)
-        return {ref: _with_its_keys(ref, r, loaded.document) for ref, r in judged.items()}
+        return run_probe.judge(loaded.document, made.declared)
     return {
         # What the declaration leaves open stays open, whatever document is there.
         ref: Result("unqualified", (str(port),))
@@ -170,17 +193,6 @@ def sign_ins(made: Rebuilt, loaded: LoadedEvidence) -> dict[str, Result]:
         else cast(Result, found)
         for ref, port in named.items()
     }
-
-
-def _with_its_keys(ref: str, result: Result, document: Doc) -> Result:
-    """Who told a genuine token from a false one has read the keys, and the issuer counted that."""
-    if result.status != "qualified":
-        return result
-    starts = [s for p in document["ports"] if p["port_ref"] == ref for s in p["starts"]]
-    read = next(s["issuer_answered"] for s in starts if s["start"] == run_probe.RUNS)
-    if read["metadata"] and read["keys"]:
-        return result
-    return Result("error", ("every token was told apart, and nobody had read the issuer's keys",))
 
 
 def _whole(

@@ -20,7 +20,7 @@ import yaml
 from l9_conformance import closure, node_artifact
 from l9_conformance.composed import ports
 from l9_conformance.composed.composition import Composition
-from l9_conformance.digests import canonical_json, file_set_digest
+from l9_conformance.digests import canonical_json, file_set_digest, sha256_canonical
 from l9_conformance.qualifiers.service_run import holds_credential
 from l9_conformance.receipt import ReceiptInvalid
 from l9_conformance.service.declared import LOCK, Declared, Surface, distribution, is_complete
@@ -66,6 +66,7 @@ def stated(declared: Declared) -> dict[str, Any]:
         ],
         "supplied_by": [{"port_ref": ref, "supplied_by": by} for ref, by in declared.ports],
         "ports": [_port(p, _contracts(declared, p.port_ref)) for p in composition.ports],
+        "used_by_contracts": _used(declared),
         "stores": _stores(declared),
         "sign_in_ports": _sign_in_ports(declared),
     }
@@ -117,6 +118,25 @@ def _contracts(declared: Declared, ref: str) -> list[str]:
             if ref in {p.get("port_ref") for p in node_artifact.record_list(b, "ports")}
         }
     )
+
+
+def _used(declared: Declared) -> list[dict[str, str]] | None:
+    """Every operation of a port the bound behavior contracts use, whatever the manifest lists. None
+    when one of them cannot be read: then nobody knows what the service needs."""
+    found: set[tuple[str, str]] = set()
+    try:
+        behaviors = node_artifact.record_list(records.emission(declared), "generated_behavior")
+        for behavior in behaviors:
+            path = declared.composition.package_dir / str(behavior["behavior_contract_path"])
+            contract = node_artifact.load_yaml_mapping(path, "behavior contract")
+            if sha256_canonical(contract) != behavior["behavior_contract_digest"]:
+                return None
+            for port in cast(list[Doc], contract.get("ports") or []):
+                for operation in cast(list[Doc], port["operations"]):
+                    found.add((str(port["port_ref"]), str(operation["operation"])))
+    except (*ODD, OSError, node_artifact.ArtifactRefused):
+        return None
+    return [{"port_ref": ref, "operation": name} for ref, name in sorted(found)]
 
 
 def _stores(declared: Declared) -> list[dict[str, Any]]:
