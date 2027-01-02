@@ -1082,7 +1082,7 @@ def test_nothing_is_open_in_a_service_profile_and_each_ruling_says_who_decided(
 ) -> None:
     """Each meaning once open is settled once. The Foundation's check refuses an open one."""
     assert profile["unresolved"] == []
-    rulings = [r for r in profile.values() if isinstance(r, dict) and "resolves" in r]
+    rulings = [profile[k] for k in profile if k.endswith(("_ruling", "_requirements_scope"))]
     name = profile["conformance_class"].upper()
     settled = [f"U-SERVICE-{name}-{n}" for n in range(1, len(rulings) + 1)]
     assert sorted(r["resolves"] for r in rulings) == settled
