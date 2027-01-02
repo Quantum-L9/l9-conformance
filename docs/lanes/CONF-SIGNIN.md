@@ -82,6 +82,12 @@ only existed for the run. To have it for good the product needs a lock of its ow
 plain Python, so every connection passes the launcher. Each check of the run was taken out once, and a test failed each
 time. Without an installed PostgreSQL the whole runs are skipped.
 
+## After the audit
+
+The audit after the merge had four findings, F64-1 to F64-4. [The repair](../campaigns/SCE-FULL-PRODUCT-REALIZATION-01/lanes/CONF-FIX-SERVICE.md)
+adds three questions, reads no status from evidence that is not whole, and lets PostgreSQL clear up before it ends. The runs by hand
+above were made before that and are not repeated.
+
 ## Left open
 
 1. The limits in ADR-007. Nothing about a deployed issuer or database follows from this proof.

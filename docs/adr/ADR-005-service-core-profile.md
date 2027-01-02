@@ -137,3 +137,9 @@ Open, and recorded as `unresolved` in the profile: what makes a credential inval
 with the topology instead of the generated module.
 
 Evidence: `tests/test_service_runtime_profile.py`, and `tests/service_law_trace.py`, which traces both profiles.
+
+## Amended 2027-01-02: what the digest of the rules covers
+
+Lane CONF-FIX-SERVICE. No decision changes. Point 5 above named the files that held the rules when it was written. Since then
+`l9_conformance/service/coherence.py` decides with them what a document can show, so the digest in a record covers `rules.py`,
+`coherence.py` and `declared.py`. Decision 5 stays: a record names the code its end follows from.
