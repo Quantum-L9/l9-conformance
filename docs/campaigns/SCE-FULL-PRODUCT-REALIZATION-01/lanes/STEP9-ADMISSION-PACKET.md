@@ -78,7 +78,8 @@ of that lane merged in, and both are on `main`. The compiler was at `1f5bac5731c
 | port `example.port/pricing` | unqualified |
 | `birth_passable` | false |
 
-The gate gave eight reasons, and being synthetic is one of them. The digest of the receipt is
+The gate gave eight reasons, and being synthetic is one of them. Since [CATALOG-PIN](CATALOG-PIN.md) it gives a ninth for the same service: the
+published catalog pins no cases of it. Every status stayed the same when that lane repeated the run. The digest of the receipt is
 `sha256:78a44fb6a8ee7c343fc86efcd6f65d2f0d77fc94a22bf38b2bcfaa4fa1c14eda`, that of the evidence
 `sha256:a0750f80ac8985b21ba1e94027dbbae479daef059f57dbf17cb12a9edb69605f`, and that of the closure
 `sha256:6e4a1974c3f083bfadd181ff1221e5e53bfab0c3d5bbcbded0aa3a45ccb5eb62`.
@@ -106,19 +107,21 @@ From step 8:
 ### The mark "synthetic" has to carry more after an admission
 
 The mark is the word of whoever starts the run, and evidence is not signed. Today that matters little, because the gate has reasons no
-caller can remove. After an admission they fall away. For a service that is proven otherwise, **only the mark then separates a made-up
-service from a product.** The audit of step 8 found this.
+caller can remove. After an admission they fall away. For a service that is proven otherwise, **only the mark then separated a made-up
+service from a product.** The audit of step 8 found this. Option A below is built since, and now a pin in the published catalog is asked for
+as well.
 
-It was tried on the files of step 8, with a release record that holds both profiles **in memory only**:
+It was tried on the files of a full run, with a release record that holds both profiles **in memory only**:
 
 | | Today | As if both were admitted |
 | --- | --- | --- |
 | grade | `candidate_authority_rehearsal` | `canonical` |
-| reasons of the gate, mark true | 8 | 5 |
-| reasons of the gate, mark denied | 7 | 4 |
+| reasons of the gate, mark true | 9 | 6 |
+| reasons of the gate, mark denied | 8 | 5 |
 
-Three reasons fall away: the grade, and one for each profile. The audit named the two about the profiles. The four that are left come from what
-this service lacks, and one that lacks nothing would not have them. `test_no_real_service_passes_until_a_release_admits_both_profiles` in
+Before A was built, each number was one less. Three reasons fall away: the grade, and one for each profile. The audit named the two about the
+profiles. Of the five that are left, four come from what this service lacks, and one that lacks nothing would not have them. The fifth is the
+missing pin, which only a reviewed change in l9-conformance removes. `test_no_real_service_passes_until_a_release_admits_both_profiles` in
 `tests/test_service_receipt.py` shows that end.
 
 What the owner could ask for:
@@ -130,8 +133,9 @@ What the owner could ask for:
 | C | Leave it, and say so | No work | One untrue word is enough |
 
 **Recommended: A, before receipt `@6` takes effect**, and B when the first real service is born. Until then nothing can pass, so an admission
-does not have to wait for A. Today a receipt records which cases were pinned, and nothing compares that with the published catalog. Step 8 is the
-witness: it pinned its cases in a copy, and no reason of the gate says so.
+does not have to wait for A. When this was written, a receipt recorded which cases were pinned, and nothing compared that with the published
+catalog. **The gate of receipt `@6` compares it now** (rule `service@2`, [ADR-008](../../../adr/ADR-008-receipt-6-and-the-birth-gate-of-a-service.md)
+section 7). Step 8 is the witness: it pins its cases in a copy, and the gate says so. Building A put nothing into effect.
 
 ## 5. What an admission would change
 
@@ -182,7 +186,7 @@ The files of step 4 are those the throwaway run wrote. Those of steps 7 to 9 are
 - **The birth gate, for every service.** Receipt `@4` is the one in effect. In the trial above it kept eight reasons for this service, among them
   "no runtime evidence" for each port, which it gives every service with a port.
 - **Receipt `@6`.** An admission does not put it into effect. ADR-008 is a decision of its own.
-- **Every real service.** The published catalog pins no cases for one, so the runner refuses it.
+- **Every real service.** The published catalog pins no cases for one, so the runner refuses it, and the gate of `@6` would as well.
 - **Two proofs.** A provider that is only read has none yet, and neither has a sign-in the product wrote itself.
 
 **The grade does not stay closed.** Once l9-conformance has recorded the release and a service is compiled at it, its receipt can say
@@ -200,7 +204,7 @@ Each can be answered with yes or no.
 | 4 | May a ruling in it say that the runtime identity is compared with the generated module (`U-SERVICE-RUNTIME-4`)? | Yes | The law has no readable answer. The compiler writes that module from the declared identity | The same. Each of 3 and 4 stops the check alone |
 | 5 | Should three outdated sentences be corrected in the same step? | Yes | The bytes are fixed for good once they are admitted | Three untrue sentences stay in admitted files |
 | 6 | May the admission rest on a synthetic service alone? | Yes, and the release should say so | It is about the checks and not about a product. Without it no real service could be judged for a canonical grade | It waits for the first real service, and none may be bound to a candidate |
-| 7 | Should A of section 4, cases pinned in the published catalog, be required before receipt `@6` takes effect? | Yes | It is small and uses a review that exists | After an admission and with `@6` in effect, one untrue word can make a made-up service look like a product |
+| 7 | Should A of section 4, cases pinned in the published catalog, be required before receipt `@6` takes effect? | Yes | It uses a review that exists. It is built already, and a yes keeps it | It is taken out again. After an admission and with `@6` in effect, one untrue word can make a made-up service look like a product |
 | 8 | May a builder open the pull request in `.github` once 1 to 6 are answered with yes? | Yes, and not before | Its merge is the admission, and nobody would ask again | The two stay candidates |
 
 The two rulings of question 2, which ADR-005 lists under "Owner-confirmable":

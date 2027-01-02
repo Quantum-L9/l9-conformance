@@ -12,7 +12,7 @@
 This receipt decides what may let a service be born. Three questions are the owner's:
 
 1. Whether it takes effect at all, so that a service gets it without asking.
-2. Whether the rule `l9-conformance/birth-gate/service@1` asks for enough.
+2. Whether the rule `l9-conformance/birth-gate/service@2` asks for enough.
 3. Whether the two service profiles go to the Foundation for admission. Without that no service passes.
 
 ## Context
@@ -34,6 +34,7 @@ Another kind is refused. Dependencies keep `@4` and websites keep `@5`.
 | --- | --- |
 | `governing_coordinates.service` | what the closure declares: the joined tree with its digest and its lock, the locked distributions, the names of the variables, the entrypoint, the runtime identity, the surfaces, the ports and their suppliers, the stores and what the manifest says about the sign-in. Of a request it says whether it is complete and whether it holds a credential. No request and no value |
 | `governing_coordinates.evidence` | the evidence by role: `service_run` and `sign_in` as the exact text of the bound file, `port_calls` as the record of every case |
+| `governing_coordinates.catalog_index_digest` | the catalog index the run took the pinned cases from, by digest. Which cases count is never read from it |
 | `governing_coordinates.law_statements` | the statement of each law that external evidence is judged for |
 | `observation_or_outcome.ports` | for each port what stands behind it, its adapter with digest and origin, its operations with their class, the proofs it needs, and for each proof the status, the reasons, the evidence and what the probe started |
 | `observation_or_outcome.synthetic` | what each document says about the service being a made-up one |
@@ -49,7 +50,8 @@ One function derives every status. It is called when the receipt is sealed and w
 status, a reason or a mark is not what follows, when a document is not the one its digest names, when a document is about another
 closure, or when the stated facts do not fit together.
 
-`verify_with_closure` reads the facts again from the closure. A receipt alone cannot show that they are the closure's.
+`verify_with_closure` reads the facts again from the closure, and the pinned cases with them. A receipt alone cannot show that they are the
+closure's.
 
 ### 4. No judge is trusted with a document its run did not write
 
@@ -79,7 +81,28 @@ Everything `@4` asks, with the ports as above. In addition:
 - every bound profile is in the ledger of the recorded Foundation release the service was compiled at;
 - no document says the service is synthetic, at least one says that it is not, they agree, and none is bound whose word nobody can read;
 - the manifest says which port is the sign-in, also when it lists no port;
-- the manifest lists every operation of a port that a bound behavior contract uses, and every such contract can be read.
+- the manifest lists every operation of a port that a bound behavior contract uses, and every such contract can be read;
+- for every bound profile, the cases of the run are the one set that the published catalog pins for exactly this product.
+
+### 7. The published catalog lets a product in
+
+The mark "synthetic" is the word of whoever starts the run. Once the profiles are admitted, a made-up service that lacks nothing would be
+refused for that word alone. So the gate also asks for a pin, and a pin is a reviewed change in this repository.
+
+- **Which catalog.** The one inside the package that makes or verifies the receipt. No argument, file, variable or field of a document can name
+  another for this question. A caller may run the cases with another catalog. Its digest is recorded, and its pins count for nothing.
+- **An older receipt read by a newer package.** The newer catalog counts, as the newer release record does. A pin that was taken out or changed
+  must stop counting at once, also for receipts that exist. Such a receipt is refused, and so is one that was made before its pin was added: it
+  has to be made again. A change of the catalog that does not touch the pins of the product changes nothing, because the package knows the
+  digest of every catalog published since this rule.
+- **What closes the gate,** each with words of its own: no pin; other cases; the cases of another product; two entries for the product; a name
+  that differs in case or in spaces; a catalog that cannot be read or gives a name twice; the right cases taken from a catalog nobody
+  published.
+
+**What the rule says is who let a product in. It does not say who ran it.** Somebody who has the pinned cases of a real product can still run
+them against something else of the same name. Only signed evidence would show that, and there is none.
+
+The rule is called `service@2`. `service@1` did not ask for the pin. It was never in effect, no receipt under it is recorded, and none is read.
 
 ## Consequences
 
@@ -89,6 +112,7 @@ Everything `@4` asks, with the ports as above. In addition:
      specification) does not exist, so that port stays `unqualified` also when its sign-in is `qualified`.
   3. The service run starts no database. A service with a generated sign-in cannot start in it, or cannot answer a valid request, so
      R5 stays open for it, and mostly R1 to R4 as well.
+  4. The published catalog pins no cases for a service.
 - A receipt is larger, because it holds its evidence.
 - The digest of the top-level code in a new receipt differs from that of an earlier version, and so does `qualifier.code_digest` in each
   qualification record. Nothing else in `@1` to `@5` does.
@@ -99,7 +123,7 @@ Everything `@4` asks, with the ports as above. In addition:
   ended and one without. Section 4.4 also asks for the answer while the store is stopped, and that nothing was changed.
 - **Whether the service run may start a database for a service.** Point 3 above needs an answer before R5 can be met by such a service.
 - **Whether a port may count as proven on a server the probe started** (R38 of the specification). The receipt says for each proof whether
-  the probe started it, so that either answer can be read from it. The rule `service@1` as drafted counts such a server, because it asks
+  the probe started it, so that either answer can be read from it. The rule `service@2` as drafted counts such a server, because it asks
   only that each proof is `qualified`.
 - **What makes a credential invalid** (R39), as ADR-005 and ADR-007 say.
 

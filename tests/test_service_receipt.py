@@ -1216,6 +1216,7 @@ OTHER_PINS: dict[str, tuple[Callable[[Sets], Any], str]] = {
         f"the published catalog pins cases for {SPACED!r}, and the product is {base.SERVICE!r}",
     ),
     "not_a_list": (lambda sets: sets.update(dict.fromkeys(PAIR, "all")), UNREAD),
+    "nothing_after_the_name": (lambda sets: sets.update(dict.fromkeys(PAIR)), UNREAD),
     "an_odd_entry": (lambda sets: sets.update({ref: [_pin(), "all"] for ref in PAIR}), UNREAD),
 }
 REAL = {RUN: False, SIGNED: False}
