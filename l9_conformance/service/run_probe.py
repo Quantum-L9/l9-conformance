@@ -21,7 +21,6 @@ refuses, writing no evidence, where one is missing.
 from __future__ import annotations
 
 import argparse
-import builtins
 import ctypes
 import http.client
 import importlib.util
@@ -616,9 +615,7 @@ class Process:
         return (status, answer, after) if self.listens() else (None, b"", after)
 
 
-def _built_in(name: str) -> str | None:
-    kind = getattr(builtins, name, None)
-    return name if isinstance(kind, type) and issubclass(kind, BaseException) else None
+_built_in = coherence.built_in  # a reader of the evidence asks the same
 
 
 def _free_port() -> int:

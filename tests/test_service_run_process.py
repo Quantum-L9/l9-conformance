@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Generator, Iterator
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from pathlib import Path
 from typing import Any
 
@@ -150,12 +150,34 @@ def alive(pid: int) -> bool:
     return pid in run_probe._running()  # pyright: ignore[reportPrivateUsage]
 
 
+@contextmanager
+def heard(number: int) -> Generator[None]:
+    """A command started in here does not ignore the signal. One that is ignored where the tests
+    are started, as SIGHUP is under ``nohup``, would be ignored by the command as well."""
+    before = signal.getsignal(number)
+    if before is signal.SIG_IGN:
+        signal.signal(number, signal.SIG_DFL)
+    try:
+        yield
+    finally:
+        signal.signal(number, before)
+
+
+@pytest.fixture
+def hangup_ignored() -> Generator[None]:
+    """As under ``nohup``."""
+    before = signal.signal(signal.SIGHUP, signal.SIG_IGN)
+    yield
+    signal.signal(signal.SIGHUP, before)
+
+
 def told_to_end(module: str, arguments: list[str], note: Path, number: int, path: Path) -> None:
     """Start the command, tell it to end while it builds, and look who is left at once."""
     command = [sys.executable, "-m", module, *arguments]
     environment = {**os.environ, "PATH": f"{path}:{os.environ['PATH']}"}
     quiet = subprocess.DEVNULL
-    run = subprocess.Popen(command, cwd=ROOT, env=environment, stdout=quiet, stderr=quiet)
+    with heard(number):
+        run = subprocess.Popen(command, cwd=ROOT, env=environment, stdout=quiet, stderr=quiet)
     until = time.monotonic() + 60
     while not (note.is_file() and note.read_text().endswith("\n")) and time.monotonic() < until:
         assert run.poll() is None
@@ -178,6 +200,19 @@ def test_a_build_ends_with_the_command(tmp_path: Path, number: int) -> None:
     closure, plan = synthetic.service(tmp_path), synthetic.plan(tmp_path)
     arguments = [str(closure), str(plan), str(tmp_path / "evidence.json")]
     told_to_end("l9_conformance.service.run_probe", arguments, note, number, path)
+
+
+def test_a_build_ends_with_the_command_also_under_nohup(
+    hangup_ignored: None, tmp_path: Path
+) -> None:
+    test_a_build_ends_with_the_command(tmp_path, signal.SIGHUP)
+
+
+def test_the_command_respects_a_signal_its_caller_ignores(hangup_ignored: None) -> None:
+    with run_probe.Interruption().heard():
+        assert signal.getsignal(signal.SIGHUP) is signal.SIG_IGN
+        os.kill(os.getpid(), signal.SIGHUP)
+    assert signal.getsignal(signal.SIGHUP) is signal.SIG_IGN
 
 
 LEAVES = (

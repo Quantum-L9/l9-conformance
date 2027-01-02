@@ -629,6 +629,13 @@ def test_an_edited_core_receipt_refuses(tmp_path: Path, core_receipt: tuple[Path
     _refused(golden.app(tmp_path / "app"), "core-receipt.json", consumed_receipts=(path,))
 
 
+def test_a_core_receipt_nested_too_deeply_refuses(tmp_path: Path) -> None:
+    path = tmp_path / "core-receipt.json"
+    path.write_text("[" * 200_000)
+    reason = "core-receipt.json: nested too deeply to be read"
+    _refused(golden.app(tmp_path / "app"), reason, consumed_receipts=(path,))
+
+
 # ── receipt @4: every derived statement is checked again ─────────────────────
 
 

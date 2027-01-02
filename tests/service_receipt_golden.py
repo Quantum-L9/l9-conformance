@@ -219,7 +219,10 @@ def sign_in_evidence(declared: Declared) -> Doc:
         "synthetic": True,
         "subject": rules.subject(declared),
         "producer": {"id": run_probe.PRODUCER_ID, "code_digest": run_probe.code_digest()},
-        "toolchain": {"python": "3.12.0"},
+        "toolchain": {
+            **{"python": "3.12.0", "platform": "linux"},
+            **dict.fromkeys(("uv", "setuptools", "cryptography"), "0"),
+        },
         "stopped": None,
         "installation": {
             "as_bound": True,
