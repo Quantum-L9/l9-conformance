@@ -111,3 +111,28 @@ bind the profile yet.
   line of source for each module and term, and the gate before and after.
 - `tests/service_law_trace.py --law-root <checkout of d0078430>`: every rule the profile names is found at
   that revision, and the list of requirements it does not carry is complete.
+
+## Added 2027-01-02: the runtime profile
+
+Lane CONF-RUNTIME-PROFILE. Status and owner as above. Nothing decided above changes. The sentence of the core profile that no runtime
+profile exists was true when it was written; its bytes stay.
+
+`l9.fixture-profile/standalone-service-runtime@1` is the candidate that decisions 1 and 2 name. Decisions 3 and 5 hold for it as they
+stand: it lists what it does not carry, it is in no ledger, and its cases are pinned in the catalog index.
+
+1. **Each obligation is one rule of the service run.** `l9-conformance/service-run-criteria/service@1` names, for each law, the rule R1 to R5
+   that judges it. What a rule asks stands in `l9_conformance/service/rules.py` alone.
+2. **The expectation is the bound closure.** The qualifier takes the declarations read from it, and evidence about another closure is an
+   `error`.
+3. **Not decidable is `unqualified`.** The record holds every reason and lists no rule as judged, so that it can never read as `qualified`.
+4. **Incomplete and contradictory documents.** Evidence that lacks a part a run always writes leaves all five `unqualified`. Evidence that says
+   two things about one fact, or names a request the bound suite does not hold, is an `error`.
+5. **A record names the code its end follows from.** The digest of the qualifiers does not cover `service/`, so the record holds the digest
+   of `rules.py` and `declared.py`.
+6. **No receipt takes this evidence.** Under receipt `@4` the five stay `unqualified`. Which receipt takes it, and what the gate then asks, is
+   not decided here.
+
+Open, and recorded as `unresolved` in the profile: what makes a credential invalid, and whether the runtime identity has to be compared
+with the topology instead of the generated module.
+
+Evidence: `tests/test_service_runtime_profile.py`, and `tests/service_law_trace.py`, which traces both profiles.

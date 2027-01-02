@@ -6,6 +6,12 @@
   the criteria `l9-conformance/static-inspection-criteria/service@1`. That a service does not register
   with the Gate can be qualified now; it was always `unqualified`. The profile is not admitted, no
   product's cases are pinned for it, and the birth gate of a service stays closed.
+- Candidate `l9.fixture-profile/standalone-service-runtime@1`, the runtime profile of a service (ADR-005),
+  with the criteria `l9-conformance/service-run-criteria/service@1` and a qualifier that reads the evidence
+  of a service run. Each of its five obligations can be `qualified`, `failed`, `unqualified` or an `error`.
+  The profile is not admitted, no receipt takes that evidence yet, and the birth gate of a service stays
+  closed.
+- Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
 - `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the
   interpreter that runs the cases. A subject with its own packages, such as State, can be judged in an
   environment built from its own lock. Without the option nothing changes.

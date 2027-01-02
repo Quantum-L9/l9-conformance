@@ -55,6 +55,7 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_runner.py \
 	tests/test_service_core_profile.py \
 	tests/test_service_criteria.py \
+	tests/test_service_runtime_profile.py \
 	tests/test_sign_in.py \
 	tests/test_sign_in_run.py \
 	tests/test_site.py

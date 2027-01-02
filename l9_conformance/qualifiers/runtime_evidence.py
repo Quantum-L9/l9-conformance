@@ -194,7 +194,7 @@ def load_bound(
         )
     try:
         document = json.loads(data.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError) as exc:
+    except (UnicodeDecodeError, ValueError, RecursionError) as exc:
         return LoadedEvidence(
             coordinates, None, (f"runtime evidence is not JSON: {exc.__class__.__name__}",), None
         )
