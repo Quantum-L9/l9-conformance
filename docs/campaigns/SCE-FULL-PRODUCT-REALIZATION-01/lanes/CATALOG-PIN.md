@@ -3,7 +3,8 @@ Brief-SHA256: b4d5c7442c8ebe6edf1a68cca2d8322b63272fae670077561b6bce35e7cf6023
 
 After an admission only the mark "synthetic" would separate a made-up service from a product, and that mark is the word of whoever starts the
 run. This is option A of [STEP9-ADMISSION-PACKET](STEP9-ADMISSION-PACKET.md), section 4: the gate of receipt `@6` also asks that the published
-catalog pins the cases of the run. Receipt `@6` stays Proposed and not in effect.
+catalog pins the cases of the run. That was decided by the compiler CTO under delegated authority (2027-01-02). Receipt `@6` stays Proposed and
+not in effect.
 
 ## What the gate asks now
 

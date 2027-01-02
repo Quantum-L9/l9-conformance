@@ -89,6 +89,9 @@ Everything `@4` asks, with the ports as above. In addition:
 The mark "synthetic" is the word of whoever starts the run. Once the profiles are admitted, a made-up service that lacks nothing would be
 refused for that word alone. So the gate also asks for a pin, and a pin is a reviewed change in this repository.
 
+That the rule asks for it was decided by the compiler CTO under delegated authority (2027-01-02). When receipt `@6` takes effect stays the
+owner's decision.
+
 - **Which catalog.** The one inside the package that makes or verifies the receipt. No argument, file, variable or field of a document can name
   another for this question. A caller may run the cases with another catalog. Its digest is recorded, and its pins count for nothing.
 - **An older receipt read by a newer package.** The newer catalog counts, as the newer release record does. A pin that was taken out or changed

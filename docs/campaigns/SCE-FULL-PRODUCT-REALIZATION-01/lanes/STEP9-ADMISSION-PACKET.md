@@ -204,7 +204,7 @@ Each can be answered with yes or no.
 | 4 | May a ruling in it say that the runtime identity is compared with the generated module (`U-SERVICE-RUNTIME-4`)? | Yes | The law has no readable answer. The compiler writes that module from the declared identity | The same. Each of 3 and 4 stops the check alone |
 | 5 | Should three outdated sentences be corrected in the same step? | Yes | The bytes are fixed for good once they are admitted | Three untrue sentences stay in admitted files |
 | 6 | May the admission rest on a synthetic service alone? | Yes, and the release should say so | It is about the checks and not about a product. Without it no real service could be judged for a canonical grade | It waits for the first real service, and none may be bound to a candidate |
-| 7 | Should A of section 4, cases pinned in the published catalog, be required before receipt `@6` takes effect? | Yes | It uses a review that exists. It is built already, and a yes keeps it | It is taken out again. After an admission and with `@6` in effect, one untrue word can make a made-up service look like a product |
+| 7 | Should A of section 4, cases pinned in the published catalog, be required before receipt `@6` takes effect? | Yes | It is small and uses a review that exists. **Decided: yes,** by the compiler CTO under delegated authority (2027-01-02), and built | After an admission and with `@6` in effect, one untrue word can make a made-up service look like a product |
 | 8 | May a builder open the pull request in `.github` once 1 to 6 are answered with yes? | Yes, and not before | Its merge is the admission, and nobody would ask again | The two stay candidates |
 
 The two rulings of question 2, which ADR-005 lists under "Owner-confirmable":
@@ -228,7 +228,7 @@ Both files will go on saying `candidate` after an admission. `core@2` does too, 
 **The three questions of ADR-008:**
 
 1. Whether receipt `@6` takes effect: it does not bear on this decision. Without `@6` an admission opens no birth.
-2. Whether its rule asks for enough: only through question 7.
+2. Whether its rule asks for enough: only through question 7, which is decided.
 3. Whether the two profiles go to the Foundation: this packet is that question.
 
 **Asked separately, later:** the release of l9-conformance (step 9 of the plan) needs the owner's word of its own. No answer here gives it.
