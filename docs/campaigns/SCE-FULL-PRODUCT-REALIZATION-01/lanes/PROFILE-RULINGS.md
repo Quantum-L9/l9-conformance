@@ -98,8 +98,9 @@ written by hand, because no service declares the profiles. Nothing was written i
 | runtime | `6ed1f686` | `c82c41be` |
 | `INDEX.yaml` | `e2529bb6` | `1e75a624` |
 
-They follow in `INDEX.yaml`, `SHA256SUMS`, `service_receipt/pins.py`, the report of step 8 and the packet. `pins.PUBLISHED` has the new digest of the index at its end, as the gate asks, and keeps the old one of
-the index, because that catalog was published. A search for the old digests of the profiles finds this table and nothing else.
+They follow in `INDEX.yaml`, `SHA256SUMS`, `service_receipt/pins.py`, the report of step 8 and the packet. `pins.PUBLISHED` has the new
+digest of the index at its end, as the gate asks. It keeps the old one,
+because that catalog was published. A search for the old digests of the profiles finds this table and nothing else.
 
 ## The full run, once more
 
