@@ -121,6 +121,8 @@ CI's fast list does not hold these files. Each was run once on the final code:
 
 ## Parked
 
+Both are repaired since, in [CONF-NOTES](CONF-NOTES.md):
+
 - F66-2, `l9_conformance/service_receipt/settle.py`: sign-in evidence without the probe's own tools (`platform`, `uv`, `setuptools`,
   `cryptography`) is `qualified`. Witness: the document of `tests/service_receipt_golden.py`. Every answer is there, so nothing unproven counts.
 - `l9_conformance/service_receipt/settle.py`, `left_open`: a manifest that says that no port is a sign-in is refused with words that begin

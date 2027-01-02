@@ -148,7 +148,8 @@ Nothing here reads an evidence file, so nothing here needed the `strict_json` of
 
 ## Parked
 
-Notes of the audit of `456d1c5f`. None gives a false pass or leaks a text, and none is repaired here:
+Notes of the audit of `456d1c5f`. None gives a false pass or leaks a text, and none is repaired here. All four are repaired since, in
+[CONF-NOTES](CONF-NOTES.md):
 
 - `Interruption.end_detached` also ends a new child of a child process that the caller had before the command began. Started as documented, there is none.
 - R5 takes any recorded status but 200 as a refusal, also 0 or -9, and R1 takes a stop that is `ended` with any exit code. No run writes the first.
