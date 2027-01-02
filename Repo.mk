@@ -47,6 +47,7 @@ REPO_TEST_FAST_PATHS := \
 	tests/test_service_receipt.py \
 	tests/test_service_run.py \
 	tests/test_service_run_audit.py \
+	tests/test_full_service_run.py \
 	tests/test_harness.py \
 	tests/test_ir_v1.py \
 	tests/test_node_artifact.py \

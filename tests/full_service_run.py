@@ -422,7 +422,7 @@ DIFFERS: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
         ),
         (
             r"observation_or_outcome\.obligations\[\]\.cases\[\]\.record_digest",
-            "holds the one above",
+            "covers what pytest wrote",
         ),
         (r"governing_coordinates\.evidence\.service_run\.(digest|text)", RESTS),
         (r"observation_or_outcome\.ports\[\]\.proofs\[\]\.evidence\.digest", RESTS),
@@ -503,6 +503,7 @@ def report(out: Path) -> str:
     names = rule_names()
     laws = sorted(outcome["qualifications"], key=lambda q: names[q["law_ref"]])
     cases = [c for o in outcome["obligations"] for c in o["cases"]]
+    criteria = {q["qualifier"]["criteria_ref"]: q["qualifier"]["criteria_digest"] for q in laws}
     marks = ", ".join(f"`{k}`: {v}" for k, v in sorted(outcome["synthetic"].items()))
     lines = [BEGIN, MADE_UP, "", "**What ran**", ""]
     lines += table(
@@ -531,7 +532,9 @@ def report(out: Path) -> str:
             f"`{coordinates['evidence']['service_run']['digest']}`",
         ),
         ("receipt `@6`, `receipt_digest`", f"`{receipt['receipt_digest']}`"),
+        *((f"`{ref}`", f"`{digest}`") for ref, digest in sorted(criteria.items())),
     )
+    lines += ["The receipt was verified from its body alone, and then with its closure.", ""]
     lines += ["**The profiles**", ""]
     lines += table(
         ("Rule", "Law", "Status", "Detail"),
