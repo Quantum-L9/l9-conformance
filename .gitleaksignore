@@ -1,0 +1,4 @@
+# Reviewed false positive (2027-01-02): l9-postgres-url-password matched a made-up address in a test,
+# user and password "synthetic" at 127.0.0.1, port 1, where nothing listens. It is no credential. Commit
+# 338bb02 took the password out of the tree; this fingerprint covers the commit that had added it.
+e4b5bd0ca76929dee104dd860891b26bf9d81108:tests/test_service_receipt.py:l9-postgres-url-password:727

@@ -12,3 +12,4 @@ Consequences and Evidence. Accepted ADRs are not rewritten; a later ADR supersed
 | [ADR-005](ADR-005-service-core-profile.md) | The core profile of a service, and how its six proofs are divided | Proposed |
 | [ADR-006](ADR-006-proof-of-a-consumed-package-port.md) | The proof of a port that a consumed package answers | Proposed |
 | [ADR-007](ADR-007-proof-of-a-generated-sign-in.md) | The proof of a generated sign-in | Proposed |
+| [ADR-008](ADR-008-receipt-6-and-the-birth-gate-of-a-service.md) | Receipt @6 and the birth gate of a service | Proposed, not in effect |
