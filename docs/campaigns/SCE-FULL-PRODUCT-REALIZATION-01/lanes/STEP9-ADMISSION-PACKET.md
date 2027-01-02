@@ -12,7 +12,8 @@ Brief-SHA256: fe4789e0c99cc58b5910add0aba7638fc66211d7a1a2a161167c3d2e932ab661
 made up.
 
 **Recommendation: admit both in one release, but not in today's form.** The Foundation's own check refuses the runtime profile, because two
-meanings in it are open. Settle them first, and correct three outdated sentences in the same step. Once admitted, the bytes are fixed.
+meanings in it are open. Settle them first, accept ADR-005, on which both rest, and correct three outdated sentences in the same step. Once
+admitted, the bytes are fixed.
 
 The core profile alone could go ahead. It would open nothing: the archetype requires both classes.
 
@@ -50,11 +51,12 @@ l9-conformance, and the Foundation's ledger does not hold them.
 
 Every obligation has a source in the law. Three things do not:
 
-- **How each is verified.** The law assigns no verification class. l9-conformance does (ADR-005, Proposed).
+- **How each is verified.** The law assigns no verification class. l9-conformance does, in ADR-005. That is for the owner to confirm (question 2).
 - **What makes a credential invalid** (R5, `U-SERVICE-RUNTIME-3` in the profile). The run tries four kinds of its own.
 - **Which statement of the runtime identity is compared** (R2, `U-SERVICE-RUNTIME-4`). The run compares with the module the compiler generated.
 
 Each profile also lists the requirements of the kind and the archetype that it does not carry. The trace checks that this list is complete.
+That these may be left out is the other ruling of ADR-005 for the owner to confirm.
 
 ## 3. What was shown
 
@@ -97,8 +99,8 @@ From step 8:
 - a port with every proof. The consumed package has no receipt of its own;
 - a store, a provider that is only read, or an effect outside;
 - an admitted profile, or a grade of `canonical`;
-- a service whose consumed package lies in a registry the run cannot reach. R1 to R5 stay undecided for it. The defect is known and parked. It
-  never gives a false pass;
+- a service whose consumed package lies in a registry the run cannot reach. At the time of that run R1 to R5 stayed undecided for it. The defect
+  never gave a false pass. #72 repaired it afterwards, so the run of step 8 was made before the repair;
 - another machine, another Python or another uv.
 
 ### The mark "synthetic" has to carry more after an admission
@@ -163,7 +165,7 @@ validator passed.
 | | Step | Files | Who |
 | --- | --- | --- | --- |
 | 1 | Answer section 6 | | the owner |
-| 2 | Settle the two open meanings as rulings, and correct the three sentences. Still a candidate, so the version stays `@1` | l9-conformance: both profile files, their digests in `l9_conformance/catalog/INDEX.yaml` and `SHA256SUMS`; ADR-005 for the rulings | a builder there |
+| 2 | Settle the two open meanings as rulings, and correct the three sentences. Still a candidate, so the version stays `@1` | l9-conformance: both profile files, their digests in `l9_conformance/catalog/INDEX.yaml` and `SHA256SUMS`; ADR-005 for the rulings and its own status | a builder there |
 | 3 | Repeat the full run, and bring this packet up to date. Both digests of section 1 change | l9-conformance: `STEP8-FULL-RUN.md`, this file | a builder there |
 | 4 | Propose the release. On 2027-01-02 it would be v3.70.1 | `.github`: two entries in `semantics/projection_profiles.yaml`; `MANIFEST.md`, `README.md`, `RELEASE_VALIDATION.md` and `HASHES.sha256` in a new `docs/semantic-foundation/v3.70.1/`; a folder under `docs/candidates/` with the evidence | a builder in `.github`, only after step 1 |
 | 5 | Add the decision packet to that pull request | `.github`: `admission-decision.json` in the new release folder | the same builder, with `materialize_packet.py` |
@@ -188,16 +190,29 @@ The files of step 4 are those the throwaway run wrote. Those of steps 7 to 9 are
 
 ## 6. What only the owner can decide
 
+Each can be answered with yes or no.
+
 | | Question | Recommended | Why | What a no costs |
 | --- | --- | --- | --- | --- |
-| 1 | Should both profiles be admitted, in one release? | Yes, after 2 and 3 | Each obligation has a source in the law, and each was judged on a service that really ran | No service can pass as long as they are not admitted, and its grade stays a rehearsal |
-| 2 | May the two open meanings be settled by a ruling in the profile: the four kinds of credential are the least that is asked, and the runtime identity is compared with the generated module? | Yes to both | The law has no readable answer. The compiler writes that module from the declared identity. A stricter version can follow as `@2` | The Foundation's check goes on refusing the runtime profile until the law answers |
-| 3 | Should three outdated sentences be corrected in the same step? | Yes | The bytes are fixed for good once they are admitted | Three untrue sentences stay in admitted files |
-| 4 | May the admission rest on a synthetic service alone? | Yes, and the release should say so | It is about the checks and not about a product. Without it no real service could be judged for a canonical grade | It waits for the first real service, and none may be bound to a candidate |
-| 5 | What should stand beside the mark "synthetic"? | A of section 4, before receipt `@6` takes effect | It is small and uses a review that exists | After an admission and with `@6` in effect, one untrue word can make a made-up service look like a product |
-| 6 | May a builder open the pull request in `.github` once 1 to 4 are answered? | Yes, and not before | Its merge is the admission, and nobody would ask again | The two stay candidates |
+| 1 | Should both profiles be admitted, in one release? | Yes, after 2 to 5 | Each obligation has a source in the law, and each was judged on a service that really ran | No service can pass as long as they are not admitted, and its grade stays a rehearsal |
+| 2 | Is ADR-005 accepted, with its two rulings below? | Yes | Both profiles rest on them and call them "in force when the owner accepts it". What source cannot show has to be observed, and each profile lists what it leaves out | Both profiles are written again with the other ruling, and the full run is repeated. Admitted without an answer, their bytes would be fixed for good and still call the rulings not in force |
+| 3 | May a ruling in the runtime profile say that the four kinds of invalid credential are the least that is asked (`U-SERVICE-RUNTIME-3`)? | Yes | The law has no readable answer. A stricter version can follow as `@2` | The Foundation's check goes on refusing the runtime profile until the law answers |
+| 4 | May a ruling in it say that the runtime identity is compared with the generated module (`U-SERVICE-RUNTIME-4`)? | Yes | The law has no readable answer. The compiler writes that module from the declared identity | The same. Each of 3 and 4 stops the check alone |
+| 5 | Should three outdated sentences be corrected in the same step? | Yes | The bytes are fixed for good once they are admitted | Three untrue sentences stay in admitted files |
+| 6 | May the admission rest on a synthetic service alone? | Yes, and the release should say so | It is about the checks and not about a product. Without it no real service could be judged for a canonical grade | It waits for the first real service, and none may be bound to a candidate |
+| 7 | Should A of section 4, cases pinned in the published catalog, be required before receipt `@6` takes effect? | Yes | It is small and uses a review that exists | After an admission and with `@6` in effect, one untrue word can make a made-up service look like a product |
+| 8 | May a builder open the pull request in `.github` once 1 to 6 are answered with yes? | Yes, and not before | Its merge is the admission, and nobody would ask again | The two stay candidates |
 
-The three sentences of question 3:
+The two rulings of question 2, which ADR-005 lists under "Owner-confirmable":
+
+- **the verification class:** C1 is decided by reading the source, and R1 to R5 by observing a run;
+- **what is left out:** neither profile carries the other requirements of the kind, and each lists them.
+
+Whoever wants only one of them says no, and names the other. ADR-005 also says that it becomes Accepted when the owner merges it. It is on
+`main` and still says Proposed, so its text does not show which holds. An answer here settles that. It is no barrier in the Foundation's check:
+`core@2` was admitted with the same words about ADR-003, which still says Proposed.
+
+The three sentences of question 5:
 
 - core profile, `draft.relation_to_runtime`: "No runtime profile exists";
 - core profile, `kind_requirements_scope`: the runtime profile "does not exist yet";
@@ -209,8 +224,10 @@ Both files will go on saying `candidate` after an admission. `core@2` does too, 
 **The three questions of ADR-008:**
 
 1. Whether receipt `@6` takes effect: it does not bear on this decision. Without `@6` an admission opens no birth.
-2. Whether its rule asks for enough: only through question 5.
+2. Whether its rule asks for enough: only through question 7.
 3. Whether the two profiles go to the Foundation: this packet is that question.
+
+**Asked separately, later:** the release of l9-conformance (step 9 of the plan) needs the owner's word of its own. No answer here gives it.
 
 ## 7. Not checked
 
