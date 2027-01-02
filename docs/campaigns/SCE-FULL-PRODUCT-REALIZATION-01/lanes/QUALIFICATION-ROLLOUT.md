@@ -12,24 +12,24 @@ Brief-SHA256: 04abe32a8fa6e3627a9eae3b74c04c932ee4b8ddf43a097d7cc7273136941d3a
 
 Read on 2027-01-02: `Quantum-L9/.github` at `ea089846f427d022078d2d6db6b9d766a0adb585`, l9-conformance at
 `b34fa39dbe5484acd654d06fa7b36d560a6e8f9d`, and each product at its `main` of that day. Two repositories of the platform are private and have no
-name here: the **factory**, which creates repositories (at `48017bae`), and the **deployment platform** (at `1894fefa`). What is said about them
-cannot be checked from public files.
+name here: the **factory**, which creates repositories, and the **deployment platform**. This document says what is decided there and what is not.
+Their files, and the exact change, are with the coordinator of this campaign, not in a public file.
 
 # Part A: new products
 
 ## 1. Where the rule is checked
 
-**In the factory, in the stage that activates a new repository: `scripts/birth-runner/birth_activation.py`, lines 721 to 812.** It is the only
-place found where a product is refused today for want of a passing receipt. That stage:
+**In the factory, in the stage that activates a new repository.** It is the only place found where a product is refused today for want of a passing
+receipt. That stage:
 
 - compiles the product's closure from the published commit;
 - asks that `.github` has admitted every profile (`semantics/projection_profiles.yaml`);
-- runs l9-conformance at a pinned release (v0.5.1, `cf8472fa`);
+- runs l9-conformance at a pinned release;
 - stops unless the receipt says `birth_passable: true`, and commits the receipt to the new repository.
 
-**The gap is in lines 741 to 754.** If the product's topology does not say `conformance.final_conformance_required: true`, the stage records
-`NOT_REQUIRED` and goes on. The blank topology in `.github` leaves that field `null` (`templates/semantic-authoring/product-topology.yaml`, line
-231). Only a service cannot opt out (`activation_support.py`, `require_checked`).
+**The gap:** it does so only for a product whose topology says `conformance.final_conformance_required: true`. For any other it goes on without a
+receipt. The blank topology in `.github` leaves that field `null` (`templates/semantic-authoring/product-topology.yaml`, line 231). Only a service
+cannot opt out.
 
 Other places looked at:
 
@@ -54,8 +54,8 @@ Other places looked at:
 - **No existing product falls under it by accident.** None was born on or after the date. Most have no birth receipt, and that means "existing".
   A second activation of an older repository keeps the old `born_at`.
 - **Without the field there is no rule.** Taking the field out is the way back.
-- **A repository made by hand is not covered.** It gets a registry entry without a product kind (`organization_admission`). The weekly report of
-  Part B names every one first seen after the date. That is a report and no second gate, so a product can still get around the rule this way.
+- **Not covered: a repository the factory did not create.** It gets a registry entry without a product kind (`organization_admission`). The weekly
+  report of Part B names every one first seen after the date. That is a report and no second gate.
 
 ## 2. What "independent" means
 
@@ -64,12 +64,12 @@ Other places looked at:
 | | Condition | Decided at birth | Decided later |
 | --- | --- | --- | --- |
 | 1 | l9-conformance made the receipt | Yes. The factory starts the runner itself | **Somebody's word.** The receipt names its producer and is not signed (ADR-003, ADR-008) |
-| 2 | It was a released version, by commit and digest | Yes. `assert_checkout_at` compares the commit and refuses a changed checkout | **Somebody's word.** `producer_identity` holds a version and a digest of the code, and `verify_receipt` compares neither with a release |
+| 2 | It was a released version, by commit and digest | Yes. The factory compares the commit with its pin | **Somebody's word.** `producer_identity` holds a version and a digest of the code, and `verify_receipt` compares neither with a release |
 | 3 | It is about this commit | Yes. The factory hands over the commit it published | **Somebody's word.** The recorded receipts say so themselves: `source_revision_basis: caller_supplied` |
 | 4 | It is about these files | Yes. Each file is in it with its digest | Yes, for whoever has the files and compares them |
-| 5 | The profiles are admitted | Yes. `require_admitted` and `require_closure_admitted` | For the grade `canonical` yes: it is compared with the recorded releases (`receipt.py`, `_verify_authority`). For a rehearsal no |
-| 6 | The product did not influence the result | **Only in part.** A dependency's own code runs beside the judge in the sandbox, and a node's run is not isolated. A hostile product could | The same |
-| 7 | The product cannot change it afterwards | Does not arise yet | **No.** The receipt lies in the product's repository. Whoever can write there can write another one with a right digest |
+| 5 | The profiles are admitted | Yes, those the topology names and those the closure binds | For the grade `canonical` yes: it is compared with the recorded releases (`receipt.py`, `_verify_authority`). For a rehearsal no |
+| 6 | The product did not influence the result | **Only in part.** Not covered: a full separation of the judge from the code it judges | The same |
+| 7 | The product cannot change it afterwards | Does not arise yet | **No.** Not covered: a receipt that is changed in the product's own repository, where it lies |
 | 8 | It was verified again where it is read | No. The factory takes the runner's own gate | Only if the reader calls `verify_receipt`, which derives the verdicts again. No digest can show that the run took place |
 
 **For new products this is enough to start.** Conditions 1 to 5 are decided at birth, because the factory runs the judge itself and reads no
@@ -85,16 +85,16 @@ as an admitted product. So no product is newly admitted without a qualification,
 | | |
 | --- | --- |
 | What it may do | Everything in its repository: develop, merge, test, run on its own machines, be used in another product's tests |
-| What it does not get | Releases through the release engine. The factory leaves `.l9/release.json` out, which it can do today (`release_enrollment.py`, policy `hold`) |
+| What it does not get | Releases through the release engine. The factory leaves `.l9/release.json` out, which it can do today |
 | What its mark says | The archetype, each conformance class without an admitted profile, and who owes it |
 | Who owes it | **l9-conformance** the profile and its cases (`.github` `semantics/conformance_model.yaml`, `l9_conformance_owns`). **The owner of `.github`** the admission, and before that an answer where the law is open |
 | How it ends | The profile is admitted, l9-conformance records that release, the report of Part B qualifies the product, and its owner adds `.l9/release.json` |
 
 Two limits:
 
-- It is a hold, not a lock. The deployment platform reads no receipt, so a tag made by hand would still go through. The report would show it.
-- A second activation cannot end the wait. The factory refuses one once the repository has a commit of its own or a green CI run
-  (`birth_repair.py`). That is why the report does it.
+- It is a hold, not a lock. Not covered: a release made outside the release engine. The report would show it.
+- A second activation by the factory does not end the wait, because it is meant for a repository nobody has worked in yet. That is why the report
+  does it.
 
 | Alternative | What it costs |
 | --- | --- |
@@ -103,7 +103,7 @@ Two limits:
 | One general profile for everything | Quick. But it would say almost nothing, and the gate refuses profiles without an obligation (`receipt.py`, `NO_PROFILE_OBLIGATION`) |
 | A time limit, then refusal | It presses the product, which cannot write the profile itself |
 
-**A service is the exception, and already is today:** the factory refuses it (`SERVICE_CONFORMANCE_NOT_CHECKED`). This proposal leaves that alone.
+**A service is the exception, and already is today:** the factory refuses it. This proposal leaves that alone.
 Whether a service may wait as well is question 3 in section 9.
 
 Archetypes and profiles (`.github` `semantics/*_archetypes.yaml` and `semantics/projection_profiles.yaml`):
@@ -136,10 +136,10 @@ Nothing is deleted in any row, and Unknown is never a pass. A receipt that does 
 | | File | Change | Owner |
 | --- | --- | --- | --- |
 | 1 | `.github` `policies/repo-classes.yml` | **A proposal in words:** one field `qualification_required_from` under `birth_obligations`. Absent means no rule | the owner of `.github` |
-| 2 | factory `activation_support.py`, `require_checked` | The refusal a service gets today also holds for a product born on or after that date. Its three callers stay: `new_repo.py`, `node_birth.py`, `birth_activation.py` | the factory's owner |
-| 3 | factory `birth_activation.py`, `node_birth.py`, `conformance_rehearsal.py` | A product whose archetype has no admitted profile is marked as waiting. It is neither refused nor `NOT_REQUIRED` | the same |
-| 4 | factory `new_repo_legacy.py`, `_enroll_release` | A waiting product gets the policy `hold` | the same |
-| 5 | factory `docs/ops/REPO_BIRTH.md`, and the tests of these files | Say it and show it | the same |
+| 2 | factory, the check a service gets today | It also holds for a product born on or after that date | the factory's owner |
+| 3 | factory, the rehearsal before publication and the activation | A product whose archetype has no admitted profile is marked as waiting. It is neither refused nor let through without a word | the same |
+| 4 | factory, the enrolment in the release engine | A waiting product is not enrolled | the same |
+| 5 | factory, its documentation and tests | Say it and show it | the same |
 | 6 | factory, one scheduled workflow | The report of Part B. It is there and not here, because the logs of this public repository would name private products | the same |
 
 No code changes in l9-conformance, l9-ci-core, the deployment platform or any product. There is no new receipt, profile or framework. Conditions 3
@@ -152,8 +152,8 @@ compiles.
 
 1. The operator has accepted this design and the date, and changes 1 to 5 are released.
 2. For four weeks the factory has only reported which births it would have refused or marked, and somebody has read that list.
-3. A product with packages of its own has passed the rehearsal. With l9-conformance v0.5.1 none could, because its cases ran without the
-   packages. l9-conformance#56 repaired that and is in no release yet. The factory's pin has to move to one that has it.
+3. A product with packages of its own has passed the rehearsal. With l9-conformance v0.5.1 none can, because its cases run without the packages.
+   l9-conformance#56 repaired that and is in no release yet. The factory has to use a release that has it.
 4. l9-conformance has recorded the Foundation release the factory compiles at. Otherwise no receipt can say `canonical`, which the gates of a
    dependency and of a website ask for. The newest release it knows is v3.67.1. The newest admitted one is v3.70.0.
 
@@ -205,7 +205,7 @@ The 14 private ones, without names, counted by kind and in the order of the step
 
 | Level | Kind | Count | Live | Fitting profile | Receipt |
 | --- | --- | --- | --- | --- | --- |
-| 1 | node, authoritative-state | 1 | yes | all four classes admitted | one of 2026-12-25 that passed. It is a rehearsal, binds no profile, and is two releases behind: old |
+| 1 | node, authoritative-state | 1 | yes | all four classes admitted | one, old |
 | 1 | not declared | 3 | yes | UNKNOWN | none |
 | 2 | not declared | 1 | yes | UNKNOWN | none |
 | 3 | not declared | 2 | no | UNKNOWN | none |
@@ -264,10 +264,12 @@ those rules.
 
 ## 9. What only the operator can decide
 
+Each can be answered with yes or no.
+
 | | Question | Recommended | Why | What a no costs |
 | --- | --- | --- | --- | --- |
 | 1 | Does the rule for new products sit in the factory, from 2027-03-01? | Yes, if the four conditions of section 5 hold | The gate is there, and only the way around it closes | New products go on choosing for themselves |
 | 2 | May a new product without a profile be born and wait, without automatic releases? | Yes | It works, and it is not called admitted | Eight of eleven archetypes cannot be born |
 | 3 | Does a service stay refused instead of waiting? | Yes, until its two profiles are decided | That is how the factory is today, and these profiles are the nearest to an admission | It would be born without any check of who may call it |
-| 4 | Who owns each product that declares no owner? | One person for each of level 1, before 2027-02-15 | Section 8 needs somebody who can decide | The plan stays a report |
-| 5 | Who judges l9-conformance? | Leave it open, and let the report say so | Nothing today could do it honestly | Somebody has to be named now |
+| 4 | Will the operator name one owner for each product of level 1 that declares none, before 2027-02-15? | Yes | Section 8 needs somebody who can decide | Step 2 waits, and the plan stays a report |
+| 5 | May it stay open for now who judges l9-conformance, with the report saying so? | Yes | Nothing today could do it honestly | Somebody has to be named before step 1 |
