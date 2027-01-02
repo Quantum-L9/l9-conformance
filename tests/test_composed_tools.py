@@ -61,6 +61,7 @@ def test_the_composed_code_digest_covers_every_module_of_the_package() -> None:
         "authority.py",
         "composition.py",
         "install_probe.py",
+        "ports.py",
     }
     assert code_digest().startswith("sha256:")
 

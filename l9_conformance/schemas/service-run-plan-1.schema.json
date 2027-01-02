@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "l9-conformance/service-run-plan@1",
+  "title": "l9-conformance service run plan v1",
+  "description": "What a caller gives a service run: a value for each environment variable the entrypoint requires, and for each surface the bound case and call whose request is the valid one. It holds secrets. Nothing of it but the names of the cases and whether the service is synthetic is written into the evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "synthetic", "environment", "valid_requests"],
+  "properties": {
+    "schema": { "const": "l9-conformance/service-run-plan@1" },
+    "synthetic": {
+      "description": "Whether the service is a made-up one and no product. The evidence repeats it.",
+      "type": "boolean"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "valid_requests": {
+      "description": "surface id -> a call of the closure's own suite.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case", "call"],
+        "properties": {
+          "case": { "type": "string", "minLength": 1 },
+          "call": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}
