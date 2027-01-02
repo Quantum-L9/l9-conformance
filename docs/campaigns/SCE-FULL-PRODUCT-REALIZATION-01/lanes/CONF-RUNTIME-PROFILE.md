@@ -129,7 +129,7 @@ CI's fast list does not hold these files. Each was run once on the final code:
 | `tests/test_qualifiers_static.py` | 61 passed |
 | `tests/test_receipt_golden.py` | 4 passed |
 
-`make test-fast`: 1251 passed. `make check` and `make validate` pass.
+`make test-fast`: 1305 passed. `make check` and `make validate` pass.
 
 ## Not covered
 
