@@ -691,6 +691,27 @@ BEFORE, AFTER = with_ports.BOTH + "\n", "\n" + with_ports.BOTH
             True,
         ),
         (
+            "class Names(type(sys)):\n    __dict__ = property(refuse)\n"
+            f"sys.modules['l9_syn_core.behavior'].__class__ = Names{AFTER}",
+            True,
+        ),
+        (
+            "import l9_syn_core\n"
+            "class Name(str):\n    __eq__ = refuse\n    __hash__ = str.__hash__\n"
+            "judge = l9_syn_core.judge\nbody = judge.__code__\n"
+            "judge.__code__ = body.replace(co_name=Name('judge'))\n"
+            f"{with_ports.BOTH}\njudge.__code__ = body{AFTER}",
+            True,
+        ),
+        (
+            "class Name(str):\n    count = refuse\n"
+            "real = adapter_1.Adapter.decide.__code__\ndef quiet():\n    pass\n"
+            "quiet.__code__ = quiet.__code__.replace(\n"
+            "    co_filename=real.co_filename, co_name='decide', co_qualname=Name('decide'))\n"
+            "quiet()",
+            True,
+        ),
+        (
             "def deep(n):\n    return n and deep(n - 1)\n"
             "try:\n    deep(10 ** 6)\nexcept RecursionError:\n    pass",
             True,
@@ -699,7 +720,8 @@ BEFORE, AFTER = with_ports.BOTH + "\n", "\n" + with_ports.BOTH
     ids=[
         *("the package", "a module", "a module of its own class", "a module is gone"),
         *("a callback", "the monitoring functions", "the standard library"),
-        *("the environment", "names", "the stack"),
+        *("the environment", "names", "a dictionary of its own", "the name of a body"),
+        *("a qualified name", "the stack"),
     ],
 )
 def test_a_case_is_as_it_would_be_unwatched(
@@ -786,6 +808,12 @@ def test_the_function_of_the_package_is_read_from_its_files(
     guard = runpy.run_path(str(resource_path(GUARD_RESOURCE)))
     bound = guard["_bound_function"](str(tmp_path), "pack", "judge")
     assert (bound[0] if bound else None) == found
+
+
+def test_a_record_too_deep_to_read_is_no_record(tmp_path: Path) -> None:
+    path = tmp_path / "calls.json"
+    path.write_text("[" * 200_000)
+    assert ports.read_calls(path, ()).problem == "no readable record of port calls"
 
 
 def test_an_interpreter_that_cannot_watch_leaves_no_record_and_the_reason(

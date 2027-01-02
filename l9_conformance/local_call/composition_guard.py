@@ -109,6 +109,8 @@ TOOL_NAME = "l9-conformance"
 _TOOL = 4  # 0, 1, 2 and 5 are reserved for debuggers, coverage, profilers and optimizers
 _MODULES = sys.modules
 _get: Any = dict[str, Any].get
+_Module: Any = ModuleType
+_names_of: Any = _Module.__dict__["__dict__"].__get__
 _ident = _thread.get_ident
 _dumps = json.dumps
 _open = open
@@ -289,18 +291,19 @@ class _Watcher:
     def operation(self, code: CodeType) -> _Operation | None:
         """The operation this code stands for by its names. A name of another type than text could
         bring code of its own."""
-        file, name = code.co_filename, code.co_name
-        if type(file) is not str or type(name) is not str or file not in self.operations:
+        file, name, qualname = code.co_filename, code.co_name, code.co_qualname
+        if not type(file) is type(name) is type(qualname) is str or file not in self.operations:
             return None
         found = self.operations[file].get(name)
-        return found if found is not None and code.co_qualname.count(".") == 1 else None
+        return found if found is not None and qualname.count(".") == 1 else None
 
     def on_start(self, code: CodeType, offset: int) -> Any:
         running = self.running.setdefault(_ident(), [])
         if running and running[-1].expected is not None:
             # A function of Python was called, so this is its body and nothing ran before it.
             call = running[-1]
-            call.reached = call.reached or any(code == body for body in call.expected or ())
+            if type(code.co_name) is str:  # comparing it would run code of another type
+                call.reached = call.reached or any(code == body for body in call.expected or ())
             call.expected = None
         operation = self.operation(code)
         if operation is None:
@@ -449,7 +452,7 @@ def _globals(module: str) -> Any:
     loaded = _get(_MODULES, module)
     if not issubclass(type(loaded), ModuleType):
         return None
-    return object.__getattribute__(loaded, "__dict__")
+    return _names_of(loaded)
 
 
 _MONITORING: Any = getattr(sys, "monitoring", None)

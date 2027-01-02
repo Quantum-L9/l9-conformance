@@ -108,6 +108,9 @@ a run into one result for each port. The runner puts neither into a receipt.
 - The case and the watcher share a process. The checks above notice what a case does to the watcher by
   mistake or in the open. Code written to deceive it can still do so, as it can with the import record of
   ADR-003.
+- Watching needs the monitoring id 4 of the interpreter. A case that takes it for itself ends in `error`.
+- To see every call the watcher restarts the events of the whole interpreter. A case whose own monitoring tool
+  switched an event off with `DISABLE` sees it again.
 
 ## Planned, not decided
 
