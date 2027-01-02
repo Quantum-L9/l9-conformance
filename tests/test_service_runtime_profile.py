@@ -126,6 +126,21 @@ def test_a_broken_version_fails_exactly_its_obligation(
     assert finding["detail"] in rules.judge(evidence, said)[rule].reasons
 
 
+def _silent(seen: Doc) -> None:
+    seen["identity"] = None  # read from the answer /health did not give
+
+
+def _still_runs(seen: Doc) -> None:
+    seen["without_variable"][0].update(exit_code=None, exception=None)
+
+
+# Where one fact alone contradicts the rest: what a run records with it, and what that ends too.
+WITH_IT: dict[str, tuple[Change, dict[str, str]]] = {
+    "health_silent": (_silent, {"R2": "failed"}),
+    "serves_without": (_still_runs, {}),
+}
+
+
 @pytest.mark.parametrize("name", list(runs.ONE_FACT))
 def test_every_end_of_a_rule_has_its_status(
     tmp_path: Path, conforming: Conforming, name: str
@@ -135,12 +150,17 @@ def test_every_end_of_a_rule_has_its_status(
     change, expected, _ = runs.ONE_FACT[name]
     changed = _changed(evidence, lambda d: change(d["observation"]))
     rule, end = expected.split()
+    others: dict[str, str] = {}
+    if name in WITH_IT:
+        assert _statuses(_qualify(tmp_path, changed, said)) == _all("error")
+        with_it, others = WITH_IT[name]
+        with_it(changed["observation"])
     status, kept = {
         "broken": ("failed", "findings"),
         "not_decidable": ("unqualified", "undecided"),
     }[end]
     records = _qualify(tmp_path, changed, said)
-    assert _statuses(records) == {**_all("qualified"), rule: status}
+    assert _statuses(records) == {**_all("qualified"), **others, rule: status}
     told = [f["detail"] for f in records[rule]["evidence"][kept]]
     assert told == list(rules.judge(changed, said)[rule].reasons)
     assert told
@@ -157,7 +177,8 @@ def _lacks(part: str) -> Change:
 
 
 def _failed_without_a_failure(document: Doc) -> None:
-    document["observation"]["installation"]["outcome"] = "failed"
+    _not_installed(document)
+    document["observation"]["installation"]["failure"] = None
 
 
 LACKING: dict[str, tuple[Change, str]] = {
@@ -221,7 +242,8 @@ def _not_installed(document: Doc) -> None:
 def _ended_at_once(document: Doc) -> None:
     seen = document["observation"]
     seen["start"].update(outcome="ended", exit_code=3)
-    seen.update(dict.fromkeys(("identity", "health", "ready", "routes", "stop")), questions=[])
+    seen.update(dict.fromkeys(("identity", "health", "ready", "routes", "stop")))
+    seen.update(questions=[], without_variable=[])
 
 
 @pytest.mark.parametrize("change", [_not_installed, _ended_at_once])
@@ -320,7 +342,7 @@ def _asked_twice(document: Doc) -> None:
 
 def _started_twice(document: Doc) -> None:
     starts = document["observation"]["without_variable"]
-    starts.insert(0, {**starts[0], "outcome": "serving"})
+    starts.insert(0, {**starts[0], "outcome": "no_answer"})
 
 
 def _package_twice(document: Doc) -> None:
@@ -370,6 +392,336 @@ def test_a_document_that_contradicts_itself_or_the_suite_is_an_error(
     records = _qualify(tmp_path, _changed(evidence, change), said)
     assert _statuses(records) == _all("error")
     assert {r["detail"] for r in records.values()} == {reason}
+
+
+def _seen(*path: str | int, to: Any) -> Change:
+    """One fact of the observation said otherwise, and every other left as the run recorded it."""
+    change = runs._set(*path, to=to)  # pyright: ignore[reportPrivateUsage]
+    return lambda d: change(d["observation"])
+
+
+def _put(asked: str, **other: Any) -> Change:
+    def change(document: Doc) -> None:
+        next(q for q in document["observation"]["questions"] if q["asked"] == asked).update(other)
+
+    return change
+
+
+def _every_stranger_by_get(document: Doc) -> None:
+    for what in rules.INVALID:
+        _put(what, method="GET", status=405)(document)
+
+
+def _with(first: Change, second: Change) -> Change:
+    def change(document: Doc) -> None:
+        first(document)
+        second(document)
+
+    return change
+
+
+def _ran(part: str) -> Change:
+    """What a service that served has here, in a document that says the run never came to it."""
+    return lambda d: d["observation"].update({part: ANSWER[part]})
+
+
+def _no_server(document: Doc) -> None:
+    held = document["observation"]["installation"]["distributions"]
+    held[:] = [d for d in held if d["name"] != run_probe.SERVER]
+
+
+def _stops_for_a_server(document: Doc) -> None:
+    installed = document["observation"]["installation"]
+    _stopped(document)
+    reason = "the locked distributions hold no server the run can start"
+    document["observation"].update(
+        installation=installed, stopped={"step": "server", "reason": reason, "about": None}
+    )
+
+
+def _installed_and_stopped(document: Doc) -> None:
+    installed = document["observation"]["installation"]
+    _stopped(document)
+    document["observation"]["installation"] = installed
+
+
+def _added(*path: str, what: Any) -> Change:
+    def change(document: Doc) -> None:
+        at: Any = document
+        for key in path:
+            at = at[key]
+        at.append(what)
+
+    return change
+
+
+INSTALLED = ("observation", "installation")
+FAILURE = {"step": "build", "reason": "the bound bytes give no wheel", "about": None}
+STOPPED = {"step": "lock", "reason": "the package holds no uv.lock", "about": None}
+STRAY: Doc = {"product_ref": "l9.stray", "files": []}
+NATIVE = {"product_ref": "l9.stray", "files": [{"path": "a.so", "sha256": "sha256:" + "0" * 64}]}
+SIGNAL = {"outcome": "ended_by_signal", "exit_code": 1}
+ANSWER: Doc = {
+    "identity": {"product_ref": None, "runtime_identity_ref": None, "version": None},
+    "health": {"status": 200, "milliseconds": 1},
+    "ready": {"status": 200, "milliseconds": 1},
+    "questions": [{"surface": None, "method": "POST", "asked": "undeclared_path", "status": 404}],
+    "stop": {"outcome": "ended", "exit_code": 0},
+    "routes": [{"method": "GET", "path": "/health"}],
+    "without_variable": [
+        {
+            **{"name": runs.VARIABLE, "outcome": "ended", "exit_code": 1, "exception": None},
+            **{"refused": {**runs.BUSY, "connection": 0}, "unready_seen": False},
+        }
+    ],
+}
+DENIED: dict[str, tuple[Change, str]] = {
+    # how far the run came
+    "failed_and_served": (
+        _seen("installation", to={"outcome": "failed", "failure": FAILURE}),
+        "the installation failed, and the run recorded",
+    ),
+    "installed_and_failed": (
+        _seen("installation", "failure", to=FAILURE),
+        "the installation is installed, and names a failure",
+    ),
+    "stopped_before_it_installed": (
+        _installed_and_stopped,
+        "the run stopped at lock, and recorded installation",
+    ),
+    "stopped_and_served": (_seen("stopped", to=STOPPED), "the run stopped at lock, and recorded"),
+    **{
+        f"ended_and_{part}": (
+            _with(_ended_at_once, _ran(part)),
+            f"the start is ended, and the run recorded {part}",
+        )
+        for part in ANSWER
+    },
+    "health_silent_with_an_identity": (
+        _seen("health", "status", to=None),
+        "/health gave no answer, and has an identity",
+    ),
+    # how a process ended
+    "serving_with_an_exit_code": (_seen("start", "exit_code", to=1), "the start is serving, and"),
+    "serving_with_an_exception": (
+        _seen("start", "exception", to="ValueError"),
+        "the start is serving, and",
+    ),
+    "ended_without_an_exit_code": (
+        _with(_ended_at_once, _seen("start", "exit_code", to=None)),
+        "the start is ended, and its exit code",
+    ),
+    "ended_with_a_signal": (
+        _with(_ended_at_once, _seen("start", "exit_code", to=-9)),
+        "the start is ended, and its exit code",
+    ),
+    "a_signal_without_one": (
+        _with(_ended_at_once, lambda d: d["observation"]["start"].update(SIGNAL)),
+        "the start is ended_by_signal, and its exit code",
+    ),
+    "a_signal_without_an_exit_code": (
+        _with(
+            _ended_at_once,
+            lambda d: d["observation"]["start"].update({**SIGNAL, "exit_code": None}),
+        ),
+        "the start is ended_by_signal, and its exit code",
+    ),
+    "serves_without_and_ended": (
+        _seen("without_variable", 0, "outcome", to="serving"),
+        f"the start without {runs.VARIABLE} is serving, and",
+    ),
+    "without_an_unknown_variable": (
+        _seen("without_variable", 0, "name", to="STRAY"),
+        "STRAY is no variable the entrypoint requires",
+    ),
+    # who was asked what
+    "strangers_by_get": (_every_stranger_by_get, "the run does not ask absent_credential by GET"),
+    "one_stranger_by_get": (
+        _put("replaced_credential", method="GET", status=405),
+        "the run does not ask replaced_credential by GET",
+    ),
+    "the_other_method_by_post": (
+        _put("other_method", method="POST"),
+        "the run does not ask other_method by POST",
+    ),
+    "a_surface_nobody_declares": (
+        _put("other_method", surface="stray"),
+        "stray: the run does not ask other_method",
+    ),
+    "a_stranger_at_no_surface": (
+        _put("absent_credential", surface=None),
+        "None: the run does not ask absent_credential",
+    ),
+    # what was installed
+    "a_distribution_twice": (
+        _added(*INSTALLED, "distributions", what={"name": "Uvicorn", "version": "0"}),
+        "a distribution is recorded twice",
+    ),
+    "a_package_nobody_bound": (
+        _added(*INSTALLED, "packages", what=STRAY),
+        "a package is installed that the closure does not bind",
+    ),
+    "native_code_not_counted": (
+        _added(*INSTALLED, "packages", what=NATIVE),
+        "more files of native code are listed than counted",
+    ),
+    "served_without_a_server": (_no_server, "it was started, and no server is installed"),
+    "stopped_for_a_server_it_has": (
+        _stops_for_a_server,
+        "the run stopped for want of a server, and one is installed",
+    ),
+    "another_port": (
+        _added(
+            "ports",
+            what={
+                "port_ref": "stray",
+                "supplied_by": "product",
+                "server": "none_started_by_the_run",
+            },
+        ),
+        "the ports are not those of the closure",
+    ),
+}
+
+
+def _complete(document: Doc) -> None:
+    """The members the schema asks for, where a change gave only those it is about."""
+    installation = document["observation"]["installation"]
+    nothing: Doc = {"distributions": [], "packages": [], "native_files": 0}
+    if installation:
+        for key, empty in nothing.items():
+            installation.setdefault(key, empty)
+
+
+@pytest.mark.parametrize("name", list(DENIED))
+def test_a_fact_the_rest_of_the_document_or_the_closure_denies_is_an_error(
+    tmp_path: Path, conforming: Conforming, name: str
+) -> None:
+    evidence, said, _ = conforming
+    change, reason = DENIED[name]
+    records = _qualify(tmp_path, _changed(evidence, _with(change, _complete)), said)
+    assert _statuses(records) == _all("error")
+    (told,) = {r["detail"] for r in records.values()}
+    assert reason in told
+
+
+@pytest.mark.parametrize("change", ["distributions", "packages", "native_files"])
+def test_an_installation_that_failed_holds_nothing(
+    tmp_path: Path, conforming: Conforming, change: str
+) -> None:
+    evidence, said, _ = conforming
+    held = evidence["observation"]["installation"][change] or 1
+    changed = _changed(evidence, _with(_not_installed, _seen("installation", change, to=held)))
+    records = _qualify(tmp_path, changed, said)
+    assert _statuses(records) == _all("error")
+    assert all(f"the run recorded {change}" in r["detail"] for r in records.values())
+
+
+def test_a_run_stopped_for_want_of_a_server_is_no_contradiction(
+    tmp_path: Path, conforming: Conforming
+) -> None:
+    evidence, said, _ = conforming
+    changed = _changed(evidence, _with(_no_server, _stops_for_a_server))
+    assert _statuses(_qualify(tmp_path, changed, said)) == _all("unqualified")
+
+
+def test_a_start_whose_port_was_taken_keeps_the_end_of_its_process(
+    tmp_path: Path, conforming: Conforming
+) -> None:
+    evidence, said, _ = conforming
+    taken = _with(_ended_at_once, _seen("start", "outcome", to="no_answer"))
+    records = _qualify(tmp_path, _changed(evidence, taken), said)
+    assert _statuses(records) == _all("unqualified")
+
+
+@pytest.mark.parametrize("lacking", ["lock_digest", "entrypoint"])
+def test_what_the_closure_gives_no_run_to_install_or_start_was_not_run(
+    tmp_path: Path, conforming: Conforming, lacking: str
+) -> None:
+    evidence, said, _ = conforming
+    changed = _changed(evidence, _nothing)
+    if lacking == "lock_digest":
+        changed["subject"]["lock_digest"] = None
+    records = _qualify(tmp_path, changed, dataclasses.replace(said, **{lacking: None}))
+    assert _statuses(records) == _all("error")
+    assert all("no lock or no entrypoint" in r["detail"] for r in records.values())
+
+
+def _asking(said: declared.Declared, request: Any) -> declared.Declared:
+    return dataclasses.replace(said, cases={at: (s, request) for at, (s, _) in said.cases.items()})
+
+
+NO_CREDENTIAL: list[Any] = [{}, {"session": ""}, {"session": 7}, [], "text"]
+
+
+@pytest.mark.parametrize(
+    ("request_", "first"),
+    [
+        ({"session": "held", "more": {"$from": "an earlier step"}}, "valid_credential"),
+        *((r, "absent_credential") for r in NO_CREDENTIAL),
+    ],
+)
+def test_a_question_the_bound_request_does_not_give_was_not_asked(
+    tmp_path: Path, conforming: Conforming, request_: Any, first: str
+) -> None:
+    """An incomplete request is never sent, and one that holds no credential has no stranger."""
+    evidence, said, _ = conforming
+    assert {s.credential for s in said.surfaces} == {(("session",),)}
+    assert _statuses(_qualify(tmp_path, evidence, _asking(said, {"session": "held"}))) == _all(
+        "qualified"
+    )
+    records = _qualify(tmp_path, evidence, _asking(said, request_))
+    assert _statuses(records) == _all("error")
+    said_first = f"spend: the run does not ask {first} by POST here"
+    assert all(r["detail"].startswith(said_first) for r in records.values())
+
+
+def test_strangers_of_a_surface_whose_credential_is_unknown_were_not_sent(
+    tmp_path: Path, conforming: Conforming
+) -> None:
+    evidence, said, _ = conforming
+    unknown = tuple(dataclasses.replace(s, credential_unknown="unknown") for s in said.surfaces)
+    records = _qualify(tmp_path, evidence, dataclasses.replace(said, surfaces=unknown))
+    assert _statuses(records) == _all("error")
+
+
+TWICE = {
+    "a_stranger_that_got_in": ('"asked": "absent_credential", ', '"status": 200, '),
+    "the_same_value": ('"asked": "absent_credential", ', '"asked": "absent_credential", '),
+    "the_mark": ('"synthetic": true', '"synthetic": false, '),
+    "the_subject": ('"subject": {', '"subject": null, '),
+    "the_observation": ('"observation": {', '"observation": null, '),
+}
+
+
+@pytest.mark.parametrize("name", list(TWICE))
+def test_a_name_that_stands_twice_in_an_object_is_an_error(
+    tmp_path: Path, conforming: Conforming, name: str
+) -> None:
+    """The last of the two is what a lenient reader keeps, and it is the one that looks right."""
+    evidence, said, _ = conforming
+    before, more = TWICE[name]
+    text = json.dumps(evidence)
+    assert text.count(before) == 1
+    records = _qualify(tmp_path, text.replace(before, more + before).encode(), said)
+    assert _statuses(records) == _all("error")
+    assert all("a member twice" in r["detail"] for r in records.values())
+
+
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "-Infinity"])
+def test_a_number_json_does_not_have_is_an_error(
+    tmp_path: Path, conforming: Conforming, number: str
+) -> None:
+    evidence, said, _ = conforming
+    text = json.dumps(evidence).replace('"milliseconds": ', f'"milliseconds": {number}, "a": ', 1)
+    records = _qualify(tmp_path, text.encode(), said)
+    assert _statuses(records) == _all("error")
+    assert all("a number that is not JSON" in r["detail"] for r in records.values())
+
+
+def test_the_server_is_the_one_the_run_starts() -> None:
+    assert service_run.SERVER == run_probe.SERVER
+    assert service_run.SERVER_STEP == "server"
 
 
 def test_a_request_whose_case_calls_another_surface_is_an_error(

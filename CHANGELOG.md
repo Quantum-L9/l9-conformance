@@ -15,6 +15,8 @@
   embedded, a status for every port and proof, and a birth gate that is derived from it. A service gets it
   only when its caller asks for it in Python, and keeps `@4` otherwise. No service passes its gate today.
 - Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
+- Fixed: evidence of every kind is read strictly. A name that stands twice in one object, `NaN` and
+  `Infinity` are an `error`. Of two members the reader had kept the last one.
 - `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the
   interpreter that runs the cases. A subject with its own packages, such as State, can be judged in an
   environment built from its own lock. Without the option nothing changes.

@@ -44,7 +44,7 @@ from l9_conformance.qualifiers.runtime_evidence import (
 )
 from l9_conformance.service import declared as declarations
 from l9_conformance.service import rules
-from l9_conformance.service.declared import Declared
+from l9_conformance.service.declared import Declared, Surface, canonical_name, is_complete
 
 QUALIFIER_ID: Final = "l9-conformance/qualifier/service-run@1"
 CRITERIA_SCHEMA: Final = "l9-conformance/service-run-criteria@1"
@@ -57,6 +57,17 @@ CRITERIA: Final = (
     "criteria/service-run-service-1.yaml",
     "sha256:d9cc3d28cc1cd642a58878c13129c4ae429dc9ceea5ed851072b156d868e5aff",
 )
+
+# What the run starts a service with, and where it stops when the lock does not hold it.
+SERVER: Final = "uvicorn"
+SERVER_STEP: Final = "server"
+NATIVE: Final = (".so", ".pyd", ".dylib")
+# What a run that did not come so far leaves empty, in the order it writes them.
+AFTER_THE_START: Final = (
+    *("identity", "health", "ready", "questions", "stop", "routes"),
+    "without_variable",
+)
+STRANGERS: Final = frozenset(rules.INVALID)
 
 Doc = Mapping[str, Any]
 
@@ -113,16 +124,109 @@ def _absent(seen: Doc) -> list[str]:
     return [name for part, name in answers.items() if not seen[part]]
 
 
+def _recorded(seen: Doc, parts: tuple[str, ...]) -> list[str]:
+    return [part for part in parts if seen[part] not in (None, [])]
+
+
+def _course(seen: Doc, declared: Declared) -> list[str]:
+    """How far the run came, said twice: by where it ended, and by what it recorded after that.
+    A part that is null says nothing, so it is missing (:func:`_absent`) and contradicts nothing."""
+    stopped, installation, start = seen["stopped"], seen["installation"], seen["start"]
+    found: list[str] = []
+    if stopped:
+        none = () if stopped["step"] == SERVER_STEP else ("installation",)
+        if later := _recorded(seen, (*none, "start", *AFTER_THE_START)):
+            found.append(f"the run stopped at {stopped['step']}, and recorded {', '.join(later)}")
+    if installation:
+        named = installation["failure"] is not None
+        if declared.lock_digest is None or declared.entrypoint is None:
+            found.append("it was installed, and the closure holds no lock or no entrypoint")
+        if installation["outcome"] == "installed" and named:
+            found.append("the installation is installed, and names a failure")
+        if installation["outcome"] == "failed":
+            held = [k for k in ("distributions", "packages", "native_files") if installation[k]]
+            if later := held + _recorded(seen, ("stopped", "start", *AFTER_THE_START)):
+                found.append(f"the installation failed, and the run recorded {', '.join(later)}")
+    if start and start["outcome"] != "serving" and (later := _recorded(seen, AFTER_THE_START)):
+        found.append(f"the start is {start['outcome']}, and the run recorded {', '.join(later)}")
+    if seen["health"] and seen["health"]["status"] is None and seen["identity"]:
+        found.append("/health gave no answer, and has an identity")
+    return found
+
+
+def _process(about: str, start: Doc) -> list[str]:
+    """An outcome of a start and how the process ended. A start whose port was taken is
+    ``no_answer`` and keeps the end of its process, so that one may have either."""
+    outcome, code = start["outcome"], start["exit_code"]
+    agree = {
+        "serving": code is None and start["exception"] is None,
+        "ended": code is not None and code >= 0,
+        "ended_by_signal": code is not None and code < 0,
+    }.get(outcome, True)
+    return [] if agree else [f"{about} is {outcome}, and its exit code or exception says otherwise"]
+
+
+def _contents(installation: Doc, seen: Doc, declared: Declared) -> list[str]:
+    """What is installed, against the closure and against what ran from it."""
+    packages = cast(list[Doc], installation["packages"])
+    names = [canonical_name(d["name"]) for d in installation["distributions"]]
+    native = sum(f["path"].endswith(NATIVE) for p in packages for f in p["files"])
+    found: list[str] = []
+    if {p["product_ref"] for p in packages} - set(declared.files()):
+        found.append("a package is installed that the closure does not bind")
+    if native > installation["native_files"]:
+        found.append("more files of native code are listed than counted")
+    if seen["start"] and SERVER not in names:
+        found.append("it was started, and no server is installed")
+    if seen["stopped"] and seen["stopped"]["step"] == SERVER_STEP and SERVER in names:
+        found.append("the run stopped for want of a server, and one is installed")
+    return found
+
+
+def _request(document: Doc, surface: Surface, declared: Declared) -> Any:
+    """The valid request of the bound suite the document names for a surface, or None."""
+    for named in document["valid_requests"]:
+        case = declared.cases.get((named["case"], named["call"]))
+        if named["surface"] == surface.id and case and case[0] == surface.id:
+            return case[1]
+    return None
+
+
+def _credential(request: Any, surface: Surface) -> bool:
+    if surface.credential_unknown:
+        return False
+    for key in surface.credential[0]:
+        request = cast(Doc, request).get(key) if isinstance(request, Mapping) else None
+    return isinstance(request, str) and bool(request)
+
+
+def _asked(document: Doc, declared: Declared) -> set[tuple[str | None, str, str]]:
+    """Every question a run of this closure with these requests asks: surface, method and what.
+    The method is part of it: a GET is answered 405 whoever asks, and refuses no stranger."""
+    asks: set[tuple[str | None, str, str]] = {(None, "POST", "undeclared_path")}
+    for surface in declared.surfaces:
+        asks |= {(surface.id, "GET", "other_method"), (surface.id, "POST", "body_is_not_json")}
+        request = _request(document, surface, declared)
+        if request is None or not is_complete(request):
+            continue
+        asks.add((surface.id, "POST", "valid_credential"))
+        if _credential(request, surface):
+            asks |= {(surface.id, "POST", what) for what in STRANGERS}
+    return asks
+
+
 def _contradictions(document: Doc, declared: Declared) -> list[str]:
     """Judging either of two statements about one fact would settle silently which one holds."""
     seen = cast(Doc, document["observation"])
     requests = cast(list[Doc], document["valid_requests"])
-    packages = cast(list[Doc], (seen["installation"] or {"packages": []})["packages"])
+    installation = cast(Doc, seen["installation"] or {"packages": [], "distributions": []})
+    packages = cast(list[Doc], installation["packages"])
     facts: dict[str, list[Any]] = {
         "a question": [(q["surface"], q["asked"]) for q in seen["questions"]],
         "a valid request": [r["surface"] for r in requests],
         "a start without a variable": [w["name"] for w in seen["without_variable"]],
         "a package": [p["product_ref"] for p in packages],
+        "a distribution": [canonical_name(d["name"]) for d in installation["distributions"]],
         "an installed file": [(p["product_ref"], f["path"]) for p in packages for f in p["files"]],
     }
     problems = [f"{w} is recorded twice" for w, said in facts.items() if len(said) > len(set(said))]
@@ -131,11 +235,29 @@ def _contradictions(document: Doc, declared: Declared) -> list[str]:
         for r in requests
         if declared.cases.get((r["case"], r["call"]), (None,))[0] == r["surface"]
     }
-    return problems + [
-        f"{surface}: the valid request is no call of the bound suite"
+    unbound = [
+        surface
         for surface, asked in facts["a question"]
         if asked == "valid_credential" and surface not in bound
     ]
+    problems += [f"{s}: the valid request is no call of the bound suite" for s in unbound]
+    asks = _asked(document, declared)
+    problems += [
+        f"{q['surface']}: the run does not ask {q['asked']} by {q['method']} here"
+        for q in seen["questions"]
+        if q["surface"] not in unbound and (q["surface"], q["method"], q["asked"]) not in asks
+    ]
+    if sorted((p["port_ref"], p["supplied_by"]) for p in document["ports"]) != list(declared.ports):
+        problems.append("the ports are not those of the closure")
+    if seen["start"]:
+        problems += _process("the start", seen["start"])
+    for start in seen["without_variable"]:
+        problems += _process(f"the start without {start['name']}", start)
+        if start["name"] not in declared.required_environment:
+            problems.append(f"{start['name']} is no variable the entrypoint requires")
+    if seen["installation"]:
+        problems += _contents(seen["installation"], seen, declared)
+    return problems + _course(seen, declared)
 
 
 # ── judgement ────────────────────────────────────────────────────────────────

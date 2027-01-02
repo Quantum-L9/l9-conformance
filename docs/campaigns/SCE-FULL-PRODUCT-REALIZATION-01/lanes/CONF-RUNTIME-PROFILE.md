@@ -17,7 +17,7 @@ No profile, criteria or qualifier read them.
 | `l9_conformance/catalog/fixtures/standalone-service-requires-runtime.yaml` | its fixture |
 | `l9_conformance/qualifiers/criteria/service-run-service-1.yaml` | which rule judges which law |
 | `l9_conformance/qualifiers/service_run.py` | the qualifier |
-| `l9_conformance/qualifiers/runtime_evidence.py` | one word: a document nested too deep to read is an error, and no longer a crash |
+| `l9_conformance/qualifiers/runtime_evidence.py` | a document nested too deep to read is an error, and no longer a crash. Evidence of every kind is read strictly: a name twice in one object, `NaN` and `Infinity` are errors |
 | `l9_conformance/catalog/INDEX.yaml`, `SHA256SUMS` | one entry, two digests |
 | `tests/service_law_trace.py` | traces both service profiles |
 | `tests/test_service_runtime_profile.py` | the tests |
@@ -52,6 +52,41 @@ compared.
 Every record repeats whether the service is synthetic, as soon as the document could be read. It also holds the digest of `rules.py`
 and `declared.py`, because the digest of the qualifiers does not cover them.
 
+## Which facts can contradict each other
+
+Found by going through `service/run_probe.py` and the evidence schema field by field: what does the run write here, and what else says the
+same? A part that is `null` says nothing. It is missing, and contradicts nothing. Each line is an `error` for all five.
+
+| Facts | What is checked |
+| --- | --- |
+| two members of one name in one object; `NaN`, `Infinity` | refused while reading, for every kind of evidence |
+| two entries about one question, valid request, start without a variable, package, installed file or distribution | each is recorded once |
+| `stopped` and every later part | nothing is recorded after the step it names. Only the step `server` comes after the installation |
+| the outcome of the installation, its `failure`, its contents, and every later part | `installed` names no failure; `failed` has no contents and nothing after it |
+| the installation, and the lock and entrypoint of the closure | without one of them the run installs nothing |
+| the installed packages and the closure | none is there that the closure does not bind. Other files, or a package less, is a finding of R1 |
+| the files listed and `native_files` | no more native files are listed than counted |
+| the server among the distributions, the start, and the stop for want of a server | started: it is there. Stopped for want of it: it is not |
+| the outcome of a start, its exit code and its exception, also without a variable | `serving`: neither. `ended`: a code from 0. `ended_by_signal`: a code below 0. `no_answer` may have either, because a start whose port was taken keeps them |
+| a start that did not serve, and every later part | nothing is recorded after it |
+| the status of `/health` and the identity | no identity without an answer |
+| a question's surface, method and name, the closure, and the bound valid request | it is one the run asks: this method, a declared surface, a complete request, and a stranger only where the request holds a credential |
+| a start without a variable, and the entrypoint | the entrypoint requires the variable |
+| the ports and the closure | the same ports with the same suppliers |
+| the subject and the closure | the same |
+
+Two facts can also disagree where no obligation can become `qualified` by it, and these are not checked:
+
+- the reason of a stop against its step or against the closure: a run that stopped qualifies nothing;
+- the step of a failed installation against its reason: R1 is broken by either;
+- a text the run would have masked (`<another>`, `<undeclared>`): any other text than the declared one is a finding;
+- the route table against an answer: R4 compares each with the closure;
+- a valid request nobody sent: R4 and R5 stay open;
+- the producer and the toolchain: recorded and not judged, as the schema says. Nobody can tell from a document who wrote it.
+
+Five documents of `tests/test_service_runtime_profile.py` contradicted themselves in this way. Each has now the facts a run records with the
+one it is about, and expects what it expected before; where `/health` is silent, R2 ends as `failed` as well.
+
 ## Found in merged code, and not repaired here
 
 `rules.judge` takes for granted that a document is one the run wrote. The evidence schema allows more. Each of these had five times `met`:
@@ -60,6 +95,9 @@ and `declared.py`, because the digest of the qualifiers does not cover them.
 - one question is recorded twice, and the first time a stranger was answered 200;
 - no valid request is named, although one was answered;
 - the closure declares no surface.
+
+`names_its_runtime` calls R2 `broken` when `/health` gave no answer: the run then records no identity, and nothing is not the declared
+product. R3 has the same silence as not decidable.
 
 With `null` for the start, `/health`, `/ready` or the stop it raises a `TypeError`. The run itself writes none of these documents. Only the
 closure without a surface can reach it, because `declared.load` accepts one. The qualifier refuses or leaves open all of them.
@@ -74,7 +112,7 @@ closure without a surface can reach it, because `declared.load` accepts one. The
 | **AC-4** | `test_the_conforming_service_has_five_qualified` and `test_a_broken_version_fails_exactly_its_obligation`, six real runs; `test_no_evidence_…`, `test_a_document_that_lacks_a_part_…` and `test_a_run_that_could_not_go_on_…` |
 | **AC-5** | no existing schema, profile, fixture, criteria file, receipt or test is in the diff, and `receipt.py` is not either. `test_under_receipt_4_the_five_stay_open_and_the_gate_closed` compares the reasons: two go, five come |
 | **AC-6** | `test_every_record_says_whether_the_service_is_synthetic`, for a record of every status |
-| **AC-7** | each of 53 checks and parts of a check in `service_run.py`, `load_bound` and the trace was taken out or turned once, and a test failed each time. Five had survived at first; each has its test now. The test file takes 15 seconds and stands in `REPO_TEST_FAST_PATHS` |
+| **AC-7** | each of 53 checks and parts of a check in `service_run.py`, `load_bound` and the trace was taken out or turned once, and a test failed each time. Five had survived at first; each has its test now. So did 49 checks and parts of a check added after the first audit, six of which had survived. The test file takes 15 seconds and stands in `REPO_TEST_FAST_PATHS` |
 
 Every service here is synthetic and says so.
 
@@ -91,7 +129,7 @@ CI's fast list does not hold these files. Each was run once on the final code:
 | `tests/test_qualifiers_static.py` | 61 passed |
 | `tests/test_receipt_golden.py` | 4 passed |
 
-`make test-fast`: 1251 passed. `make check` and `make validate` pass.
+`make test-fast`: 1305 passed. `make check` and `make validate` pass.
 
 ## Not covered
 
