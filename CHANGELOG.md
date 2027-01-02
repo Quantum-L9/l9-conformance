@@ -18,6 +18,11 @@
   product, so a made-up service needs a reviewed change here. Its rule is called `service@2`.
 - Fixed: the service run asks only the registries that the lock names for the packages it installs from it. The
   registry of a consumed package, whose bytes are in the closure, could stop the run when nobody reached it.
+- Fixed: a status, an exit code or the name of an exception that no service run can write is not read, and leaves
+  the rules open. A status of 0 had counted as a refusal.
+- Fixed: the receipt of a consumed package that is nested too deep to read refuses the run with a reason.
+- Receipt `@6`, which is not in effect: sign-in evidence that does not name its tools is `unqualified`, and a
+  manifest that says that no port is a sign-in is no longer told that it does not say so.
 - Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
 - Fixed: a port that its behavior contract states in two ways is not stated, and its proof is not
   `qualified` (ADR-006).

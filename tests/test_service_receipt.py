@@ -666,6 +666,14 @@ SIGN_IN_ODD: dict[str, tuple[Change, str, str]] = {
         "unqualified",
         "the evidence lacks the server l9-conformance/sign-in-issuer",
     ),
+    **{
+        f"no {tool}": (
+            lambda d, tool=tool: d["toolchain"].pop(tool),
+            "unqualified",
+            f"the evidence lacks the tool {tool}",
+        )
+        for tool in ("platform", "uv", "setuptools", "cryptography")
+    },
     "no port": (
         lambda d: d.update(ports=[]),
         "unqualified",
@@ -1462,6 +1470,25 @@ def test_what_is_open_about_the_package_closes_the_gate(
     assert reason in "\n".join(receipt["observation_or_outcome"]["left_open"])
     assert reason in "\n".join(_gate(receipt)["reasons"])
     assert _again(world.receipt, real)["observation_or_outcome"]["left_open"] == []
+
+
+def test_a_manifest_that_says_no_port_is_a_sign_in_is_not_told_that_it_says_nothing(
+    world: World, everything_else: Change
+) -> None:
+    nobody: list[Doc] = []
+
+    def both(body: Doc) -> None:
+        _marked(**{RUN: False, SIGNED: False})(body)
+        _sign_ins(nobody)(body)
+
+    receipt = _again(world.receipt, both)
+    (open_,) = receipt["observation_or_outcome"]["left_open"]
+    assert open_.startswith("the package manifest says that no port is a sign-in, which nothing")
+    assert _gate(receipt)["birth_passable"] is False
+    assert open_ in _gate(receipt)["reasons"]
+    for port in receipt["observation_or_outcome"]["ports"]:
+        assert open_ in port["reasons"]
+    assert ports.SIGN_IN_NOT_NAMED not in json.dumps(receipt["observation_or_outcome"])
 
 
 @pytest.mark.parametrize(

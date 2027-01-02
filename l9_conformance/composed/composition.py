@@ -116,6 +116,10 @@ def _receipts(
             summary = consumed_receipt_summary(receipt)
         except (OSError, ValueError, ReceiptInvalid) as exc:
             raise CompositionRefused(f"consumed-package receipt {path.name}: {exc}") from exc
+        except RecursionError as exc:
+            raise CompositionRefused(
+                f"consumed-package receipt {path.name}: nested too deeply to be read"
+            ) from exc
         key = (str(summary["product_ref"]), str(summary["manifest_digest"]))
         if key not in wanted:
             raise CompositionRefused(

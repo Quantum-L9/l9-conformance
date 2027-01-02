@@ -88,3 +88,4 @@ None of these can give a false `qualified` today that the contract's own check w
   record with `"sha256"` given twice for one module. The guard writes it with `json.dump`, which gives each name once.
 - `l9_conformance/composed/composition.py`, `_receipts`: a receipt file nested some hundred thousand levels deep ends the run with a
   `RecursionError` and not with a refusal. Witness: a file of 200000 times `[`. It did the same before the strict reading.
+  **Repaired since**, in [CONF-NOTES](CONF-NOTES.md).

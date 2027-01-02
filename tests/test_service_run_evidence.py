@@ -262,6 +262,113 @@ def test_what_is_missing_or_denied_is_never_met(conforming: Conforming, name: st
     assert reason in "\n".join(r for e in ends.values() for r in e.reasons)
 
 
+# ── what no run can write (notes 2 and 3 of the audit of #67) ────────────────
+
+QUESTIONS = (*coherence.READ_BY,)
+ANSWERS: dict[str, tuple[Callable[[int], Callable[[Doc], Doc]], set[str]]] = {
+    "/health": (lambda n: _put(SEEN, "health", "status", to=n), {"R2", "R3"}),
+    "/ready": (lambda n: _put(SEEN, "ready", "status", to=n), {"R3"}),
+    **{
+        asked: (lambda n, asked=asked: _asked(asked, status=n), {*coherence.READ_BY[asked]})
+        for asked in QUESTIONS
+    },
+}
+
+
+def _found(document: Doc, said: Declared, end: str) -> set[str]:
+    assert coherence.form(document, rules.SCHEMA) is None
+    return {r for r, e in rules.judge(document, said).items() if e.end == end}
+
+
+def _why(document: Doc, said: Declared) -> str:
+    return "\n".join(r for e in rules.judge(document, said).values() for r in e.reasons)
+
+
+@pytest.mark.parametrize("status", [-9, 0, 99, 100, 1000])
+@pytest.mark.parametrize("name", list(ANSWERS))
+def test_a_status_no_answer_has_is_none(conforming: Conforming, name: str, status: int) -> None:
+    evidence, said, _ = conforming
+    change, undecided = ANSWERS[name]
+    changed = change(status)(evidence)
+    assert _found(changed, said, "broken") == set()
+    assert _found(changed, said, "not_decidable") == undecided
+    assert f"{name}: {status} is no status an answer can have" in _why(changed, said)
+
+
+@pytest.mark.parametrize("status", [101, 999])
+def test_a_status_an_odd_service_can_answer_is_read(conforming: Conforming, status: int) -> None:
+    evidence, said, _ = conforming
+    assert _found(_asked("empty_credential", status=status)(evidence), said, "met") == ALL
+    changed = _put(SEEN, "ready", "status", to=status)(evidence)
+    assert _found(changed, said, "broken") == {"R3"}
+
+
+def _ends_with(code: int, *path: str | int, **other: Any) -> Callable[[Doc], Doc]:
+    def change(document: Doc) -> Doc:
+        changed = copy.deepcopy(document)
+        changes.at(changed, path).update(exit_code=code, **other)
+        return changed
+
+    return change
+
+
+ENDS: dict[str, tuple[tuple[Any, ...], dict[str, str], set[str]]] = {
+    "the start": (START, {"outcome": "ended"}, ALL),
+    "the start by a signal": (START, {"outcome": "ended_by_signal"}, ALL),
+    f"the start without {VARIABLE}": ((*WITHOUT, 0), {}, {"R3"}),
+    "the stop": ((SEEN, "stop"), {}, {"R1"}),
+    "the stop of one that was killed": ((SEEN, "stop"), {"outcome": "killed"}, {"R1"}),
+    "the stop of one that was gone": ((SEEN, "stop"), {"outcome": "gone_before"}, {"R1"}),
+}
+
+
+@pytest.mark.parametrize("code", [256, 1000, -65, -19])
+@pytest.mark.parametrize("name", list(ENDS))
+def test_an_exit_code_no_process_has_says_nothing(
+    conforming: Conforming, name: str, code: int
+) -> None:
+    evidence, said, _ = conforming
+    path, other, undecided = ENDS[name]
+    changed = _ends_with(code, *path, **other)(evidence)
+    assert _found(changed, said, "broken") == set()
+    assert _found(changed, said, "not_decidable") == undecided
+    assert f": {code} is no exit code a process can have" in _why(changed, said)
+
+
+@pytest.mark.parametrize("code", [0, 3, 143, 255, -15, -9, -1, -64])
+def test_a_service_that_leaves_when_told_may_leave_with_any_code(
+    conforming: Conforming, code: int
+) -> None:
+    """One that ends by its SIGTERM has the code -15, one that handles it its own."""
+    evidence, said, _ = conforming
+    assert _found(_ends_with(code, SEEN, "stop")(evidence), said, "met") == ALL
+
+
+@pytest.mark.parametrize("name", ["made_up", "print", "__doc__", ""])
+def test_an_exception_is_compared_with_the_list_that_bounds_it(
+    conforming: Conforming, name: str
+) -> None:
+    evidence, said, _ = conforming
+    told = "the exception it names is no built-in one"
+    changed = _put(*WITHOUT, 0, "exception", to=name)(evidence)
+    assert _found(changed, said, "not_decidable") == {"R3"}
+    assert f"the start without {VARIABLE}: {told}" in _why(changed, said)
+    changed = _ends_with(3, *START, outcome="ended", exception=name)(evidence)
+    assert _found(changed, said, "not_decidable") == ALL
+    assert f"the start: {told}" in _why(changed, said)
+    assert "made_up" not in _why(changed, said)
+    known = _put(*WITHOUT, 0, "exception", to="KeyError")(evidence)
+    assert _found(known, said, "met") == ALL
+
+
+def test_a_document_of_another_form_breaks_nothing_by_such_a_number(
+    conforming: Conforming,
+) -> None:
+    evidence, said, _ = conforming
+    changed = _put("more", to=1)(_put(SEEN, "health", "status", to=0)(evidence))
+    assert {e.end for e in rules.judge(changed, said).values()} == {"not_decidable"}
+
+
 def test_a_silent_health_as_the_run_writes_it_leaves_r2_open(conforming: Conforming) -> None:
     """F61-10. Without an answer the run writes no identity either."""
     evidence, said, _ = conforming

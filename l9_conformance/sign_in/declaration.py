@@ -34,6 +34,10 @@ class NotDecidable(ValueError):
     """Nothing can be asked of this port, and that says nothing against it."""
 
 
+class NoneIsOne(NotDecidable):
+    """The manifest does say it: no port is a sign-in. Nothing here can check that."""
+
+
 @dataclass(frozen=True)
 class SignIn:
     port_ref: str
@@ -73,7 +77,7 @@ def read(emission: Mapping[str, Any]) -> dict[str, SignIn | NotDecidable]:
     if entries is None:
         raise NotDecidable("the package manifest leaves open which port is the sign-in")
     if entries == []:
-        raise NotDecidable("the package manifest says that no port is a sign-in")
+        raise NoneIsOne("the package manifest says that no port is a sign-in")
     if not isinstance(entries, list):
         raise NotDecidable(f"the package manifest states no readable {FIELD}")
     found: dict[str, SignIn | NotDecidable] = {}
