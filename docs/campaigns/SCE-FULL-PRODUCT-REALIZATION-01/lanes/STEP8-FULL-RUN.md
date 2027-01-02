@@ -205,6 +205,8 @@ An admission packet can quote, each from the report above:
 - a port with every proof. The pricing port was called and reached its package, but that package has no receipt of its own;
 - a store, a provider that is only read, or an effect outside. This service has none, so neither of the two parked proofs was needed;
 - an admitted profile, or a grade of `canonical`;
+- a service whose consumed package lies in a registry the run cannot reach. R1 to R5 stay undecided for it, because of the defect under
+  "Found". The defect is known and parked: it can leave a rule open and never gives a false pass;
 - another machine, another Python or another uv than those in the report.
 
 ## Acceptance
