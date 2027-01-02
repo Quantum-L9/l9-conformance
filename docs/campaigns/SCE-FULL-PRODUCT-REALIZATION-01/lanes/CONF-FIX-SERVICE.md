@@ -128,16 +128,32 @@ checked plan or its own environment.
   identity although `/health` gave no answer, and expected R2 to be met. The case is in `tests/test_service_run_evidence.py` for
   both rules. Every other earlier test passes unedited.
 
-Two other pull requests state the old answers. Whoever merges second adapts these lines:
+#65 merged first and stated the old answers. These lines were adapted with the merge of main:
+
+| Where | Was | Now |
+| --- | --- | --- |
+| `tests/test_service_runtime_profile.py` | a closure without a surface has every rule `met` | R4 and R5 are not decidable |
+| the same file | `health_silent` ends R2 as `failed` | `unqualified`, as R3 |
+| `l9_conformance/qualifiers/service_run.py` | the digest of the rules covers `rules.py` and `declared.py` | and `service/coherence.py` |
+| `docs/adr/ADR-005-service-core-profile.md` | the same sentence | a dated amendment; the decision stands |
+| `lanes/CONF-RUNTIME-PROFILE.md` | the same sentence, and the defects as not repaired | the three files, and repaired |
+
+#66 is a draft and states an old answer as well. Whoever merges it adapts one line:
 
 | Where | Line | Now |
 | --- | --- | --- |
-| #65 at `a296a51f`, `tests/test_service_runtime_profile.py` | 272: a closure without a surface has every rule `met` | R4 and R5 are not decidable |
-| the same file | 139: `health_silent` ends R2 as `failed` | `unqualified`, as R3 |
-| #65, `l9_conformance/qualifiers/service_run.py` | 91: the digest of the rules covers `rules.py` and `declared.py` | `service/coherence.py` belongs to them |
 | #66 at `28508502`, `tests/service_receipt_golden.py` | 224: sign-in evidence "as bound" with no distribution | it has to list the bound ones. With that line changed its 86 tests pass |
 
-`strict_json` of #65 is not on main. Nothing here reads an evidence file, so nothing here needed it.
+Nothing here reads an evidence file, so nothing here needed the `strict_json` of #65.
+
+## Parked
+
+Notes of the audit of `456d1c5f`. None gives a false pass or leaks a text, and none is repaired here:
+
+- `Interruption.end_detached` also ends a new child of a child process that the caller had before the command began. Started as documented, there is none.
+- R5 takes any recorded status but 200 as a refusal, also 0 or -9, and R1 takes a stop that is `ended` with any exit code. No run writes the first.
+- The exception of a start without a variable is bounded when the run writes it, and not compared with the list again when evidence is read. No rule reads it.
+- With `SIGHUP` ignored, as under `nohup`, the `SIGHUP` cases of three tests fail after 30 seconds: the command respects an ignored signal.
 
 ## Evidence
 

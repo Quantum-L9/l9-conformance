@@ -35,8 +35,8 @@ from l9_conformance.qualifiers.runtime_evidence import (
     load_bound,
     read_criteria,
 )
+from l9_conformance.service import coherence, rules
 from l9_conformance.service import declared as declarations
-from l9_conformance.service import rules
 from l9_conformance.service.declared import Declared, Surface, canonical_name, is_complete
 
 QUALIFIER_ID: Final = "l9-conformance/qualifier/service-run@1"
@@ -88,7 +88,7 @@ def load_criteria() -> Criteria:
 
 def rules_digest() -> str:
     """Digest of the code the ends follow from; :func:`code_digest` covers the qualifiers only."""
-    files = [Path(str(module.__file__)) for module in (rules, declarations)]
+    files = [Path(str(module.__file__)) for module in (rules, coherence, declarations)]
     return file_set_digest([{"path": p.name, "sha256": sha256_file(p)} for p in files])
 
 

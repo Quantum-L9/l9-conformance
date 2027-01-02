@@ -29,7 +29,7 @@ from l9_conformance.qualifiers import derive_status, evidence_digest, service_ru
 from l9_conformance.qualifiers.runtime_evidence import EvidenceInput, LoadedEvidence
 from l9_conformance.receipt import NO_PROFILE_OBLIGATION, verify_receipt
 from l9_conformance.runner import ClosureRunRequest, RunnerRefusal, run_closure
-from l9_conformance.service import declared, rules, run_probe
+from l9_conformance.service import coherence, declared, rules, run_probe
 
 __all__ = ["admitted_release", "conforming"]
 
@@ -136,18 +136,27 @@ def _still_runs(seen: Doc) -> None:
 
 # Where one fact alone contradicts the rest: what a run records with it, and what that ends too.
 WITH_IT: dict[str, tuple[Change, dict[str, str]]] = {
-    "health_silent": (_silent, {"R2": "failed"}),
+    "health_silent": (_silent, {"R2": "unqualified"}),
     "serves_without": (_still_runs, {}),
 }
 
 
-@pytest.mark.parametrize("name", list(runs.ONE_FACT))
+# Silence ends two rules, so it is none of the facts that end one.
+SILENT = (
+    runs._set("health", "status", to=None),  # pyright: ignore[reportPrivateUsage]
+    "R3 not_decidable",
+    "gave no answer",
+)
+FACTS = {**runs.ONE_FACT, "health_silent": SILENT}
+
+
+@pytest.mark.parametrize("name", list(FACTS))
 def test_every_end_of_a_rule_has_its_status(
     tmp_path: Path, conforming: Conforming, name: str
 ) -> None:
     """Each fact that ends one rule otherwise ends one obligation, with every reason of the rule."""
     evidence, said, _ = conforming
-    change, expected, _ = runs.ONE_FACT[name]
+    change, expected, _ = FACTS[name]
     changed = _changed(evidence, lambda d: change(d["observation"]))
     rule, end = expected.split()
     others: dict[str, str] = {}
@@ -270,10 +279,11 @@ def test_a_closure_without_a_surface_has_nothing_qualified(
     evidence, said, _ = conforming
     none = dataclasses.replace(said, surfaces=())
     changed = _changed(evidence, _without_its_surface)
-    assert {e.end for e in rules.judge(changed, none).values()} == {"met"}
+    ends = {rule: ended.end for rule, ended in rules.judge(changed, none).items()}
+    assert ends == {**_all("met"), "R4": "not_decidable", "R5": "not_decidable"}
     records = _qualify(tmp_path, changed, none)
     assert _statuses(records) == _all("unqualified")
-    assert {r["detail"] for r in records.values()} == {"the closure declares no surface to ask"}
+    assert all("the closure declares no surface" in r["detail"] for r in records.values())
     _killed(changed)
     assert _statuses(_qualify(tmp_path, changed, none)) == {**_all("unqualified"), "R1": "failed"}
 
@@ -830,7 +840,7 @@ def test_a_record_names_the_code_its_end_follows_from(
 ) -> None:
     evidence, said, _ = conforming
     before = _qualify(tmp_path, evidence, said)["R1"]["evidence"]["rules_digest"]
-    for module in (rules, declared):
+    for module in (rules, coherence, declared):
         changed = tmp_path / Path(str(module.__file__)).name
         changed.write_bytes(Path(str(module.__file__)).read_bytes() + b"\n")
         with monkeypatch.context() as patch:
