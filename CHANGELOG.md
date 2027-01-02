@@ -12,6 +12,8 @@
   The profile is not admitted, no receipt takes that evidence yet, and the birth gate of a service stays
   closed.
 - Fixed: an evidence document nested too deep to read is an `error`. It ended the run without a receipt.
+- Fixed: evidence of every kind is read strictly. A name that stands twice in one object, `NaN` and
+  `Infinity` are an `error`. Of two members the reader had kept the last one.
 - `l9-conformance-run` and `scripts/run_conformance.py` take `--case-python <absolute path>`, the
   interpreter that runs the cases. A subject with its own packages, such as State, can be judged in an
   environment built from its own lock. Without the option nothing changes.

@@ -126,7 +126,8 @@ stand: it lists what it does not carry, it is in no ledger, and its cases are pi
    `error`.
 3. **Not decidable is `unqualified`.** The record holds every reason and lists no rule as judged, so that it can never read as `qualified`.
 4. **Incomplete and contradictory documents.** Evidence that lacks a part a run always writes leaves all five `unqualified`. Evidence that says
-   two things about one fact, or names a request the bound suite does not hold, is an `error`.
+   two things about one fact, or names a request the bound suite does not hold, is an `error`. A name that stands twice in one object is
+   two statements, and so are an outcome and what was recorded after it. The lane document lists the facts that can contradict each other.
 5. **A record names the code its end follows from.** The digest of the qualifiers does not cover `service/`, so the record holds the digest
    of `rules.py` and `declared.py`.
 6. **No receipt takes this evidence.** Under receipt `@4` the five stay `unqualified`. Which receipt takes it, and what the gate then asks, is

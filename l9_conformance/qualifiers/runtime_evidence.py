@@ -161,6 +161,25 @@ def load_input(evidence: EvidenceInput | None) -> LoadedEvidence:
     return loaded
 
 
+class _Ambiguous(ValueError):
+    """The text says two things in one place, or says what JSON cannot."""
+
+
+def strict_json(text: str) -> Any:
+    """JSON whose every statement is read. ``json.loads`` keeps the last of two members of one name
+    and drops the first without a word, and takes ``NaN`` and ``Infinity``, which are no JSON."""
+
+    def members(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        if len(held := dict(pairs)) < len(pairs):
+            raise _Ambiguous("names a member twice in one object")
+        return held
+
+    def constant(_: str) -> Any:
+        raise _Ambiguous("holds a number that is not JSON")
+
+    return json.loads(text, object_pairs_hook=members, parse_constant=constant)
+
+
 def load_bound(
     evidence: EvidenceInput | None, schema_ref: str, schema_path: Path
 ) -> LoadedEvidence:
@@ -193,7 +212,9 @@ def load_bound(
             None,
         )
     try:
-        document = json.loads(data.decode("utf-8"))
+        document = strict_json(data.decode("utf-8"))
+    except _Ambiguous as exc:
+        return LoadedEvidence(coordinates, None, (f"runtime evidence {exc}",), None)
     except (UnicodeDecodeError, ValueError, RecursionError) as exc:
         return LoadedEvidence(
             coordinates, None, (f"runtime evidence is not JSON: {exc.__class__.__name__}",), None
