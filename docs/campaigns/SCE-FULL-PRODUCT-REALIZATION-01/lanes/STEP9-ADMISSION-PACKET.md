@@ -61,7 +61,7 @@ Each profile also lists the requirements of the kind and the archetype that it d
 ## 3. What was shown
 
 One full run of a **synthetic** service, which the compiler's own tests define ([STEP8-FULL-RUN](STEP8-FULL-RUN.md)). Everything in it says
-synthetic. It ran on l9-conformance `4ef007275474e34c4afe985217e8fdab5e96d25f`, a commit of the lane PROFILE-RULINGS, with both profiles as in
+synthetic. It ran on l9-conformance `8822edd5d9da99a0106f02c69b6203a493ab8ee9`, a commit of the lane PROFILE-RULINGS, with both profiles as in
 section 1. Nothing in `l9_conformance/` changed after it in that lane. The compiler was at `1f5bac5731c885d7893be9fde34783715dad2834`, the Foundation at v3.67.1.
 
 | From the report of that run | Status |
@@ -80,9 +80,9 @@ section 1. Nothing in `l9_conformance/` changed after it in that lane. The compi
 
 The gate gave nine reasons. Being synthetic is one of them, and another is that the published catalog pins no cases of this service
 ([CATALOG-PIN](CATALOG-PIN.md)). An earlier run, on both profiles before the rulings, had the same statuses. The digest of the receipt is
-`sha256:3cdf39f6d42fc38b0d1569195a0b68e879280bfd02ccdec465a2d467c161a7ab`, that of the evidence
-`sha256:bc6601bf833c376c447ad7b8bc46cc54ec8a597453539a1d695a03fcc66f228d`, and that of the closure
-`sha256:585247b309a0ea024bea1ce4cd45d3fb5c6a495aebdc28f8a1deb809edc9d9a6`.
+`sha256:f81ed5bc838982efd068459310b0c5560041634779a9a3cd522075659c03ace6`, that of the evidence
+`sha256:dbced9a881a09cb63d706cbdd6be72fc855471bc3f9ef8d5d0d70287d57e46b0`, and that of the closure
+`sha256:eb23c089550ecfde826b4aca0c14d59f07154cdcbd334d085272ddd6157efcc4`.
 
 **Nobody can check these three from the repository.** The files are not committed. The digests of the closure hold only for a folder of the same
 name, its full path included, because the lock names that path. What can be checked is the run itself. The audit of the lane STEP8-FULL-RUN repeated

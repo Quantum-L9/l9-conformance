@@ -47,7 +47,7 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| l9-conformance | `4ef007275474e34c4afe985217e8fdab5e96d25f` |
+| l9-conformance | `8822edd5d9da99a0106f02c69b6203a493ab8ee9` |
 | l9-semantic-compiler-engine | `1f5bac5731c885d7893be9fde34783715dad2834` (0.27.0) |
 | Foundation | `d00784301547a2e3fd97ff2fbb36b22093d7deff` |
 | Python, uv | 3.12.16, 0.13.8 |
@@ -58,12 +58,12 @@ The script writes everything between the two markers. Each status and each reaso
 
 |  |  |
 | --- | --- |
-| `closure/closure.json` | `sha256:585247b309a0ea024bea1ce4cd45d3fb5c6a495aebdc28f8a1deb809edc9d9a6` |
-| the package manifest | `sha256:7b462df3dfa9ec668280f85867bf8bf164b25897303721c17d0cb81996e21209` |
-| the subject manifest | `sha256:72901ee9fd8273f448d8779d9f32306660b467748a06b2acd78b9905a9dafc0e` |
-| the lock | `sha256:6c144cbab054742ff20d736dc3fceef5cd2d51ef6b823f2ebc240546e7d46294` |
-| the evidence, `service-run.json` | `sha256:bc6601bf833c376c447ad7b8bc46cc54ec8a597453539a1d695a03fcc66f228d` |
-| receipt `@6`, `receipt_digest` | `sha256:3cdf39f6d42fc38b0d1569195a0b68e879280bfd02ccdec465a2d467c161a7ab` |
+| `closure/closure.json` | `sha256:eb23c089550ecfde826b4aca0c14d59f07154cdcbd334d085272ddd6157efcc4` |
+| the package manifest | `sha256:3671c4ba2432ad0c61af9baaeacf1ce8deed81d13de6070be48c01c3dd52dcee` |
+| the subject manifest | `sha256:cf73eda70a6c1b731d3640c1b92fe7983bb8aac553075c06c3b6b6cd911db9b4` |
+| the lock | `sha256:bf5f940163f7dc1e749b539b5b8d0c5463818820e350bf7f777d1015118fa2c1` |
+| the evidence, `service-run.json` | `sha256:dbced9a881a09cb63d706cbdd6be72fc855471bc3f9ef8d5d0d70287d57e46b0` |
+| receipt `@6`, `receipt_digest` | `sha256:f81ed5bc838982efd068459310b0c5560041634779a9a3cd522075659c03ace6` |
 | `l9-conformance/service-run-criteria/service@1` | `sha256:d9cc3d28cc1cd642a58878c13129c4ae429dc9ceea5ed851072b156d868e5aff` |
 | `l9-conformance/static-inspection-criteria/service@1` | `sha256:06475440e125153333eff41b8ab9a4de79d83b0b074425e1b7234ccc96835fbe` |
 
@@ -100,7 +100,7 @@ The receipt was verified from its body alone, and then with its closure.
 |  |  |
 | --- | --- |
 | `birth_passable` | false |
-| rule | `l9-conformance/birth-gate/service@2`, `sha256:1ff960d306b3914a4ac998c4027d4ff8a8141422f64177a46aeee29e9c217117` |
+| rule | `l9-conformance/birth-gate/service@2`, `sha256:9cc87b2fd85cecee65f861d6e4f6f794693fb91046bbf54b769abd6e99b4b07b` |
 | overall verdict | unresolved |
 | evidence grade | candidate_authority_rehearsal |
 | synthetic | `service_run`: True, `sign_in`: None |

@@ -98,19 +98,19 @@ written by hand, because no service declares the profiles. Nothing was written i
 | runtime | `6ed1f686` | `c82c41be` |
 | `INDEX.yaml` | `e2529bb6` | `1e75a624` |
 
-They follow in `INDEX.yaml`, `SHA256SUMS`, `service_receipt/pins.py`, the report of step 8 and the packet. `pins.PUBLISHED` keeps the old digest of
+They follow in `INDEX.yaml`, `SHA256SUMS`, `service_receipt/pins.py`, the report of step 8 and the packet. `pins.PUBLISHED` has the new digest of the index at its end, as the gate asks, and keeps the old one of
 the index, because that catalog was published. A search for the old digests of the profiles finds this table and nothing else.
 
 ## The full run, once more
 
-`tests/full_service_run.py run` at `4ef007275474e34c4afe985217e8fdab5e96d25f`. Its report replaces the earlier one in
+`tests/full_service_run.py run` at `8822edd5d9da99a0106f02c69b6203a493ab8ee9`. Its report replaces the earlier one in
 [STEP8-FULL-RUN](STEP8-FULL-RUN.md). Compared line by line:
 
 | Differs | Why |
 | --- | --- |
 | the commit, and the digests of both profiles with the commit they were read at | this lane |
 | six digests: closure, both manifests, lock, evidence, receipt | they follow from the folder, the profiles and the code |
-| the rule: `service@2` for `service@1` | CATALOG-PIN |
+| the rule: `service@2` for `service@1`, which also asks that the catalog in the package is the newest published one | CATALOG-PIN |
 | reason 8 is new: the published catalog pins no cases of this service | CATALOG-PIN |
 | the attempt without the mark leaves 8 other reasons and not 7 | the same reason |
 
@@ -122,7 +122,7 @@ memory only, the gate keeps six reasons with the mark and five without it.
 | File | Passed | New |
 | --- | --- | --- |
 | `tests/test_service_runtime_profile.py`, `tests/test_service_criteria.py`, `tests/test_repo_test_paths.py` | 226 | 3 |
-| `tests/test_service_receipt.py` | 189 | |
+| `tests/test_service_receipt.py` | 196 | |
 | `tests/test_service_core_profile.py`, `tests/test_full_service_run.py`, `tests/test_catalog.py` | 101 | |
 | `tests/test_step9_admission_packet.py` | 8 | 1 |
 | `tests/test_receipt_golden.py` | 4 | |
